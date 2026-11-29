@@ -7,6 +7,7 @@ import InfoBox from '../../components/InfoBox'
 import { loadCatalog } from '../../lib/catalog'
 import { useCatalogVersion } from '../../lib/catalogStore'
 import { confirmDialog } from '../../lib/dialog'
+import { inductorsFilterLink } from '../../lib/inductors'
 import { workshopLink } from '../../lib/sealElements'
 import { generationKeyOf, type GenerationRow } from '../../lib/seals'
 import { deletePhoto } from '../../lib/storage'
@@ -200,7 +201,7 @@ function GenerationCard({ r, people, busy, onSave, onRemove }: { r: Row; people:
         ) : (
           <>
             <div className="committee-title grow">
-              <h2>{r.name}</h2>
+              <h2><Link to={inductorsFilterLink({ generation: r.key })} title={`Ver en Inductores a la generación ${r.name}`}>{r.name}</Link></h2>
               <span className={`gen-year${r.term ? '' : ' none'}`}>{r.term ? <><small>Entraron en</small><b>{r.term}</b></> : <small>Sin semestre de entrada</small>}</span>
             </div>
             <span className="row-actions">

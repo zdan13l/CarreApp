@@ -2935,6 +2935,10 @@ a.icon-btn { display: inline-flex; align-items: center; justify-content: center;
 .row-actions a.icon-btn:hover { border-color: var(--border-strong); background: var(--surface-2); }
 .row-actions a.icon-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .group-edit-form { flex-wrap: wrap; }
+.group-title h2 a, .committee-title h2 a { color: inherit; text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { .group-title h2 a:hover, .committee-title h2 a:hover, .badge-info small a:hover { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; } }
+.group-title h2 a:focus-visible, .committee-title h2 a:focus-visible, .badge-info small a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
+.badge-info small a { color: inherit; text-decoration: none; }
 .row-edit.group-edit-form > input:not([type='color']) { flex: 1 1 100%; }
 .generation-term { flex: 0 1 11rem; }
 /* Generaciones: del año más antiguo al más reciente; el semestre en que entró es la etiqueta de cada tarjeta */

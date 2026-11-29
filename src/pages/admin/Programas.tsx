@@ -1,6 +1,6 @@
 import { ArrowRightLeft, GraduationCap, Palette, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState, type CSSProperties, type FormEvent } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import ColorPick from '../../components/ColorPick'
 import EditButtons from '../../components/EditButtons'
 import EventSealView from '../../components/EventSealView'
@@ -8,6 +8,7 @@ import GroupSeal from '../../components/GroupSeal'
 import InfoBox from '../../components/InfoBox'
 import MythologySeal from '../../components/MythologySeal'
 import { loadCatalog, type CareerRow, type GroupRow } from '../../lib/catalog'
+import { inductorsFilterLink } from '../../lib/inductors'
 import { useCatalogVersion } from '../../lib/catalogStore'
 import { confirmDialog } from '../../lib/dialog'
 import { imageUrl } from '../../lib/eventSeals'
@@ -274,7 +275,7 @@ function GroupCard({ tone, colour, medal, g, groups, mine, busy, onSave, onRemov
         ) : (
           <>
             <div className="group-title grow">
-              <h2>{g.name}</h2>
+              <h2>{mine.length > 0 ? <Link to={inductorsFilterLink({ careers: mine.map((c) => c.name) })} title={`Ver en Inductores a quienes son de ${g.name}`}>{g.name}</Link> : g.name}</h2>
               <span className="badge">{plural(mine.length, 'carrera', 'carreras')}</span>
             </div>
             <span className="row-actions">

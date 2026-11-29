@@ -68,6 +68,26 @@ export interface Filters {
 export const NO_FILTERS: Filters = { careers: [], states: [], roles: [], generations: [] }
 export const hasFilters = (f: Filters) => f.careers.length + f.states.length + f.roles.length + f.generations.length > 0
 
+/**
+ * The address that opens the global Inductores with some filters already chosen: the careers (every one of them, they add up) and/or a generation
+ * (by its key). It is what the group of careers, the generation and the insignia link to.
+ */
+export function inductorsFilterLink({ careers = [], generation }: { careers?: string[]; generation?: string | null }): string {
+  const q = new URLSearchParams()
+  for (const c of careers) q.append('carrera', c)
+  if (generation) q.append('generacion', generation)
+  const text = q.toString()
+  return text ? `/admin/inductores?${text}` : '/admin/inductores'
+}
+
+/** The filters an address asks for (`?carrera=…&carrera=…&generacion=…`), or null when it asks for none. */
+export function filtersFromParams(params: URLSearchParams): Filters | null {
+  const careers = params.getAll('carrera').map((c) => c.trim()).filter(Boolean)
+  const generations = params.getAll('generacion').map((g) => g.trim()).filter(Boolean)
+  if (careers.length + generations.length === 0) return null
+  return { ...NO_FILTERS, careers, generations }
+}
+
 /** Inside a group the chosen ones add up (Sistemas OR Civil); between groups they narrow down (ancestors AND Sistemas). */
 export function passesFilters(f: Filters, person: { state: PersonState; career: string | null; role?: string | null; generation?: string | null }): boolean {
   if (f.generations.length && !generationsOf(person.generation).some((g) => f.generations.includes(g.key))) return false

@@ -50,7 +50,7 @@ describe('the Insignias screen', () => {
     for (const n of ['Tronicas', 'Sistemas', 'Arquitectura']) expect(page).toContain(`<h2>${n}</h2>`)
     expect(page).toContain('2 carreras')
     expect(page).toContain('Sin carreras todavía')
-    expect(page).toMatch(/>Electrónica<\/li>/)
+    expect(page).toMatch(/>Electrónica<\/a><\/li>/) // each one a link to Inductores
     expect(page.match(/type="file"/g)).toHaveLength(4) // uploaded right in the card, not in the workshop
     expect(page).toContain('Cambiar imagen') // Tronicas has its picture
     expect(page).toContain('Subir imagen')

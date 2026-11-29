@@ -1,9 +1,11 @@
 import { Medal, RotateCcw, Upload } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import BadgeArt from '../../components/BadgeArt'
 import InfoBox from '../../components/InfoBox'
 import { clearBadgeImage, loadBadgeItems, saveBadgeImage, type BadgeItem } from '../../lib/badges'
 import { loadCatalog } from '../../lib/catalog'
+import { inductorsFilterLink } from '../../lib/inductors'
 import { confirmDialog } from '../../lib/dialog'
 import { toneOf } from '../../lib/groupTone'
 import { supabase } from '../../lib/supabase'
@@ -94,11 +96,11 @@ export function InsigniasView({ items, loading = false, error = null, busy = fal
               <div className="badge-art"><BadgeArt item={item} size={140} /></div>
               <div className="badge-info">
                 <h2>{item.general ? 'Insignia general' : item.name}</h2>
-                <small className="muted">{item.general ? 'Las carreras que no son ingenierías' : item.careers.length === 0 ? 'Sin carreras todavía' : item.careers.length === 1 ? '1 carrera' : `${item.careers.length} carreras`}</small>
+                <small className="muted">{item.general ? 'Las carreras que no son ingenierías' : item.careers.length === 0 ? 'Sin carreras todavía' : <Link to={inductorsFilterLink({ careers: item.careers })} title={`Ver en Inductores a quienes son de ${item.name}`}>{item.careers.length === 1 ? '1 carrera' : `${item.careers.length} carreras`}</Link>}</small>
               </div>
               {item.careers.length > 0 && (
                 <ul className="badge-careers" aria-label={`Carreras de ${item.name}`}>
-                  {item.careers.map((c) => <li key={c} className="person-chip">{c}</li>)}
+                  {item.careers.map((c) => <li key={c}><Link to={inductorsFilterLink({ careers: [c] })} className="person-chip" title={`Ver en Inductores a quienes son de ${c}`}>{c}</Link></li>)}
                 </ul>
               )}
               <div className="badge-actions">

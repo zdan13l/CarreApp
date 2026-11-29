@@ -12,6 +12,7 @@ import { Audition } from '../../components/SongCell'
 import { confirmDialog } from '../../lib/dialog'
 import {
   careerOfPerson,
+  filtersFromParams,
   hasFilters,
   inductionCounts,
   inductionsLabel,
@@ -320,6 +321,15 @@ export default function Inductores({ fixedTermId }: { fixedTermId?: string | nul
   const isCarrera = Boolean(fixedTermId)
   const [params, setParams] = useSearchParams()
   const focusId = isCarrera ? null : params.get('persona') // a link from another screen (the history of a committee) opens ONE person
+  // a link from another screen (a group of careers, a generation, an insignia) opens the list with those filters already chosen
+  useEffect(() => {
+    if (isCarrera) return
+    const from = filtersFromParams(params)
+    if (!from) return
+    setFilters(from)
+    setSearch('')
+    setParams((q) => { const next = new URLSearchParams(q); next.delete('carrera'); next.delete('generacion'); return next }, { replace: true })
+  }, [params, isCarrera, setParams])
 
   const term = terms.find((t) => t.id === termId) ?? null
 
@@ -579,7 +589,8 @@ export default function Inductores({ fixedTermId }: { fixedTermId?: string | nul
   const focused = focusId ? (people.find((x) => x.passport.id === focusId) ?? null) : null
   const shown = focusId ? scope.filter((x) => x.passport.id === focusId) : scope.filter((x) => passesFilters(filters, { state: stateOf(x), career: careerOf(x), role: x.record?.role, generation: x.passport.generation }) && matchesSearch(x.passport, careerOf(x), search))
   const count = (test: (x: PersonRow) => boolean) => scope.filter(test).length
-  const careersHere = [...new Set(scope.map(careerOf).filter((c): c is string => Boolean(c)))].sort((a, b) => a.localeCompare(b, 'es'))
+  // (a career that a link chose is offered even when nobody has it, so it shows as a chip that can be removed)
+  const careersHere = [...new Set([...scope.map(careerOf).filter((c): c is string => Boolean(c)), ...filters.careers])].sort((a, b) => a.localeCompare(b, 'es'))
   const groups: ChipGroup[] = [
     ...(isCarrera
       ? [{ id: 'role', label: 'Rol', options: PASSPORT_ROLES.map((x) => ({ value: x, label: PASSPORT_ROLE_LABEL[x], count: count((p) => p.record?.role === x) })).filter((o) => o.count > 0), selected: filters.roles, onChange: (roles: string[]) => setFilters({ ...filters, roles }) }]

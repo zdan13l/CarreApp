@@ -40,7 +40,7 @@ describe('the Generaciones screen', () => {
     const list = [row({ key: 'c', name: 'C', term: '2710', sort_order: 1 }), row({ key: 'n', name: 'N', term: null, sort_order: 0 }), row({ key: 'a', name: 'A', term: '2510', sort_order: 3 }), row({ key: 'b', name: 'B', term: '2630', sort_order: 2 }), row({ key: 'b2', name: 'B2', term: '2610', sort_order: 9 })]
     expect([...list].sort(byYear).map((r) => r.key)).toEqual(['a', 'b2', 'b', 'c', 'n'])
     const page = render({ rows: list, members: {} })
-    const order = ['>A<', '>B2<', '>B<', '>C<', '>N<'].map((n) => page.indexOf(`<h2>${n.slice(1, -1)}</h2>`))
+    const order = ['>A<', '>B2<', '>B<', '>C<', '>N<'].map((n) => page.indexOf(`${n.slice(1, -1)}</a></h2>`))
     expect(order).toEqual([...order].sort((x, y) => x - y))
     expect(order.every((i) => i > 0)).toBe(true)
   })
