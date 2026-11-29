@@ -64,6 +64,7 @@ Historial de **todos los scripts SQL aplicados** en el proyecto de Supabase. Cad
 | 0049 | [`0049_tematica_unica.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0049_tematica_unica.sql) | 2026-11-26 | La temática es única por carrera: una carrera tiene una sola y una temática solo se usa una vez |
 | 0050 | [`0050_eliminar_comite.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0050_eliminar_comite.sql) | 2026-11-28 | Eliminar un comité del catálogo (si nadie lo tiene en su pasaporte) |
 | 0051 | [`0051_comites_descripcion.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0051_comites_descripcion.sql) | 2026-11-28 | La presentación general de cada comité: su descripción y su frase general |
+| 0052 | [`0052_comites_color.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0052_comites_color.sql) | 2026-11-29 | El color de un comité a libre elección (`committees.color`, #rrggbb) |
 | — | [`push_setup.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/push_setup.sql) | _pendiente_ | Guarda la clave del envío y programa la revisión cada 10 s (se corre una vez, con tu clave) |
 | — | [`seed_admin.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/seed_admin.sql) | 2026-11-15 | Crea el primer administrador y la Carrera inicial (no es una migración; se corre una vez) |
 
@@ -741,6 +742,18 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 **Verificación** `tests/db/comites-descripcion-0051.test.ts` (los seis traen descripción y los cinco su frase general; la frase de la temática no se toca; solo el coordi las cambia; los límites de 600 y 80 letras). La app abre antes de aplicarla (lee estas columnas aparte y usa los textos que ya trae).
 
 **Cómo revertir** `alter table public.committees drop column description, drop column general_phrase;`
+
+## 0052 — El color de un comité, a libre elección (2026-11-29)
+
+**Pendiente de aplicar** (a mano en el SQL Editor de Supabase). Hasta que se aplique, la pantalla de Comités abre y lee todo igual; solo falla agregar un comité nuevo, con un mensaje que lo dice.
+
+**Qué cambia** `committees.color`: un color en hexadecimal (`#rrggbb`, con su restricción), opcional. Al agregar un comité, el coordi lo elige con el selector de color (ya no son las cinco tintas fijas). Los seis comités con logo toman su color del logo y los que ya existían siguen con su tinta (`committees.ink`, que queda como respaldo); por eso la columna nace vacía y no se toca ninguna fila.
+
+**Por qué** Un comité nuevo no tenía por qué parecerse a una de cinco tintas: el color se ve en su tarjeta de Comités, en el aro de su inicial (no tiene logo) y en su nombre en el PDF del pasaporte.
+
+**Verificación** `tests/db/comites-color-0052.test.ts` (los existentes no traen color; el coordi agrega y cambia el color; solo se acepta `#rrggbb`; nadie más lo cambia) y `tests/unit/comites-screen.test.ts` (sin color preseleccionado, el botón espera la elección; el color solo se acepta bien formado).
+
+**Cómo revertir** `alter table public.committees drop column color;`
 
 ## Plantilla para nuevos registros
 
