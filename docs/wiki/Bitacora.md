@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Sellos: el taller completo, con todas las inducciones por defecto (2026-11-30)
+- **La pantalla de Sellos sigue el estilo de las demás:** abre con una explicación (*¿Qué es un sello?*), las **seis secciones como pestañas** (Generaciones, Grupos de carreras, Comités, Temática, Subtemáticas y Bases, cada una con cuántos tiene) y **una tarjeta por sello**, del mismo tamaño y con el color del sello en el hilo; la tarjeta que se abre ocupa toda la fila con su editor debajo (`SealCard`).
+- **Inducción: «Todas las inducciones» por defecto.** En las secciones que pertenecen a una inducción (temática, subtemáticas y bases) ya no hace falta elegirla antes: se ven los sellos de **todas** las carreras, una debajo de la otra, cada una con su nombre, cuántos tiene y si está finalizada (solo lectura); los sellos propios de las bases de cada carrera están en un desplegable. El selector deja elegir una sola. Las secciones permanentes (generaciones, grupos y comités) no piden inducción.
+- Los enlaces de otras pantallas (`/admin/sellos?kind=…&event=…&ref=…`) siguen abriendo el editor del sello que corresponde.
+
 ## Los nombres abren Inductores ya filtrado (2026-11-29)
 - **El nombre de un grupo de carreras** (Carreras y temáticas, p. ej. *Tronicas*) abre **Inductores** con **todas las carreras del grupo** elegidas en el filtro de Carrera (se suman: sale quien sea de cualquiera de ellas); un grupo sin carreras es solo texto.
 - **El nombre de una generación** (Generaciones) abre Inductores con el filtro de **Generación** elegido.
