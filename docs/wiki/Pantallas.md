@@ -4,7 +4,7 @@ Dónde vive cada información y por qué. El criterio es sencillo: **cada dato v
 
 ## Coordinador (`/admin`)
 
-**Comités** (Administración global, `/admin/comites`): el catálogo global de comités como tarjetas (símbolo general, frase, descripción, si se ofrece) con editar, quitar de la oferta y eliminar (solo si nunca ha tenido personas en sus pasaportes); sin total de personas: cada comité abre su historial por inducción (el sello de esa inducción, la temática, quién coordinó y quiénes fueron miembros). Los sellos se hacen en Sellos.
+**Comités** (Administración global, `/admin/comites`): el catálogo global de comités como tarjetas (su logo de color, frase, descripción, si se ofrece) con editar, quitar de la oferta y eliminar (solo si nunca ha tenido personas en sus pasaportes); sin total de personas: cada comité abre su historial por inducción (la temática, quién coordinó y quiénes fueron miembros). Los comités tienen un solo logo para siempre: no se hacen sellos por inducción.
 
 **Carreras y temáticas** (Administración global, `/admin/programas`): dos vistas con pestañas. *Carreras*: las carreras de ingeniería en sus grupos (hoy cinco, cada uno con su sello —el icono central de su insignia— y su color: Sistemas naranja, Biomec verde, Tronicas rojo, Industrial amarillo, Civil azul); una carrera está en un solo grupo y se puede renombrar, mover o quitar, y se pueden agregar carreras y grupos. *Temáticas*: solo los nombres, cada una «Libre» o «En uso» por una carrera (una temática se usa una sola vez); al crear una carrera se elige una libre, y las subtemáticas de cada grupo con sus sellos se arman dentro de la carrera (Preparación → Temática).
 
@@ -14,7 +14,7 @@ Dónde vive cada información y por qué. El criterio es sencillo: **cada dato v
 
 **Resumen y control según el momento:** mientras la carrera se prepara (Deshabilitada o Habilitada) es **la lista de pasos y pendientes** (los mismos 8 pasos del menú, los obligatorios con círculo, y qué falta para habilitar) con el control de estado; desde que inicia es **la torre de control** (indicadores, tablero de vuelos, puertas, demoras, registro y top). *Configuración* solo tiene ajustes (carga desde un archivo y tiempos de traslado): nada del estado ni de los pendientes, que viven en un solo lugar.
 
-**Sellos (taller global):** se elige *para qué* es el sello (generación, temática, subtemática, base o comité; los grupos no llevan sello: los representa su insignia) y, salvo las generaciones (permanentes), *la inducción* a la que pertenece; el sello solo vale en esa carrera. Las secciones de cada carrera (Temática, Bases, Coordi y comités) y Generaciones **solo muestran** los sellos de su sección, con un botón al taller.
+**Sellos (taller global):** se elige *para qué* es el sello (generación, temática, subtemática o base; los grupos no llevan sello: los representa su insignia; los comités tienen su logo fijo) y, salvo las generaciones (permanentes), *la inducción* a la que pertenece; el sello solo vale en esa carrera. Las secciones de cada carrera (Temática y Bases) y Generaciones **solo muestran** los sellos de su sección, con un botón al taller.
 
 **Finalizar Carrera** (en *En vivo*) o desactivarla **reinicia todo su avance**, pero antes **descarga los resultados** (CSV con la clasificación y el detalle por cruce; también hay un botón *Descargar resultados* en *En vivo* y en *Puntajes*) (puntajes, llegadas, avisos, ubicaciones, registro) y conserva grupos, bases, usuarios y cronograma.
 
