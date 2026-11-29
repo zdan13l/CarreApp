@@ -46,7 +46,7 @@ const FAINT = '#525e88'
 const LINE = '#8e9bc0'
 const INKS = ['', '#1f49b8', '#b3261e', '#1b7a52', '#6a3fa0', '#a85a00']
 // The colour of each committee on the paper: the one of its logo, a bit deeper where the logo is light (Bienvenida) so the name can be read.
-const COMMITTEE_HEX: Record<string, string> = { meraki: '#8948d4', carrera: '#c42d3d', conzumo: '#2a9d5f', caos: '#d46a24', clausura: '#2f4fb0', bienvenida: '#4a9fd0' }
+const COMMITTEE_HEX: Record<string, string> = { meraki: '#8948d4', carrera: '#c42d3d', conzumo: '#2a9d5f', caos: '#d46a24', clausura: '#2f4fb0', bienvenida: '#5580d6' }
 const committeeInk = (key: string, ink: number): string => COMMITTEE_HEX[key] ?? INKS[ink] ?? INKS[1]
 const NAVY = ['#234bb5', '#0c1c55']
 const GOLD = '#ffc53d'
