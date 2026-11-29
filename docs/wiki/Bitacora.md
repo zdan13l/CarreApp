@@ -2,6 +2,10 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El nombre del logo va de la mano con el del comité; textos de Generaciones (2026-11-29)
+- **Renombrar un comité cambia también su logo.** Los seis logos traen el nombre dibujado dentro del archivo, por eso al llamar «Chalecomite» al comité de Bienvenida el logo seguía diciendo BIENVENIDA. Ahora `scripts/tint-committee-logos.ts` hace de cada uno de los tres logos una copia **sin el nombre** (`<comité>-sin-nombre.svg`, `-color-sin-nombre.svg`, `-blanco-sin-nombre.svg`) y, cuando el nombre del comité ya no es el del archivo (`fileNameMatches`), `CommitteeLogo` y el PDF dibujan esa copia con el **nombre del comité escrito encima**, sobre el mismo arco y con el mismo estilo que los logos hechos con una imagen. Mientras el nombre no cambie se usa el archivo de siempre. Los logos hechos con una imagen en *Sellos → Comités* ya llevaban el nombre del comité.
+- **Generaciones:** «Entró en» pasó a **«Entraron en»** (la etiqueta de cada tarjeta y el campo del semestre) y el campo de la barra para agregar dice **«Nombre de la nueva generación»**.
+
 ## Generaciones: el nombre se puede cambiar (2026-11-29)
 - Al **editar** una generación ahora se cambia también su **nombre** (además del semestre). El cambio llega a todos: la función `rename_generation` (migración **0054**, aplicada) cambia el nombre y la clave en el catálogo y el nombre que guarda cada persona de esa generación, sin tocar sus otras generaciones; el sello, el semestre y el orden se conservan. Antes el nombre era fijo.
 
