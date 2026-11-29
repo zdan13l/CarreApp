@@ -2,6 +2,9 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Bienvenida pasa al azul pervinca (2026-11-29)
+- La coordinación vio siete opciones de azul para Bienvenida y eligió la F: **`#6c98e3`**, un azul pervinca claro. Cambia en el logo (`TINTS.bienvenida`, las tres copias de color se regeneran con `scripts/tint-committee-logos.ts`), en la variable `--committee-bienvenida` (tema claro y oscuro, es el color de su tarjeta en Comités) y en el PDF, donde el nombre va un poco más profundo (`#5580d6`) para leerse sobre el papel. Sustituye al `#b4e2f9` de la entrada siguiente.
+
 ## Cuatro versiones de cada logo y el color de cada comité (2026-11-29)
 - **Cuatro versiones por comité** (`public/comites`, las genera `npx tsx scripts/tint-committee-logos.ts`): fondo **negro dorado** (`<comité>.svg`, el dibujo de la coordinación), fondo **negro de color** (`-color`), fondo **blanco de color** (`-blanco`) y fondo **blanco dorado** (`-blanco-dorado`). En las de fondo blanco se invierte la luminosidad (los brillos del logo negro pasan a ser la tinta) y el disco queda blanco; la máscara que difumina el dibujo contra el nombre no se invierte.
 - **Cuál se usa:** `logoUrl(clave, dorado, fondo)`. `CommitteeLogo` toma el fondo blanco en el tema claro y el negro en el oscuro (o el que se le pida); el PDF del pasaporte usa siempre las de fondo blanco porque el papel es claro.
