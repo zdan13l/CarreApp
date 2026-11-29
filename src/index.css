@@ -2912,6 +2912,10 @@ input[type='date']::-webkit-date-and-time-value { min-width: 0; text-align: left
 .row-actions { display: flex; flex: none; align-items: center; gap: .1rem; }
 .row-actions .icon-btn { width: 38px; min-width: 38px; min-height: 38px; border-color: transparent; }
 .row-actions .icon-btn:hover:not(:disabled) { border-color: var(--border-strong); }
+a.icon-btn { display: inline-flex; align-items: center; justify-content: center; color: var(--text); text-decoration: none; background: transparent; border: 1px solid transparent; border-radius: var(--radius-sm); } /* a link that looks like the icon buttons next to it */
+.row-actions a.icon-btn:hover { border-color: var(--border-strong); background: var(--surface-2); }
+.row-actions a.icon-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.generation-term { flex: 0 1 11rem; }
 .career-list { list-style: none; display: grid; gap: .4rem; align-content: start; flex: 1 1 auto; margin: 0; padding: 0; }
 .career-list li { display: flex; align-items: center; gap: .5rem; min-height: 46px; padding: .15rem .3rem .15rem .8rem; background: var(--surface-2); border: 1px solid var(--border); border-left: 4px solid color-mix(in srgb, var(--accent) 75%, transparent); border-radius: var(--radius-sm); transition: border-color .15s, background-color .15s; }
 .career-list li:hover { background: color-mix(in srgb, var(--accent) 7%, var(--surface-2)); }

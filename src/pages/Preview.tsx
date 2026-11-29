@@ -39,6 +39,7 @@ import PhaseControl from './admin/PhaseControl'
 import Sellos from './admin/Sellos'
 import { committeeLogoSvg, hexOfColour } from '../lib/committeeLogo'
 import Comites from './admin/Comites'
+import { GeneracionesView } from './admin/Generaciones'
 import Carreras from './admin/Carreras'
 import { ProgramasView } from './admin/Programas'
 import { ComitesView } from './admin/Comites'
@@ -766,6 +767,21 @@ export default function Preview() {
             ))}
           </div>
         ))}
+      </div>
+    )
+  }
+
+  if (screen === 'generaciones-lista') {
+    const rows = [...GENERATIONS.map((g, i) => ({ key: g.key, name: g.name, term: g.term, sort_order: i, kind: g.kind, ink: g.ink, source_file: null, shape: null, color: null, image_path: null })), { key: 'mariposas', name: 'Mariposas', term: null, sort_order: 99, kind: null, ink: 1, source_file: null, shape: 'shield' as const, color: hexOfColour('var(--ink-4)'), image_path: null }]
+    const names = ['Dani', 'Vale', 'Santi', 'Cami', 'Luchito', 'Anita', 'Pipe', 'Sofi', 'Nico', 'Juanda', 'Mafe', 'Tomás', 'Gabo', 'Diana']
+    const members = Object.fromEntries(rows.slice(0, 4).map((r, i) => [r.key, names.slice(0, 14 - i * 4).map((name) => ({ id: `${r.key}-${name}`, name }))]))
+    return (
+      <div className="admin tower">
+        <AdminNav event={null} user={user} onSignOut={noop} />
+        <main className="admin-main">
+          <AdminTopbar user={user} onSignOut={noop} />
+          <GeneracionesView rows={rows} members={members} busy={false} error={null} missing={false} onAdd={noop} onSetTerm={noop} onRemove={noop} />
+        </main>
       </div>
     )
   }
