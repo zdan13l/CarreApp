@@ -2,6 +2,9 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El color de un grupo sigue a su insignia, no a su nombre (2026-11-28, sin migración)
+- Los colores no coincidían porque el coordi renombró los grupos (Sisthermosos, Indusplay, Biosecz, Chillvil…) y el color se buscaba por el nombre. Ahora lo da la **insignia** del grupo (su clave se queda al renombrar), y solo si no tiene insignia se usa el nombre; un grupo nuevo toma morado, turquesa o rosa (`lib/groupTone.ts`, con prueba).
+
 ## El sello de cada grupo de carreras (2026-11-27, sin migración)
 - **En lugar de la medalla**, cada grupo muestra su **sello**: el dibujo del centro de su insignia (la laptop de Sistemas, el puente de Civil, el chip de Tronicas, el brazo robótico de Industrial, la plantita de Biomec) impreso en UNA tinta, la del grupo, dentro de un doble anillo (`GroupSeal`; el dibujo se vuelve tinta con una máscara de luminosidad). Si la insignia del grupo tiene una imagen subida, se ve esa dentro del anillo; un grupo sin insignia conserva su inicial.
 - **Sellos → Grupos de carreras:** un apartado nuevo en el taller (global, vale para todas las inducciones) muestra el sello de cada grupo; sale de la insignia (Insignias) y del color del grupo (Carreras y temáticas), por eso aquí solo se ve.
