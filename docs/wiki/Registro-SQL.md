@@ -62,6 +62,7 @@ Historial de **todos los scripts SQL aplicados** en el proyecto de Supabase. Cad
 | 0047 | [`0047_cumpleanos_del_pasaporte.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0047_cumpleanos_del_pasaporte.sql) | 2026-11-26 | El cumpleaños de cada persona: el código y la edad del pasaporte |
 | 0048 | [`0048_renombrar_carrera.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0048_renombrar_carrera.sql) | 2026-11-26 | Cambiar el nombre de una carrera sin dejar a nadie con el nombre viejo |
 | 0049 | [`0049_tematica_unica.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0049_tematica_unica.sql) | 2026-11-26 | La temática es única por carrera: una carrera tiene una sola y una temática solo se usa una vez |
+| 0050 | [`0050_eliminar_comite.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0050_eliminar_comite.sql) | 2026-11-28 | Eliminar un comité del catálogo (si nadie lo tiene en su pasaporte) |
 | — | [`push_setup.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/push_setup.sql) | _pendiente_ | Guarda la clave del envío y programa la revisión cada 10 s (se corre una vez, con tu clave) |
 | — | [`seed_admin.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/seed_admin.sql) | 2026-11-15 | Crea el primer administrador y la Carrera inicial (no es una migración; se corre una vez) |
 
@@ -717,6 +718,16 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 **Verificación** `tests/db/tematica-unica-0049.test.ts` (una temática libre crea la carrera y queda tomada por ella; una ya usada no crea otra y no deja nada a medias; la carrera de prueba no gasta temáticas; una segunda copia para el mismo semestre se rechaza; borrar la plantilla no libera ni daña la copia). Los demás tests de la base crean cada carrera con su propia plantilla (`newTemplate` en `tests/db/seed.ts`). Sin aplicarla la app funciona y todas las temáticas se ven libres.
 
 **Cómo revertir** `drop index public.themes_one_per_term; drop function public.theme_template_user(text);` y `create or replace function public.create_event(...)` con el cuerpo de la 0045.
+
+## 0050 — Eliminar un comité
+
+**Qué cambia** Un comité que ya tiene personas en sus pasaportes (como comité principal o como uno de los extra) NO se puede eliminar (`committees_delete_guard`): su historia se conserva y solo se puede quitar de la oferta (`active = false`). Uno sin nadie se elimina de verdad: sale del catálogo, de las carreras donde participaba (`event_committees`, y con ello sus sellos por inducción, que se sueltan solos desde la 0040) y se borran las palabras que tenía en cada inducción (`term_committees`, `committees_delete_words`).
+
+**Por qué** Hasta ahora un comité solo podía quedar «desactivado». Los comités son globales y casi siempre los mismos seis, pero pueden cambiar o evolucionar: uno que nunca se usó debe poder desaparecer, sin dejar pasaportes con un comité que ya no existe.
+
+**Verificación** `tests/db/eliminar-comite-0050.test.ts` (uno sin nadie se elimina con su asignación a las carreras, su sello por inducción y sus palabras; uno que alguien tiene como principal o extra se rechaza y se puede quitar de la oferta; solo el coordi elimina). Sin aplicarla, eliminar un comité lo borra sin la guarda; la pantalla ya lo bloquea cuando tiene personas.
+
+**Cómo revertir** `drop trigger committees_delete_guard on public.committees; drop trigger committees_delete_words on public.committees; drop function public.committees_delete_guard(); drop function public.committees_delete_words();`
 
 ## Plantilla para nuevos registros
 

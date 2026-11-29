@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Comités: la pantalla rehecha, eliminar y sellos por inducción (2026-11-28, migración 0050, pendiente de aplicar)
+- **Diseño** como Carreras y temáticas: barra dorada arriba para agregar un comité (nombre, frase y una de las cinco tintas), tarjetas con el hilo de la tinta de cada comité, su sello general, si se ofrece o no, cuántas personas lo tienen y los iconos Editar, Quitar de la oferta / Volver a ofrecer y Eliminar. Editar usa el visto dorado y la cruz roja pequeños (`EditButtons`, compartidos con Carreras y temáticas).
+- **Eliminar:** un comité sin nadie en sus pasaportes se elimina de verdad (con su asignación a las carreras, sus sellos y sus palabras por inducción); uno que alguien tiene solo se puede quitar de la oferta (la base de datos lo exige, 0050).
+- **Sellos:** aquí no se hace ninguno. Cada comité muestra su **sello general** (el de siempre) y, debajo, el **sello de cada inducción** donde participa (el que esa carrera le hizo en el taller; en tenue si todavía usa el general), con un enlace al taller. En Sellos hay una sección nueva, **Comités (general)**, como la de los grupos de carreras.
+
 ## El color de un grupo sigue a su insignia, no a su nombre (2026-11-28, sin migración)
 - Los colores no coincidían porque el coordi renombró los grupos (Sisthermosos, Indusplay, Biosecz, Chillvil…) y el color se buscaba por el nombre. Ahora lo da la **insignia** del grupo (su clave se queda al renombrar), y solo si no tiene insignia se usa el nombre; un grupo nuevo toma morado, turquesa o rosa (`lib/groupTone.ts`, con prueba).
 
