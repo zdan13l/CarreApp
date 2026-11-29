@@ -2981,8 +2981,25 @@ button.mini.btn-danger { box-shadow: none; }
 .induction-count { margin-left: auto; color: var(--text-faint); font-size: .8125rem; font-weight: 500; }
 .history-people { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0; padding: 0; list-style: none; }
 .person-chip { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .65rem; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 999px; font-size: .8125rem; font-weight: 600; line-height: 1.3; }
+a.person-chip { text-decoration: none; transition: background .15s, border-color .15s, transform .15s; }
+@media (hover: hover) and (pointer: fine) {
+  a.person-chip:hover { border-color: var(--accent); transform: translateY(-1px); }
+}
+a.person-chip:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .person-chip.lead { color: var(--on-gold); background: var(--gold); border-color: var(--gold); font-weight: 700; }
 .person-chip.none { color: var(--text-faint); background: transparent; border-style: dashed; font-weight: 500; }
+
+/* Inductores abierto desde otra pantalla para ver a UNA persona */
+.focus-note { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 0 0 .8rem; padding: .6rem .8rem; background: color-mix(in srgb, var(--gold) 14%, var(--surface)); border: 1px solid color-mix(in srgb, var(--gold) 50%, var(--border)); border-radius: var(--radius-sm); }
+.focus-note button { margin-left: auto; min-height: 36px; }
+
+/* Sellos de los comités: de una imagen salen solos los tres logos */
+.logo-editor-pick { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin: .4rem 0; }
+.logo-editor-invert { display: inline-flex; align-items: center; gap: .4rem; font-size: .875rem; }
+.logo-versions { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .8rem; margin: .6rem 0; padding: 0; list-style: none; }
+.logo-version { display: grid; justify-items: center; gap: .15rem; padding: .7rem; text-align: center; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); }
+.logo-version > span { display: block; line-height: 0; }
+.logo-version small { color: var(--text-muted); }
 
 /* Pasaporte: la parte general de los comités (el símbolo, la frase y qué es cada uno; igual en todas las inducciones) */
 .committee-intro { display: grid; gap: 1.6rem; margin: 0; padding: 0; list-style: none; }

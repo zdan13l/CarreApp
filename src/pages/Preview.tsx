@@ -37,6 +37,7 @@ import type { LegInfo } from '../lib/delays'
 import PhaseBanner from '../components/PhaseBanner'
 import PhaseControl from './admin/PhaseControl'
 import Sellos from './admin/Sellos'
+import { committeeLogoSvg, hexOfColour } from '../lib/committeeLogo'
 import Comites from './admin/Comites'
 import Carreras from './admin/Carreras'
 import { ProgramasView } from './admin/Programas'
@@ -752,8 +753,26 @@ export default function Preview() {
     )
   }
 
+  if (screen === 'logos-comites') {
+    // the template of a logo made from one picture, with a sample drawing (white ink on transparent) and names of different lengths
+    const art = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><g fill="white"><path d="M50 8 L61 38 L93 40 L68 60 L77 92 L50 74 L23 92 L32 60 L7 40 L39 38 Z"/><circle cx="50" cy="50" r="9" fill="black"/></g></svg>')}`
+    const rows: { name: string; ink: 'gold' | string }[] = [{ name: 'Taller', ink: hexOfColour('var(--ink-3)') ?? 'gold' }, { name: 'Bienvenida', ink: hexOfColour('var(--committee-bienvenida)') ?? 'gold' }, { name: 'Comité de convivencia y bienestar', ink: hexOfColour('var(--committee-conzumo)') ?? 'gold' }]
+    return (
+      <div style={{ display: 'grid', gap: 16, padding: 16, background: 'gray' }}>
+        {rows.map((r, i) => (
+          <div key={r.name} style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+            {(['negro', 'negro', 'blanco'] as const).map((surface, j) => (
+              <span key={j} role="img" aria-label={`${r.name} ${surface}`} dangerouslySetInnerHTML={{ __html: committeeLogoSvg({ art, name: r.name, ink: j === 0 ? 'gold' : r.ink, surface, uid: `lc${i}${j}` }, 220) }} />
+            ))}
+          </div>
+        ))}
+      </div>
+    )
+  }
+
   if (screen === 'comites-lista') {
     const off = COMMITTEES[COMMITTEES.length - 1]
+    const p = (name: string) => ({ id: `p-${name}`, name })
     return (
       <div className="admin tower">
         <AdminNav event={null} user={user} onSignOut={noop} />
@@ -762,7 +781,7 @@ export default function Preview() {
           <ComitesView
             committees={COMMITTEES.map((c) => (c.key === off.key ? { ...c, active: false } : c))}
             people={{ clausura: 14, meraki: 9, conzumo: 11, carrera: 8, caos: 12 }}
-            history={{ clausura: [{ termId: 't3', term: '2710', theme: 'Mitologías', eventId: 'e3', coordis: ['Vale', 'Santi'], members: ['Cami', 'Luchito', 'Anita', 'Dani', 'Pipe', 'Sofi', 'Nico', 'Juanda', 'Mafe', 'Tomás'] }, { termId: 't2', term: '2630', theme: 'Mitologías', eventId: 'e2', coordis: ['Sofi'], members: ['Dani', 'Gabo'] }], meraki: [{ termId: 't3', term: '2710', theme: 'Mitologías', eventId: 'e3', coordis: ['Diana'], members: ['Camilo'] }] }}
+            history={{ clausura: [{ termId: 't3', term: '2710', theme: 'Mitologías', eventId: 'e3', coordis: [p('Vale'), p('Santi')], members: ['Cami', 'Luchito', 'Anita', 'Dani', 'Pipe', 'Sofi', 'Nico', 'Juanda', 'Mafe', 'Tomás'].map(p) }, { termId: 't2', term: '2630', theme: 'Mitologías', eventId: 'e2', coordis: [p('Sofi')], members: ['Dani', 'Gabo'].map(p) }], meraki: [{ termId: 't3', term: '2710', theme: 'Mitologías', eventId: 'e3', coordis: [p('Diana')], members: ['Camilo'].map(p) }] }}
             busy={false}
             error={null}
             onAdd={noop}

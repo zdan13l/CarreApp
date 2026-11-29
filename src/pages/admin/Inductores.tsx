@@ -1,6 +1,7 @@
 import PageTitle from './PageTitle'
 import { Copy, Feather, FileSpreadsheet, GraduationCap, HeartHandshake, Lock, KeyRound, Music, Pencil, RotateCcw, Search, Trash2, UserPlus, UserX, Users } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import Avatar from '../../components/Avatar'
 import FilterBar, { type ChipGroup } from '../../components/FilterBar'
 import InductorsBulk from '../../components/InductorsBulk'
@@ -316,6 +317,8 @@ export default function Inductores({ fixedTermId }: { fixedTermId?: string | nul
   const [latest, setLatest] = useState<Map<string, string>>(new Map()) // person -> the career of their latest participation (before 0043 it is all there is)
   const [joinId, setJoinId] = useState('')
   const isCarrera = Boolean(fixedTermId)
+  const [params, setParams] = useSearchParams()
+  const focusId = isCarrera ? null : params.get('persona') // a link from another screen (the history of a committee) opens ONE person
 
   const term = terms.find((t) => t.id === termId) ?? null
 
@@ -572,7 +575,8 @@ export default function Inductores({ fixedTermId }: { fixedTermId?: string | nul
 
   // the list: inside a carrera only its participants; filters add up inside a group and narrow down between groups
   const scope = people.filter((x) => !isCarrera || x.record)
-  const shown = scope.filter((x) => passesFilters(filters, { state: stateOf(x), career: careerOf(x), role: x.record?.role, generation: x.passport.generation }) && matchesSearch(x.passport, careerOf(x), search))
+  const focused = focusId ? (people.find((x) => x.passport.id === focusId) ?? null) : null
+  const shown = focusId ? scope.filter((x) => x.passport.id === focusId) : scope.filter((x) => passesFilters(filters, { state: stateOf(x), career: careerOf(x), role: x.record?.role, generation: x.passport.generation }) && matchesSearch(x.passport, careerOf(x), search))
   const count = (test: (x: PersonRow) => boolean) => scope.filter(test).length
   const careersHere = [...new Set(scope.map(careerOf).filter((c): c is string => Boolean(c)))].sort((a, b) => a.localeCompare(b, 'es'))
   const groups: ChipGroup[] = [
@@ -752,6 +756,12 @@ export default function Inductores({ fixedTermId }: { fixedTermId?: string | nul
             <h2 className="grow">{isCarrera ? `Participan en ${term?.name ?? 'esta carrera'}` : 'Todos los inductores'}</h2>
             <span className="badge">{hasFilters(filters) || search.trim() ? `${shown.length} de ${scope.length}` : plural(scope.length, 'inductor', 'inductores')}</span>
           </div>
+          {focusId && (
+            <p className="focus-note" role="status">
+              {focused ? <>Mostrando a <strong>{focused.passport.nickname?.trim() || focused.passport.full_name}</strong></> : loading ? 'Buscando a la persona…' : 'No se encontró a esa persona.'}
+              <button type="button" className="ghost" onClick={() => setParams((q) => { const next = new URLSearchParams(q); next.delete('persona'); return next }, { replace: true })}>Ver todos los inductores</button>
+            </p>
+          )}
           <FilterBar groups={groups} onClear={() => setFilters(NO_FILTERS)}>
             <label className="search">
               <Search size={16} aria-hidden="true" />

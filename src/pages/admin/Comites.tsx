@@ -1,10 +1,11 @@
 import { Crown, Eye, EyeOff, Palette, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { useCallback, useEffect, useState, type CSSProperties, type FormEvent } from 'react'
 import CommitteeLogo from '../../components/CommitteeLogo'
 import EditButtons from '../../components/EditButtons'
 import { loadCatalog } from '../../lib/catalog'
 import { useCatalogVersion } from '../../lib/catalogStore'
-import { allCommittees, committeeColour, hasLogo, type Committee } from '../../lib/committees'
+import { allCommittees, committeeColour, hasFileLogo, type Committee } from '../../lib/committees'
 import { confirmDialog } from '../../lib/dialog'
 import { eventOfTerm } from '../../lib/eventSealStore'
 import { supabase } from '../../lib/supabase'
@@ -12,6 +13,9 @@ import { errMsg } from './AdminContext'
 import PageTitle from './PageTitle'
 
 const slug = (name: string) => name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, '').slice(0, 20)
+
+/** The address that opens ONE person in the global Inductores. */
+export const inductorLink = (id: string): string => `/admin/inductores?persona=${encodeURIComponent(id)}`
 
 /** The name a person goes by in the history: their nickname (the one the others know them by), or their first name when they have none. */
 export const nicknameOf = (fullName: string | null | undefined, nickname: string | null | undefined): string => nickname?.trim() || fullName?.trim().split(/\s+/)[0] || '—'
@@ -22,8 +26,13 @@ export interface CommitteeInduction {
   term: string // 2710
   theme: string // Mitologías
   eventId: string | null
-  coordis: string[] // nicknames
-  members: string[] // nicknames
+  coordis: HistoryPerson[]
+  members: HistoryPerson[]
+}
+/** A person in the history: the nickname that is shown and the id that opens them in Inductores. */
+export interface HistoryPerson {
+  id: string
+  name: string
 }
 
 // The committees of the induction, kept by hand: rename them, add one, take one out of the offer or delete it. They are GLOBAL: the same six every
@@ -58,8 +67,8 @@ export default function Comites() {
       who.set(key, (who.get(key) ?? new Set()).add(rec.passport_id))
       const map = (by[key] ??= new Map())
       const row = map.get(rec.term_id) ?? { termId: rec.term_id, term: terms.get(rec.term_id) ?? '—', theme: themes.get(rec.term_id) ?? '', eventId: eventOfTerm(rec.term_id), coordis: [], members: [] }
-      const name = names.get(rec.passport_id) ?? '—'
-      ;(lead ? row.coordis : row.members).push(name)
+      const person = { id: rec.passport_id, name: names.get(rec.passport_id) ?? '—' }
+      ;(lead ? row.coordis : row.members).push(person)
       map.set(rec.term_id, row)
     }
     for (const rec of records) {
@@ -206,7 +215,7 @@ function CommitteeCard({ c, people, history, busy, onSave, onToggle, onDelete }:
   const [name, setName] = useState(c.name)
   const [phrase, setPhrase] = useState(c.phrase)
   const [description, setDescription] = useState(c.description)
-  const current = c.color ?? (hasLogo(c.key) ? themeColour(c.key) : null) // the six with a logo start from the colour of their logo
+  const current = c.color ?? (hasFileLogo(c.key) ? themeColour(c.key) : null) // the six with a logo start from the colour of their logo
   const [color, setColor] = useState<string | null>(current)
   const off = c.active === false
   const submit = (e: FormEvent) => {
@@ -270,9 +279,9 @@ function CommitteeCard({ c, people, history, busy, onSave, onToggle, onDelete }:
                   <span className="induction-count">{h.coordis.length + h.members.length} {h.coordis.length + h.members.length === 1 ? 'persona' : 'personas'}</span>
                 </div>
                 <ul className="history-people" aria-label={`Quiénes estuvieron en ${h.term}`}>
-                  {h.coordis.length === 0 && <li className="person-chip none">Sin coordi</li>}
-                  {h.coordis.map((n, i) => <li key={`c${i}`} className="person-chip lead" title="Coordi"><Crown size={12} aria-hidden="true" />{n}<span className="sr-only"> (coordi)</span></li>)}
-                  {h.members.map((n, i) => <li key={`m${i}`} className="person-chip">{n}</li>)}
+                  {h.coordis.length === 0 && <li><span className="person-chip none">Sin coordi</span></li>}
+                  {h.coordis.map((p, i) => <li key={`c${i}`}><Link to={inductorLink(p.id)} className="person-chip lead" title={`Coordi · ver a ${p.name} en Inductores`}><Crown size={12} aria-hidden="true" />{p.name}<span className="sr-only"> (coordi)</span></Link></li>)}
+                  {h.members.map((p, i) => <li key={`m${i}`}><Link to={inductorLink(p.id)} className="person-chip" title={`Ver a ${p.name} en Inductores`}>{p.name}</Link></li>)}
                 </ul>
               </li>
             ))}

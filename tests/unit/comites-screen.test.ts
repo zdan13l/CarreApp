@@ -6,11 +6,12 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import { committeeColour, COMMITTEES, setCommittees } from '../../src/lib/committees'
-import { ComitesView, nicknameOf, type CommitteeInduction } from '../../src/pages/admin/Comites'
+import { ComitesView, inductorLink, nicknameOf, type CommitteeInduction } from '../../src/pages/admin/Comites'
 
 const noop = () => {}
+const p = (name: string) => ({ id: `p-${name}`, name })
 const history: Record<string, CommitteeInduction[]> = {
-  clausura: [{ termId: 't3', term: '2710', theme: 'Mitologías', eventId: 'e3', coordis: ['Vale'], members: ['Cami', 'Dani'] }, { termId: 't2', term: '2630', theme: '', eventId: null, coordis: [], members: ['Gabo'] }],
+  clausura: [{ termId: 't3', term: '2710', theme: 'Mitologías', eventId: 'e3', coordis: [p('Vale')], members: [p('Cami'), p('Dani')] }, { termId: 't2', term: '2630', theme: '', eventId: null, coordis: [], members: [p('Gabo')] }],
 }
 const render = (committees = COMMITTEES) =>
   renderToStaticMarkup(createElement(MemoryRouter, null, createElement(ComitesView, { committees, people: { clausura: 3 }, history, busy: false, error: null, onAdd: noop, onSave: noop, onToggle: noop, onDelete: noop })))
@@ -42,6 +43,16 @@ describe('the Comités screen', () => {
     for (const n of ['Cami', 'Dani', 'Gabo']) expect(page).toContain(`>${n}<`)
     expect(page).toContain('Sin coordi')
     expect(page).not.toMatch(/Miembros ·/)
+  })
+
+  it('every person of the history opens them in Inductores', () => {
+    const page = render()
+    expect(page).toMatch(/<a [^>]*href="\/admin\/inductores\?persona=p-Vale"[^>]*class="person-chip lead"|<a [^>]*class="person-chip lead"[^>]*href="\/admin\/inductores\?persona=p-Vale"/)
+    for (const n of ['Cami', 'Dani', 'Gabo']) expect(page).toContain(`href="/admin/inductores?persona=p-${n}"`)
+    expect(inductorLink('a b')).toBe('/admin/inductores?persona=a%20b')
+    const inductores = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'pages', 'admin', 'Inductores.tsx'), 'utf8')
+    expect(inductores).toMatch(/params\.get\('persona'\)/) // the list shows only that person, with a way back to all
+    expect(inductores).toContain('Ver todos los inductores')
   })
 
   it('goes by the nickname, or by the first name when there is none', () => {
