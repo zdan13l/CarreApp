@@ -54,16 +54,16 @@ export function committeeIntroPages(): Committee[][] {
 }
 
 /** The six committees that have their logo, and the colour it takes for everyone who does not coordinate the committee. */
-export const COMMITTEE_LOGOS: Record<string, string> = { meraki: 'morado', carrera: 'rojo', conzumo: 'verde', caos: 'naranja', clausura: 'azul oscuro', bienvenida: 'azul claro' }
+export const COMMITTEE_LOGOS: Record<string, string> = { meraki: 'morado', carrera: 'rojo', conzumo: 'vino', caos: 'naranja', clausura: 'azul oscuro', bienvenida: 'azul claro' }
 export const hasLogo = (key: string | null | undefined): boolean => Boolean(key && key in COMMITTEE_LOGOS)
 /**
- * The four versions of every logo (made by scripts/tint-committee-logos.ts from the golden one on black): the background it goes on (`negro` or
- * `blanco`) and the ink (gold for who coordinates the committee, the colour of the committee for everyone else).
- *   negro + dorado `<key>.svg` · negro + color `<key>-color.svg` · blanco + color `<key>-blanco.svg` · blanco + dorado `<key>-blanco-dorado.svg`
+ * The three versions of every logo (made by scripts/tint-committee-logos.ts from the golden one on black). Who COORDINATES the committee always gets
+ * the golden one on black, on any surface; everyone else gets the colour of the committee on the background of the surface (`negro` or `blanco`).
+ *   dorado on negro `<key>.svg` · color on negro `<key>-color.svg` · color on blanco `<key>-blanco.svg`
  */
 export type LogoTone = 'negro' | 'blanco'
 export const logoUrl = (key: string, gold = false, tone: LogoTone = 'negro'): string =>
-  `/comites/${key}${tone === 'blanco' ? (gold ? '-blanco-dorado' : '-blanco') : gold ? '' : '-color'}.svg`
+  `/comites/${key}${gold ? '' : tone === 'blanco' ? '-blanco' : '-color'}.svg`
 
 /** The CSS colour of a committee: its own (the colour of its logo) or, for one the coordinator added, the ink it was given. */
 export const committeeColour = (key: string, ink: number): string => (hasLogo(key) ? `var(--committee-${key})` : `var(--ink-${ink})`)

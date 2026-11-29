@@ -28,11 +28,11 @@ describe('committees', () => {
 })
 
 describe('the logo of a committee', () => {
-  it.each(COMMITTEES)('$name: the coloured logo for everyone, the golden one for who coordinates it, on white (light theme) or black', (c) => {
+  it.each(COMMITTEES)('$name: the coloured logo for everyone, the golden one for who coordinates it, on white (light theme) or black; the golden one is always on black', (c) => {
     const plain = html(createElement(CommitteeLogo, { committee: c.key }))
     const gold = html(createElement(CommitteeLogo, { committee: c.key, gold: true }))
     expect(plain).toContain(`src="/comites/${c.key}-blanco.svg"`) // the light theme is the first one (and the server render)
-    expect(gold).toContain(`src="/comites/${c.key}-blanco-dorado.svg"`)
+    expect(gold).toContain(`src="/comites/${c.key}.svg"`) // who coordinates always gets the golden one on black, even in the light theme
     expect(html(createElement(CommitteeLogo, { committee: c.key, tone: 'negro' }))).toContain(`src="/comites/${c.key}-color.svg"`)
     expect(html(createElement(CommitteeLogo, { committee: c.key, gold: true, tone: 'negro' }))).toContain(`src="/comites/${c.key}.svg"`)
     expect(plain).toContain(`Logo del comité ${c.name}`)

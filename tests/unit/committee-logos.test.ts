@@ -23,15 +23,15 @@ const hueOf = (hex: string) => {
 describe('the logos of the committees', () => {
   it('every committee of the app has its logo, and the colours are the ones of the committees', () => {
     expect(COMMITTEES.map((c) => c.key).sort()).toEqual(Object.keys(COMMITTEE_LOGOS).sort())
-    expect(COMMITTEE_LOGOS).toEqual({ meraki: 'morado', carrera: 'rojo', conzumo: 'verde', caos: 'naranja', clausura: 'azul oscuro', bienvenida: 'azul claro' })
+    expect(COMMITTEE_LOGOS).toEqual({ meraki: 'morado', carrera: 'rojo', conzumo: 'vino', caos: 'naranja', clausura: 'azul oscuro', bienvenida: 'azul claro' })
     expect(hasLogo('meraki')).toBe(true)
     expect(hasLogo('inventado')).toBe(false)
     expect(hasLogo(null)).toBe(false)
-    // the four versions of a logo: the background it goes on and the ink
+    // the three versions of a logo: the golden one (always on black) and the colour on black or on white
     expect(logoUrl('caos', true, 'negro')).toBe('/comites/caos.svg')
     expect(logoUrl('caos', false, 'negro')).toBe('/comites/caos-color.svg')
     expect(logoUrl('caos', false, 'blanco')).toBe('/comites/caos-blanco.svg')
-    expect(logoUrl('caos', true, 'blanco')).toBe('/comites/caos-blanco-dorado.svg')
+    expect(logoUrl('caos', true, 'blanco')).toBe('/comites/caos.svg') // there is no golden version on white
     expect(logoUrl('caos')).toBe('/comites/caos-color.svg')
   })
 
@@ -46,15 +46,15 @@ describe('the logos of the committees', () => {
     expect(colour).not.toBe(gold)
   })
 
-  it.each(Object.keys(COMMITTEE_LOGOS))('%s: the white versions have a white disc and the same shapes', (key) => {
+  it.each(Object.keys(COMMITTEE_LOGOS))('%s: the white version has a white disc and the same shapes, and there is no gold-on-white one', (key) => {
     const gold = read(`${key}.svg`)
-    for (const file of [`${key}-blanco.svg`, `${key}-blanco-dorado.svg`]) {
+    for (const file of [`${key}-blanco.svg`]) {
       const svg = read(file)
       expect(svg, file).toMatch(/<radialGradient id="bg"[^>]*><stop offset="0" stop-color="#ffffff"\/>/)
       expect(svg, file).not.toContain('stop-color="#1c1810"') // the warm black of the disc is gone
       expect(shapes(svg), file).toBe(shapes(gold))
     }
-    expect(read(`${key}-blanco.svg`)).not.toBe(read(`${key}-blanco-dorado.svg`))
+    expect(fs.existsSync(path.join(dir, `${key}-blanco-dorado.svg`))).toBe(false)
     const fade = /<linearGradient id="fadeG"[\s\S]*?<\/linearGradient>/.exec(gold)?.[0]
     if (fade) expect(read(`${key}-blanco.svg`)).toContain(fade) // the mask that fades the art works on luminance: it is not inverted
   })
