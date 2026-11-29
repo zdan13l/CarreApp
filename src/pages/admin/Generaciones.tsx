@@ -151,8 +151,8 @@ export function GeneracionesView({ rows, members, busy, error, missing, onAdd, o
       {error && <p className="error" role="alert">{error}</p>}
 
       <form className="card catalog-add generation-add" onSubmit={submit}>
-        <input value={newName} maxLength={30} onChange={(e) => setNewName(e.target.value)} placeholder="Una generación nueva" aria-label="Nombre de la generación nueva" disabled={busy} />
-        <input className="generation-term" value={newTerm} inputMode="numeric" maxLength={4} onChange={(e) => setNewTerm(e.target.value)} placeholder="Entró en 2810" aria-label="Semestre en el que entró" disabled={busy} />
+        <input value={newName} maxLength={30} onChange={(e) => setNewName(e.target.value)} placeholder="Nombre de la nueva generación" aria-label="Nombre de la nueva generación" disabled={busy} />
+        <input className="generation-term" value={newTerm} inputMode="numeric" maxLength={4} onChange={(e) => setNewTerm(e.target.value)} placeholder="Entraron en 2810" aria-label="Semestre en el que entró" disabled={busy} />
         <button disabled={busy || !newName.trim()}><Plus size={18} aria-hidden="true" /> Agregar generación</button>
       </form>
 
@@ -188,14 +188,14 @@ function GenerationCard({ r, people, busy, onSave, onRemove }: { r: Row; people:
         {editing ? (
           <form className="row-edit committee-edit-form grow" onSubmit={submit}>
             <input value={name} maxLength={30} autoFocus onChange={(e) => setName(e.target.value)} aria-label={`Nombre de la generación ${r.name}`} />
-            <input value={term} inputMode="numeric" maxLength={4} onChange={(e) => setTerm(e.target.value)} placeholder="Entró en 2710" aria-label={`Semestre de entrada de ${r.name}`} />
+            <input value={term} inputMode="numeric" maxLength={4} onChange={(e) => setTerm(e.target.value)} placeholder="Entraron en 2710" aria-label={`Semestre de entrada de ${r.name}`} />
             <EditButtons busy={busy} disabled={!name.trim()} save="Guardar" cancel="Cancelar" onCancel={cancel} />
           </form>
         ) : (
           <>
             <div className="committee-title grow">
               <h2>{r.name}</h2>
-              <span className={`gen-year${r.term ? '' : ' none'}`}>{r.term ? <><small>Entró en</small><b>{r.term}</b></> : <small>Sin semestre de entrada</small>}</span>
+              <span className={`gen-year${r.term ? '' : ' none'}`}>{r.term ? <><small>Entraron en</small><b>{r.term}</b></> : <small>Sin semestre de entrada</small>}</span>
             </div>
             <span className="row-actions">
               <button type="button" className="ghost icon-btn" disabled={busy} onClick={() => setEditing(true)} aria-label={`Editar la generación ${r.name}`} title="Editar"><Pencil size={18} /></button>

@@ -20,6 +20,9 @@ describe('the Generaciones screen', () => {
   it('has a bar to add a generation and one card per generation, in the look of Comités', () => {
     const page = render()
     expect(page).toContain('Agregar generación')
+    expect(page).toContain('placeholder="Nombre de la nueva generación"')
+    expect(page).toContain('placeholder="Entraron en 2810"')
+    expect(page).not.toMatch(/Una generación nueva|Entró en/)
     expect(page).toContain('catalog-add')
     expect(page.match(/class="card committee-card generation-card"/g)).toHaveLength(3)
     expect(page).toContain('committee-grid generation-grid') // the same grid: cards of the same size
@@ -28,7 +31,7 @@ describe('the Generaciones screen', () => {
 
   it('says when each one entered, and nothing about the state of its seal: it is the one everybody sees', () => {
     const page = render()
-    expect(page).toMatch(/<small>Entró en<\/small><b>2610<\/b>/)
+    expect(page).toMatch(/<small>Entraron en<\/small><b>2610<\/b>/)
     expect(page).toContain('Sin semestre de entrada')
     expect(page).not.toMatch(/Sello de siempre|Sello editado|Sin sello todavía|sello de siempre/)
   })
