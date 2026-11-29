@@ -784,11 +784,11 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 
 ## 0055 — Una insignia por grupo de carreras, más la general (2026-11-29)
 
-**Pendiente de aplicar** (a mano en el SQL Editor de Supabase). Hasta que se aplique, la pantalla de Insignias abre con las insignias que ya existen y avisa que falta esta migración; la insignia general y las de los grupos que se creen no tienen dónde guardar su imagen.
+**Aplicada en producción el 2026-11-29** (a mano en el SQL Editor de Supabase, confirmado por el mantenedor). Antes de aplicarla, la pantalla de Insignias abría con las insignias que ya existían y avisaba que faltaba esta migración.
 
 **Qué cambia** Una insignia ya no se crea a mano: aparece sola cuando se crea un grupo de carreras (con su nombre, que la sigue si el grupo se renombra; la clave no cambia) y se va con él. Los grupos que ya existían sin insignia la reciben aquí. La insignia **general** (la de las carreras que no son ingenierías) existe siempre, no pertenece a ningún grupo y no se puede borrar. Un grupo tiene una sola insignia (índice único `badges_one_per_group`): si había dos, se queda la que tiene imagen (o la más antigua) y la otra queda sin grupo. Funciones nuevas: `badge_key_of`, `career_groups_badge` (triggers de `career_groups`) y `badges_guard`.
 
-**Por qué** Las insignias son el logo de cada grupo de carreras: crearlas a mano permitía insignias sin grupo y grupos sin insignia. Con seis insignias (la general y cinco grupos) la pantalla queda en dos filas de tres, y el taller de Sellos las maneja como al resto de los sellos.
+**Por qué** Las insignias son el logo de cada grupo de carreras: crearlas a mano permitía insignias sin grupo y grupos sin insignia. Con seis insignias (la general y cinco grupos) la pantalla queda en dos filas de tres, y la imagen de cada una se sube en su propia tarjeta de Insignias.
 
 **Verificación** `tests/db/insignias-0055.test.ts` (existe la general sin grupo y cada grupo tiene exactamente una; un grupo nuevo trae la suya y un nombre que da la misma clave recibe otra; renombrar el grupo renombra la insignia; borrar el grupo se lleva la insignia y la general no se borra; un grupo no puede tener dos; solo el coordi cambia la imagen) y `tests/unit/insignias-screen.test.ts`.
 
