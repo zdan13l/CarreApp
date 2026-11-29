@@ -6,6 +6,7 @@
 // every induction has its own pages (the induction, the committee, the visas) in its own theme; blank pages wait at the end.
 import { createElement, type ReactElement } from 'react'
 import { airportCode } from './flight'
+import { logoDataUrl } from './committeeLogo'
 import { COMMITTEES, committeeIntroPages, committeeOf, committeesOfRecord, hasLogo, logoUrl, type Committee } from './committees'
 import { embedSealAssets, generationPicture, generationsOf, sealedGenerationsOf, sealForSeed, sealInkVar, type GenerationSeal } from './seals'
 import { ageOf } from './birthday'
@@ -487,7 +488,17 @@ export async function loadLogos(data: MemberPassportData): Promise<Record<string
   for (const c of COMMITTEES) if (hasLogo(c.key)) wanted.set(c.key, { key: c.key, gold: false })
   for (const r of data.records) for (const { key, lead } of committeesOfRecord(r)) if (hasLogo(key)) wanted.set(`${key}${lead ? '-gold' : ''}`, { key, gold: lead })
   const logos: Record<string, string> = {}
-  await Promise.all([...wanted].map(async ([id, w]) => { const d = await dataUrl(logoUrl(w.key, w.gold, 'blanco')); if (d) logos[id] = d }))
+  await Promise.all([...wanted].map(async ([id, w]) => {
+    const c = committeeOf(w.key)
+    if (c?.logoPath) {
+      // a logo made in the workshop from a picture: drawn here, with the picture inside the SVG (an SVG used as an image cannot load others)
+      const art = await dataUrl(photoUrl(c.logoPath) ?? '')
+      if (art) logos[id] = logoDataUrl({ art, name: c.name, ink: w.gold ? 'gold' : committeeInk(c.key, c.ink, c.color), surface: w.gold ? 'negro' : 'blanco', uid: `pdf${id.replace(/[^a-zA-Z0-9]/g, '')}` })
+      return
+    }
+    const d = await dataUrl(logoUrl(w.key, w.gold, 'blanco'))
+    if (d) logos[id] = d
+  }))
   return logos
 }
 

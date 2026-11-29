@@ -1,16 +1,25 @@
-import { committeeColour, committeeOf, hasLogo, logoUrl, type LogoTone } from '../lib/committees'
+import { useId, useMemo } from 'react'
+import { committeeColour, committeeOf, hasFileLogo, logoUrl, type LogoTone } from '../lib/committees'
+import { committeeLogoSvg, hexOfColour } from '../lib/committeeLogo'
+import { photoUrl } from '../lib/storage'
 import { useTheme } from '../lib/theme'
 
 /**
  * The logo of a committee: ONE drawing for ever (public/comites). The golden one is for the people who coordinate the committee, everyone else gets
- * it in the colour of the committee. It goes on a white background in the light theme and on a black one in the dark theme (`tone` forces one). A
+ * it in the colour of the committee. A logo made in the seal workshop from a picture (`logoPath`) is drawn on the spot over the same template. It goes on a white background in the light theme and on a black one in the dark theme (`tone` forces one). A
  * committee without a logo (one the coordinator added) shows a ring with its initial.
  */
 export default function CommitteeLogo({ committee, gold = false, size = 96, label, className, tone }: { committee: string; gold?: boolean; size?: number; label?: string; className?: string; tone?: LogoTone }) {
   const [theme] = useTheme()
   const c = committeeOf(committee)
   const name = label ?? `Logo del comité ${c?.name ?? committee}`
-  if (!hasLogo(committee)) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
+  const surface: LogoTone = gold ? 'negro' : (tone ?? (theme === 'dark' ? 'negro' : 'blanco')) // who coordinates always gets the golden one on black
+  const art = c?.logoPath ? photoUrl(c.logoPath) : null
+  const colour = c ? hexOfColour(committeeColour(c.key, c.ink, c.color)) : null
+  const drawn = useMemo(() => (c && art ? committeeLogoSvg({ art, name: c.name, ink: gold ? 'gold' : (colour ?? 'gold'), surface, uid }, size) : null), [c, art, gold, colour, surface, uid, size])
+  if (drawn) return <span role="img" aria-label={name} className={`committee-logo ${className ?? ''}`} style={{ flex: 'none', display: 'inline-block', width: size, height: size, lineHeight: 0 }} dangerouslySetInnerHTML={{ __html: drawn }} />
+  if (!hasFileLogo(committee)) {
     return (
       <svg viewBox="0 0 100 100" width={size} height={size} role="img" aria-label={name} className={`committee-logo ${className ?? ''}`} style={{ flex: 'none', color: gold ? 'var(--foil-d)' : committeeColour(committee, c?.ink ?? 1, c?.color) }}>
         <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" strokeWidth="3" />
@@ -19,5 +28,5 @@ export default function CommitteeLogo({ committee, gold = false, size = 96, labe
       </svg>
     )
   }
-  return <img src={logoUrl(committee, gold, tone ?? (theme === 'dark' ? 'negro' : 'blanco'))} width={size} height={size} alt={name} className={`committee-logo ${className ?? ''}`} loading="lazy" decoding="async" style={{ flex: 'none' }} />
+  return <img src={logoUrl(committee, gold, surface)} width={size} height={size} alt={name} className={`committee-logo ${className ?? ''}`} loading="lazy" decoding="async" style={{ flex: 'none' }} />
 }

@@ -8,6 +8,7 @@ export interface Committee {
   tagline: string // the line of the page of the committee in the passport
   ink: 1 | 2 | 3 | 4 | 5 // --ink-N in index.css: the colour of a committee that has no colour of its own (the old ones)
   color?: string | null // #rrggbb the coordi chose freely (0052); empty = the colour of its logo (the six) or its ink (the old ones)
+  logoPath?: string | null // the picture uploaded in the seal workshop (0053): the logo is drawn from it; empty = the logo of always (the six) or the ring with the initial
   myth: string // one line under the tagline in the page of the committee
   description: string // what the committee is, a few lines: the general presentation of the passport (the same in every induction)
   phrase: string // its general phrase, next to its symbol (not the one of a theme)
@@ -27,9 +28,9 @@ const BUILT_IN: Committee[] = [
 // six the app was made with and is replaced when the database answers; it is changed IN PLACE so every screen that imported it sees the new one.
 let everyCommittee: Committee[] = [...BUILT_IN]
 export const COMMITTEES: Committee[] = [...BUILT_IN]
-export function setCommittees(rows: { key: string; name: string; tagline: string | null; myth: string | null; ink: number; active: boolean; description?: string | null; general_phrase?: string | null; color?: string | null }[]) {
+export function setCommittees(rows: { key: string; name: string; tagline: string | null; myth: string | null; ink: number; active: boolean; description?: string | null; general_phrase?: string | null; color?: string | null; logo_path?: string | null }[]) {
   if (rows.length === 0) return
-  everyCommittee = rows.map((r) => ({ key: r.key, name: r.name, tagline: r.tagline ?? '', ink: ((r.ink >= 1 && r.ink <= 5 ? r.ink : 1) as Committee['ink']), myth: r.myth ?? '', description: r.description ?? '', phrase: r.general_phrase ?? '', color: r.color && /^#[0-9a-fA-F]{6}$/.test(r.color) ? r.color.toLowerCase() : null, active: r.active }))
+  everyCommittee = rows.map((r) => ({ key: r.key, name: r.name, tagline: r.tagline ?? '', ink: ((r.ink >= 1 && r.ink <= 5 ? r.ink : 1) as Committee['ink']), myth: r.myth ?? '', description: r.description ?? '', phrase: r.general_phrase ?? '', color: r.color && /^#[0-9a-fA-F]{6}$/.test(r.color) ? r.color.toLowerCase() : null, logoPath: r.logo_path ?? null, active: r.active }))
   COMMITTEES.splice(0, COMMITTEES.length, ...everyCommittee.filter((c) => c.active))
 }
 export const allCommittees = () => everyCommittee
@@ -56,7 +57,9 @@ export function committeeIntroPages(): Committee[][] {
 
 /** The six committees that have their logo, and the colour it takes for everyone who does not coordinate the committee. */
 export const COMMITTEE_LOGOS: Record<string, string> = { meraki: 'morado', carrera: 'rojo', conzumo: 'vino', caos: 'naranja', clausura: 'azul oscuro', bienvenida: 'azul claro' }
-export const hasLogo = (key: string | null | undefined): boolean => Boolean(key && key in COMMITTEE_LOGOS)
+export const hasLogo = (key: string | null | undefined): boolean => Boolean(key && (key in COMMITTEE_LOGOS || committeeOf(key)?.logoPath))
+/** The six that come with their logo drawn in public/comites (a picture uploaded in the workshop takes its place). */
+export const hasFileLogo = (key: string | null | undefined): boolean => Boolean(key && key in COMMITTEE_LOGOS)
 /**
  * The three versions of every logo (made by scripts/tint-committee-logos.ts from the golden one on black). Who COORDINATES the committee always gets
  * the golden one on black, on any surface; everyone else gets the colour of the committee on the background of the surface (`negro` or `blanco`).
@@ -67,4 +70,4 @@ export const logoUrl = (key: string, gold = false, tone: LogoTone = 'negro'): st
   `/comites/${key}${gold ? '' : tone === 'blanco' ? '-blanco' : '-color'}.svg`
 
 /** The CSS colour of a committee: the one the coordinator chose (any committee can be edited), or the one of its logo, or (the old ones) the ink it was given. */
-export const committeeColour = (key: string, ink: number, color?: string | null): string => color ?? (hasLogo(key) ? `var(--committee-${key})` : `var(--ink-${ink})`)
+export const committeeColour = (key: string, ink: number, color?: string | null): string => color ?? (hasFileLogo(key) ? `var(--committee-${key})` : `var(--ink-${ink})`)

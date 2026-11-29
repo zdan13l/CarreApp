@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import CommitteeLogo from '../../components/CommitteeLogo'
+import CommitteeLogoEditor from '../../components/CommitteeLogoEditor'
 import CustomSealsManager from '../../components/CustomSealsManager'
 import ElementSeal, { sealNote } from '../../components/ElementSeal'
 import GenerationSeals from '../../components/GenerationSeal'
@@ -8,6 +10,8 @@ import GroupSeal from '../../components/GroupSeal'
 import { loadCatalog } from '../../lib/catalog'
 import { useCatalogVersion } from '../../lib/catalogStore'
 import { hslToHex } from '../../lib/color'
+import { removeCommitteeLogo, saveCommitteeLogo } from '../../lib/committeeLogo'
+import { allCommittees, hasFileLogo } from '../../lib/committees'
 import { usesMythology } from '../../lib/eventSealStore'
 import { toneOf } from '../../lib/groupTone'
 import { imageUrl, removeEventSeal, saveEventSeal, type EventSeal, type SealShape } from '../../lib/eventSeals'
@@ -167,6 +171,34 @@ export default function Sellos() {
             })}
           </ul>
           <p className="muted">Para agregar una generación nueva o corregir su semestre, ve a <Link to="/admin/generaciones">Generaciones</Link>.</p>
+        </section>
+      ) : kind === 'committee' ? (
+        <section className="card">
+          <h2>Comités <span className="muted">· {allCommittees().length}</span></h2>
+          <ul className="seal-rows">
+            {allCommittees().map((c) => (
+              <li key={c.key}>
+                <div className="seal-row">
+                  <span className="gen-seal"><CommitteeLogo committee={c.key} size={64} label={`Logo del comité ${c.name}`} /></span>
+                  <div className="grow">
+                    <strong>{c.name}</strong>
+                    <small className="muted">{c.logoPath ? 'logo hecho con su imagen' : hasFileLogo(c.key) ? 'su logo de siempre' : 'sin logo todavía: un aro con su inicial'}</small>
+                  </div>
+                  <button type="button" className="ghost" onClick={() => setOpen(open === c.key ? null : c.key)} aria-expanded={open === c.key}>{c.logoPath ? 'Cambiar imagen' : 'Subir imagen'}</button>
+                </div>
+                {open === c.key && (
+                  <CommitteeLogoEditor
+                    key={c.key}
+                    committee={c}
+                    resetLabel={hasFileLogo(c.key) ? 'Volver al de siempre' : 'Quitar imagen'}
+                    onSave={async (blob) => { const err = await saveCommitteeLogo(c.key, c.logoPath, blob); await finish(err); return err }}
+                    onReset={c.logoPath ? async () => { const err = await removeCommitteeLogo(c.key, c.logoPath); await finish(err); return err } : undefined}
+                  />
+                )}
+              </li>
+            ))}
+          </ul>
+          <p className="muted">Para agregar un comité nuevo o cambiar su color, ve a <Link to="/admin/comites">Comités</Link>.</p>
         </section>
       ) : kind === 'group' ? (
         <section className="card">
