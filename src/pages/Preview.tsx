@@ -45,7 +45,8 @@ import Carreras from './admin/Carreras'
 import { ProgramasView } from './admin/Programas'
 import { ComitesView } from './admin/Comites'
 import CommitteeLogo from '../components/CommitteeLogo'
-import Insignias from './admin/Insignias'
+import Insignias, { InsigniasView } from './admin/Insignias'
+import { badgeItems } from '../lib/badges'
 import EventSealView from '../components/EventSealView'
 import { SHAPES } from '../lib/eventSeals'
 import { hslToHex } from '../lib/color'
@@ -750,6 +751,21 @@ export default function Preview() {
             </div>
           </header>
           <PassportMatrix teams={towerTeams} matches={towerMatches} baseName={towerBases} codes={towerCodes} />
+        </main>
+      </div>
+    )
+  }
+
+  if (screen === 'insignias-lista') {
+    const groups = [{ id: 'g1', name: 'Tronicas', sort_order: 1 }, { id: 'g2', name: 'Sistemas', sort_order: 2 }, { id: 'g3', name: 'Industrial', sort_order: 3 }, { id: 'g4', name: 'Biomec', sort_order: 4 }, { id: 'g5', name: 'Civil', sort_order: 5 }]
+    const careers = [['Electrónica', 'g1'], ['Mecatrónica', 'g1'], ['Redes', 'g1'], ['Sistemas', 'g2'], ['Industrial', 'g3'], ['Bioingeniería', 'g4'], ['Mecánica', 'g4'], ['Civil', 'g5']].map(([name, group_id]) => ({ name, group_id }))
+    const badges = [{ id: 'b0', key: 'general', name: 'General', group_id: null, image_path: null, sort_order: 0 }, ...groups.map((g) => ({ id: `b-${g.id}`, key: g.name.toLowerCase(), name: g.name, group_id: g.id, image_path: null, sort_order: g.sort_order }))]
+    return (
+      <div className="admin tower">
+        <AdminNav event={null} user={user} onSignOut={noop} />
+        <main className="admin-main">
+          <AdminTopbar user={user} onSignOut={noop} />
+          <InsigniasView items={badgeItems(groups, careers, badges)} />
         </main>
       </div>
     )

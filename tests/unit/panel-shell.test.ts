@@ -98,7 +98,7 @@ describe('what each screen holds in each moment', () => {
 
 describe('the seal workshop: seals are made in one place, for something, and (except generations) for one inducción', () => {
   it('the sections a seal can be for, and which ones belong to a carrera', () => {
-    expect(SECTIONS.map((s) => s.kind)).toEqual(['generation', 'group', 'committee', 'theme', 'subtheme', 'base']) // the committees have ONE logo for ever, made from a picture in the workshop: no seal workshop for them
+    expect(SECTIONS.map((s) => s.kind)).toEqual(['generation', 'group', 'committee', 'badge', 'theme', 'subtheme', 'base']) // the committees have ONE logo for ever, made from a picture in the workshop: no seal workshop for them
     expect(sectionOf('generation')?.perCarrera).toBe(false) // permanent: valid in every inducción
     for (const kind of ['theme', 'subtheme', 'base']) expect(sectionOf(kind)?.perCarrera, kind).toBe(true)
     expect(sectionOf('committee')?.perCarrera).toBe(false) // a committee has ONE logo for ever (made from a picture), not one per carrera
