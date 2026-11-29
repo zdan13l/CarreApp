@@ -2,7 +2,7 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
-## Los comités en el pasaporte: parte general, símbolos y lo de Mitologías (2026-11-28, migración 0051, pendiente de aplicar)
+## Los comités en el pasaporte: parte general, símbolos y lo de Mitologías (2026-11-28, migración 0051, aplicada)
 - **Parte general del pasaporte:** después de la página de identidad hay tres páginas «Los comités · Quiénes son», dos comités por página, con su **símbolo general**, su **frase general** y su **descripción** (en pantalla y en el PDF). Es lo mismo para todas las inducciones; el sello de cada inducción, en su temática, sigue en las páginas de esa inducción.
 - **Símbolos, no sellos** (`CommitteeSymbol`): un dibujo en una tinta, sin anillo ni letras: Meraki la mariposa, Carrera una ruta que termina en una bandera, Conzumo una copa y un dado, Clausura un saco en su perchero y Caos una red de personas alrededor de una. **Bienvenida** queda pendiente: un anillo de guiones con su inicial hasta que se haga.
 - **Textos** (migración 0051: `committees.description` y `general_phrase`): descripciones de los seis comités con lo que contaste; la frase general de Meraki es la de siempre y las de Carrera («Conocer la universidad compitiendo»), Conzumo («La decisión siempre es tuya»), Clausura («Cerrar una etapa con el corazón») y Caos («Nadie camina solo») son propuestas que se cambian en Comités; la de Bienvenida está pendiente. La frase anterior (`tagline`) es la de Mitologías y sigue en sus sellos.

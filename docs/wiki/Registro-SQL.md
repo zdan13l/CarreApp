@@ -732,6 +732,8 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 
 ## 0051 — La presentación general de cada comité
 
+**Aplicada en producción el 2026-11-28** (a mano en el SQL Editor de Supabase, confirmado por el mantenedor).
+
 **Qué cambia** `committees.description` (hasta 600 letras) y `committees.general_phrase` (hasta 80). Se cargan las descripciones de los seis comités (Meraki, Carrera, Conzumo, Clausura, Caos y Bienvenida) y las frases generales de los que ya la tienen: la de Meraki es la de siempre y las de Carrera, Conzumo, Clausura y Caos son propuestas que el coordi puede cambiar en Comités; la de Bienvenida queda pendiente. Solo se escribe donde está vacío, para no pisar lo que ya se haya cambiado. La frase anterior (`tagline`) es la de la temática Mitologías y sigue saliendo en sus sellos.
 
 **Por qué** El pasaporte tiene ahora una parte general de comités (el símbolo, la frase y qué es cada uno) que es igual en todas las inducciones, aparte del sello que cada inducción le hace en su temática.
