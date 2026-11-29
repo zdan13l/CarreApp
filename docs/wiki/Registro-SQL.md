@@ -65,6 +65,7 @@ Historial de **todos los scripts SQL aplicados** en el proyecto de Supabase. Cad
 | 0050 | [`0050_eliminar_comite.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0050_eliminar_comite.sql) | 2026-11-28 | Eliminar un comité del catálogo (si nadie lo tiene en su pasaporte) |
 | 0051 | [`0051_comites_descripcion.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0051_comites_descripcion.sql) | 2026-11-28 | La presentación general de cada comité: su descripción y su frase general |
 | 0052 | [`0052_comites_color.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0052_comites_color.sql) | 2026-11-29 | El color de un comité a libre elección (`committees.color`, #rrggbb) |
+| 0053 | [`0053_comites_logo.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0053_comites_logo.sql) | 2026-11-29 | El logo de un comité hecho con una imagen subida en el taller de sellos (`committees.logo_path`) |
 | — | [`push_setup.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/push_setup.sql) | _pendiente_ | Guarda la clave del envío y programa la revisión cada 10 s (se corre una vez, con tu clave) |
 | — | [`seed_admin.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/seed_admin.sql) | 2026-11-15 | Crea el primer administrador y la Carrera inicial (no es una migración; se corre una vez) |
 
@@ -754,6 +755,18 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 **Verificación** `tests/db/comites-color-0052.test.ts` (los existentes no traen color; el coordi agrega y cambia el color; solo se acepta `#rrggbb`; nadie más lo cambia) y `tests/unit/comites-screen.test.ts` (sin color preseleccionado, el botón espera la elección; el color solo se acepta bien formado).
 
 **Cómo revertir** `alter table public.committees drop column color;`
+
+## 0053 — El logo de un comité hecho con una imagen (2026-11-29)
+
+**Pendiente de aplicar** (a mano en el SQL Editor de Supabase). Hasta que se aplique la app abre igual (lee esta columna aparte y cada comité conserva su logo de siempre); solo falla guardar una imagen nueva, con un mensaje que lo dice.
+
+**Qué cambia** `committees.logo_path`: la ruta (en el bucket `photos`, carpeta `committees/`) de la imagen de un comité, ya convertida en tinta (blanca sobre transparente). Es opcional y solo acepta rutas dentro de `committees/`. Los seis comités que traen su logo en `public/comites` lo conservan mientras no se suba una imagen; uno nuevo muestra un aro con su inicial.
+
+**Por qué** En el taller de sellos hay ahora un apartado de Comités donde solo se sube la imagen: el círculo, los aros, las estrellas y el nombre ya están definidos, así todos los logos siguen la misma dinámica, y de la imagen se dibujan solos el logo dorado sobre negro (quien coordina) y el de color del comité sobre negro y sobre blanco.
+
+**Verificación** `tests/db/comites-logo-0053.test.ts` (ninguno trae imagen; el coordi guarda y quita la ruta; solo se acepta una ruta de `committees/`; nadie más la cambia) y `tests/unit/committee-logo-maker.test.ts` (la plantilla, las tres versiones, el nombre que se ajusta, el escape, los ids que no se mezclan).
+
+**Cómo revertir** `alter table public.committees drop column logo_path;` (las imágenes quedan en el bucket: se pueden borrar a mano de `committees/`).
 
 ## Plantilla para nuevos registros
 
