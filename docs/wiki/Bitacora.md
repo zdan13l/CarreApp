@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Generaciones: la pantalla como las demás, con sus miembros (2026-11-29)
+- **Tarjetas** como las de Comités y Carreras y temáticas: una por generación, todas del mismo tamaño, con su sello, el semestre en que entró (*Entró en 2610*), el estado del sello (de siempre / editado / sin sello, con un aro con su inicial cuando no tiene) y el color de su sello en el hilo de arriba. Una barra dorada arriba agrega una generación nueva (nombre y semestre).
+- **Botones** de ícono como en Comités: editar el semestre (en la misma tarjeta, con guardar y cancelar), el sello (lleva al taller de Sellos) y eliminar, que queda deshabilitado mientras haya miembros y pregunta antes (*¿Eliminar la generación Nombre?*). Se quitó el campo suelto «Entró en» que guardaba al salir de la casilla.
+- **Miembros:** cada tarjeta abre la lista de sus miembros por apodo (quien está en dos generaciones sale en ambas), y cada ficha es un enlace que abre **Inductores** mostrando solo a esa persona.
+
 ## Sellos de comités: se sube solo la imagen y salen los tres logos; las personas del historial abren su perfil (2026-11-29)
 - **Taller de sellos → Comités** (`/admin/sellos?kind=committee`): para cada comité se **sube solo la imagen**. El círculo, los aros, las estrellas y el nombre ya están definidos (la plantilla de los seis logos), así todos siguen la misma dinámica (`lib/committeeLogo.ts`, `committeeLogoSvg`). De la imagen salen solos los **tres logos**: dorado sobre negro (quien coordina), de color sobre negro y de color sobre blanco; el editor (`CommitteeLogoEditor`) los muestra antes de guardar. La imagen se convierte en tinta (blanca sobre transparente, `pictureToInk`): un dibujo claro sobre fondo oscuro se detecta solo y hay una casilla para corregirlo; el SVG también se acepta. Se guarda en `committees.logo_path` (migración **0053**, aplicada). Funciona con cualquier comité: en los seis reemplaza al logo de siempre (y *Volver al de siempre* lo regresa); uno nuevo deja de ser un aro con su inicial.
 - Los logos hechos con imagen se dibujan al momento (`CommitteeLogo`, también en el PDF, donde la imagen va dentro del SVG); los seis siguen con sus archivos de `public/comites` mientras no se suba una imagen. El color sigue saliendo de *Comités*.
