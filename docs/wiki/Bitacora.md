@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Generaciones: por año, sin el estado del sello y con una sola línea (2026-11-29)
+- **Se quitó «Sello de siempre / editado / sin sello»**: el sello de una generación es el que todos ven, y si mañana se cambia en el taller de Sellos se actualiza para todos, así que ese dato no hace falta. Una generación sin sello sigue mostrando un aro con su inicial.
+- **Ordenadas por año**, de la más antigua a la más reciente según el semestre en que entró (2510, 2610, 2630, 2710…); las que no tienen semestre van al final.
+- **Más bonitas:** el semestre es la etiqueta de la tarjeta (*Entró en* **2610**, en el color de su sello), el sello va sobre un disco suave de su color y los miembros quedaron bajo **una sola línea** (antes la cabecera y la sección de miembros dibujaban cada una la suya).
+
 ## Generaciones: la pantalla como las demás, con sus miembros (2026-11-29)
 - **Tarjetas** como las de Comités y Carreras y temáticas: una por generación, todas del mismo tamaño, con su sello, el semestre en que entró (*Entró en 2610*), el estado del sello (de siempre / editado / sin sello, con un aro con su inicial cuando no tiene) y el color de su sello en el hilo de arriba. Una barra dorada arriba agrega una generación nueva (nombre y semestre).
 - **Botones** de ícono como en Comités: editar el semestre (en la misma tarjeta, con guardar y cancelar), el sello (lleva al taller de Sellos) y eliminar, que queda deshabilitado mientras haya miembros y pregunta antes (*¿Eliminar la generación Nombre?*). Se quitó el campo suelto «Entró en» que guardaba al salir de la casilla.
