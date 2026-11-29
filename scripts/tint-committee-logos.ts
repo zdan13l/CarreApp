@@ -12,14 +12,14 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-/** `gamma` below 1 lightens the lights and the mids (Bienvenida is a pale blue) without touching the darks that make the black disc. */
+/** `gamma` below 1 lightens the lights and the mids (Bienvenida is a light periwinkle blue) without touching the darks that make the black disc. */
 type Tint = { hue: number; sat: number; light: number; gamma?: number }
 export const TINTS: Record<string, Tint> = {
   meraki: { hue: 268, sat: 1.0, light: 1.0 },
   carrera: { hue: 354, sat: 1.1, light: 0.95 },
   caos: { hue: 24, sat: 1.15, light: 1.0 },
   clausura: { hue: 224, sat: 0.95, light: 0.86 },
-  bienvenida: { hue: 203, sat: 1.15, light: 1.0, gamma: 0.6 },
+  bienvenida: { hue: 218, sat: 1.1, light: 1.05, gamma: 0.8 },
   conzumo: { hue: 146, sat: 0.85, light: 0.92 },
 }
 
