@@ -99,10 +99,8 @@ describe('what is particular of each carrera (phase B, 0037)', () => {
 })
 
 describe('the seals of a carrera are used in the passports (0038)', () => {
-  it('the culture and committee seals take the carrera\'s own seal when it has one', () => {
+  it('the culture seals take the carrera\'s own seal when it has one (the committees have ONE logo for ever, they are not sealed per carrera)', () => {
     expect(read('src/components/Seals.tsx')).toMatch(/sealOverride\(eventOfTheme\(theme\), 'subtheme', culture\)/)
-    expect(read('src/components/CommitteeSeal.tsx')).toMatch(/sealOverride\(eventId, 'committee', c\.key\)/)
-    expect(read('src/components/MemberPassport.tsx')).toMatch(/eventId=\{eventOfTerm\(record\.term_id\)\}/)
     expect(read('src/lib/passportPdf.ts')).toMatch(/eventSealFilesOf\(/) // the PDF embeds their pictures
   })
   it('the stamps of the bases use the edited seal, and every seal belongs to one carrera', () => {

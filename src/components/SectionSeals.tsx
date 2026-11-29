@@ -35,7 +35,7 @@ export default function SectionSeals({ event, kinds, title }: { event: SealEvent
           return (
             <li key={`${e.kind}:${e.ref}`}>
               <div className="seal-row">
-                <ElementSeal element={e} seal={seal} size={52} eventId={event.id} />
+                <ElementSeal element={e} seal={seal} size={52} />
                 <div className="grow">
                   <strong>{e.name}</strong>
                   <small className="muted">{sectionOf(e.kind)?.one ?? 'coordi'} · {sealNote(e, seal, usesMythology(event.id))}</small>

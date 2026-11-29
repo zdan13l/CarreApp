@@ -41,8 +41,7 @@ import Comites from './admin/Comites'
 import Carreras from './admin/Carreras'
 import { ProgramasView } from './admin/Programas'
 import { ComitesView } from './admin/Comites'
-import CommitteeSymbol from '../components/CommitteeSymbol'
-import MythologySeal from '../components/MythologySeal'
+import CommitteeLogo from '../components/CommitteeLogo'
 import Insignias from './admin/Insignias'
 import EventSealView from '../components/EventSealView'
 import { SHAPES } from '../lib/eventSeals'
@@ -58,7 +57,6 @@ import NoActiveCarrera from '../components/NoActiveCarrera'
 import { confirmDialog, promptDialog } from '../lib/dialog'
 import TeamNames from '../components/TeamNames'
 import type { MatchRow, StandingRow, TeamRow } from '../types'
-import CommitteeSeal from '../components/CommitteeSeal'
 import CultureEmblem from '../components/CultureEmblem'
 import { COMMITTEES } from '../lib/committees'
 import MemberPage from '../components/MemberPage'
@@ -234,7 +232,8 @@ function PdfPreview({ data }: { data: MemberPassportData }) {
         import('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?inline'),
         import('../lib/passportPdf'),
       ])
-      const svgs = pdf.passportPageSvgs({ data, assets: { photo: null, font: font.default }, render: (el) => renderToStaticMarkup(el) })
+      const logos = await pdf.loadLogos(data)
+      const svgs = pdf.passportPageSvgs({ data, assets: { photo: null, logos, font: font.default }, render: (el) => renderToStaticMarkup(el) })
       urls = svgs.map((s) => URL.createObjectURL(new Blob([s], { type: 'image/svg+xml' })))
       setPages(urls)
     })()
@@ -297,46 +296,20 @@ export default function Preview() {
     return <PdfPreview data={memberData('runner', culture, career, query)} />
   }
 
-  if (screen === 'comites-simbolos') {
-    return (
-      <main className="page">
-        <h1>Símbolos generales de los comités</h1>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: '1.2rem' }}>
-          {COMMITTEES.map((c) => (
-            <figure key={c.key} className="card" style={{ display: 'grid', justifyItems: 'center', gap: '.6rem', margin: 0 }}>
-              <CommitteeSymbol committee={c.key} size={120} />
-              <strong>{c.name}</strong>
-              <small className="muted" style={{ textAlign: 'center' }}>{c.phrase || 'Frase pendiente'}</small>
-              <div style={{ display: 'flex', gap: '.6rem' }}>
-                <CommitteeSymbol committee={c.key} size={48} />
-                <CommitteeSymbol committee={c.key} size={32} />
-              </div>
-            </figure>
-          ))}
-          <figure className="card" style={{ display: 'grid', justifyItems: 'center', gap: '.6rem', margin: 0 }}>
-            <MythologySeal size={120} />
-            <strong>Mitologías</strong>
-            <small className="muted">el sello de la temática</small>
-          </figure>
-        </div>
-      </main>
-    )
-  }
-
   if (screen === 'comites') {
-    // the five committee stamps, normal and golden (the coordinator of the committee), and the mark of each culture
+    // the logos of the committees, in the colour of each one and golden (for who coordinates it), and the mark of each culture
     return (
       <main className="page">
-        <h1>Sellos de los comités</h1>
+        <h1>Logos de los comités</h1>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', justifyContent: 'center' }}>
           {COMMITTEES.map((c) => (
-            <CommitteeSeal key={c.key} committee={c.key} size={170} tilt={-3} />
+            <CommitteeLogo key={c.key} committee={c.key} size={170} />
           ))}
         </div>
         <h2>Coordis (dorado)</h2>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', justifyContent: 'center' }}>
           {COMMITTEES.map((c) => (
-            <CommitteeSeal key={c.key} committee={c.key} lead size={170} tilt={3} />
+            <CommitteeLogo key={c.key} committee={c.key} gold size={170} />
           ))}
         </div>
         <h2>La cultura que te tocó</h2>

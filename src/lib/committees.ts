@@ -1,13 +1,13 @@
-// The five committees of the induction. Every inductor belongs to one and each committee has ONE coordinator, whose stamp is the
-// golden one. The stamps are drawn after the mythology of the semester (`CommitteeSeal`): a name, a tagline and an ink each.
-export type CommitteeKey = string // a few have a drawing of their own (clausura, meraki, conzumo, carrera, caos, bienvenida); the rest get the generic seal
+// The committees of the induction. Every inductor belongs to one and each committee has ONE coordinator. Each committee has ONE logo for ever,
+// drawn once (public/comites): the golden one is for who coordinates the committee and everyone else gets it in the colour of the committee.
+export type CommitteeKey = string // six have their logo (meraki, carrera, conzumo, caos, clausura, bienvenida); the others get a ring with their initial
 
 export interface Committee {
   key: CommitteeKey
   name: string
-  tagline: string // on the lower ring of the stamp
-  ink: 1 | 2 | 3 | 4 | 5 // --ink-N in index.css
-  myth: string // what its stamp is in the theme Mitologías, one line for the page of the induction
+  tagline: string // the line of the page of the committee in the passport
+  ink: 1 | 2 | 3 | 4 | 5 // --ink-N in index.css (the colour of the name of the committee in the PDF)
+  myth: string // one line under the tagline in the page of the committee
   description: string // what the committee is, a few lines: the general presentation of the passport (the same in every induction)
   phrase: string // its general phrase, next to its symbol (not the one of a theme)
   active?: boolean // a committee that was removed stays in old passports but is no longer offered
@@ -52,3 +52,9 @@ export function committeeIntroPages(): Committee[][] {
   for (let i = 0; i < COMMITTEES.length; i += COMMITTEES_PER_PAGE) pages.push(COMMITTEES.slice(i, i + COMMITTEES_PER_PAGE))
   return pages
 }
+
+/** The six committees that have their logo, and the colour it takes for everyone who does not coordinate the committee. */
+export const COMMITTEE_LOGOS: Record<string, string> = { meraki: 'morado', carrera: 'rojo', conzumo: 'verde', caos: 'naranja', clausura: 'azul oscuro', bienvenida: 'azul claro' }
+export const hasLogo = (key: string | null | undefined): boolean => Boolean(key && key in COMMITTEE_LOGOS)
+/** The file of the logo: the golden one (coordinators) or the coloured one (everyone else). Made by scripts/tint-committee-logos.ts. */
+export const logoUrl = (key: string, gold = false): string => `/comites/${key}${gold ? '' : '-color'}.svg`

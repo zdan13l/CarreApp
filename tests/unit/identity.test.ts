@@ -2,7 +2,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createElement } from 'react'
 import { describe, expect, it } from 'vitest'
-import CommitteeSeal from '../../src/components/CommitteeSeal'
+import CommitteeLogo from '../../src/components/CommitteeLogo'
 import CultureEmblem from '../../src/components/CultureEmblem'
 import CareerEmblem, { careerKey } from '../../src/components/CareerEmblem'
 import { BLANK_PAGES, committeeWords, MIN_VISA_PAGES, pageSpecsOf, photoSealOf, visaPagesFor, type MemberPassportData, type MemberRecord } from '../../src/components/MemberPassport'
@@ -27,51 +27,20 @@ describe('committees', () => {
   })
 })
 
-describe('the stamp of a committee', () => {
-  const ringed = COMMITTEES.filter((c) => c.key !== 'bienvenida' && c.key !== 'meraki')
-  it.each(ringed)('$name: its name and its tagline are on the rings and it has a drawing', (c) => {
-    const svg = html(createElement(CommitteeSeal, { committee: c.key }))
-    expect(svg).toContain(c.name.toUpperCase())
-    expect(svg).toContain(c.tagline.toUpperCase())
-    expect(svg).toContain(`ink-${c.ink}`)
-    expect(svg).toContain(`Sello del comité ${c.name}`)
-    expect(svg).not.toContain('linearGradient')
-    expect((svg.match(/<(path|circle|ellipse|polygon)\b/g) ?? []).length).toBeGreaterThan(8)
+describe('the logo of a committee', () => {
+  it.each(COMMITTEES)('$name: the coloured logo for everyone, the golden one for who coordinates it', (c) => {
+    const plain = html(createElement(CommitteeLogo, { committee: c.key }))
+    const gold = html(createElement(CommitteeLogo, { committee: c.key, gold: true }))
+    expect(plain).toContain(`src="/comites/${c.key}-color.svg"`)
+    expect(gold).toContain(`src="/comites/${c.key}.svg"`)
+    expect(plain).toContain(`Logo del comité ${c.name}`)
+    expect(plain).not.toBe(gold)
   })
 
-  it('Bienvenida is a shield with a vest and Meraki an oval with the butterfly: each has its own silhouette, name and words', () => {
-    const b = html(createElement(CommitteeSeal, { committee: 'bienvenida' }))
-    expect(b).toContain('shape-seal')
-    expect(b).toContain('BIENVENIDA')
-    expect(b).toContain('QUIEN TE RECIBE')
-    const m = html(createElement(CommitteeSeal, { committee: 'meraki' }))
-    expect(m).toContain('shape-seal')
-    expect(m).toContain('MERAKI')
-    for (const word of ['CON EL ALMA,', 'LA PASIÓN Y', 'EL CORAZÓN']) expect(m).toContain(word)
-    expect(b).not.toBe(m)
-  })
-
-  it('the six drawings are different from one another', () => {
-    const art = COMMITTEES.map((c) => html(createElement(CommitteeSeal, { committee: c.key })).replace(/id="[^"]*"|url\(#[^)]*\)|href="#[^"]*"/g, '').replace(c.name.toUpperCase(), '').replace(c.tagline.toUpperCase(), ''))
-    expect(new Set(art).size).toBe(6)
-  })
-
-  it('the coordinator of the committee gets the GOLDEN one: gold foil (and, on the round ones, rays and "coordi" on the ring)', () => {
-    for (const c of COMMITTEES) {
-      const gold = html(createElement(CommitteeSeal, { committee: c.key, lead: true }))
-      const plain = html(createElement(CommitteeSeal, { committee: c.key }))
-      expect(gold).toContain('linearGradient')
-      expect(gold).toContain('var(--foil-a)')
-      expect(gold).toContain('Sello del comité')
-      expect(gold).toContain('coordi')
-      expect(gold.length).toBeGreaterThan(plain.length - 1) // the foil, the rays or the crown
-      expect(plain).not.toContain('COORDI')
-      if (c.key !== 'bienvenida' && c.key !== 'meraki') expect(gold).toContain(`COORDI · ${c.name.toUpperCase()}`)
-    }
-  })
-
-  it('an unknown committee still draws something (the first one) instead of breaking the page', () => {
-    expect(html(createElement(CommitteeSeal, { committee: 'inventado' }))).toContain('CLAUSURA')
+  it('a committee the coordinator added (no logo) still draws a ring with its initial instead of breaking the page', () => {
+    const svg = html(createElement(CommitteeLogo, { committee: 'inventado' }))
+    expect(svg).toContain('<svg')
+    expect(svg).not.toContain('<img')
   })
 })
 

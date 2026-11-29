@@ -6,7 +6,7 @@
 // every induction has its own pages (the induction, the committee, the visas) in its own theme; blank pages wait at the end.
 import { createElement, type ReactElement } from 'react'
 import { airportCode } from './flight'
-import { committeeIntroPages, committeeOf, committeesOfRecord, type Committee } from './committees'
+import { COMMITTEES, committeeIntroPages, committeeOf, committeesOfRecord, hasLogo, logoUrl, type Committee } from './committees'
 import { embedSealAssets, generationPicture, generationsOf, sealedGenerationsOf, sealForSeed, sealInkVar, type GenerationSeal } from './seals'
 import { ageOf } from './birthday'
 import { personNumber, PASSPORT_ROLE_LONG } from './passports'
@@ -18,9 +18,7 @@ import CareerEmblem, { careerKey } from '../components/CareerEmblem'
 import { medalsOf } from './careers'
 import Insignia from '../components/Insignia'
 import GenerationSeals from '../components/GenerationSeal'
-import CommitteeSeal from '../components/CommitteeSeal'
-import CommitteeSymbol from '../components/CommitteeSymbol'
-import { eventOfTerm, eventSealFilesOf } from './eventSealStore'
+import { eventSealFilesOf } from './eventSealStore'
 import CultureEmblem, { CultureOrnament } from '../components/CultureEmblem'
 import {
   committeeWords,
@@ -85,6 +83,7 @@ type Render = (element: ReactElement) => string
 export interface PdfAssets {
   photo: string | null // the picture of the person as a data URL
   photos?: Record<string, string> // the photos of groups and bases (by storage path) as data URLs
+  logos?: Record<string, string> // the logos of the committees as data URLs: `meraki` (the coloured one) and `meraki-gold` (the golden one, for who coordinates)
   font: string // the data URL of the font
 }
 
@@ -276,16 +275,25 @@ function identity(ctx: PageContext, no: number, total: number): string {
   return page(ctx, { culture: 'general', mrz: mrzOf(person.full_name, `PUJ<<${careerKey(career).toUpperCase()}<<${personNumber(person.id, person.birth_date).slice(4)}`) }, body, no, total, ink)
 }
 
+/** The logo of a committee as a picture inside the page (it comes as a data URL: an SVG drawn as a picture cannot load files). A committee without a logo gets a ring with its initial. */
+function logoImage(ctx: PageContext, key: string, gold: boolean, x: number, y: number, size: number): string {
+  const href = ctx.assets.logos?.[`${key}${gold ? '-gold' : ''}`]
+  if (href) return `<image href="${href}" x="${x}" y="${y}" width="${size}" height="${size}"/>`
+  const c = committeeOf(key)
+  const r = size / 2
+  const initial = (c?.name ?? key).charAt(0).toUpperCase()
+  return `<circle cx="${x + r}" cy="${y + r}" r="${r - 4}" fill="none" stroke="${gold ? '#a47c28' : (INKS[c?.ink ?? 1] ?? INK)}" stroke-width="3"/>${text(x + r, y + r + size * 0.14, initial, { size: size * 0.4, weight: 800, fill: gold ? '#a47c28' : (INKS[c?.ink ?? 1] ?? INK), anchor: 'middle' })}`
+}
+
 /** A general page of the committees: the symbol, the name, the general phrase and what the committee is, two to a page. */
 function committeesIntro(ctx: PageContext, items: Committee[], index: number, count: number, no: number, total: number): string {
   const { person } = ctx.data
-  const { piece } = pieces(ctx)
   const career = person.career?.trim() || ctx.data.records[0]?.career || ''
   const ink = INKS[1]
   const block = (c: Committee, i: number) => {
     const y = 176 + i * 300
     const color = INKS[c.ink] ?? ink
-    return `${piece(createElement(CommitteeSymbol, { committee: c.key, size: 130, color }), 56, y, 130, 130, 0, color)}
+    return `${logoImage(ctx, c.key, false, 56, y, 130)}
     ${text(214, y + 52, c.name, { size: 36, weight: 800, fill: color, stretch: true })}
     ${c.phrase ? lines(214, y + 86, wrap(c.phrase, 30), 22, { size: 16, italic: true, fill: MUTED }) : ''}
     ${lines(56, y + 168, wrap(c.description, 62).slice(0, 7), 20, { size: 14 })}`
@@ -346,7 +354,7 @@ function committeePage(ctx: PageContext, record: MemberRecord, which: { key: str
     ${text(56, 124, committee ? committee.name : 'Sin comité todavía', { size: 40, weight: 800, fill: l.ink, stretch: true })}
     ${which.lead ? `<rect x="400" y="96" width="144" height="26" rx="6" fill="#f4d575"/>${text(472, 114, 'COORDI', { size: 11, mono: true, spacing: 2, fill: '#1a1200', anchor: 'middle' })}` : ''}
     <path d="M56 148H544" stroke="${LINE}" stroke-dasharray="3 4"/>
-    ${committee ? piece(createElement(CommitteeSeal, { committee: committee.key, lead: which.lead, size: 220, eventId: eventOfTerm(record.term_id) }), 56, 172, 220, 220, -4, undefined, PAPER) : `<circle cx="166" cy="282" r="100" fill="none" stroke="${LINE}" stroke-width="2" stroke-dasharray="6 6"/>${text(166, 288, 'COMITÉ', { size: 15, mono: true, spacing: 2, fill: FAINT, anchor: 'middle' })}`}
+    ${committee ? logoImage(ctx, committee.key, which.lead, 56, 172, 220) : `<circle cx="166" cy="282" r="100" fill="none" stroke="${LINE}" stroke-width="2" stroke-dasharray="6 6"/>${text(166, 288, 'COMITÉ', { size: 15, mono: true, spacing: 2, fill: FAINT, anchor: 'middle' })}`}
     ${committee ? lines(310, 250, wrap(committee.tagline, 18), 34, { size: 30, weight: 800, fill: l.ink, stretch: true }) : ''}
     ${committee ? lines(310, 330, wrap(committee.myth, 34), 17, { size: 13, italic: true, fill: MUTED }) : ''}
     ${text(56, 436, (committee ? `PALABRAS DEL COMITÉ ${committee.name}` : 'PALABRAS DE TU COMITÉ').toUpperCase(), { size: 10, mono: true, spacing: 2.4, fill: FAINT })}
@@ -470,6 +478,16 @@ async function loadPhotos(data: MemberPassportData): Promise<{ photo: string | n
   return { photo, photos }
 }
 
+/** The logos the pages need: the coloured one of every committee the booklet introduces, and the golden one where the person coordinates. */
+export async function loadLogos(data: MemberPassportData): Promise<Record<string, string>> {
+  const wanted = new Map<string, { key: string; gold: boolean }>()
+  for (const c of COMMITTEES) if (hasLogo(c.key)) wanted.set(c.key, { key: c.key, gold: false })
+  for (const r of data.records) for (const { key, lead } of committeesOfRecord(r)) if (hasLogo(key)) wanted.set(`${key}${lead ? '-gold' : ''}`, { key, gold: lead })
+  const logos: Record<string, string> = {}
+  await Promise.all([...wanted].map(async ([id, w]) => { const d = await dataUrl(logoUrl(w.key, w.gold)); if (d) logos[id] = d }))
+  return logos
+}
+
 /** The picture files of the seals this passport shows: the base stamps and the generation. */
 function sealFilesOf(data: MemberPassportData): string[] {
   const files = data.stamps.filter((s) => s.kind !== 'coordinated').map((s) => sealForSeed(s.base_key ?? s.base_name ?? '').file)
@@ -478,19 +496,20 @@ function sealFilesOf(data: MemberPassportData): string[] {
     const own = generationPicture(g)
     if (own) files.push(own) // the picture the coordi gave to the generation's seal
   }
-  files.push(...eventSealFilesOf(data.records.map((r) => r.term_id))) // the seals this carrera gave to its subthemes and committees
+  files.push(...eventSealFilesOf(data.records.map((r) => r.term_id))) // the seals this carrera gave to its subthemes
   return files
 }
 
 /** The passport as a PDF (A5, one page per page of the booklet). */
 export async function buildPassportPdf(data: MemberPassportData, scale = 2.2): Promise<Blob> {
-  const [{ renderToStaticMarkup }, fontModule, photos] = await Promise.all([
+  const [{ renderToStaticMarkup }, fontModule, photos, logos] = await Promise.all([
     import('react-dom/server'),
     import('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?inline'),
     loadPhotos(data),
+    loadLogos(data),
     embedSealAssets(sealFilesOf(data)), // the seals are pictures turned into ink: an SVG drawn as a picture cannot fetch them itself
   ])
-  const svgs = passportPageSvgs({ data, assets: { ...photos, font: fontModule.default }, render: (el) => renderToStaticMarkup(el) })
+  const svgs = passportPageSvgs({ data, assets: { ...photos, logos, font: fontModule.default }, render: (el) => renderToStaticMarkup(el) })
   const pages = []
   for (const svg of svgs) pages.push({ jpeg: await svgToJpeg(svg, scale), width: Math.round(PAGE_W * scale), height: Math.round(PAGE_H * scale) })
   const bytes = jpegPdf(pages, { width: 420, height: 588, title: `Pasaporte de ${data.person.full_name}` })

@@ -4,11 +4,9 @@ import CustomSealsManager from '../../components/CustomSealsManager'
 import ElementSeal, { sealNote } from '../../components/ElementSeal'
 import GenerationSeals from '../../components/GenerationSeal'
 import SealEditor, { type SealDesign, type SealImage } from '../../components/SealEditor'
-import CommitteeSeal from '../../components/CommitteeSeal'
 import GroupSeal from '../../components/GroupSeal'
 import { loadCatalog } from '../../lib/catalog'
 import { useCatalogVersion } from '../../lib/catalogStore'
-import { allCommittees } from '../../lib/committees'
 import { hslToHex } from '../../lib/color'
 import { usesMythology } from '../../lib/eventSealStore'
 import { toneOf } from '../../lib/groupTone'
@@ -32,7 +30,7 @@ interface EventOption {
 const eventLabel = (e: EventOption) => (e.is_test ? 'Carrera de prueba' : `${e.code ?? ''} ${e.name}`.trim())
 
 // GLOBAL — the SEAL WORKSHOP: the only place where seals are created and changed. A seal is made FOR something: a generation, a theme, a
-// subtheme, a group, a base or a committee. Everything except the generations belongs to ONE inducción (carrera): you choose which one, and the
+// subtheme, a group or a base. Everything except the generations belongs to ONE inducción (carrera): you choose which one, and the
 // seal is only valid there (the database refuses it for an element of another carrera). The sections of the panel (Temática, Grupos, Bases,
 // Coordi y comités, Generaciones) only SHOW the seals that belong to them.
 export default function Sellos() {
@@ -191,43 +189,24 @@ export default function Sellos() {
           </ul>
           <p className="muted">El sello sale de la insignia de cada grupo (crea o cambia las insignias en <Link to="/admin/insignias">Insignias</Link>) y su color es el del grupo en <Link to="/admin/programas">Carreras y temáticas</Link>.</p>
         </section>
-      ) : kind === 'general-committee' ? (
-        <section className="card">
-          <h2>Comités <span className="muted">· {allCommittees().length}</span></h2>
-          <ul className="seal-rows">
-            {allCommittees().map((c) => (
-              <li key={c.key}>
-                <div className="seal-row">
-                  <CommitteeSeal committee={c.key} size={64} label={`Sello general del comité ${c.name}`} />
-                  <div className="grow">
-                    <strong>{c.name}</strong>
-                    <small className="muted">{c.active === false ? 'fuera de la oferta · ' : ''}sello general: el de siempre</small>
-                  </div>
-                  <button type="button" className="ghost" onClick={() => pickKind('committee')}>Ver las versiones por inducción</button>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <p className="muted">Los comités se agregan, se renombran y se eliminan en <Link to="/admin/comites">Comités</Link>. El sello propio de cada inducción se hace en la sección «Comités» de este taller.</p>
-        </section>
       ) : !event ? (
-        <p className="warn">Elige la inducción: el sello de {section.one === 'comité' ? 'un comité' : `${section.one === 'base' || section.one === 'temática' ? 'una' : 'un'} ${section.one}`} siempre está ligado a una carrera en especial.</p>
+        <p className="warn">Elige la inducción: el sello de {`${section.one === 'base' || section.one === 'temática' ? 'una' : 'un'} ${section.one}`} siempre está ligado a una carrera en especial.</p>
       ) : (
         <>
           {locked && <p className="warn">Esta carrera está finalizada (solo lectura): sus sellos no se cambian.</p>}
           <section className="card">
             <h2>{section.title} de {eventLabel(event)} <span className="muted">· {elements.length}</span></h2>
-            {elements.length === 0 && <p className="muted">Esta carrera no tiene {section.title.toLowerCase()} todavía{kind === 'base' ? ' (créalas en Bases)' : kind === 'committee' ? ' (elígelos en Coordi y comités)' : ''}.</p>}
+            {elements.length === 0 && <p className="muted">Esta carrera no tiene {section.title.toLowerCase()} todavía{kind === 'base' ? ' (créalas en Bases)' : ''}.</p>}
             <ul className="seal-rows">
               {elements.map((e, i) => {
                 const seal = seals.find((s) => s.kind === e.kind && s.ref === e.ref)
                 const key = e.ref
                 const design: SealDesign | null = seal ? { shape: seal.shape, color: seal.color, imagePath: seal.image_path, imageUrl: imageUrl(seal.image_path) } : null
-                const hasDefault = e.kind === 'subtheme' || e.kind === 'committee' || e.kind === 'base'
+                const hasDefault = e.kind === 'subtheme' || e.kind === 'base'
                 return (
                   <li key={key}>
                     <div className="seal-row">
-                      <ElementSeal element={e} seal={seal} size={64} eventId={event.id} />
+                      <ElementSeal element={e} seal={seal} size={64} />
                       <div className="grow">
                         <strong>{e.name}</strong>
                         <small className="muted">{sealNote(e, seal, usesMythology(event.id))}</small>

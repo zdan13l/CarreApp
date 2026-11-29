@@ -26,9 +26,7 @@ import { medalsOf } from '../lib/careers'
 import Insignia from './Insignia'
 import InsigniaStory from './InsigniaStory'
 import GenerationSeals from './GenerationSeal'
-import CommitteeSeal from './CommitteeSeal'
-import CommitteeSymbol from './CommitteeSymbol'
-import { eventOfTerm } from '../lib/eventSealStore'
+import CommitteeLogo from './CommitteeLogo'
 import CultureEmblem, { CultureOrnament } from './CultureEmblem'
 import Mrz from './Mrz'
 import { CultureSeal, PhotoSeal, TextSeal } from './Seals'
@@ -255,7 +253,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
           <ul className="committee-intro">
             {spec.items.map((c) => (
               <li key={c.key}>
-                <CommitteeSymbol committee={c.key} size={92} />
+                <CommitteeLogo committee={c.key} size={92} />
                 <div>
                   <p className="committee-intro-name">{c.name}</p>
                   {c.phrase && <p className="committee-intro-phrase">{c.phrase}</p>}
@@ -315,7 +313,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
       )
     } else if (spec.kind === 'committee') {
       const photo = spec.kind === 'committee' && spec.first ? photoSealOf(record, ctx) : null
-      const seal = (size: number, tilt: number) => (committee ? <CommitteeSeal committee={committee.key} lead={lead} size={size} tilt={tilt} eventId={eventOfTerm(record.term_id)} /> : null)
+      const seal = (size: number) => (committee ? <CommitteeLogo committee={committee.key} gold={lead} size={size} label={`Logo del comité ${committee.name}${lead ? ', dorado: lo coordinas' : ''}`} /> : null)
       const photoSeal = (size: number) => photo && <PhotoSeal url={photoUrl(photo.path)} top={photo.top} bottom={photo.bottom} size={size} tilt={3} />
       content = (
         <>
@@ -329,8 +327,8 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
           <div className="leaf-body">
             <div className="committee-seal-row">
               {committee ? (
-                <button type="button" className="seal-btn" aria-haspopup="dialog" aria-label="Ver el sello de tu comité" onClick={() => show(`Comité ${committee.name}`, seal(250, 0), lead ? 'Coordi' : 'Miembro', committee.myth)}>
-                  {seal(150, -4)}
+                <button type="button" className="seal-btn" aria-haspopup="dialog" aria-label="Ver el sello de tu comité" onClick={() => show(`Comité ${committee.name}`, seal(250), lead ? 'Coordi' : 'Miembro', committee.myth)}>
+                  {seal(150)}
                 </button>
               ) : (
                 <span className="slot-ghost big" aria-hidden="true"><b>COMITÉ</b></span>

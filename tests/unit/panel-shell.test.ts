@@ -98,11 +98,12 @@ describe('what each screen holds in each moment', () => {
 
 describe('the seal workshop: seals are made in one place, for something, and (except generations) for one inducción', () => {
   it('the sections a seal can be for, and which ones belong to a carrera', () => {
-    expect(SECTIONS.map((s) => s.kind)).toEqual(['generation', 'group', 'general-committee', 'theme', 'subtheme', 'base', 'committee'])
+    expect(SECTIONS.map((s) => s.kind)).toEqual(['generation', 'group', 'theme', 'subtheme', 'base']) // the committees have ONE logo for ever: there is no seal workshop for them
     expect(sectionOf('generation')?.perCarrera).toBe(false) // permanent: valid in every inducción
-    for (const kind of ['theme', 'subtheme', 'base', 'committee']) expect(sectionOf(kind)?.perCarrera, kind).toBe(true)
+    for (const kind of ['theme', 'subtheme', 'base']) expect(sectionOf(kind)?.perCarrera, kind).toBe(true)
+    expect(sectionOf('committee')).toBeUndefined()
+    expect(sectionOf('general-committee')).toBeUndefined()
     expect(sectionOf('team')).toBeUndefined() // the groups are represented by their insignia, never by a seal
-    expect(sectionOf('committee')?.rule).toMatch(/UNA inducción/)
   })
   it('the workshop asks for the inducción before showing or creating a seal that belongs to one', () => {
     const page = read('src/pages/admin/Sellos.tsx')
@@ -112,11 +113,11 @@ describe('the seal workshop: seals are made in one place, for something, and (ex
     expect(page).toMatch(/locked/) // a finalised carrera cannot change its seals
   })
   it('the links from the sections open the workshop on that section, carrera and element', () => {
-    expect(workshopLink('committee', 'e1', 'caos')).toBe('/admin/sellos?kind=committee&event=e1&ref=caos')
+    expect(workshopLink('base', 'e1', 'b1')).toBe('/admin/sellos?kind=base&event=e1&ref=b1')
     expect(workshopLink('generation', null, 'barbies')).toBe('/admin/sellos?kind=generation&ref=barbies')
   })
   it('each section shows only its own seals (read only) with a link to the workshop', () => {
-    const wanted: [string, string][] = [['CarreraTematica', "['theme', 'subtheme']"], ['Bases', "['base']"], ['CarreraComites', "['committee']"]]
+    const wanted: [string, string][] = [['CarreraTematica', "['theme', 'subtheme']"], ['Bases', "['base']"]]
     for (const [file, kinds] of wanted) {
       const src = read(`src/pages/admin/${file}.tsx`)
       expect(src, file).toContain(`SEAL_KINDS: SealKind[] = ${kinds}`)
@@ -124,5 +125,6 @@ describe('the seal workshop: seals are made in one place, for something, and (ex
       expect(src, file).not.toMatch(/saveEventSeal|SealEditor/)
     }
     expect(read('src/pages/admin/Generaciones.tsx')).toMatch(/workshopLink\('generation'/)
+    expect(read('src/pages/admin/CarreraComites.tsx')).not.toMatch(/SectionSeals/) // the committees show their logo, not a seal made for the carrera
   })
 })

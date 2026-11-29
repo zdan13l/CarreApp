@@ -1,8 +1,6 @@
 import { Eye, EyeOff, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState, type CSSProperties, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
-import CommitteeSeal from '../../components/CommitteeSeal'
-import CommitteeSymbol from '../../components/CommitteeSymbol'
+import CommitteeLogo from '../../components/CommitteeLogo'
 import EditButtons from '../../components/EditButtons'
 import { loadCatalog } from '../../lib/catalog'
 import { useCatalogVersion } from '../../lib/catalogStore'
@@ -198,7 +196,7 @@ function CommitteeCard({ c, people, history, busy, onSave, onToggle, onDelete }:
   return (
     <section className={`card committee-card${off ? ' off' : ''}`} style={accent(c.ink)}>
       <header className="committee-head">
-        <span className="committee-seal-slot"><CommitteeSymbol committee={c.key} size={64} label={`Símbolo general del comité ${c.name}`} /></span>
+        <span className="committee-seal-slot"><CommitteeLogo committee={c.key} size={64} label={`Logo del comité ${c.name}`} /></span>
         {editing ? (
           <form className="row-edit committee-edit-form grow" onSubmit={submit}>
             <input value={name} maxLength={30} autoFocus onChange={(e) => setName(e.target.value)} aria-label={`Nombre del comité ${c.name}`} />
@@ -237,7 +235,6 @@ function CommitteeCard({ c, people, history, busy, onSave, onToggle, onDelete }:
           <ul className="history-list">
             {history.map((h) => (
               <li key={h.termId}>
-                <span className="history-seal"><CommitteeSeal committee={c.key} eventId={h.eventId} size={52} label={`Sello de ${c.name} en la inducción ${h.term}`} /></span>
                 <div className="history-body">
                   <strong>{h.term}{h.theme ? ` · ${h.theme}` : ''}</strong>
                   <p><span className="history-tag gold">Coordi</span>{h.coordis.length ? h.coordis.join(', ') : 'Sin coordi'}</p>
@@ -247,7 +244,6 @@ function CommitteeCard({ c, people, history, busy, onSave, onToggle, onDelete }:
             ))}
           </ul>
         )}
-        <Link className="versions-link" to="/admin/sellos?kind=committee">Hacer o cambiar los sellos por inducción</Link>
       </details>
     </section>
   )

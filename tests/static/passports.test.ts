@@ -240,13 +240,13 @@ describe('the stamps of the passport', () => {
     for (const figure of ['Mjolnir', 'Medusa', 'Dragon', 'OjoDeHorus', 'PiedraDelSol']) expect(emblem).not.toContain(`function ${figure}(`)
   })
 
-  it('the committees have their stamps (Bienvenida and Meraki with a silhouette of their own) and the golden one made of the foil variables', () => {
-    const seal = read('src/components/CommitteeSeal.tsx')
-    for (const fn of ['Clausura', 'Conzumo', 'Carrera', 'Caos']) expect(seal).toContain(`function ${fn}(`)
-    expect(seal).toContain('<ShapeSeal kind="shield" art="vest"')
-    expect(seal).toContain('<ShapeSeal kind="oval" art="butterfly"')
-    expect(read('src/components/InkSeals.tsx')).toMatch(/var\(--foil-a\)/)
-    expect(seal).toMatch(/var\(--foil-a\)/)
+  it('the committees show their logo: golden for who coordinates the committee, in its colour for everyone else (in the booklet and in the PDF)', () => {
+    const page = read('src/components/MemberPassport.tsx')
+    expect(page).toMatch(/<CommitteeLogo committee=\{committee\.key\} gold=\{lead\}/)
+    expect(page).toMatch(/<CommitteeLogo committee=\{c\.key\} size=\{92\}/)
+    const pdf = read('src/lib/passportPdf.ts')
+    expect(pdf).toMatch(/logoImage\(ctx, committee\.key, which\.lead,/)
+    expect(pdf).toMatch(/loadLogos\(data\)/)
     expect(read('src/index.css')).toMatch(/--foil-a: #a47c28; --foil-b: #f7de8f; --foil-c: #b98b30; --foil-d: #f4d575;/)
   })
 

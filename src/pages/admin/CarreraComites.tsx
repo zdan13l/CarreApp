@@ -1,8 +1,6 @@
 import { StepTag } from './PageTitle'
-import SectionSeals from '../../components/SectionSeals'
-import type { SealKind } from '../../lib/eventSeals'
 import { useCallback, useEffect, useState } from 'react'
-import CommitteeSeal from '../../components/CommitteeSeal'
+import CommitteeLogo from '../../components/CommitteeLogo'
 import EventSealView from '../../components/EventSealView'
 import { loadCatalog } from '../../lib/catalog'
 import { useCatalogVersion } from '../../lib/catalogStore'
@@ -24,7 +22,6 @@ interface Person { id: string; full_name: string; username: string }
 
 // The coordi and the committees of THIS carrera. The committees themselves are global (Administración global → Comités); what is particular of an
 // edition is which ones take part, who coordinates each one and who the coordi of the carrera is. Nothing is inherited from the previous carrera.
-const SEAL_KINDS: SealKind[] = ['committee']
 export default function CarreraComites() {
   useCatalogVersion()
   const { event, reload } = useAdmin()
@@ -151,7 +148,7 @@ export default function CarreraComites() {
           const coordis = coordisOf(c.key)
           return (
             <section key={c.key} className={`card committee-card${on ? '' : ' off'}`}>
-              <CommitteeSeal committee={c.key} lead={on && coordis.length > 0} size={84} label={`Sello de ${c.name}`} />
+              <CommitteeLogo committee={c.key} gold={on && coordis.length > 0} size={84} label={`Logo del comité ${c.name}`} />
               <div className="committee-body">
                 <label className="inline-field">
                   <span><input type="checkbox" checked={on} disabled={busy || locked} onChange={(e) => toggle(c.key, e.target.checked)} /> <strong>{c.name}</strong> participa en esta carrera</span>
@@ -173,7 +170,6 @@ export default function CarreraComites() {
           )
         })}
       </div>
-      <SectionSeals event={event} kinds={SEAL_KINDS} title="Sellos de los comités de esta carrera" />
     </>
   )
 }
