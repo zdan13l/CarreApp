@@ -1,19 +1,25 @@
-// The six committee logos are drawn once, in gold (public/comites/<key>.svg): the gold one is for the people who COORDINATE that committee.
-// Everyone else gets the same logo in the colour of the committee (public/comites/<key>-color.svg). This script makes the coloured copies from the
-// gold ones: every warm colour of the logo (the gold, the browns, the warm blacks) is moved to the hue of the committee, keeping its lightness.
+// The six committee logos are drawn once, in gold on black (public/comites/<key>.svg). From that one drawing this script makes the four versions every
+// logo has, for the two kinds of surface (black and white) and the two inks (the gold of who COORDINATES the committee, and the colour of the committee):
+//   <key>.svg                 black background, gold           (the drawing itself)
+//   <key>-color.svg           black background, the colour of the committee
+//   <key>-blanco.svg          white background, the colour of the committee
+//   <key>-blanco-dorado.svg   white background, gold
+// The colour of a committee: every warm colour of the logo (the gold, the browns, the warm blacks) is moved to its hue, keeping the lightness. The white
+// versions turn the lightness upside down (the highlights of the black logo become the ink of the white one) and make the disc white.
 //   npx tsx scripts/tint-committee-logos.ts
 // Run it again whenever a gold logo changes. The colours of the committees:
 //   Meraki purple · Carrera red · Caos orange · Clausura dark blue · Bienvenida light blue · Conzumo green (the table of the casino)
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-type Tint = { hue: number; sat: number; light: number }
+/** `gamma` below 1 lightens the lights and the mids (Bienvenida is a pale blue) without touching the darks that make the black disc. */
+type Tint = { hue: number; sat: number; light: number; gamma?: number }
 export const TINTS: Record<string, Tint> = {
   meraki: { hue: 268, sat: 1.0, light: 1.0 },
   carrera: { hue: 354, sat: 1.1, light: 0.95 },
   caos: { hue: 24, sat: 1.15, light: 1.0 },
   clausura: { hue: 224, sat: 0.95, light: 0.86 },
-  bienvenida: { hue: 199, sat: 1.0, light: 1.1 },
+  bienvenida: { hue: 203, sat: 1.15, light: 1.0, gamma: 0.6 },
   conzumo: { hue: 146, sat: 0.85, light: 0.92 },
 }
 
@@ -35,23 +41,42 @@ function fromHsl(h: number, s: number, l: number): [number, number, number] {
   return [hue(p, q, h + 1 / 3) * 255, hue(p, q, h) * 255, hue(p, q, h - 1 / 3) * 255]
 }
 const hex2 = (n: number) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0')
+const rgbOf = (hex: string): [number, number, number] => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)]
+const hexOf = ([r, g, b]: [number, number, number]) => `#${hex2(r)}${hex2(g)}${hex2(b)}`
 
 /** Moves a warm colour (gold, brown, warm black) to the hue of the committee; whites and greys stay. */
 export function tintHex(hex: string, t: Tint): string {
-  const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16)
-  const [h, s, l] = toHsl(r, g, b)
+  const [h, s, l] = toHsl(...rgbOf(hex))
   if (s < 0.08) return hex
   if (h < 15 || h > 70) return hex
-  const [nr, ng, nb] = fromHsl(t.hue, Math.min(1, s * t.sat), Math.min(0.97, l * t.light))
-  return `#${hex2(nr)}${hex2(ng)}${hex2(nb)}`
+  const lifted = t.gamma && l >= 0.15 ? Math.pow(l, t.gamma) : l
+  return hexOf(fromHsl(t.hue, Math.min(1, s * t.sat), Math.min(0.97, lifted * t.light)))
+}
+
+/** The lightness turned upside down (black becomes white, the pale highlights become the darkest ink); the hue stays. */
+export function invertHex(hex: string): string {
+  const [h, s, l] = toHsl(...rgbOf(hex))
+  return hexOf(fromHsl(h, s, Math.min(0.98, Math.max(0.02, 1 - l))))
+}
+
+/** The same logo for a white background: every colour inverted, except the mask that fades the art into the name (it works on luminance), and a white disc. */
+export function onWhite(svg: string): string {
+  const mask = /<linearGradient id="fadeG"[\s\S]*?<\/linearGradient>/.exec(svg)?.[0] ?? ''
+  const guarded = mask ? svg.replace(mask, '@@FADE@@') : svg
+  const inverted = guarded.replace(/#[0-9a-fA-F]{6}\b/g, invertHex)
+  const white = inverted.replace(/<radialGradient id="bg"[\s\S]*?<\/radialGradient>/, '<radialGradient id="bg" cx="50%" cy="44%" r="55%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.65" stop-color="#fdfcfa"/><stop offset="1" stop-color="#f7f5f0"/></radialGradient>')
+  return mask ? white.replace('@@FADE@@', mask) : white
 }
 
 const dir = join(process.cwd(), 'public', 'comites')
 if (process.argv[1]?.endsWith('tint-committee-logos.ts')) {
   for (const [key, tint] of Object.entries(TINTS)) {
-    const svg = readFileSync(join(dir, `${key}.svg`), 'utf8')
-    const out = svg.replace(/#[0-9a-fA-F]{6}\b/g, (m) => tintHex(m, tint))
-    writeFileSync(join(dir, `${key}-color.svg`), out)
-    console.log(`${key}-color.svg  (${Math.round(out.length / 1024)} KB)`)
+    const gold = readFileSync(join(dir, `${key}.svg`), 'utf8')
+    const colour = gold.replace(/#[0-9a-fA-F]{6}\b/g, (m) => tintHex(m, tint))
+    const files: Record<string, string> = { [`${key}-color.svg`]: colour, [`${key}-blanco.svg`]: onWhite(colour), [`${key}-blanco-dorado.svg`]: onWhite(gold) }
+    for (const [name, svg] of Object.entries(files)) {
+      writeFileSync(join(dir, name), svg)
+      console.log(`${name}  (${Math.round(svg.length / 1024)} KB)`)
+    }
   }
 }
