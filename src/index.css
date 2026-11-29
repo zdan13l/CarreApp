@@ -3025,6 +3025,37 @@ a.person-chip:focus-visible { outline: 2px solid var(--gold); outline-offset: 2p
 .person-chip.lead { color: var(--on-gold); background: var(--gold); border-color: var(--gold); font-weight: 700; }
 .person-chip.none { color: var(--text-faint); background: transparent; border-style: dashed; font-weight: 500; }
 
+/* Sellos: el taller. Las seis secciones como pestañas, una tarjeta por sello (del mismo tamaño; la que se abre ocupa toda la fila) y, en las que
+   pertenecen a una inducción, todas las inducciones una debajo de la otra. */
+.seal-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: 1rem 0 .6rem; }
+@media (max-width: 800px) { .seal-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .seal-tabs .action-tab { padding-inline: .6rem; gap: .4rem; } .seal-tabs .action-tab small { font-size: .7rem; } }
+.seal-rule { margin: .2rem 0 1rem; }
+.seal-induction { align-items: center; margin-bottom: 1.2rem; }
+.seal-induction .inline-field { flex: 0 1 22rem; }
+.seal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); align-items: stretch; gap: 1rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.seal-grid:not(:has(.seal-card.open)) { grid-auto-rows: 1fr; } /* at rest every seal is the same size; the open one takes its row */
+.seal-card { --accent: var(--gold); position: relative; display: flex; flex-direction: column; align-items: center; gap: .55rem; margin-top: 0; padding-top: 1.35rem; overflow: hidden; text-align: center; transition: box-shadow .2s, transform .2s; }
+.seal-card::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--accent); }
+@media (hover: hover) and (pointer: fine) { .seal-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-pop); } }
+.seal-card-art { display: grid; place-items: center; width: 100%; min-height: 108px; padding: .3rem 0; background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 68%); color: var(--accent); }
+.seal-card-info { display: grid; gap: .1rem; justify-items: center; min-width: 0; }
+.seal-card-info h2 { margin: 0; font-size: 1.3rem; overflow-wrap: anywhere; }
+.seal-card-info small { max-width: 24ch; text-wrap: balance; }
+.seal-card-action { margin-top: auto; }
+.seal-card.open { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .6rem 1.1rem; text-align: left; }
+.seal-card.open .seal-card-art { width: 108px; }
+.seal-card.open .seal-card-info { justify-items: start; }
+.seal-card.open .seal-card-info small { max-width: none; }
+.seal-card.open .seal-card-action { margin-top: 0; }
+.seal-card-editor { grid-column: 1 / -1; width: 100%; text-align: left; }
+.seal-card-editor .seal-editor { margin-top: .2rem; }
+.seal-event { margin-bottom: 1.6rem; }
+.seal-event-head { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 0 0 .8rem; padding-bottom: .5rem; border-bottom: 1px dashed var(--border-strong); }
+.seal-event-head h2 { margin: 0; }
+.seal-extra { margin-top: .4rem; }
+.seal-extra > summary { min-height: 44px; display: flex; align-items: center; color: var(--text-muted); font-size: .8125rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+
 /* Inductores abierto desde otra pantalla para ver a UNA persona */
 .focus-note { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 0 0 .8rem; padding: .6rem .8rem; background: color-mix(in srgb, var(--gold) 14%, var(--surface)); border: 1px solid color-mix(in srgb, var(--gold) 50%, var(--border)); border-radius: var(--radius-sm); }
 .focus-note button { margin-left: auto; min-height: 36px; }

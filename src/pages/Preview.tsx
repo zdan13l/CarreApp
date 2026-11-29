@@ -36,7 +36,9 @@ import { AlertBanner } from '../components/Alerts'
 import type { LegInfo } from '../lib/delays'
 import PhaseBanner from '../components/PhaseBanner'
 import PhaseControl from './admin/PhaseControl'
-import Sellos from './admin/Sellos'
+import Sellos, { SellosView, type SealBlock } from './admin/Sellos'
+import type { SealSection } from '../lib/sealElements'
+import type { EventSeal } from '../lib/eventSeals'
 import { committeeLogoSvg, hexOfColour } from '../lib/committeeLogo'
 import { bakedLogoUrl } from '../lib/committees'
 import Comites from './admin/Comites'
@@ -688,6 +690,10 @@ export default function Preview() {
   }
   if (screen === 'admin-insignias') return <div className="admin tower"><main className="admin-main"><Insignias /></main></div>
   if (screen === 'admin-comites') return <div className="admin tower"><main className="admin-main"><Comites /></main></div>
+  if (screen === 'sellos-taller') {
+    // the seal workshop with sample data: every section, ALL the inducciones by default, and one chosen
+    return <SellosPreview user={user} />
+  }
   if (screen === 'admin-sellos') return <div className="admin tower"><main className="admin-main"><Sellos /></main></div>
 
   // the coordinator's control in each of the four states
@@ -1112,4 +1118,62 @@ export default function Preview() {
   }
 
   return <p className="page">Pantallas: dialogs, base-resultados, logos, sin-carrera, sin-carrera-base, map, runner, runner-ruta, runner-alertas, runner-top, runner-fin, base, base-llegada, base-fin, base-demora, base-info, carga-fallida, admin, admin-carrera, admin-forms, inductores, pasaporte-corredor, pasaporte-base, pasaporte-coordi (?cultura=griega|mexicana|china|egipcia, ?portada)</p>
+}
+
+function SellosPreview({ user }: { user: Parameters<typeof AdminNav>[0]['user'] }) {
+  const q = new URLSearchParams(window.location.search)
+  const [kind, setKind] = useState<SealSection>((q.get('kind') as SealSection) || 'generation')
+  const [eventId, setEventId] = useState<string | null>(null)
+  const [open, setOpen] = useState<string | null>(null)
+  const events = [
+    { id: 'e3', name: 'Carrera 2710', code: '2710', is_test: false, term_id: 't3', coordinator_id: null, phase: 'enabled' },
+    { id: 'e2', name: 'Carrera 2630', code: '2630', is_test: false, term_id: 't2', coordinator_id: null, phase: 'archived' },
+    { id: 'e1', name: 'Carrera de prueba', code: null, is_test: true, term_id: null, coordinator_id: null, phase: 'enabled' },
+  ]
+  const seal = (event_id: string, kind: EventSeal['kind'], ref: string, shape: EventSeal['shape'], color: string): EventSeal => ({ id: `${event_id}-${ref}`, event_id, kind, ref, shape, color, image_path: null })
+  const blocks: SealBlock[] = events.map((event, n) => ({
+    event,
+    elements: [
+      { kind: 'theme' as const, ref: `mitologias${n}`, name: 'Mitologías', template: 'mitologias' },
+      { kind: 'subtheme' as const, ref: 'nordica', name: 'Nórdica', theme: `mitologias${n}` },
+      { kind: 'subtheme' as const, ref: 'griega', name: 'Griega', theme: `mitologias${n}` },
+      { kind: 'base' as const, ref: `b${n}1`, name: 'Biblioteca' },
+      { kind: 'base' as const, ref: `b${n}2`, name: 'Plaza de los Fundadores' },
+      { kind: 'base' as const, ref: `b${n}3`, name: 'Cancha' },
+    ].slice(0, n === 2 ? 4 : 6),
+    seals: [seal(event.id, 'subtheme', 'nordica', 'shield', 'var(--ink-4)'), seal(event.id, 'base', `b${n}1`, 'hexagon', 'var(--ink-2)')],
+  }))
+  const rows = GENERATIONS.map((g, i) => ({ key: g.key, name: g.name, term: g.term, sort_order: i, kind: g.kind, ink: g.ink, source_file: null, shape: null, color: null, image_path: null }))
+  const groups = ['Tronicas', 'Sistemas', 'Industrial', 'Biomec', 'Civil'].map((name, i) => ({ id: `g${i}`, name, badge: { key: name.toLowerCase(), image_path: null } }))
+  const ok = () => Promise.resolve(null)
+  return (
+    <div className="admin tower">
+      <AdminNav event={null} user={user} onSignOut={noop} />
+      <main className="admin-main">
+        <AdminTopbar user={user} onSignOut={noop} />
+        <SellosView
+          kind={kind}
+          onKind={(k) => { setOpen(null); setKind(k) }}
+          eventId={eventId}
+          onEvent={(id) => { setOpen(null); setEventId(id) }}
+          events={events}
+          blocks={blocks}
+          generations={rows}
+          groups={groups}
+          committees={COMMITTEES}
+          open={open}
+          onOpen={setOpen}
+          error={null}
+          missing={false}
+          loading={false}
+          onSaveGeneration={ok}
+          onResetGeneration={ok}
+          onSaveCommittee={ok}
+          onResetCommittee={ok}
+          onSaveElement={ok}
+          onResetElement={ok}
+        />
+      </main>
+    </div>
+  )
 }

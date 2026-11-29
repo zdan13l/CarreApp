@@ -1,0 +1,41 @@
+import type { CSSProperties, ReactNode } from 'react'
+
+/**
+ * One seal of the workshop as a card, like the ones of Comités and Generaciones: the seal big in the middle, its name and one line of what it is, and
+ * the button that opens its editor. An open card takes the whole row (the seal, the name and the button on one line, the editor under them).
+ */
+export default function SealCard({
+  art,
+  title,
+  note,
+  accent,
+  action,
+  open = false,
+  disabled = false,
+  onToggle,
+  children,
+}: {
+  art: ReactNode
+  title: string
+  note: string
+  accent?: CSSProperties
+  action?: string // the label of the button; none: a seal that is not edited here
+  open?: boolean
+  disabled?: boolean
+  onToggle?: () => void
+  children?: ReactNode // the editor, shown when the card is open
+}) {
+  return (
+    <li className={`card seal-card${open ? ' open' : ''}`} style={accent}>
+      <div className="seal-card-art">{art}</div>
+      <div className="seal-card-info">
+        <h2>{title}</h2>
+        <small className="muted">{note}</small>
+      </div>
+      {action && onToggle && (
+        <button type="button" className="ghost seal-card-action" disabled={disabled} onClick={onToggle} aria-expanded={open}>{action}</button>
+      )}
+      {open && children && <div className="seal-card-editor">{children}</div>}
+    </li>
+  )
+}

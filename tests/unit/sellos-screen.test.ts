@@ -1,0 +1,119 @@
+// The seal workshop (Administración global → Sellos): an explanation, six sections as tabs, a card per seal, and ALL the inducciones by default.
+import fs from 'node:fs'
+import path from 'node:path'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { MemoryRouter } from 'react-router-dom'
+import { describe, expect, it } from 'vitest'
+import { COMMITTEES } from '../../src/lib/committees'
+import type { EventSeal } from '../../src/lib/eventSeals'
+import type { GenerationRow } from '../../src/lib/seals'
+import { eventLabel, SellosView, type EventOption, type SealBlock, type SellosViewProps } from '../../src/pages/admin/Sellos'
+
+const read = (...p: string[]) => fs.readFileSync(path.join(__dirname, '..', '..', ...p), 'utf8')
+const ok = () => Promise.resolve(null)
+const ev = (id: string, code: string, phase = 'enabled'): EventOption => ({ id, name: `Carrera ${code}`, code, is_test: false, term_id: null, coordinator_id: null, phase })
+const events = [ev('e3', '2710'), ev('e2', '2630', 'archived')]
+const seal: EventSeal = { id: 's1', event_id: 'e3', kind: 'base', ref: 'b1', shape: 'hexagon', color: '#8948d4', image_path: null }
+const blocks: SealBlock[] = events.map((event, n) => ({
+  event,
+  elements: [{ kind: 'theme', ref: `t${n}`, name: 'Mitologías', template: 'mitologias' }, { kind: 'base', ref: `b${n}`, name: 'Biblioteca' }, { kind: 'base', ref: 'b1', name: 'Cancha' }],
+  seals: n === 0 ? [seal] : [],
+}))
+const gen = (key: string, name: string, over: Partial<GenerationRow> = {}): GenerationRow => ({ key, name, term: '2610', sort_order: 1, kind: 'arch', ink: 2, source_file: null, shape: null, color: null, image_path: null, ...over })
+const base: SellosViewProps = {
+  kind: 'base', onKind: () => {}, eventId: null, onEvent: () => {}, events, blocks,
+  generations: [gen('peluches', 'Peluches'), gen('minichips', 'Minichips', { kind: null, term: null })],
+  groups: [{ id: 'g1', name: 'Tronicas', badge: { key: 'tronicas', image_path: null } }],
+  committees: COMMITTEES, open: null, onOpen: () => {}, error: null, missing: false, loading: false,
+  onSaveGeneration: ok, onResetGeneration: ok, onSaveCommittee: ok, onResetCommittee: ok, onSaveElement: ok, onResetElement: ok,
+}
+const render = (over: Partial<SellosViewProps> = {}) => renderToStaticMarkup(createElement(MemoryRouter, null, createElement(SellosView, { ...base, ...over })))
+
+describe('the seal workshop', () => {
+  it('opens with an explanation of what a seal is, like the other global screens', () => {
+    const page = render()
+    expect(page).toContain('class="card info-box"')
+    expect(page).toContain('¿Qué es un sello?')
+    expect(page).toContain('Aquí, en el taller, se crean y se cambian todos')
+    expect(page).toContain('por eso se llaman sellos')
+  })
+
+  it('has the six sections as tabs, each with how many it has', () => {
+    const page = render()
+    for (const t of ['Generaciones', 'Grupos de carreras', 'Comités', 'Temática', 'Subtemáticas', 'Bases']) expect(page).toContain(`<strong>${t}</strong>`)
+    expect(page.match(/role="tab"/g)).toHaveLength(6)
+    expect(page).toContain('2 generaciones')
+    expect(page).toContain('1 grupo<')
+    expect(page).toContain('4 bases') // the bases of ALL the inducciones (2 each)
+    expect(page).toContain('2 temáticas')
+    const selected = page.split('role="tab"').filter((t) => t.includes('aria-selected="true"'))
+    expect(selected).toHaveLength(1)
+    expect(selected[0]).toContain('<strong>Bases</strong>') // the one that is open
+  })
+
+  it('shows ALL the inducciones by default, one under the other, and the one chosen alone', () => {
+    const all = render()
+    expect(all).toContain('<option value="" selected="">Todas las inducciones</option>')
+    expect(all).toContain('Los sellos de las 2 inducciones')
+    expect(all.match(/class="seal-event"/g)).toHaveLength(2)
+    expect(all).toContain('>Carrera 2710</h2>')
+    expect(all).toContain('>Carrera 2630</h2>')
+    const one = render({ eventId: 'e3' })
+    expect(one.match(/class="seal-event"/g)).toHaveLength(1)
+    expect(one).toContain('Solo los sellos de esa inducción.')
+    expect(one).toContain('2 bases')
+    expect(one).not.toContain('>Carrera 2630</h2>')
+    expect(render({ eventId: 'nope' })).toContain('No se encontró esa inducción')
+  })
+
+  it('a card per seal, the same size, with its button; a finalised carrera cannot be changed', () => {
+    const page = render({ eventId: null })
+    expect(page.match(/class="card seal-card"/g)).toHaveLength(4)
+    expect(page).toContain('Editar sello') // Cancha of 2710 has its own
+    expect(page).toContain('Editar el de siempre')
+    expect(page).toMatch(/Finalizada · solo lectura/)
+    const archived = page.slice(page.indexOf('aria-label="Carrera 2630"'))
+    expect(archived.match(/<button[^>]*disabled=""[^>]*class="ghost seal-card-action"|class="ghost seal-card-action"[^>]*disabled=""/g)?.length).toBe(2)
+    expect(page).toContain('Sellos propios de las bases de Carrera 2710')
+    expect(page).not.toContain('Sellos propios de las bases de Carrera 2630') // not in a finalised one
+    const css = read('src', 'index.css')
+    expect(css).toMatch(/\.seal-grid:not\(:has\(\.seal-card\.open\)\) \{ grid-auto-rows: 1fr/)
+    expect(css).toMatch(/\.seal-card\.open \{ grid-column: 1 \/ -1/)
+  })
+
+  it('the permanent sections do not ask for an inducción', () => {
+    for (const kind of ['generation', 'group', 'committee'] as const) {
+      const page = render({ kind })
+      expect(page, kind).not.toContain('Todas las inducciones')
+      expect(page, kind).not.toContain('seal-event')
+    }
+    const gens = render({ kind: 'generation' })
+    expect(gens).toContain('Entraron en 2610')
+    expect(gens).toContain('Sin semestre de entrada')
+    expect(gens).toContain('Editar el de siempre')
+    expect(gens).toContain('Crear sello') // Minichips has none yet
+    expect(render({ kind: 'committee' }).match(/class="card seal-card"/g)).toHaveLength(COMMITTEES.length)
+    expect(render({ kind: 'group' })).toContain('<h2>Tronicas</h2>')
+  })
+
+  it('knows what to say without inducciones, while loading, and with the migration pending', () => {
+    expect(render({ events: [], blocks: [] })).toContain('Todavía no hay inducciones')
+    expect(render({ loading: true })).toContain('Cargando…')
+    expect(render({ missing: true })).toContain('Falta aplicar la migración 0037')
+  })
+
+  it('names an inducción by its code without repeating it', () => {
+    expect(eventLabel(ev('x', '2710'))).toBe('Carrera 2710')
+    expect(eventLabel({ ...ev('x', '2710'), name: 'Mitologías' })).toBe('2710 Mitologías')
+    expect(eventLabel({ ...ev('x', ''), is_test: true })).toBe('Carrera de prueba')
+  })
+
+  it('keeps the rules of the workshop: only it saves seals, tied to the carrera of the card', () => {
+    const src = read('src', 'pages', 'admin', 'Sellos.tsx')
+    expect(src).toMatch(/event_id: event\.id, kind: e\.kind, ref: e\.ref/)
+    expect(src).toMatch(/<CustomSealsManager eventId=\{event\.id\}/)
+    expect(src).toMatch(/loadCatalog\(\)/)
+    expect(src).not.toMatch(/Elige la inducción/)
+  })
+})

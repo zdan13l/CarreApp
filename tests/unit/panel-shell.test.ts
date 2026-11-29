@@ -108,7 +108,7 @@ describe('the seal workshop: seals are made in one place, for something, and (ex
   it('the workshop asks for the inducción before showing or creating a seal that belongs to one', () => {
     const page = read('src/pages/admin/Sellos.tsx')
     expect(page).toMatch(/section\.perCarrera && \(/)
-    expect(page).toMatch(/Elige la inducción/)
+    expect(page).toMatch(/Todas las inducciones/) // the default: every inducción at once, one of them can be chosen
     expect(page).toMatch(/event_id: event\.id, kind: e\.kind, ref: e\.ref/) // the seal is saved tied to the chosen carrera
     expect(page).toMatch(/locked/) // a finalised carrera cannot change its seals
   })
