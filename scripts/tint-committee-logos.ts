@@ -1,14 +1,13 @@
-// The six committee logos are drawn once, in gold on black (public/comites/<key>.svg). From that one drawing this script makes the four versions every
-// logo has, for the two kinds of surface (black and white) and the two inks (the gold of who COORDINATES the committee, and the colour of the committee):
-//   <key>.svg                 black background, gold           (the drawing itself)
+// The six committee logos are drawn once, in gold on black (public/comites/<key>.svg). From that one drawing this script makes the other two versions: the
+// colour of the committee on black and on white. Who COORDINATES a committee always gets the golden one on black, so there is no gold-on-white version.
+//   <key>.svg                 black background, gold (who coordinates)  (the drawing itself)
 //   <key>-color.svg           black background, the colour of the committee
 //   <key>-blanco.svg          white background, the colour of the committee
-//   <key>-blanco-dorado.svg   white background, gold
 // The colour of a committee: every warm colour of the logo (the gold, the browns, the warm blacks) is moved to its hue, keeping the lightness. The white
 // versions turn the lightness upside down (the highlights of the black logo become the ink of the white one) and make the disc white.
 //   npx tsx scripts/tint-committee-logos.ts
 // Run it again whenever a gold logo changes. The colours of the committees:
-//   Meraki purple · Carrera red · Caos orange · Clausura dark blue · Bienvenida light blue · Conzumo green (the table of the casino)
+//   Meraki purple · Carrera red · Caos orange · Clausura dark blue · Bienvenida light blue · Conzumo wine (the cup of Dionisio)
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -20,7 +19,7 @@ export const TINTS: Record<string, Tint> = {
   caos: { hue: 24, sat: 1.15, light: 1.0 },
   clausura: { hue: 224, sat: 0.95, light: 0.86 },
   bienvenida: { hue: 218, sat: 1.1, light: 1.05, gamma: 0.8 },
-  conzumo: { hue: 146, sat: 0.85, light: 0.92 },
+  conzumo: { hue: 342, sat: 0.9, light: 0.78 },
 }
 
 function toHsl(r: number, g: number, b: number): [number, number, number] {
@@ -73,7 +72,7 @@ if (process.argv[1]?.endsWith('tint-committee-logos.ts')) {
   for (const [key, tint] of Object.entries(TINTS)) {
     const gold = readFileSync(join(dir, `${key}.svg`), 'utf8')
     const colour = gold.replace(/#[0-9a-fA-F]{6}\b/g, (m) => tintHex(m, tint))
-    const files: Record<string, string> = { [`${key}-color.svg`]: colour, [`${key}-blanco.svg`]: onWhite(colour), [`${key}-blanco-dorado.svg`]: onWhite(gold) }
+    const files: Record<string, string> = { [`${key}-color.svg`]: colour, [`${key}-blanco.svg`]: onWhite(colour) }
     for (const [name, svg] of Object.entries(files)) {
       writeFileSync(join(dir, name), svg)
       console.log(`${name}  (${Math.round(svg.length / 1024)} KB)`)
