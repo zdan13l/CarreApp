@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Comités: color libre, «Habilitado» y el historial por apodos (2026-11-29)
+- **Color libre al agregar un comité:** ya no hay cinco tintas fijas ni una elegida de antemano. Un selector de color (la rueda del navegador, `ColorPick`) empieza vacío («Elegir color»), el botón *Agregar comité* espera a que se elija y la tarjeta nueva toma ese color. Se guarda en `committees.color` (migración **0052**, pendiente de aplicar a mano) y lo usan la tarjeta, el aro con la inicial de un comité sin logo y el nombre en el PDF. Los seis comités con logo siguen con el color de su logo; al editar un comité sin logo también se puede cambiar su color.
+- **«Habilitado» / «Deshabilitado»** en lugar de «Se ofrece» / «Fuera de la oferta»: lo mismo en los botones y en la confirmación (*Deshabilitar*).
+- **Historial por inducción más claro:** muestra los **apodos** (la persona sin apodo sale con su primer nombre) y no los nombres completos. Cada inducción es una fila: el código y la temática a la izquierda, con cuántas personas hubo, y a la derecha **fichas**: quien coordinó, primero y en dorado con una corona; luego los miembros, en fichas sencillas. Sin coordi sale una ficha punteada que lo dice. Sin las frases «Coordi» y «Miembros · n».
+
 ## Conzumo en vino y la versión dorada solo sobre negro (2026-11-29)
 - **Conzumo pasa al vino** (`#ad3156`, la opción J de la galería): casa con «la copa de Dionisio». Cambia en el logo (`TINTS.conzumo`), en `--committee-conzumo` (su tarjeta en Comités) y en el PDF (`COMMITTEE_HEX`). Sustituye al verde de las entradas siguientes.
 - **Se quita la versión blanca y dorada** de cada logo (`-blanco-dorado.svg`, borrados; el script ya no los genera). Quien coordina un comité **siempre** ve el logo negro con dorado (`<comité>.svg`), también en el tema claro y en el PDF; `logoUrl(clave, true, …)` ignora el fondo. Los demás siguen con el de color sobre blanco (tema claro y PDF) o sobre negro (tema oscuro).
