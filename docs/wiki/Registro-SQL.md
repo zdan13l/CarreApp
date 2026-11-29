@@ -68,6 +68,7 @@ Historial de **todos los scripts SQL aplicados** en el proyecto de Supabase. Cad
 | 0053 | [`0053_comites_logo.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0053_comites_logo.sql) | 2026-11-29 | El logo de un comité hecho con una imagen subida en el taller de sellos (`committees.logo_path`) |
 | 0054 | [`0054_renombrar_generacion.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0054_renombrar_generacion.sql) | 2026-11-29 | Cambiar el nombre de una generación en todas las personas que la tienen (`rename_generation`) |
 | 0055 | [`0055_insignias_por_grupo.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0055_insignias_por_grupo.sql) | 2026-11-29 | Una insignia por grupo de carreras (nace, se renombra y se va con el grupo) y la insignia general |
+| 0056 | [`0056_color_del_grupo.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0056_color_del_grupo.sql) | 2026-11-29 | El color de un grupo de carreras a libre elección (`career_groups.color`, #rrggbb) |
 | — | [`push_setup.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/push_setup.sql) | _pendiente_ | Guarda la clave del envío y programa la revisión cada 10 s (se corre una vez, con tu clave) |
 | — | [`seed_admin.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/seed_admin.sql) | 2026-11-15 | Crea el primer administrador y la Carrera inicial (no es una migración; se corre una vez) |
 
@@ -793,6 +794,18 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 **Verificación** `tests/db/insignias-0055.test.ts` (existe la general sin grupo y cada grupo tiene exactamente una; un grupo nuevo trae la suya y un nombre que da la misma clave recibe otra; renombrar el grupo renombra la insignia; borrar el grupo se lleva la insignia y la general no se borra; un grupo no puede tener dos; solo el coordi cambia la imagen) y `tests/unit/insignias-screen.test.ts`.
 
 **Cómo revertir** `drop trigger career_groups_badge_ins on public.career_groups; drop trigger career_groups_badge_upd on public.career_groups; drop trigger career_groups_badge_del on public.career_groups; drop trigger badges_guard on public.badges; drop index public.badges_one_per_group;` (las insignias que ya se crearon quedan donde están).
+
+## 0056 — El color de un grupo de carreras, a libre elección (2026-11-29)
+
+**Pendiente de aplicar** (a mano en el SQL Editor de Supabase). Hasta que se aplique, Carreras y temáticas, Insignias y Sellos abren igual (leen esta columna aparte); solo falla crear un grupo o cambiar su color, con un mensaje que lo dice.
+
+**Qué cambia** `career_groups.color`: un color en hexadecimal (`#rrggbb`, con su restricción), opcional. El coordi lo elige con el selector de color al crear o editar un grupo, como el de los comités (0052). Un grupo sin color conserva el que tenía (el de siempre de los cinco primeros y, para los que vengan, el siguiente de la lista); por eso la columna nace vacía y no se toca ninguna fila.
+
+**Por qué** El color de cada grupo era fijo (cinco tonos y tres de reserva): ahora lo decide la coordinación y se ve en su tarjeta de Carreras y temáticas, en la de Insignias y en su sello de Sellos.
+
+**Verificación** `tests/db/color-del-grupo-0056.test.ts` (los existentes no traen color; el coordi crea y cambia el color; solo se acepta `#rrggbb`; nadie más lo cambia) y `tests/unit/screen-explainers.test.ts`.
+
+**Cómo revertir** `alter table public.career_groups drop column color;`
 
 ## Plantilla para nuevos registros
 
