@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import BadgesSection from '../../components/BadgesSection'
 import CommitteeLogo from '../../components/CommitteeLogo'
 import CommitteeLogoEditor from '../../components/CommitteeLogoEditor'
 import CustomSealsManager from '../../components/CustomSealsManager'
@@ -173,8 +172,6 @@ export default function Sellos() {
           </ul>
           <p className="muted">Para agregar una generación nueva o corregir su semestre, ve a <Link to="/admin/generaciones">Generaciones</Link>.</p>
         </section>
-      ) : kind === 'badge' ? (
-        <BadgesSection open={open} onToggle={setOpen} onChanged={() => void loadEvents()} />
       ) : kind === 'committee' ? (
         <section className="card">
           <h2>Comités <span className="muted">· {allCommittees().length}</span></h2>
@@ -222,7 +219,7 @@ export default function Sellos() {
               )
             })}
           </ul>
-          <p className="muted">El sello sale de la insignia de cada grupo (su imagen se cambia en <Link to="/admin/sellos?kind=badge">Insignias</Link>) y su color es el del grupo en <Link to="/admin/programas">Carreras y temáticas</Link>.</p>
+          <p className="muted">El sello sale de la insignia de cada grupo (su imagen se sube en <Link to="/admin/insignias">Insignias</Link>) y su color es el del grupo en <Link to="/admin/programas">Carreras y temáticas</Link>.</p>
         </section>
       ) : !event ? (
         <p className="warn">Elige la inducción: el sello de {`${section.one === 'base' || section.one === 'temática' ? 'una' : 'un'} ${section.one}`} siempre está ligado a una carrera en especial.</p>

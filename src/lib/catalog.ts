@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { bumpCatalog } from './catalogStore'
+import { setBadgePictures } from './badgePictures'
 import { setCommittees } from './committees'
 import { setThemes, type ThemeRows } from './themes'
 import { loadAllEventSeals } from './eventSealStore'
@@ -25,6 +26,8 @@ export async function loadCatalog(): Promise<void> {
     sb.from('generations').select('key, name, term, sort_order, kind, ink, source_file, shape, color, image_path'),
   ])
   if (!ge.error && ge.data) setGenerations(ge.data as GenerationRow[], (p) => photoUrl(p) ?? '') // the generations and their seals (migration 0039)
+  const bd = await sb.from('badges').select('key, image_path') // the pictures inside the medals of the insignias
+  if (!bd.error) setBadgePictures((bd.data ?? []) as { key: string; image_path: string | null }[], (p) => photoUrl(p))
   let committees = com
   if (com.error) committees = (await sb.from('committees').select('key, name, tagline, myth, ink, active, sort_order, description, general_phrase, color').order('sort_order')) as unknown as typeof com // before migration 0053
   if (committees.error) committees = (await sb.from('committees').select('key, name, tagline, myth, ink, active, sort_order, description, general_phrase').order('sort_order')) as unknown as typeof com // before migration 0052

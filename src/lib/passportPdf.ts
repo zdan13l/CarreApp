@@ -6,6 +6,7 @@
 // every induction has its own pages (the induction, the committee, the visas) in its own theme; blank pages wait at the end.
 import { createElement, type ReactElement } from 'react'
 import { airportCode } from './flight'
+import { embedBadgePictures } from './badgePictures'
 import { logoDataUrl } from './committeeLogo'
 import { bakedLogoUrl, COMMITTEES, committeeIntroPages, committeeOf, committeesOfRecord, fileNameMatches, hasFileLogo, hasLogo, logoUrl, type Committee } from './committees'
 import { embedSealAssets, generationPicture, generationsOf, sealedGenerationsOf, sealForSeed, sealInkVar, type GenerationSeal } from './seals'
@@ -527,6 +528,7 @@ export async function buildPassportPdf(data: MemberPassportData, scale = 2.2): P
     import('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?inline'),
     loadPhotos(data),
     loadLogos(data),
+    embedBadgePictures(), // the pictures inside the medals of the insignias, for the same reason
     embedSealAssets(sealFilesOf(data)), // the seals are pictures turned into ink: an SVG drawn as a picture cannot fetch them itself
   ])
   const svgs = passportPageSvgs({ data, assets: { ...photos, logos, font: fontModule.default }, render: (el) => renderToStaticMarkup(el) })

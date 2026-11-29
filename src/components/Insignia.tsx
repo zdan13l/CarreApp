@@ -1,4 +1,6 @@
 import { useId, type CSSProperties, type ReactNode } from 'react'
+import { badgePicture } from '../lib/badgePictures'
+import { useCatalogVersion } from '../lib/catalogStore'
 import { careerKey } from './CareerEmblem'
 import CareerPlate, { CAREER_NAME } from './CareerPlate'
 import { shortCareer } from '../lib/careers'
@@ -24,6 +26,10 @@ export type MedalProps = {
   size?: number
   /** With the clasp and the ribbon (the big insignia) or only the medal (lists, avatars). */
   ribbon?: boolean
+  /** The picture the coordinator uploaded: it goes in the enamel of the medal as its logo, in place of the drawing of the career. */
+  picture?: string | null
+  /** The initial of a group of careers that has neither a drawing nor a picture yet. */
+  initial?: string
 }
 
 const stop = (offset: number, c: string) => <stop offset={offset} style={{ stopColor: c } as CSSProperties} />
@@ -37,7 +43,7 @@ function fitName(name: string): [string, number, number] {
   return text.length <= 12 ? [text, 11.5, 2.4] : text.length <= 17 ? [text, 9.4, 1.6] : [text, 7.4, 1]
 }
 
-export function MedallaBadge({ career, label, size = 170, ribbon = true }: MedalProps) {
+export function MedallaBadge({ career, label, size = 170, ribbon = true, picture, initial }: MedalProps) {
   const [name, nameSize, nameSpacing] = fitName((label ?? CAREER_NAME[career]).toUpperCase())
   const ring = career === 'general' ? 'PONTIFICIA · JAVERIANA' : 'INGENIERÍA · JAVERIANA'
   const uid = useId().replace(/:/g, '')
@@ -145,7 +151,13 @@ export function MedallaBadge({ career, label, size = 170, ribbon = true }: Medal
       <circle cx={C.x} cy={C.y} r="44" fill="none" stroke="black" strokeOpacity=".3" strokeWidth="1" />
       <ellipse cx={C.x - 14} cy={C.y - 24} rx="26" ry="9" transform={`rotate(-30 ${C.x - 14} ${C.y - 24})`} fill="white" fillOpacity=".13" />
       <g clipPath={`url(#ec${uid})`}>
-        <g transform={`translate(${C.x - 48.2} ${C.y - 48.2}) scale(.1206)`}>{EMBLEM[career]()}</g>
+        {picture ? (
+          <image href={picture} x={C.x - 48.2} y={C.y - 48.2} width="96.4" height="96.4" preserveAspectRatio="xMidYMid slice" />
+        ) : initial ? (
+          <text x={C.x} y={C.y + 15} textAnchor="middle" fontSize="44" fontWeight={800} fill="white" fillOpacity=".92" className="stamp-text">{initial.trim().charAt(0).toUpperCase()}</text>
+        ) : (
+          <g transform={`translate(${C.x - 48.2} ${C.y - 48.2}) scale(.1206)`}>{EMBLEM[career]()}</g>
+        )}
       </g>
     </svg>
   )
@@ -156,7 +168,8 @@ export function MedallaBadge({ career, label, size = 170, ribbon = true }: Medal
  * `other` is the second career of a double program: one that is not an engineering gets the generic medal with its own name instead.
  */
 export default function Insignia({ career, size = 170, ribbon = true, other = false }: { career: string; size?: number; ribbon?: boolean; other?: boolean }) {
+  useCatalogVersion() // the pictures of the insignias are read at sign-in and can change
   const key = careerKey(career)
-  if (key === 'general') return other ? <MedallaBadge career="general" label={shortCareer(career)} size={size} ribbon={ribbon} /> : <CareerPlate career={career} size={size} />
-  return <MedallaBadge career={key} size={size} ribbon={ribbon} />
+  if (key === 'general') return other ? <MedallaBadge career="general" label={shortCareer(career)} size={size} ribbon={ribbon} picture={badgePicture('general')} /> : <CareerPlate career={career} size={size} />
+  return <MedallaBadge career={key} size={size} ribbon={ribbon} picture={badgePicture(key)} />
 }

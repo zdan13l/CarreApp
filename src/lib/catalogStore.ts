@@ -15,4 +15,5 @@ export const useCatalogVersion = () =>
       return () => listeners.delete(cb)
     },
     () => version,
+    () => version, // the server render (the PDF of the passport draws its pages with renderToStaticMarkup) needs it too
   )

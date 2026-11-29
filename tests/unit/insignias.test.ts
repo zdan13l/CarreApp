@@ -56,7 +56,7 @@ describe('insignia: the final medal', () => {
     }
   })
   it('is the insignia of the Insignias page, of the identity page of the passport and of its PDF', () => {
-    expect(read('src/components/BadgeArt.tsx')).toMatch(/<Insignia career=\{career\}/) // the drawing of each insignia in the Insignias page and in the workshop
+    expect(read('src/components/BadgeArt.tsx')).toMatch(/<MedallaBadge/) // the medal of each insignia in the Insignias page
     expect(read('src/pages/admin/Insignias.tsx')).toMatch(/<BadgeArt item=\{item\}/)
     expect(read('src/components/MemberPassport.tsx')).toMatch(/<Insignia career=\{m\.career\}/)
     const pdf = read('src/lib/passportPdf.ts')

@@ -757,9 +757,10 @@ export default function Preview() {
   }
 
   if (screen === 'insignias-lista') {
-    const groups = [{ id: 'g1', name: 'Tronicas', sort_order: 1 }, { id: 'g2', name: 'Sistemas', sort_order: 2 }, { id: 'g3', name: 'Industrial', sort_order: 3 }, { id: 'g4', name: 'Biomec', sort_order: 4 }, { id: 'g5', name: 'Civil', sort_order: 5 }]
+    const groups = [{ id: 'g1', name: 'Tronicas', sort_order: 1 }, { id: 'g2', name: 'Sistemas', sort_order: 2 }, { id: 'g3', name: 'Industrial', sort_order: 3 }, { id: 'g4', name: 'Biomec', sort_order: 4 }, { id: 'g5', name: 'Civil', sort_order: 5 }, ...(new URLSearchParams(window.location.search).has('imagenes') ? [{ id: 'g6', name: 'Arquitectura', sort_order: 6 }] : [])]
     const careers = [['Electrónica', 'g1'], ['Mecatrónica', 'g1'], ['Redes', 'g1'], ['Sistemas', 'g2'], ['Industrial', 'g3'], ['Bioingeniería', 'g4'], ['Mecánica', 'g4'], ['Civil', 'g5']].map(([name, group_id]) => ({ name, group_id }))
-    const badges = [{ id: 'b0', key: 'general', name: 'General', group_id: null, image_path: null, sort_order: 0 }, ...groups.map((g) => ({ id: `b-${g.id}`, key: g.name.toLowerCase(), name: g.name, group_id: g.id, image_path: null, sort_order: g.sort_order }))]
+    const pictures = new URLSearchParams(window.location.search).has('imagenes') // ?imagenes=1: some of them with the picture the coordinator uploaded (a path that ships with the app stands in)
+    const badges = [{ id: 'b0', key: 'general', name: 'General', group_id: null, image_path: pictures ? '/comites/caos.svg' : null, sort_order: 0 }, ...groups.map((g) => ({ id: `b-${g.id}`, key: g.name.toLowerCase(), name: g.name, group_id: g.id, image_path: pictures && ['g1', 'g4'].includes(g.id) ? '/comites/meraki.svg' : null, sort_order: g.sort_order }))]
     return (
       <div className="admin tower">
         <AdminNav event={null} user={user} onSignOut={noop} />

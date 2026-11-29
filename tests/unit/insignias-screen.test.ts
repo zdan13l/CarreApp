@@ -6,7 +6,9 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import { badgeImageProblem, badgeItems, GENERAL_BADGE, type BadgeRow } from '../../src/lib/badges'
-import { SECTIONS, workshopLink } from '../../src/lib/sealElements'
+import BadgeArt from '../../src/components/BadgeArt'
+import { badgePicture, setBadgePictures } from '../../src/lib/badgePictures'
+import { SECTIONS } from '../../src/lib/sealElements'
 import { InsigniasView } from '../../src/pages/admin/Insignias'
 
 const read = (...p: string[]) => fs.readFileSync(path.join(__dirname, '..', '..', ...p), 'utf8')
@@ -40,7 +42,7 @@ describe('the list of insignias', () => {
 })
 
 describe('the Insignias screen', () => {
-  it('one card per insignia: the general one and one per group, each with its careers and a link to the workshop', () => {
+  it('one card per insignia: the general one and one per group, each with its careers and its own button to upload the picture', () => {
     const page = render()
     expect(page.match(/class="card badge-card/g)).toHaveLength(4)
     expect(page).toContain('Insignia general')
@@ -49,10 +51,18 @@ describe('the Insignias screen', () => {
     expect(page).toContain('2 carreras')
     expect(page).toContain('Sin carreras todavía')
     expect(page).toMatch(/>Electrónica<\/li>/)
-    expect(page).toContain('href="/admin/sellos?kind=badge&amp;ref=tronicas"')
+    expect(page.match(/type="file"/g)).toHaveLength(4) // uploaded right in the card, not in the workshop
     expect(page).toContain('Cambiar imagen') // Tronicas has its picture
     expect(page).toContain('Subir imagen')
-    expect(page).not.toMatch(/Desactivar|Activar|Descripción|Quitar imagen/)
+    expect(page).toContain('aria-label="Quitar la imagen de Tronicas"') // only the one that has a picture
+    expect(page).not.toContain('aria-label="Quitar la imagen de Sistemas"')
+    expect(page).not.toMatch(/href="\/admin\/sellos|Desactivar|Descripción/)
+  })
+
+  it('has no explanation text above the cards', () => {
+    const page = render()
+    expect(page).not.toMatch(/Una insignia por cada grupo de carreras y la general|Salen solas de los grupos|su imagen se sube en/)
+    expect(read('src', 'index.css')).not.toContain('.badge-note')
   })
 
   it('the cards are three to a row and the same size', () => {
@@ -62,18 +72,48 @@ describe('the Insignias screen', () => {
   })
 })
 
-describe('the insignias in the seal workshop', () => {
-  it('has its own section, global, where only the picture is given', () => {
-    const section = SECTIONS.find((s) => s.kind === 'badge')
-    expect(section).toMatchObject({ title: 'Insignias', perCarrera: false })
-    expect(workshopLink('badge', null, 'general')).toBe('/admin/sellos?kind=badge&ref=general')
-    const sellos = read('src', 'pages', 'admin', 'Sellos.tsx')
-    expect(sellos).toMatch(/kind === 'badge'/)
-    expect(sellos).toContain('BadgesSection')
-    const section2 = read('src', 'components', 'BadgesSection.tsx')
-    expect(section2).toContain('type="file"')
-    expect(section2).toContain('Volver al dibujo de siempre')
-    expect(section2).not.toMatch(/Crear|Borrar insignia|Eliminar/)
+describe('the picture is the logo inside the medal', () => {
+  it('the medal takes the picture in its enamel, in place of the drawing of the career, and an initial for a new group without one', () => {
+    const medal = read('src', 'components', 'Insignia.tsx')
+    expect(medal).toMatch(/\{picture \? \(\s*<image href=\{picture\}/)
+    expect(medal).toContain('preserveAspectRatio="xMidYMid slice"')
+    expect(medal).toMatch(/EMBLEM\[career\]\(\)/) // the drawing stays for the five that have one, until a picture is uploaded
+    const art = read('src', 'components', 'BadgeArt.tsx')
+    expect(art).toMatch(/<MedallaBadge[^>]*picture=\{picture\}/) // never the raw picture: always inside the medal
+    expect(art).not.toMatch(/<img/)
+  })
+
+  it('draws the medal of an insignia with the picture inside', () => {
+    const html = (item: ReturnType<typeof badgeItems>[number]) => renderToStaticMarkup(createElement(BadgeArt, { item, size: 100 }))
+    const items = badgeItems(groups, careers, [badge('general', null, 'badges/g.png'), badge('tronicas', 'g1'), badge('sistemas', 'g2'), badge('arquitectura', 'g3')])
+    // (the pictures live in Supabase Storage, which a test does not have: a path that ships with the app stands in)
+    const withPicture = badgeItems(groups, careers, [badge('general', null, '/pic.png'), badge('tronicas', 'g1', '/pic.png'), badge('sistemas', 'g2'), badge('arquitectura', 'g3')])
+    expect(html(withPicture[0])).toContain('<image href="/pic.png"') // the general one
+    expect(html(withPicture[1])).toContain('<image href="/pic.png"')
+    expect(html(withPicture[1])).toContain('TRONICAS') // with the name of the group engraved
+    expect(html(items[2])).not.toContain('<image') // the drawing the app has for Sistemas
+    expect(html(items[2])).toContain('SISTEMAS')
+    expect(html(items[3])).toMatch(/>A<\/text>/) // a new group: its initial
+    expect(html(items[3])).toContain('ARQUITECTURA')
+  })
+
+  it('the medal of the passport also uses the picture of the insignia of its group, and the PDF embeds it', () => {
+    expect(read('src', 'components', 'Insignia.tsx')).toMatch(/picture=\{badgePicture\(key\)\}/)
+    expect(read('src', 'lib', 'catalog.ts')).toMatch(/setBadgePictures\(/)
+    expect(read('src', 'lib', 'passportPdf.ts')).toContain('embedBadgePictures()')
+    setBadgePictures([{ key: 'civil', image_path: 'badges/c.png' }, { key: 'biomec', image_path: null }], (p) => `https://x.test/${p}`)
+    expect(badgePicture('civil')).toBe('https://x.test/badges/c.png')
+    expect(badgePicture('biomec')).toBeNull()
+    expect(badgePicture('nadie')).toBeNull()
+    setBadgePictures([], () => null)
+  })
+})
+
+describe('the insignias are not managed in the seal workshop', () => {
+  it('there is no section for them in Sellos: the picture is uploaded in Insignias', () => {
+    expect(SECTIONS.map((s) => s.kind)).not.toContain('badge')
+    expect(read('src', 'pages', 'admin', 'Sellos.tsx')).not.toMatch(/BadgesSection|kind === 'badge'/)
+    expect(fs.existsSync(path.join(__dirname, '..', '..', 'src', 'components', 'BadgesSection.tsx'))).toBe(false)
   })
 
   it('accepts a PNG, JPG or WebP of up to 2 MB', () => {

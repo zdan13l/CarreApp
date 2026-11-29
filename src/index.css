@@ -2432,7 +2432,6 @@ button.map-recenter.ghost.icon { width: 44px; min-width: 44px; padding: 0; justi
 .setup-sheet { max-height: calc(100dvh - var(--nav-h) - 24px); overflow-y: auto; }
 .phase-control .allowed { margin: .2rem 0; }
 /* Insignias: tres por fila (la general y una por grupo de carreras), todas del mismo tamaño, cada una con el color de su grupo */
-.badge-note { margin: 0 0 1rem; }
 .badge-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 1rem; margin-bottom: 1rem; }
 @media (max-width: 1100px) { .badge-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .badge-grid { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; } }
@@ -2449,7 +2448,8 @@ button.map-recenter.ghost.icon { width: 44px; min-width: 44px; padding: 0; justi
 .badge-info { display: grid; gap: .1rem; }
 .badge-info h2 { margin: 0; overflow-wrap: anywhere; }
 .badge-careers { display: flex; flex: 1 1 auto; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: .35rem; margin: 0; padding: 0; list-style: none; }
-.badge-edit { margin-top: auto; }
+.badge-actions { display: flex; align-items: center; justify-content: center; gap: .4rem; margin-top: auto; }
+.badge-edit.disabled { opacity: .5; pointer-events: none; }
 .badge-preview { object-fit: contain; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); }
 
 /* Admin: seals of one carrera. */
