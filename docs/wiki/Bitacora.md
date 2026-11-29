@@ -2,6 +2,9 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Generaciones: el nombre se puede cambiar (2026-11-29)
+- Al **editar** una generación ahora se cambia también su **nombre** (además del semestre). El cambio llega a todos: la función `rename_generation` (migración **0054**, aplicada) cambia el nombre y la clave en el catálogo y el nombre que guarda cada persona de esa generación, sin tocar sus otras generaciones; el sello, el semestre y el orden se conservan. Antes el nombre era fijo.
+
 ## Generaciones: por año, sin el estado del sello y con una sola línea (2026-11-29)
 - **Se quitó «Sello de siempre / editado / sin sello»**: el sello de una generación es el que todos ven, y si mañana se cambia en el taller de Sellos se actualiza para todos, así que ese dato no hace falta. Una generación sin sello sigue mostrando un aro con su inicial.
 - **Ordenadas por año**, de la más antigua a la más reciente según el semestre en que entró (2510, 2610, 2630, 2710…); las que no tienen semestre van al final.
