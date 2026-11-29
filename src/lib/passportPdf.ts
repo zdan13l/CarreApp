@@ -7,7 +7,7 @@
 import { createElement, type ReactElement } from 'react'
 import { airportCode } from './flight'
 import { logoDataUrl } from './committeeLogo'
-import { COMMITTEES, committeeIntroPages, committeeOf, committeesOfRecord, hasLogo, logoUrl, type Committee } from './committees'
+import { bakedLogoUrl, COMMITTEES, committeeIntroPages, committeeOf, committeesOfRecord, fileNameMatches, hasFileLogo, hasLogo, logoUrl, type Committee } from './committees'
 import { embedSealAssets, generationPicture, generationsOf, sealedGenerationsOf, sealForSeed, sealInkVar, type GenerationSeal } from './seals'
 import { ageOf } from './birthday'
 import { personNumber, PASSPORT_ROLE_LONG } from './passports'
@@ -494,6 +494,12 @@ export async function loadLogos(data: MemberPassportData): Promise<Record<string
       // a logo made in the workshop from a picture: drawn here, with the picture inside the SVG (an SVG used as an image cannot load others)
       const art = await dataUrl(photoUrl(c.logoPath) ?? '')
       if (art) logos[id] = logoDataUrl({ art, name: c.name, ink: w.gold ? 'gold' : committeeInk(c.key, c.ink, c.color), surface: w.gold ? 'negro' : 'blanco', uid: `pdf${id.replace(/[^a-zA-Z0-9]/g, '')}` })
+      return
+    }
+    if (c && hasFileLogo(c.key) && !fileNameMatches(c)) {
+      // a renamed committee: its logo file without the name, with the name of the committee written over it
+      const baked = await dataUrl(bakedLogoUrl(w.key, w.gold, 'blanco'))
+      if (baked) logos[id] = logoDataUrl({ baked, name: c.name, ink: w.gold ? 'gold' : committeeInk(c.key, c.ink, c.color), surface: w.gold ? 'negro' : 'blanco', uid: `pdf${id.replace(/[^a-zA-Z0-9]/g, '')}` })
       return
     }
     const d = await dataUrl(logoUrl(w.key, w.gold, 'blanco'))

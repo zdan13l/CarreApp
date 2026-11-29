@@ -45,7 +45,8 @@ const esc = (t: string) => t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const stopsOf = (colours: string[]) => colours.map((c, i) => `<stop offset="${(i / (colours.length - 1)).toFixed(2)}" stop-color="${c}"/>`).join('')
 
 export interface LogoOptions {
-  art: string // the address (or data URL) of the picture: white ink on transparent (see `logoInk`)
+  art?: string // the address (or data URL) of the picture: white ink on transparent (see `logoInk`)
+  baked?: string // instead of the picture: a logo drawn WITHOUT its name (public/comites/<key>…-sin-nombre.svg), so the name is the one of the committee
   name: string
   ink: 'gold' | string // gold (who coordinates) or the #rrggbb colour of the committee
   surface: LogoSurface
@@ -53,7 +54,7 @@ export interface LogoOptions {
 }
 
 /** The whole logo as an SVG document (1000 × 1000). */
-export function committeeLogoSvg({ art, name, ink, surface, uid }: LogoOptions, size = 1000): string {
+export function committeeLogoSvg({ art = '', baked, name, ink, surface, uid }: LogoOptions, size = 1000): string {
   const dark = surface === 'blanco'
   const ring = ink === 'gold' ? GOLD_RING : tintStops(GOLD_RING, ink)
   const text = ink === 'gold' ? GOLD_NAME : tintStops(GOLD_NAME, ink)
@@ -71,19 +72,20 @@ export function committeeLogoSvg({ art, name, ink, surface, uid }: LogoOptions, 
 <linearGradient id="${id('ink')}" x1="0" y1="0" x2="0.35" y2="1">${stopsOf(ringStops)}</linearGradient>
 <linearGradient id="${id('txt')}" x1="0" y1="790" x2="0" y2="940" gradientUnits="userSpaceOnUse">${stopsOf(textStops)}</linearGradient>
 <radialGradient id="${id('glow')}" cx="50%" cy="45%" r="50%"><stop offset="0" stop-color="${ringStops[1]}" stop-opacity="${dark ? 0.05 : 0.16}"/><stop offset="1" stop-color="${ringStops[1]}" stop-opacity="0"/></radialGradient>
-<clipPath id="${id('clip')}"><circle cx="500" cy="500" r="378"/></clipPath>
+${baked ? '' : `<clipPath id="${id('clip')}"><circle cx="500" cy="500" r="378"/></clipPath>
 <linearGradient id="${id('fadeG')}" x1="0" y1="656" x2="0" y2="720" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
 <mask id="${id('fade')}" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><rect width="1000" height="1000" fill="url(#${id('fadeG')})"/></mask>
-<mask id="${id('art')}" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><image href="${esc(art)}" xlink:href="${esc(art)}" x="122" y="122" width="756" height="756" preserveAspectRatio="xMidYMid meet"/></mask>
+<mask id="${id('art')}" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><image href="${esc(art)}" xlink:href="${esc(art)}" x="122" y="122" width="756" height="756" preserveAspectRatio="xMidYMid meet"/></mask>`}
 <path id="${id('arc')}" d="M 129.1 697.2 A 420 420 0 0 0 870.9 697.2" fill="none"/>
 </defs>
-<circle cx="500" cy="500" r="492" fill="url(#${id('bg')})"/>
+${baked ? `<image href="${esc(baked)}" xlink:href="${esc(baked)}" x="0" y="0" width="1000" height="1000"/>
+` : `<circle cx="500" cy="500" r="492" fill="url(#${id('bg')})"/>
 <circle cx="500" cy="500" r="378" fill="url(#${id('glow')})"/>
 <circle cx="500" cy="500" r="486" fill="none" stroke="url(#${id('ink')})" stroke-width="10"/>
 <circle cx="500" cy="500" r="468" fill="none" stroke="url(#${id('ink')})" stroke-width="2.5"/>
 <path d="M218.78 773.09A392 392 0 1 1 781.22 773.09" fill="none" stroke="url(#${id('ink')})" stroke-width="3" stroke-linecap="round"/>
 <path fill="url(#${id('ink')})" d="M135.3 263.1Q137.28 270.12 144.3 272.1Q137.28 274.08 135.3 281.1Q133.32 274.08 126.3 272.1Q133.32 270.12 135.3 263.1Z M161.2 757.7Q162.74 763.16 168.2 764.7Q162.74 766.24 161.2 771.7Q159.66 766.24 154.2 764.7Q159.66 763.16 161.2 757.7Z M864.7 263.1Q866.68 270.12 873.7 272.1Q866.68 274.08 864.7 281.1Q862.72 274.08 855.7 272.1Q862.72 270.12 864.7 263.1Z M838.8 757.7Q840.34 763.16 845.8 764.7Q840.34 766.24 838.8 771.7Q837.26 766.24 831.8 764.7Q837.26 763.16 838.8 757.7Z"/>
-<g clip-path="url(#${id('clip')})" mask="url(#${id('fade')})"><rect width="1000" height="1000" fill="url(#${id('ink')})" mask="url(#${id('art')})"/></g>
+<g clip-path="url(#${id('clip')})" mask="url(#${id('fade')})"><rect width="1000" height="1000" fill="url(#${id('ink')})" mask="url(#${id('art')})"/></g>`}
 <text font-family="Cinzel, 'Trajan Pro', Georgia, 'Times New Roman', serif" font-weight="600" font-size="${fontSize}" letter-spacing="${(fontSize * 0.14).toFixed(1)}" fill="url(#${id('txt')})" text-anchor="middle"><textPath href="#${id('arc')}" xlink:href="#${id('arc')}" startOffset="50%">${esc(label)}</textPath></text>
 </svg>`
 }

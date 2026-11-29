@@ -38,6 +38,7 @@ import PhaseBanner from '../components/PhaseBanner'
 import PhaseControl from './admin/PhaseControl'
 import Sellos from './admin/Sellos'
 import { committeeLogoSvg, hexOfColour } from '../lib/committeeLogo'
+import { bakedLogoUrl } from '../lib/committees'
 import Comites from './admin/Comites'
 import { GeneracionesView } from './admin/Generaciones'
 import Carreras from './admin/Carreras'
@@ -760,6 +761,12 @@ export default function Preview() {
     const rows: { name: string; ink: 'gold' | string }[] = [{ name: 'Taller', ink: hexOfColour('var(--ink-3)') ?? 'gold' }, { name: 'Bienvenida', ink: hexOfColour('var(--committee-bienvenida)') ?? 'gold' }, { name: 'Comité de convivencia y bienestar', ink: hexOfColour('var(--committee-conzumo)') ?? 'gold' }]
     return (
       <div style={{ display: 'grid', gap: 16, padding: 16, background: 'gray' }}>
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+          {/* a renamed committee: the logo file without its name, the name of the committee written over it */}
+          {([['negro', true], ['negro', false], ['blanco', false]] as const).map(([surface, gold], j) => (
+            <span key={j} role="img" aria-label={`Chalecomite ${surface}`} dangerouslySetInnerHTML={{ __html: committeeLogoSvg({ baked: bakedLogoUrl('bienvenida', gold, surface), name: 'Chalecomite', ink: gold ? 'gold' : (hexOfColour('var(--committee-bienvenida)') ?? 'gold'), surface, uid: `rn${j}` }, 220) }} />
+          ))}
+        </div>
         {rows.map((r, i) => (
           <div key={r.name} style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
             {(['negro', 'negro', 'blanco'] as const).map((surface, j) => (

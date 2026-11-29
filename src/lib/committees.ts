@@ -66,6 +66,12 @@ export const hasFileLogo = (key: string | null | undefined): boolean => Boolean(
  *   dorado on negro `<key>.svg` · color on negro `<key>-color.svg` · color on blanco `<key>-blanco.svg`
  */
 export type LogoTone = 'negro' | 'blanco'
+/** The same three logos WITHOUT the name drawn in them (made by the script from each one): the name is then written over them, so it is the one of the committee. */
+export const bakedLogoUrl = (key: string, gold = false, tone: LogoTone = 'negro'): string =>
+  `/comites/${key}${gold ? '' : tone === 'blanco' ? '-blanco' : '-color'}-sin-nombre.svg`
+/** Does the name drawn in the logo file of a committee (the one it was made with: «Bienvenida») still match its name? When it does not, the name is written over the file. */
+export const fileNameMatches = (c: { key: string; name: string }): boolean =>
+  c.name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, '') === c.key
 export const logoUrl = (key: string, gold = false, tone: LogoTone = 'negro'): string =>
   `/comites/${key}${gold ? '' : tone === 'blanco' ? '-blanco' : '-color'}.svg`
 

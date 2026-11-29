@@ -3,6 +3,8 @@
 //   <key>.svg                 black background, gold (who coordinates)  (the drawing itself)
 //   <key>-color.svg           black background, the colour of the committee
 //   <key>-blanco.svg          white background, the colour of the committee
+// Each of the three also has a copy WITHOUT the name (<key>-sin-nombre.svg, <key>-color-sin-nombre.svg, <key>-blanco-sin-nombre.svg): when a committee is
+// renamed, the name is written over that copy so the logo and the committee always carry the same name.
 // The colour of a committee: every warm colour of the logo (the gold, the browns, the warm blacks) is moved to its hue, keeping the lightness. The white
 // versions turn the lightness upside down (the highlights of the black logo become the ink of the white one) and make the disc white.
 //   npx tsx scripts/tint-committee-logos.ts
@@ -67,12 +69,18 @@ export function onWhite(svg: string): string {
   return mask ? white.replace('@@FADE@@', mask) : white
 }
 
+/** The logo without the name: the last drawing (the glyphs of the name, filled with the gradient `goldText`) is taken out. */
+export const withoutName = (svg: string): string => svg.replace(/<path fill="url\(#goldText\)" d="[^"]*"\/>\s*/, '')
+
 const dir = join(process.cwd(), 'public', 'comites')
 if (process.argv[1]?.endsWith('tint-committee-logos.ts')) {
   for (const [key, tint] of Object.entries(TINTS)) {
     const gold = readFileSync(join(dir, `${key}.svg`), 'utf8')
     const colour = gold.replace(/#[0-9a-fA-F]{6}\b/g, (m) => tintHex(m, tint))
+    const versions: Record<string, string> = { [`${key}.svg`]: gold, [`${key}-color.svg`]: colour, [`${key}-blanco.svg`]: onWhite(colour) }
     const files: Record<string, string> = { [`${key}-color.svg`]: colour, [`${key}-blanco.svg`]: onWhite(colour) }
+    // the same three WITHOUT the name drawn in them: the name is the one of the committee and it is written over them (it can be renamed)
+    for (const [name, svg] of Object.entries(versions)) files[name.replace(/\.svg$/, '-sin-nombre.svg')] = withoutName(svg)
     for (const [name, svg] of Object.entries(files)) {
       writeFileSync(join(dir, name), svg)
       console.log(`${name}  (${Math.round(svg.length / 1024)} KB)`)

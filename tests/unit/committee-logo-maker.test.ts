@@ -6,7 +6,8 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import CommitteeLogo from '../../src/components/CommitteeLogo'
 import { committeeLogoSvg, hexOfColour, logoDataUrl, tintStops } from '../../src/lib/committeeLogo'
-import { COMMITTEES, hasFileLogo, hasLogo, setCommittees } from '../../src/lib/committees'
+import { bakedLogoUrl, COMMITTEES, fileNameMatches, hasFileLogo, hasLogo, setCommittees } from '../../src/lib/committees'
+import { withoutName } from '../../scripts/tint-committee-logos'
 import { SECTIONS } from '../../src/lib/sealElements'
 
 const read = (...p: string[]) => fs.readFileSync(path.join(__dirname, '..', '..', ...p), 'utf8')
@@ -106,5 +107,54 @@ describe('the logo of a committee in the app', () => {
     expect(lib).toMatch(/`committees\/\$\{key\}-\$\{crypto\.randomUUID\(\)\}\.png`/)
     expect(lib).toMatch(/update\(\{ logo_path: path \}\)/)
     expect(read('src', 'lib', 'catalog.ts')).toContain('general_phrase, color, logo_path')
+  })
+})
+
+describe('the name of the logo goes with the name of the committee', () => {
+  const dir = path.join(__dirname, '..', '..', 'public', 'comites')
+  const KEYS = ['meraki', 'carrera', 'conzumo', 'caos', 'clausura', 'bienvenida']
+
+  it('the files of the six come with the name they were made with, and a copy of each without it', () => {
+    expect(fileNameMatches({ key: 'bienvenida', name: 'Bienvenida' })).toBe(true)
+    expect(fileNameMatches({ key: 'clausura', name: ' CLAUSURA ' })).toBe(true)
+    expect(fileNameMatches({ key: 'bienvenida', name: 'Chalecomite' })).toBe(false)
+    expect(bakedLogoUrl('caos', true, 'negro')).toBe('/comites/caos-sin-nombre.svg')
+    expect(bakedLogoUrl('caos', false, 'negro')).toBe('/comites/caos-color-sin-nombre.svg')
+    expect(bakedLogoUrl('caos', false, 'blanco')).toBe('/comites/caos-blanco-sin-nombre.svg')
+    for (const key of KEYS) {
+      for (const [file, original] of [[`${key}-sin-nombre.svg`, `${key}.svg`], [`${key}-color-sin-nombre.svg`, `${key}-color.svg`], [`${key}-blanco-sin-nombre.svg`, `${key}-blanco.svg`]]) {
+        const without = fs.readFileSync(path.join(dir, file), 'utf8')
+        const full = fs.readFileSync(path.join(dir, original), 'utf8')
+        expect(full, original).toContain('fill="url(#goldText)"') // the name is the last drawing of the file
+        expect(without, file).not.toContain('fill="url(#goldText)"')
+        expect(without, file).toBe(withoutName(full))
+        expect(without.length, file).toBeLessThan(full.length)
+      }
+    }
+  })
+
+  it('a committee that is renamed shows its new name in the logo; one that is not keeps its file', () => {
+    const before = COMMITTEES.map((c) => ({ key: c.key, name: c.name, tagline: c.tagline, myth: c.myth, ink: c.ink, active: true }))
+    try {
+      setCommittees(before.map((c) => (c.key === 'bienvenida' ? { ...c, name: 'Chalecomite' } : c)))
+      const renamed = renderToStaticMarkup(createElement(CommitteeLogo, { committee: 'bienvenida', size: 80 }))
+      expect(renamed).toContain('CHALECOMITE') // the name of the committee, written over the logo
+      expect(renamed).toContain('/comites/bienvenida-blanco-sin-nombre.svg') // the file without its old name
+      expect(renamed).not.toContain('<img')
+      const gold = renderToStaticMarkup(createElement(CommitteeLogo, { committee: 'bienvenida', gold: true, size: 80 }))
+      expect(gold).toContain('CHALECOMITE')
+      expect(gold).toContain('/comites/bienvenida-sin-nombre.svg') // who coordinates: golden on black
+      const same = renderToStaticMarkup(createElement(CommitteeLogo, { committee: 'meraki', size: 80 }))
+      expect(same).toContain('<img')
+      expect(same).toContain('/comites/meraki-blanco.svg')
+    } finally {
+      setCommittees(before)
+    }
+  })
+
+  it('the PDF does the same for a renamed committee', () => {
+    const pdf = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'lib', 'passportPdf.ts'), 'utf8')
+    expect(pdf).toContain('bakedLogoUrl(w.key, w.gold')
+    expect(pdf).toMatch(/hasFileLogo\(c\.key\) && !fileNameMatches\(c\)/)
   })
 })
