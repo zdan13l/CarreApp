@@ -745,7 +745,7 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 
 ## 0052 — El color de un comité, a libre elección (2026-11-29)
 
-**Pendiente de aplicar** (a mano en el SQL Editor de Supabase). Hasta que se aplique, la pantalla de Comités abre y lee todo igual; solo falla agregar un comité nuevo, con un mensaje que lo dice.
+**Aplicada en producción el 2026-11-29** (a mano en el SQL Editor de Supabase, confirmado por el mantenedor). Antes de aplicarla la pantalla de Comités abría y leía todo igual; solo fallaba agregar un comité nuevo, con un mensaje que lo decía.
 
 **Qué cambia** `committees.color`: un color en hexadecimal (`#rrggbb`, con su restricción), opcional. Al agregar un comité, el coordi lo elige con el selector de color (ya no son las cinco tintas fijas). Los seis comités con logo toman su color del logo y los que ya existían siguen con su tinta (`committees.ink`, que queda como respaldo); por eso la columna nace vacía y no se toca ninguna fila.
 

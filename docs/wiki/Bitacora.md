@@ -2,6 +2,12 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Comités: avisos más claros, color editable en todos y tarjetas del mismo tamaño (2026-11-29)
+- **Ventanas emergentes:** *¿Deshabilitar el comité de Nombre?* («Deja de ofrecerse al registrar inductores y al armar una carrera, los pasaportes que ya tienen el comité lo conservan.»); **habilitar** también pregunta (*¿Habilitar el comité de Nombre?*, «Vuelve a ofrecerse…»); *¿Eliminar el comité de Nombre?* («Sale del catálogo y de las carreras donde participaba, borrando toda su información. No se puede deshacer.»).
+- **El color se puede editar en todos los comités**, también en los seis que traen logo: el selector arranca en el color que tienen hoy (el de su logo) y, si se cambia, se guarda en `committees.color` y pasa a la tarjeta y al nombre en el PDF. El dibujo del logo no cambia de color: es un archivo.
+- **Historial por inducción:** el año, la temática y los apodos van todos en la tipografía de la app (antes el año era monoespaciado y se veía distinto). Cada inducción es una fila con el año y la temática en una línea (y cuántas personas a la derecha) y debajo las fichas: quien coordinó en dorado, luego los miembros.
+- **Tarjetas del mismo tamaño** en Comités (en reposo todas iguales; con un historial abierto solo crecen las de su fila), en los grupos de Carreras y en las temáticas: el formulario para agregar una carrera queda siempre abajo.
+
 ## Comités: color libre, «Habilitado» y el historial por apodos (2026-11-29)
 - **Color libre al agregar un comité:** ya no hay cinco tintas fijas ni una elegida de antemano. Un selector de color (la rueda del navegador, `ColorPick`) empieza vacío («Elegir color»), el botón *Agregar comité* espera a que se elija y la tarjeta nueva toma ese color. Se guarda en `committees.color` (migración **0052**, pendiente de aplicar a mano) y lo usan la tarjeta, el aro con la inicial de un comité sin logo y el nombre en el PDF. Los seis comités con logo siguen con el color de su logo; al editar un comité sin logo también se puede cambiar su color.
 - **«Habilitado» / «Deshabilitado»** en lugar de «Se ofrece» / «Fuera de la oferta»: lo mismo en los botones y en la confirmación (*Deshabilitar*).
