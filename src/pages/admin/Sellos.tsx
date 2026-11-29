@@ -172,7 +172,7 @@ export default function Sellos() {
           <h2>Grupos de carreras <span className="muted">· {groups.length}</span></h2>
           <ul className="seal-rows">
             {groups.map((g) => {
-              const tone = toneOf(groups, g)
+              const tone = toneOf(groups, g, (id) => groups.find((x) => x.id === id)?.badge?.key)
               return (
                 <li key={g.id}>
                   <div className={`seal-row${tone.className ? ` ${tone.className}` : ''}`} style={tone.style}>

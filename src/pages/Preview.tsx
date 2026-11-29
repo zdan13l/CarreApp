@@ -752,7 +752,7 @@ export default function Preview() {
 
   if (screen === 'programas') {
     const query = new URLSearchParams(window.location.search)
-    const groups = [{ id: 'g1', name: 'Tronicas', sort_order: 1 }, { id: 'g2', name: 'Sistemas', sort_order: 2 }, { id: 'g3', name: 'Industrial', sort_order: 3 }, { id: 'g4', name: 'Biomec', sort_order: 4 }, { id: 'g5', name: 'Civil', sort_order: 5 }, { id: 'g6', name: 'Arquitectura', sort_order: 6 }]
+    const groups = [{ id: 'g1', name: 'Tronicas', sort_order: 1 }, { id: 'g2', name: 'Sisthermosos', sort_order: 2 }, { id: 'g3', name: 'Industrial', sort_order: 3 }, { id: 'g4', name: 'Biomec', sort_order: 4 }, { id: 'g5', name: 'Chillvil', sort_order: 5 }, { id: 'g6', name: 'Arquitectura', sort_order: 6 }]
     const careers = [['Electrónica', 'g1'], ['Mecatrónica', 'g1'], ['Redes', 'g1'], ['Sistemas', 'g2'], ['Industrial', 'g3'], ['Bioingeniería', 'g4'], ['Mecánica', 'g4'], ['Civil', 'g5']].map(([name, group_id], i) => ({ id: `c${i}`, name, group_id }))
     return (
       <div className="admin tower">

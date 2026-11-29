@@ -194,7 +194,7 @@ function CareersTab({ groups, careers, badges, busy, onAddGroup, onRenameGroup, 
       </form>
       <div className="catalog-groups">
         {groups.map((g) => (
-          <GroupCard key={g.id} tone={toneOf(groups, g)} medal={badges.find((b) => b.group_id === g.id && b.active)} g={g} groups={groups} mine={careers.filter((c) => c.group_id === g.id)} busy={busy} onRename={onRenameGroup} onRemove={onRemoveGroup} onAddCareer={onAddCareer} onRenameCareer={onRenameCareer} onMoveCareer={onMoveCareer} onRemoveCareer={onRemoveCareer} />
+          <GroupCard key={g.id} tone={toneOf(groups, g, (id) => badges.find((b) => b.group_id === id && b.active)?.key)} medal={badges.find((b) => b.group_id === g.id && b.active)} g={g} groups={groups} mine={careers.filter((c) => c.group_id === g.id)} busy={busy} onRename={onRenameGroup} onRemove={onRemoveGroup} onAddCareer={onAddCareer} onRenameCareer={onRenameCareer} onMoveCareer={onMoveCareer} onRemoveCareer={onRemoveCareer} />
         ))}
       </div>
     </>
