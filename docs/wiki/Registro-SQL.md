@@ -67,6 +67,7 @@ Historial de **todos los scripts SQL aplicados** en el proyecto de Supabase. Cad
 | 0052 | [`0052_comites_color.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0052_comites_color.sql) | 2026-11-29 | El color de un comité a libre elección (`committees.color`, #rrggbb) |
 | 0053 | [`0053_comites_logo.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0053_comites_logo.sql) | 2026-11-29 | El logo de un comité hecho con una imagen subida en el taller de sellos (`committees.logo_path`) |
 | 0054 | [`0054_renombrar_generacion.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0054_renombrar_generacion.sql) | 2026-11-29 | Cambiar el nombre de una generación en todas las personas que la tienen (`rename_generation`) |
+| 0055 | [`0055_insignias_por_grupo.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0055_insignias_por_grupo.sql) | 2026-11-29 | Una insignia por grupo de carreras (nace, se renombra y se va con el grupo) y la insignia general |
 | — | [`push_setup.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/push_setup.sql) | _pendiente_ | Guarda la clave del envío y programa la revisión cada 10 s (se corre una vez, con tu clave) |
 | — | [`seed_admin.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/seed_admin.sql) | 2026-11-15 | Crea el primer administrador y la Carrera inicial (no es una migración; se corre una vez) |
 
@@ -780,6 +781,18 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 **Verificación** `tests/db/renombrar-generacion-0054.test.ts` (cambia el catálogo y a cada persona sin tocar sus otras generaciones; conserva el sello; un cambio solo de tildes o mayúsculas mantiene la clave; nombre repetido, corto o inexistente se rechazan sin cambiar nada; solo el coordi; el UPDATE suelto sigue rechazado; una generación con personas no se borra).
 
 **Cómo revertir** Volver a crear `generations_guard()` como estaba en 0039 y `drop function public.rename_generation(text, text);` (los nombres ya cambiados quedan como están).
+
+## 0055 — Una insignia por grupo de carreras, más la general (2026-11-29)
+
+**Pendiente de aplicar** (a mano en el SQL Editor de Supabase). Hasta que se aplique, la pantalla de Insignias abre con las insignias que ya existen y avisa que falta esta migración; la insignia general y las de los grupos que se creen no tienen dónde guardar su imagen.
+
+**Qué cambia** Una insignia ya no se crea a mano: aparece sola cuando se crea un grupo de carreras (con su nombre, que la sigue si el grupo se renombra; la clave no cambia) y se va con él. Los grupos que ya existían sin insignia la reciben aquí. La insignia **general** (la de las carreras que no son ingenierías) existe siempre, no pertenece a ningún grupo y no se puede borrar. Un grupo tiene una sola insignia (índice único `badges_one_per_group`): si había dos, se queda la que tiene imagen (o la más antigua) y la otra queda sin grupo. Funciones nuevas: `badge_key_of`, `career_groups_badge` (triggers de `career_groups`) y `badges_guard`.
+
+**Por qué** Las insignias son el logo de cada grupo de carreras: crearlas a mano permitía insignias sin grupo y grupos sin insignia. Con seis insignias (la general y cinco grupos) la pantalla queda en dos filas de tres, y el taller de Sellos las maneja como al resto de los sellos.
+
+**Verificación** `tests/db/insignias-0055.test.ts` (existe la general sin grupo y cada grupo tiene exactamente una; un grupo nuevo trae la suya y un nombre que da la misma clave recibe otra; renombrar el grupo renombra la insignia; borrar el grupo se lleva la insignia y la general no se borra; un grupo no puede tener dos; solo el coordi cambia la imagen) y `tests/unit/insignias-screen.test.ts`.
+
+**Cómo revertir** `drop trigger career_groups_badge_ins on public.career_groups; drop trigger career_groups_badge_upd on public.career_groups; drop trigger career_groups_badge_del on public.career_groups; drop trigger badges_guard on public.badges; drop index public.badges_one_per_group;` (las insignias que ya se crearon quedan donde están).
 
 ## Plantilla para nuevos registros
 
