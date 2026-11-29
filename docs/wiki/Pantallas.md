@@ -4,7 +4,7 @@ Dónde vive cada información y por qué. El criterio es sencillo: **cada dato v
 
 ## Coordinador (`/admin`)
 
-**Comités** (Administración global, `/admin/comites`): el catálogo global de comités como tarjetas (sello general, si se ofrece, cuántas personas lo tienen) con editar, quitar de la oferta y eliminar (solo si nadie lo tiene en su pasaporte); muestra además el sello de cada inducción, que se hace en Sellos.
+**Comités** (Administración global, `/admin/comites`): el catálogo global de comités como tarjetas (símbolo general, frase, descripción, si se ofrece) con editar, quitar de la oferta y eliminar (solo si nunca ha tenido personas en sus pasaportes); sin total de personas: cada comité abre su historial por inducción (el sello de esa inducción, la temática, quién coordinó y quiénes fueron miembros). Los sellos se hacen en Sellos.
 
 **Carreras y temáticas** (Administración global, `/admin/programas`): dos vistas con pestañas. *Carreras*: las carreras de ingeniería en sus grupos (hoy cinco, cada uno con su sello —el icono central de su insignia— y su color: Sistemas naranja, Biomec verde, Tronicas rojo, Industrial amarillo, Civil azul); una carrera está en un solo grupo y se puede renombrar, mover o quitar, y se pueden agregar carreras y grupos. *Temáticas*: solo los nombres, cada una «Libre» o «En uso» por una carrera (una temática se usa una sola vez); al crear una carrera se elige una libre, y las subtemáticas de cada grupo con sus sellos se arman dentro de la carrera (Preparación → Temática).
 

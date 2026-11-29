@@ -63,6 +63,7 @@ Historial de **todos los scripts SQL aplicados** en el proyecto de Supabase. Cad
 | 0048 | [`0048_renombrar_carrera.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0048_renombrar_carrera.sql) | 2026-11-26 | Cambiar el nombre de una carrera sin dejar a nadie con el nombre viejo |
 | 0049 | [`0049_tematica_unica.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0049_tematica_unica.sql) | 2026-11-26 | La temática es única por carrera: una carrera tiene una sola y una temática solo se usa una vez |
 | 0050 | [`0050_eliminar_comite.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0050_eliminar_comite.sql) | 2026-11-28 | Eliminar un comité del catálogo (si nadie lo tiene en su pasaporte) |
+| 0051 | [`0051_comites_descripcion.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0051_comites_descripcion.sql) | 2026-11-28 | La presentación general de cada comité: su descripción y su frase general |
 | — | [`push_setup.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/push_setup.sql) | _pendiente_ | Guarda la clave del envío y programa la revisión cada 10 s (se corre una vez, con tu clave) |
 | — | [`seed_admin.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/seed_admin.sql) | 2026-11-15 | Crea el primer administrador y la Carrera inicial (no es una migración; se corre una vez) |
 
@@ -728,6 +729,16 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 **Verificación** `tests/db/eliminar-comite-0050.test.ts` (uno sin nadie se elimina con su asignación a las carreras, su sello por inducción y sus palabras; uno que alguien tiene como principal o extra se rechaza y se puede quitar de la oferta; solo el coordi elimina). Sin aplicarla, eliminar un comité lo borra sin la guarda; la pantalla ya lo bloquea cuando tiene personas.
 
 **Cómo revertir** `drop trigger committees_delete_guard on public.committees; drop trigger committees_delete_words on public.committees; drop function public.committees_delete_guard(); drop function public.committees_delete_words();`
+
+## 0051 — La presentación general de cada comité
+
+**Qué cambia** `committees.description` (hasta 600 letras) y `committees.general_phrase` (hasta 80). Se cargan las descripciones de los seis comités (Meraki, Carrera, Conzumo, Clausura, Caos y Bienvenida) y las frases generales de los que ya la tienen: la de Meraki es la de siempre y las de Carrera, Conzumo, Clausura y Caos son propuestas que el coordi puede cambiar en Comités; la de Bienvenida queda pendiente. Solo se escribe donde está vacío, para no pisar lo que ya se haya cambiado. La frase anterior (`tagline`) es la de la temática Mitologías y sigue saliendo en sus sellos.
+
+**Por qué** El pasaporte tiene ahora una parte general de comités (el símbolo, la frase y qué es cada uno) que es igual en todas las inducciones, aparte del sello que cada inducción le hace en su temática.
+
+**Verificación** `tests/db/comites-descripcion-0051.test.ts` (los seis traen descripción y los cinco su frase general; la frase de la temática no se toca; solo el coordi las cambia; los límites de 600 y 80 letras). La app abre antes de aplicarla (lee estas columnas aparte y usa los textos que ya trae).
+
+**Cómo revertir** `alter table public.committees drop column description, drop column general_phrase;`
 
 ## Plantilla para nuevos registros
 
