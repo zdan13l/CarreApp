@@ -9,6 +9,8 @@ import { TINTS, tintHex } from '../../scripts/tint-committee-logos'
 
 const dir = path.join(__dirname, '..', '..', 'public', 'comites')
 const read = (f: string) => fs.readFileSync(path.join(dir, f), 'utf8')
+/** The drawing without its colours (and without the gradient of the disc, which is the white one in the white versions). */
+const shapes = (svg: string) => svg.replace(/<radialGradient id="bg"[\s\S]*?<\/radialGradient>/, '').replace(/#[0-9a-fA-F]{6}\b/g, '#')
 const hueOf = (hex: string) => {
   const r = parseInt(hex.slice(1, 3), 16) / 255, g = parseInt(hex.slice(3, 5), 16) / 255, b = parseInt(hex.slice(5, 7), 16) / 255
   const max = Math.max(r, g, b), min = Math.min(r, g, b)
@@ -25,8 +27,12 @@ describe('the logos of the committees', () => {
     expect(hasLogo('meraki')).toBe(true)
     expect(hasLogo('inventado')).toBe(false)
     expect(hasLogo(null)).toBe(false)
+    // the four versions of a logo: the background it goes on and the ink
+    expect(logoUrl('caos', true, 'negro')).toBe('/comites/caos.svg')
+    expect(logoUrl('caos', false, 'negro')).toBe('/comites/caos-color.svg')
+    expect(logoUrl('caos', false, 'blanco')).toBe('/comites/caos-blanco.svg')
+    expect(logoUrl('caos', true, 'blanco')).toBe('/comites/caos-blanco-dorado.svg')
     expect(logoUrl('caos')).toBe('/comites/caos-color.svg')
-    expect(logoUrl('caos', true)).toBe('/comites/caos.svg')
   })
 
   it.each(Object.keys(COMMITTEE_LOGOS))('%s: the golden logo and the coloured one exist, are the same drawing and differ only in colour', (key) => {
@@ -38,6 +44,28 @@ describe('the logos of the committees', () => {
     expect(colour).not.toContain('stop-color="#d4a548"')
     expect(colour.replace(/#[0-9a-fA-F]{6}\b/g, '#').length).toBe(gold.replace(/#[0-9a-fA-F]{6}\b/g, '#').length) // the same shapes: only the colours change
     expect(colour).not.toBe(gold)
+  })
+
+  it.each(Object.keys(COMMITTEE_LOGOS))('%s: the white versions have a white disc and the same shapes', (key) => {
+    const gold = read(`${key}.svg`)
+    for (const file of [`${key}-blanco.svg`, `${key}-blanco-dorado.svg`]) {
+      const svg = read(file)
+      expect(svg, file).toMatch(/<radialGradient id="bg"[^>]*><stop offset="0" stop-color="#ffffff"\/>/)
+      expect(svg, file).not.toContain('stop-color="#1c1810"') // the warm black of the disc is gone
+      expect(shapes(svg), file).toBe(shapes(gold))
+    }
+    expect(read(`${key}-blanco.svg`)).not.toBe(read(`${key}-blanco-dorado.svg`))
+    const fade = /<linearGradient id="fadeG"[\s\S]*?<\/linearGradient>/.exec(gold)?.[0]
+    if (fade) expect(read(`${key}-blanco.svg`)).toContain(fade) // the mask that fades the art works on luminance: it is not inverted
+  })
+
+  it('the colour of each committee is the same in the logo, the cards of the panel (both themes) and the PDF', () => {
+    const css = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'index.css'), 'utf8')
+    for (const key of Object.keys(COMMITTEE_LOGOS)) expect(css.match(new RegExp(`--committee-${key}: #[0-9a-f]{6}`, 'g')), key).toHaveLength(2) // dark and light theme
+    expect(css).toContain('--committee-bienvenida: #b4e2f9') // the pale blue the coordi chose
+    expect(fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'pages', 'admin', 'Comites.tsx'), 'utf8')).toMatch(/committeeAccent\(c\)/)
+    const pdf = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'lib', 'passportPdf.ts'), 'utf8')
+    for (const key of Object.keys(COMMITTEE_LOGOS)) expect(pdf, key).toMatch(new RegExp(`${key}: '#[0-9a-f]{6}'`))
   })
 
   it('the tint moves the gold to the hue of the committee and leaves whites and greys alone', () => {
