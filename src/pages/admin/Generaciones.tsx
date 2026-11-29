@@ -83,12 +83,21 @@ export default function Generaciones() {
           if (err) throw new Error(/duplicate|unique/i.test(err.message) ? 'Ya existe una generación con ese nombre.' : 'No se pudo crear la generación.')
         })
       }}
-      onSetTerm={(r, term) => {
+      onSave={(r, name, term) => {
         if (!supabase) return
+        const key = generationKeyOf(name)
+        if (key.length < 3 || key.length > 20 || name.length > 30) return setError('El nombre necesita entre 3 y 20 letras.')
         if (term && !/^\d{4}$/.test(term)) return setError('El semestre son 4 números, por ejemplo 2810.')
         void run(async () => {
-          const { error: err } = await supabase!.from('generations').update({ term: term || null }).eq('key', r.key)
-          if (err) throw new Error('No se pudo guardar el semestre.')
+          if (name !== r.name) {
+            // the name changes in the catalog and in everybody who belongs to the generation, in one step (migration 0054)
+            const { error: err } = await supabase!.rpc('rename_generation', { p_key: r.key, p_name: name })
+            if (err) throw new Error(/Ya existe/.test(err.message) ? 'Ya existe una generación con ese nombre.' : /entre 3 y 20/.test(err.message) ? 'El nombre necesita entre 3 y 20 letras.' : /rename_generation|schema cache/i.test(err.message) ? 'Falta aplicar la migración 0054 (cambiar el nombre de una generación) en Supabase.' : 'No se pudo cambiar el nombre.')
+          }
+          if (term !== (r.term ?? '')) {
+            const { error: err } = await supabase!.from('generations').update({ term: term || null }).eq('key', key)
+            if (err) throw new Error('No se pudo guardar el semestre.')
+          }
         })
       }}
       onRemove={async (r) => {
@@ -121,11 +130,11 @@ interface ViewProps {
   error: string | null
   missing: boolean
   onAdd: (name: string, term: string) => void
-  onSetTerm: (r: Row, term: string) => void
+  onSave: (r: Row, name: string, term: string) => void // the name and the semester (a new name changes it for everybody in the generation)
   onRemove: (r: Row) => void
 }
 
-export function GeneracionesView({ rows, members, busy, error, missing, onAdd, onSetTerm, onRemove }: ViewProps) {
+export function GeneracionesView({ rows, members, busy, error, missing, onAdd, onSave, onRemove }: ViewProps) {
   const [newName, setNewName] = useState('')
   const [newTerm, setNewTerm] = useState('')
   const submit = (e: FormEvent) => {
@@ -142,14 +151,14 @@ export function GeneracionesView({ rows, members, busy, error, missing, onAdd, o
       {error && <p className="error" role="alert">{error}</p>}
 
       <form className="card catalog-add generation-add" onSubmit={submit}>
-        <input value={newName} maxLength={30} onChange={(e) => setNewName(e.target.value)} placeholder="Una generación nueva" aria-label="Nombre de la generación nueva" title="Su nombre no se puede cambiar después" disabled={busy} />
+        <input value={newName} maxLength={30} onChange={(e) => setNewName(e.target.value)} placeholder="Una generación nueva" aria-label="Nombre de la generación nueva" disabled={busy} />
         <input className="generation-term" value={newTerm} inputMode="numeric" maxLength={4} onChange={(e) => setNewTerm(e.target.value)} placeholder="Entró en 2810" aria-label="Semestre en el que entró" disabled={busy} />
         <button disabled={busy || !newName.trim()}><Plus size={18} aria-hidden="true" /> Agregar generación</button>
       </form>
 
       <div className="committee-grid generation-grid">
         {[...rows].sort(byYear).map((r) => (
-          <GenerationCard key={r.key} r={r} people={members[r.key] ?? []} busy={busy} onSetTerm={onSetTerm} onRemove={onRemove} />
+          <GenerationCard key={r.key} r={r} people={members[r.key] ?? []} busy={busy} onSave={onSave} onRemove={onRemove} />
         ))}
         {rows.length === 0 && !missing && <p className="muted">Cargando…</p>}
       </div>
@@ -157,17 +166,19 @@ export function GeneracionesView({ rows, members, busy, error, missing, onAdd, o
   )
 }
 
-function GenerationCard({ r, people, busy, onSetTerm, onRemove }: { r: Row; people: HistoryPerson[]; busy: boolean } & Pick<ViewProps, 'onSetTerm' | 'onRemove'>) {
+function GenerationCard({ r, people, busy, onSave, onRemove }: { r: Row; people: HistoryPerson[]; busy: boolean } & Pick<ViewProps, 'onSave' | 'onRemove'>) {
   const [editing, setEditing] = useState(false)
+  const [name, setName] = useState(r.name)
   const [term, setTerm] = useState(r.term ?? '')
   const hasSeal = Boolean(r.shape || r.kind) // whatever the seal is today, it is the one everybody sees: changing it in Sellos updates it everywhere
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    if (term.trim() !== (r.term ?? '')) onSetTerm(r, term.trim())
+    if (name.trim() && (name.trim() !== r.name || term.trim() !== (r.term ?? ''))) onSave(r, name.trim(), term.trim())
     setEditing(false)
   }
   const cancel = () => {
     setEditing(false)
+    setName(r.name)
     setTerm(r.term ?? '')
   }
   return (
@@ -176,8 +187,9 @@ function GenerationCard({ r, people, busy, onSetTerm, onRemove }: { r: Row; peop
         <span className="committee-seal-slot">{hasSeal ? <GenerationSeals generation={r.name} size={64} /> : <span className="ink-seal" aria-hidden="true">{r.name.trim().charAt(0).toUpperCase()}</span>}</span>
         {editing ? (
           <form className="row-edit committee-edit-form grow" onSubmit={submit}>
-            <input value={term} inputMode="numeric" maxLength={4} autoFocus onChange={(e) => setTerm(e.target.value)} placeholder="2710" aria-label={`Semestre de entrada de ${r.name}`} />
-            <EditButtons busy={busy} save="Guardar" cancel="Cancelar" onCancel={cancel} />
+            <input value={name} maxLength={30} autoFocus onChange={(e) => setName(e.target.value)} aria-label={`Nombre de la generación ${r.name}`} />
+            <input value={term} inputMode="numeric" maxLength={4} onChange={(e) => setTerm(e.target.value)} placeholder="Entró en 2710" aria-label={`Semestre de entrada de ${r.name}`} />
+            <EditButtons busy={busy} disabled={!name.trim()} save="Guardar" cancel="Cancelar" onCancel={cancel} />
           </form>
         ) : (
           <>
@@ -186,7 +198,7 @@ function GenerationCard({ r, people, busy, onSetTerm, onRemove }: { r: Row; peop
               <span className={`gen-year${r.term ? '' : ' none'}`}>{r.term ? <><small>Entró en</small><b>{r.term}</b></> : <small>Sin semestre de entrada</small>}</span>
             </div>
             <span className="row-actions">
-              <button type="button" className="ghost icon-btn" disabled={busy} onClick={() => setEditing(true)} aria-label={`Editar el semestre de ${r.name}`} title="Editar el semestre"><Pencil size={18} /></button>
+              <button type="button" className="ghost icon-btn" disabled={busy} onClick={() => setEditing(true)} aria-label={`Editar la generación ${r.name}`} title="Editar"><Pencil size={18} /></button>
               <Link className="ghost icon-btn" to={workshopLink('generation', null, r.key)} aria-label={`${hasSeal ? 'Cambiar' : 'Crear'} el sello de ${r.name}`} title={hasSeal ? 'Cambiar el sello' : 'Crear el sello'}><Stamp size={18} /></Link>
               <button type="button" className="ghost danger icon-btn" disabled={busy || people.length > 0} onClick={() => onRemove(r)} aria-label={`Eliminar la generación ${r.name}`} title={people.length > 0 ? 'Tiene miembros: solo se puede eliminar una generación vacía' : 'Eliminar'}><Trash2 size={18} /></button>
             </span>

@@ -14,7 +14,7 @@ const row = (over: Partial<GenerationRow>): GenerationRow => ({ key: 'peluches',
 const rows = [row({}), row({ key: 'barbies', name: 'Barbies', term: null, sort_order: 2, kind: null }), row({ key: 'mariposas', name: 'Mariposas', term: '2810', sort_order: 3, kind: null, shape: 'shield', color: '#8948d4' })]
 const members = { peluches: [{ id: 'p1', name: 'Cami' }, { id: 'p2', name: 'Dani' }] }
 const render = (over: Partial<Parameters<typeof GeneracionesView>[0]> = {}) =>
-  renderToStaticMarkup(createElement(MemoryRouter, null, createElement(GeneracionesView, { rows, members, busy: false, error: null, missing: false, onAdd: noop, onSetTerm: noop, onRemove: noop, ...over })))
+  renderToStaticMarkup(createElement(MemoryRouter, null, createElement(GeneracionesView, { rows, members, busy: false, error: null, missing: false, onAdd: noop, onSave: noop, onRemove: noop, ...over })))
 
 describe('the Generaciones screen', () => {
   it('has a bar to add a generation and one card per generation, in the look of Comités', () => {
@@ -47,9 +47,9 @@ describe('the Generaciones screen', () => {
     expect(css).toMatch(/\.committee-head \+ \.committee-history \{[^}]*border-top: 0/)
   })
 
-  it('the buttons: edit the semester, the seal (a link to the workshop) and delete only an empty generation', () => {
+  it('the buttons: edit the name and the semester, the seal (a link to the workshop) and delete only an empty generation', () => {
     const page = render()
-    expect(page).toContain('aria-label="Editar el semestre de Peluches"')
+    expect(page).toContain('aria-label="Editar la generación Peluches"')
     expect(page).toContain('href="/admin/sellos?kind=generation&amp;ref=peluches"')
     expect(page).toContain('aria-label="Cambiar el sello de Mariposas"')
     expect(page).toContain('aria-label="Crear el sello de Barbies"')
@@ -66,6 +66,15 @@ describe('the Generaciones screen', () => {
     expect(page).toMatch(/>Cami<\/a>/)
     expect(page).toContain('Todavía nadie está en esta generación')
     expect(page).toContain('Nadie todavía')
+  })
+
+  it('editing a generation also changes its name, for everybody in it, in one step (0054)', () => {
+    const src = read('src', 'pages', 'admin', 'Generaciones.tsx')
+    expect(src).toMatch(/aria-label=\{`Nombre de la generación \$\{r\.name\}`\}/) // the name field of the edit form
+    expect(src).toMatch(/rpc\('rename_generation', \{ p_key: r\.key, p_name: name \}\)/)
+    expect(src).toContain('Falta aplicar la migración 0054')
+    expect(src).not.toMatch(/no se puede cambiar después/)
+    expect(read('supabase', 'migrations', '0054_renombrar_generacion.sql')).toContain('create or replace function public.rename_generation')
   })
 
   it('asks before deleting and keeps the semester check', () => {

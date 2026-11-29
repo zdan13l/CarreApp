@@ -780,7 +780,7 @@ export default function Preview() {
         <AdminNav event={null} user={user} onSignOut={noop} />
         <main className="admin-main">
           <AdminTopbar user={user} onSignOut={noop} />
-          <GeneracionesView rows={rows} members={members} busy={false} error={null} missing={false} onAdd={noop} onSetTerm={noop} onRemove={noop} />
+          <GeneracionesView rows={rows} members={members} busy={false} error={null} missing={false} onAdd={noop} onSave={noop} onRemove={noop} />
         </main>
       </div>
     )
