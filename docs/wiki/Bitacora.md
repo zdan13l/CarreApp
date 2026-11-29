@@ -2,8 +2,14 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Los nombres abren Inductores ya filtrado (2026-11-29)
+- **El nombre de un grupo de carreras** (Carreras y temáticas, p. ej. *Tronicas*) abre **Inductores** con **todas las carreras del grupo** elegidas en el filtro de Carrera (se suman: sale quien sea de cualquiera de ellas); un grupo sin carreras es solo texto.
+- **El nombre de una generación** (Generaciones) abre Inductores con el filtro de **Generación** elegido.
+- **En Insignias**, debajo de cada insignia, **cada carrera** (la ficha) abre Inductores filtrado por esa carrera, y el conteo (*3 carreras*) lo abre con todas las del grupo.
+- Cómo funciona: la dirección lleva los filtros (`/admin/inductores?carrera=…&carrera=…&generacion=<clave>`, `inductorsFilterLink` / `filtersFromParams` en `lib/inductors.ts`); Inductores los aplica al abrir, limpia la dirección y ofrece como ficha quitable una carrera elegida aunque todavía nadie la tenga. Quitar los filtros o buscar a alguien funciona como siempre.
+
 ## Color del grupo, bandera en la insignia general y una explicación en cada pantalla global (2026-11-29)
-- **El color de un grupo de carreras se elige** en Carreras y temáticas, como el de los comités: la barra de *Agregar grupo* trae un selector de color que empieza vacío (el botón espera a que se elija) y el lápiz de cada grupo cambia su nombre y su color. Se guarda en `career_groups.color` (migración **0056**, pendiente de aplicar a mano) y se ve en la tarjeta del grupo, en la de Insignias y en su sello de Sellos. Un grupo sin color conserva el que tenía. El selector es ahora un componente compartido (`ColorPick`).
+- **El color de un grupo de carreras se elige** en Carreras y temáticas, como el de los comités: la barra de *Agregar grupo* trae un selector de color que empieza vacío (el botón espera a que se elija) y el lápiz de cada grupo cambia su nombre y su color. Se guarda en `career_groups.color` (migración **0056**, aplicada) y se ve en la tarjeta del grupo, en la de Insignias y en su sello de Sellos. Un grupo sin color conserva el que tenía. El selector es ahora un componente compartido (`ColorPick`).
 - **La insignia general lleva los colores de la bandera de la Universidad**: el hilo de su tarjeta es amarillo, blanco y azul (`--puj-yellow`, `--puj-white`, `--puj-blue`).
 - **Una explicación al inicio de cada pantalla global**, como la de Inductores (`InfoBox`, una tarjeta cerrada con una pregunta que se abre): *¿Qué es un grupo de carreras?* y *¿Qué es una temática de inducción?* (una en cada pestaña de Carreras y temáticas; los grupos cubren todas las carreras de ingeniería y cada carrera está en uno solo), *¿Qué es una generación?*, *¿Qué es un comité?* y *¿Qué es una insignia?*, que cuenta por qué se representa con la **Cruz San Pedro Claver**: la distinción de la Javeriana que honra el servicio a los demás, con sus ocho brazos abiertos como un sol que se reparte y la cinta con los colores de la bandera (el mismo texto que ya dice el pasaporte). Los textos son un primer borrador para que la coordinación los ajuste.
 

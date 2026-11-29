@@ -797,7 +797,7 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 
 ## 0056 — El color de un grupo de carreras, a libre elección (2026-11-29)
 
-**Pendiente de aplicar** (a mano en el SQL Editor de Supabase). Hasta que se aplique, Carreras y temáticas, Insignias y Sellos abren igual (leen esta columna aparte); solo falla crear un grupo o cambiar su color, con un mensaje que lo dice.
+**Aplicada en producción el 2026-11-29** (a mano en el SQL Editor de Supabase, confirmado por el mantenedor). Antes de aplicarla, Carreras y temáticas, Insignias y Sellos abrían igual (leen esta columna aparte); solo fallaba crear un grupo o cambiar su color, con un mensaje que lo decía.
 
 **Qué cambia** `career_groups.color`: un color en hexadecimal (`#rrggbb`, con su restricción), opcional. El coordi lo elige con el selector de color al crear o editar un grupo, como el de los comités (0052). Un grupo sin color conserva el que tenía (el de siempre de los cinco primeros y, para los que vengan, el siguiente de la lista); por eso la columna nace vacía y no se toca ninguna fila.
 
