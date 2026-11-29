@@ -2,6 +2,10 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Conzumo en vino y la versión dorada solo sobre negro (2026-11-29)
+- **Conzumo pasa al vino** (`#ad3156`, la opción J de la galería): casa con «la copa de Dionisio». Cambia en el logo (`TINTS.conzumo`), en `--committee-conzumo` (su tarjeta en Comités) y en el PDF (`COMMITTEE_HEX`). Sustituye al verde de las entradas siguientes.
+- **Se quita la versión blanca y dorada** de cada logo (`-blanco-dorado.svg`, borrados; el script ya no los genera). Quien coordina un comité **siempre** ve el logo negro con dorado (`<comité>.svg`), también en el tema claro y en el PDF; `logoUrl(clave, true, …)` ignora el fondo. Los demás siguen con el de color sobre blanco (tema claro y PDF) o sobre negro (tema oscuro).
+
 ## Bienvenida pasa al azul pervinca (2026-11-29)
 - La coordinación vio siete opciones de azul para Bienvenida y eligió la F: **`#6c98e3`**, un azul pervinca claro. Cambia en el logo (`TINTS.bienvenida`, las tres copias de color se regeneran con `scripts/tint-committee-logos.ts`), en la variable `--committee-bienvenida` (tema claro y oscuro, es el color de su tarjeta en Comités) y en el PDF, donde el nombre va un poco más profundo (`#5580d6`) para leerse sobre el papel. Sustituye al `#b4e2f9` de la entrada siguiente.
 
