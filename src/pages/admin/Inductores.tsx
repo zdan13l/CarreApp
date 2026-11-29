@@ -5,6 +5,7 @@ import { useSearchParams } from 'react-router-dom'
 import Avatar from '../../components/Avatar'
 import FilterBar, { type ChipGroup } from '../../components/FilterBar'
 import InductorsBulk from '../../components/InductorsBulk'
+import InfoBox from '../../components/InfoBox'
 import NewInductorForm from '../../components/NewInductorForm'
 import PersonEditor from '../../components/PersonEditor'
 import { Audition } from '../../components/SongCell'
@@ -613,15 +614,11 @@ export default function Inductores({ fixedTermId }: { fixedTermId?: string | nul
         <p className="muted">Quiénes participan en ESTA carrera y con qué papel: carrera, rol, comité, grupo o base. Las personas se registran una sola vez en Administración global → Inductores.</p>
       )}
       {!isCarrera && (
-        <details className="card info-box">
-          <summary><HeartHandshake size={24} aria-hidden="true" /><span>¿Qué es un inductor?</span></summary>
-          <blockquote>
-            <p>Ser inductor es abrirle la puerta a alguien que llega con ilusión y con susto, y hacer que se sienta en casa desde el primer día.</p>
-            <p>No se trata de saber más, sino de acompañar: escuchar, orientar, esperar a quien se queda atrás y celebrar con quien llega.</p>
-            <p>Es devolver, sirviendo, lo que alguna vez nos dieron a nosotros.</p>
-            <footer>Amar y servir</footer>
-          </blockquote>
-        </details>
+        <InfoBox icon={<HeartHandshake size={24} aria-hidden="true" />} title="¿Qué es un inductor?" footer="Amar y servir">
+          <p>Ser inductor es abrirle la puerta a alguien que llega con ilusión y con susto, y hacer que se sienta en casa desde el primer día.</p>
+          <p>No se trata de saber más, sino de acompañar: escuchar, orientar, esperar a quien se queda atrás y celebrar con quien llega.</p>
+          <p>Es devolver, sirviendo, lo que alguna vez nos dieron a nosotros.</p>
+        </InfoBox>
       )}
       {error && <p className="error" role="alert">{error}</p>}
       {notice && <p className="ok-box" role="status">{notice}</p>}

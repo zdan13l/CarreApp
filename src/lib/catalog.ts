@@ -8,7 +8,7 @@ import { setGenerations, type GenerationRow } from './seals'
 import { photoUrl } from './storage'
 import { supabase } from './supabase'
 
-export interface GroupRow { id: string; name: string; sort_order: number }
+export interface GroupRow { id: string; name: string; sort_order: number; color?: string | null }
 export interface CareerRow { id: string; name: string; group_id: string }
 
 // Reads the catalog the coordinator keeps (committees, themes with their cultures, groups of careers). Before migration 0035 every query fails and

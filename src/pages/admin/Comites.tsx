@@ -1,7 +1,9 @@
-import { Crown, Eye, EyeOff, Palette, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Crown, Eye, EyeOff, Network, Pencil, Plus, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useCallback, useEffect, useState, type CSSProperties, type FormEvent } from 'react'
+import ColorPick from '../../components/ColorPick'
 import CommitteeLogo from '../../components/CommitteeLogo'
+import InfoBox from '../../components/InfoBox'
 import EditButtons from '../../components/EditButtons'
 import { loadCatalog } from '../../lib/catalog'
 import { useCatalogVersion } from '../../lib/catalogStore'
@@ -174,6 +176,11 @@ export function ComitesView({ committees, people, history, busy, error, onAdd, o
   return (
     <>
       <PageTitle>Comités</PageTitle>
+      <InfoBox icon={<Network size={24} aria-hidden="true" />} title="¿Qué es un comité?">
+        <p>Un comité es un equipo de inductores que se encarga de una parte de la inducción, con su misión, su logo y su color.</p>
+        <p>Son Clausura, Meraki, Conzumo, Carrera, Caos y Bienvenida, y se pueden agregar más. En cada inducción, cada inductor pertenece a un comité, o a más de uno.</p>
+        <p>Cada comité tiene coordinadores: quien coordina lleva el logo dorado y el resto lo lleva del color del comité. Aquí se ve quiénes estuvieron en cada inducción.</p>
+      </InfoBox>
       {error && <p className="error" role="alert">{error}</p>}
 
       <form className="card catalog-add committee-add" onSubmit={submit}>
@@ -197,17 +204,6 @@ const themeColour = (key: string): string | null => {
   if (typeof document === 'undefined') return null
   const v = getComputedStyle(document.documentElement).getPropertyValue(`--committee-${key}`).trim()
   return /^#[0-9a-fA-F]{6}$/.test(v) ? v.toLowerCase() : null
-}
-
-/** A free colour chooser (the colour wheel of the browser): empty until the coordi picks one, and then it shows the colour and its code. */
-function ColorPick({ value, onChange, disabled, label }: { value: string | null; onChange: (hex: string) => void; disabled?: boolean; label: string }) {
-  return (
-    <label className={`color-pick${value ? ' on' : ''}`} style={value ? ({ ['--pick' as string]: value } as CSSProperties) : undefined}>
-      <input type="color" value={value ?? ''} onChange={(e) => onChange(e.target.value)} aria-label={label} disabled={disabled} />
-      <span className="color-pick-dot" aria-hidden="true">{!value && <Palette size={16} />}</span>
-      <span className="color-pick-text">{value ?? 'Elegir color'}</span>
-    </label>
-  )
 }
 
 function CommitteeCard({ c, people, history, busy, onSave, onToggle, onDelete }: { c: Committee; people: number; history: CommitteeInduction[]; busy: boolean } & Pick<ViewProps, 'onSave' | 'onToggle' | 'onDelete'>) {

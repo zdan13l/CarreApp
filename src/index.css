@@ -2443,6 +2443,10 @@ button.map-recenter.ghost.icon { width: 44px; min-width: 44px; padding: 0; justi
 .badge-card.tone-industrial { --accent: var(--tone-yellow); }
 .badge-card.tone-civil { --accent: var(--tone-blue); }
 @media (hover: hover) and (pointer: fine) { .badge-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-pop); } }
+/* la insignia general lleva los colores de la bandera de la Universidad: amarillo, blanco y azul */
+.badge-card.general { --accent: var(--puj-blue); }
+.badge-card.general::before { height: 6px; background: linear-gradient(90deg, var(--puj-yellow) 0 33.34%, var(--puj-white) 33.34% 66.67%, var(--puj-blue) 66.67% 100%); box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--border-strong) 60%, transparent); }
+.badge-card.general .badge-art { background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--puj-yellow) 16%, transparent), transparent 70%); }
 .badge-art { display: grid; place-items: center; width: 100%; min-height: 190px; padding: .4rem 0; background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%); }
 .badge-art img { max-width: 160px; max-height: 190px; object-fit: contain; }
 .badge-info { display: grid; gap: .1rem; }
@@ -2930,6 +2934,8 @@ input[type='date']::-webkit-date-and-time-value { min-width: 0; text-align: left
 a.icon-btn { display: inline-flex; align-items: center; justify-content: center; color: var(--text); text-decoration: none; background: transparent; border: 1px solid transparent; border-radius: var(--radius-sm); } /* a link that looks like the icon buttons next to it */
 .row-actions a.icon-btn:hover { border-color: var(--border-strong); background: var(--surface-2); }
 .row-actions a.icon-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.group-edit-form { flex-wrap: wrap; }
+.row-edit.group-edit-form > input:not([type='color']) { flex: 1 1 100%; }
 .generation-term { flex: 0 1 11rem; }
 /* Generaciones: del año más antiguo al más reciente; el semestre en que entró es la etiqueta de cada tarjeta */
 .generation-card .committee-seal-slot { width: 76px; height: 76px; background: color-mix(in srgb, var(--accent) 9%, transparent); border-radius: 50%; }

@@ -1,16 +1,19 @@
 import { ArrowRightLeft, GraduationCap, Palette, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState, type CSSProperties, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import ColorPick from '../../components/ColorPick'
 import EditButtons from '../../components/EditButtons'
 import EventSealView from '../../components/EventSealView'
 import GroupSeal from '../../components/GroupSeal'
+import InfoBox from '../../components/InfoBox'
 import MythologySeal from '../../components/MythologySeal'
 import { loadCatalog, type CareerRow, type GroupRow } from '../../lib/catalog'
 import { useCatalogVersion } from '../../lib/catalogStore'
 import { confirmDialog } from '../../lib/dialog'
 import { imageUrl } from '../../lib/eventSeals'
 import { photoUrl } from '../../lib/storage'
-import { toneOf } from '../../lib/groupTone'
+import { hexOfColour } from '../../lib/committeeLogo'
+import { toneColourOf, toneOf } from '../../lib/groupTone'
 import { supabase } from '../../lib/supabase'
 import { loadTemplates, type TemplateUse } from '../../lib/themeUse'
 import { errMsg } from './AdminContext'
@@ -42,12 +45,13 @@ export default function Programas() {
 
   const load = useCallback(async () => {
     if (!supabase) return
-    const [g, c, t, b] = await Promise.all([
-      supabase.from('career_groups').select('id, name, sort_order').order('sort_order'),
+    const [g0, c, t, b] = await Promise.all([
+      supabase.from('career_groups').select('id, name, sort_order, color').order('sort_order'),
       supabase.from('careers').select('id, name, group_id').order('name'),
       loadTemplates(),
       supabase.from('badges').select('key, group_id, image_path, active'),
     ])
+    const g = g0.error ? await supabase.from('career_groups').select('id, name, sort_order').order('sort_order') : g0 // before migration 0056 (the colour of the groups)
     if (g.error) return setError('Falta aplicar la migración 0035.')
     setGroups((g.data ?? []) as GroupRow[])
     setCareers((c.data ?? []) as CareerRow[])
@@ -71,9 +75,9 @@ export default function Programas() {
       setBusy(false)
     }
   }
-  const must = async (p: PromiseLike<{ error: { message: string } | null }>, msg: string, repeated = 'Ya existe uno con ese nombre.') => {
+  const must = async (p: PromiseLike<{ error: { message: string } | null }>, msg: string, repeated = 'Ya existe uno con ese nombre.', noColumn = msg) => {
     const { error: err } = await p
-    if (err) throw new Error(/duplicate|unique/i.test(err.message) ? repeated : msg)
+    if (err) throw new Error(/duplicate|unique/i.test(err.message) ? repeated : /color/.test(err.message) ? noColumn : msg)
   }
 
   return (
@@ -86,8 +90,8 @@ export default function Programas() {
       error={error}
       tab={tab}
       onTab={(next) => setParams(next === 'themes' ? { vista: 'tematicas' } : {}, { replace: true })}
-      onAddGroup={(name) => supabase && void run(() => must(supabase!.from('career_groups').insert({ name, sort_order: groups.length + 1 }), 'No se pudo crear el grupo.', 'Ya existe un grupo con ese nombre.'))}
-      onRenameGroup={(g, name) => supabase && void run(() => must(supabase!.from('career_groups').update({ name }).eq('id', g.id), 'No se pudo cambiar el nombre del grupo.', 'Ya existe un grupo con ese nombre.'))}
+      onAddGroup={(name, color) => supabase && void run(() => must(supabase!.from('career_groups').insert({ name, sort_order: groups.length + 1, color }), 'No se pudo crear el grupo.', 'Ya existe un grupo con ese nombre.', 'Falta aplicar la migración 0056 (el color de los grupos) en Supabase.'))}
+      onSaveGroup={(g, name, color) => supabase && void run(() => must(supabase!.from('career_groups').update({ ...(name !== g.name ? { name } : {}), ...(color ? { color } : {}) }).eq('id', g.id), 'No se pudo guardar el grupo.', 'Ya existe un grupo con ese nombre.', 'Falta aplicar la migración 0056 (el color de los grupos) en Supabase.'))}
       onRemoveGroup={async (g) => {
         if (!supabase) return
         if (careers.some((c) => c.group_id === g.id)) return setError('Primero pasa sus carreras a otro grupo.')
@@ -133,8 +137,8 @@ interface ViewProps {
   error: string | null
   tab: 'careers' | 'themes'
   onTab: (tab: 'careers' | 'themes') => void
-  onAddGroup: (name: string) => void
-  onRenameGroup: (g: GroupRow, name: string) => void
+  onAddGroup: (name: string, color: string) => void
+  onSaveGroup: (g: GroupRow, name: string, color: string | null) => void // color: the new one, or null when it did not change
   onRemoveGroup: (g: GroupRow) => void
   onAddCareer: (g: GroupRow, name: string) => void
   onRenameCareer: (c: CareerRow, name: string) => void
@@ -170,23 +174,32 @@ export function ProgramasView(p: ViewProps) {
 
 // ---------- carreras ----------
 
-function CareersTab({ groups, careers, badges, busy, onAddGroup, onRenameGroup, onRemoveGroup, onAddCareer, onRenameCareer, onMoveCareer, onRemoveCareer }: ViewProps) {
+function CareersTab({ groups, careers, badges, busy, onAddGroup, onSaveGroup, onRemoveGroup, onAddCareer, onRenameCareer, onMoveCareer, onRemoveCareer }: ViewProps) {
   const [newGroup, setNewGroup] = useState('')
+  const [newColor, setNewColor] = useState<string | null>(null) // no colour by default: the coordi picks it
   const submitGroup = (e: FormEvent) => {
     e.preventDefault()
-    if (!newGroup.trim()) return
-    onAddGroup(newGroup.trim())
+    if (!newGroup.trim() || !newColor) return
+    onAddGroup(newGroup.trim(), newColor)
     setNewGroup('')
+    setNewColor(null)
   }
+  const keyOf = (id: string) => badges.find((b) => b.group_id === id && b.active)?.key
   return (
     <>
-      <form className="card catalog-add" onSubmit={submitGroup}>
+      <InfoBox icon={<GraduationCap size={24} aria-hidden="true" />} title="¿Qué es un grupo de carreras?">
+        <p>Un grupo reúne carreras de ingeniería afines, para que quien llega se sienta parte de un equipo desde el primer día.</p>
+        <p>Entre todos los grupos están todas las carreras de ingeniería de la Javeriana: cada carrera pertenece a un solo grupo (por ejemplo, Electrónica, Mecatrónica y Redes forman Tronicas), y se puede mover, renombrar o agregar.</p>
+        <p>Cada grupo tiene su color y su insignia, que lo identifican en la Carrera, en las insignias y en el pasaporte.</p>
+      </InfoBox>
+      <form className="card catalog-add group-add" onSubmit={submitGroup}>
         <input value={newGroup} maxLength={40} onChange={(e) => setNewGroup(e.target.value)} placeholder="Un grupo nuevo" aria-label="Nombre del grupo nuevo" disabled={busy} />
-        <button disabled={busy || !newGroup.trim()}><Plus size={18} aria-hidden="true" /> Agregar grupo</button>
+        <ColorPick value={newColor} onChange={setNewColor} disabled={busy} label="Color del grupo nuevo" />
+        <button disabled={busy || !newGroup.trim() || !newColor} title={newColor ? undefined : 'Elige primero el color del grupo'}><Plus size={18} aria-hidden="true" /> Agregar grupo</button>
       </form>
       <div className="catalog-groups">
         {groups.map((g) => (
-          <GroupCard key={g.id} tone={toneOf(groups, g, (id) => badges.find((b) => b.group_id === id && b.active)?.key)} medal={badges.find((b) => b.group_id === g.id && b.active)} g={g} groups={groups} mine={careers.filter((c) => c.group_id === g.id)} busy={busy} onRename={onRenameGroup} onRemove={onRemoveGroup} onAddCareer={onAddCareer} onRenameCareer={onRenameCareer} onMoveCareer={onMoveCareer} onRemoveCareer={onRemoveCareer} />
+          <GroupCard key={g.id} tone={toneOf(groups, g, keyOf)} colour={hexOfColour(toneColourOf(groups, g, keyOf))} medal={badges.find((b) => b.group_id === g.id && b.active)} g={g} groups={groups} mine={careers.filter((c) => c.group_id === g.id)} busy={busy} onSave={onSaveGroup} onRemove={onRemoveGroup} onAddCareer={onAddCareer} onRenameCareer={onRenameCareer} onMoveCareer={onMoveCareer} onRemoveCareer={onRemoveCareer} />
         ))}
       </div>
     </>
@@ -197,12 +210,13 @@ type Editing = { id: string; mode: 'rename' | 'move' } | null
 
 interface CardProps {
   tone: { className?: string; style?: CSSProperties }
+  colour: string | null // the colour of the group today, as #rrggbb, where the chooser starts
   medal?: BadgeLite
   g: GroupRow
   groups: GroupRow[]
   mine: CareerRow[]
   busy: boolean
-  onRename: ViewProps['onRenameGroup']
+  onSave: ViewProps['onSaveGroup']
   onRemove: ViewProps['onRemoveGroup']
   onAddCareer: ViewProps['onAddCareer']
   onRenameCareer: ViewProps['onRenameCareer']
@@ -210,9 +224,10 @@ interface CardProps {
   onRemoveCareer: ViewProps['onRemoveCareer']
 }
 
-function GroupCard({ tone, medal, g, groups, mine, busy, onRename, onRemove, onAddCareer, onRenameCareer, onMoveCareer, onRemoveCareer }: CardProps) {
+function GroupCard({ tone, colour, medal, g, groups, mine, busy, onSave, onRemove, onAddCareer, onRenameCareer, onMoveCareer, onRemoveCareer }: CardProps) {
   const [renaming, setRenaming] = useState(false)
   const [name, setName] = useState(g.name)
+  const [color, setColor] = useState<string | null>(colour)
   const [editing, setEditing] = useState<Editing>(null)
   const [draft, setDraft] = useState('')
   const [target, setTarget] = useState('')
@@ -221,7 +236,8 @@ function GroupCard({ tone, medal, g, groups, mine, busy, onRename, onRemove, onA
 
   const saveGroup = (e: FormEvent) => {
     e.preventDefault()
-    if (name.trim() && name.trim() !== g.name) onRename(g, name.trim())
+    const changed = color !== colour
+    if (name.trim() && (name.trim() !== g.name || changed)) onSave(g, name.trim(), changed ? color : null)
     setRenaming(false)
   }
   const startRename = (c: CareerRow) => {
@@ -250,9 +266,10 @@ function GroupCard({ tone, medal, g, groups, mine, busy, onRename, onRemove, onA
       <header className="group-card-head">
         <GroupMedal g={g} badge={medal} />
         {renaming ? (
-          <form className="row-edit grow" onSubmit={saveGroup}>
+          <form className="row-edit group-edit-form grow" onSubmit={saveGroup}>
             <input value={name} maxLength={40} autoFocus onChange={(e) => setName(e.target.value)} aria-label={`Nombre del grupo ${g.name}`} />
-            <EditButtons busy={busy} disabled={!name.trim()} save="Guardar" cancel="Cancelar" onCancel={() => { setRenaming(false); setName(g.name) }} />
+            <ColorPick value={color} onChange={setColor} disabled={busy} label={`Color del grupo ${g.name}`} />
+            <EditButtons busy={busy} disabled={!name.trim()} save="Guardar" cancel="Cancelar" onCancel={() => { setRenaming(false); setName(g.name); setColor(colour) }} />
           </form>
         ) : (
           <>
@@ -332,6 +349,11 @@ function ThemesTab({ themes, busy, onAddTheme, onRenameTheme, onRemoveTheme }: V
   }
   return (
     <>
+      <InfoBox icon={<Palette size={24} aria-hidden="true" />} title="¿Qué es una temática de inducción?">
+        <p>Cada inducción tiene un universo que la envuelve y le da su estilo a todo lo que se ve en ella: la temática.</p>
+        <p>Con ella se visten la Carrera, los sellos de las bases y el pasaporte. Por ejemplo, la temática Mitologías trae sus culturas (nórdica, griega, mexicana, china y egipcia) con sus dioses y criaturas.</p>
+        <p>Aquí solo se llevan los nombres. Al crear una carrera se elige una temática libre y queda ligada a esa carrera: dentro de ella cada grupo de carreras recibe su subtemática y sus sellos.</p>
+      </InfoBox>
       <form className="card catalog-add" onSubmit={submit}>
         <input value={newTheme} maxLength={40} onChange={(e) => setNewTheme(e.target.value)} placeholder="Una temática nueva" aria-label="Nombre de la temática nueva" disabled={busy} />
         <button disabled={busy || !newTheme.trim()}><Plus size={18} aria-hidden="true" /> Agregar temática</button>

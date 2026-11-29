@@ -18,6 +18,7 @@ export interface BadgeGroup {
   id: string
   name: string
   sort_order?: number
+  color?: string | null // the colour the coordi chose for the group (0056)
 }
 
 /** One insignia of the list: the general one, or the one of a group (with the careers that group has). `badge` is null when the row is not in the database yet. */
@@ -48,11 +49,12 @@ export const BADGE_COLUMNS = 'id, key, name, group_id, image_path, sort_order'
 /** Everything the lists of insignias need; null when the database cannot be read. */
 export async function loadBadgeItems(): Promise<BadgeItem[] | null> {
   if (!supabase) return null
-  const [b, g, c] = await Promise.all([
+  const [b, g0, c] = await Promise.all([
     supabase.from('badges').select(BADGE_COLUMNS),
-    supabase.from('career_groups').select('id, name, sort_order').order('sort_order'),
+    supabase.from('career_groups').select('id, name, sort_order, color').order('sort_order'),
     supabase.from('careers').select('name, group_id'),
   ])
+  const g = g0.error ? await supabase.from('career_groups').select('id, name, sort_order').order('sort_order') : g0 // before migration 0056
   if (b.error || g.error) return null
   return badgeItems((g.data ?? []) as BadgeGroup[], (c.error ? [] : (c.data ?? [])) as { name: string; group_id: string }[], (b.data ?? []) as BadgeRow[])
 }

@@ -1,8 +1,9 @@
-import { Pencil, Plus, Stamp, Trash2 } from 'lucide-react'
+import { Baby, Pencil, Plus, Stamp, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState, type CSSProperties, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import EditButtons from '../../components/EditButtons'
 import GenerationSeals from '../../components/GenerationSeal'
+import InfoBox from '../../components/InfoBox'
 import { loadCatalog } from '../../lib/catalog'
 import { useCatalogVersion } from '../../lib/catalogStore'
 import { confirmDialog } from '../../lib/dialog'
@@ -147,6 +148,11 @@ export function GeneracionesView({ rows, members, busy, error, missing, onAdd, o
   return (
     <>
       <PageTitle>Generaciones</PageTitle>
+      <InfoBox icon={<Baby size={24} aria-hidden="true" />} title="¿Qué es una generación?">
+        <p>Una generación es el grupo de inductores que entró junto al equipo, y se reconoce por un nombre y un sello: Champiñones, Peluches, Barbies…</p>
+        <p>Cada una lleva el semestre en que entró (2510, 2610, 2630…): el número dice el año y el semestre, donde 10 es el primero, 20 el intersemestral y 30 el segundo.</p>
+        <p>Es permanente: no cambia de una inducción a otra. La generación de cada persona se elige en Inductores, y quien entró dos veces puede tener dos.</p>
+      </InfoBox>
       {missing && <p className="error">Falta aplicar la migración 0039 (Generaciones) en Supabase.</p>}
       {error && <p className="error" role="alert">{error}</p>}
 

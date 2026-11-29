@@ -47,7 +47,7 @@ export default function Sellos() {
   const [elements, setElements] = useState<SealElement[]>([])
   const [seals, setSeals] = useState<EventSeal[]>([])
   const [generations, setGenerations] = useState<GenerationRow[]>([])
-  const [groups, setGroups] = useState<{ id: string; name: string; badge: { key: string; image_path: string | null } | null }[]>([])
+  const [groups, setGroups] = useState<{ id: string; name: string; color?: string | null; badge: { key: string; image_path: string | null } | null }[]>([])
   const [open, setOpen] = useState<string | null>(params.get('ref'))
   const [error, setError] = useState<string | null>(null)
   const [missing, setMissing] = useState(false)
@@ -61,9 +61,10 @@ export default function Sellos() {
     setEvents(rows ?? [])
     const gen = await loadGenerationRows()
     if (gen) setGenerations(gen)
-    const [g, b] = await Promise.all([supabase.from('career_groups').select('id, name').order('sort_order'), supabase.from('badges').select('key, group_id, image_path').eq('active', true)])
+    const [g0, b] = await Promise.all([supabase.from('career_groups').select('id, name, color').order('sort_order'), supabase.from('badges').select('key, group_id, image_path').eq('active', true)])
+    const g = g0.error ? await supabase.from('career_groups').select('id, name').order('sort_order') : g0 // before migration 0056 (the colour of the groups)
     const badges = (b.error ? [] : (b.data ?? [])) as { key: string; group_id: string | null; image_path: string | null }[]
-    setGroups(((g.data ?? []) as { id: string; name: string }[]).map((x) => ({ ...x, badge: badges.find((y) => y.group_id === x.id) ?? null })))
+    setGroups(((g.data ?? []) as { id: string; name: string; color?: string | null }[]).map((x) => ({ ...x, badge: badges.find((y) => y.group_id === x.id) ?? null })))
   }, [])
   useEffect(() => {
     void loadEvents()

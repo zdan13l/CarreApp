@@ -853,7 +853,7 @@ export default function Preview() {
             tab={query.get('vista') === 'tematicas' ? 'themes' : 'careers'}
             onTab={noop}
             onAddGroup={noop}
-            onRenameGroup={noop}
+            onSaveGroup={noop}
             onRemoveGroup={noop}
             onAddCareer={noop}
             onRenameCareer={noop}

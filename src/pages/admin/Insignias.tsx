@@ -1,6 +1,7 @@
-import { RotateCcw, Upload } from 'lucide-react'
+import { Medal, RotateCcw, Upload } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import BadgeArt from '../../components/BadgeArt'
+import InfoBox from '../../components/InfoBox'
 import { clearBadgeImage, loadBadgeItems, saveBadgeImage, type BadgeItem } from '../../lib/badges'
 import { loadCatalog } from '../../lib/catalog'
 import { confirmDialog } from '../../lib/dialog'
@@ -75,6 +76,12 @@ export function InsigniasView({ items, loading = false, error = null, busy = fal
   return (
     <>
       <PageTitle>Insignias</PageTitle>
+      <InfoBox icon={<Medal size={24} aria-hidden="true" />} title="¿Qué es una insignia?" footer="Amar y servir">
+        <p>Una insignia es la medalla que identifica a un grupo de carreras en la Javeriana.</p>
+        <p>Hay una por cada grupo y la insignia general, para las carreras que no son ingenierías. Se ve en el pasaporte de cada persona, con la imagen que se sube aquí en el centro.</p>
+        <p>Se representa con la Cruz San Pedro Claver porque es la distinción de la Javeriana que honra el servicio a los demás: sus ocho brazos abiertos son como un sol que se reparte y su cinta lleva los colores de la bandera de la Universidad, amarillo, blanco y azul.</p>
+        <p>Llevarla es recordar que el saber vale por lo que se pone al servicio de otros.</p>
+      </InfoBox>
       {error && <p className="error" role="alert">{error}</p>}
       {missing && !error && <p className="warn">Falta aplicar la migración 0055 (una insignia por grupo de carreras y la general) en Supabase.</p>}
 
@@ -83,7 +90,7 @@ export function InsigniasView({ items, loading = false, error = null, busy = fal
           const tone = item.group ? toneOf(groups, item.group, keyOf) : {}
           const has = Boolean(item.badge?.image_path)
           return (
-            <section key={item.key} className={`card badge-card${tone.className ? ` ${tone.className}` : ''}`} style={tone.style}>
+            <section key={item.key} className={`card badge-card${item.general ? ' general' : ''}${tone.className ? ` ${tone.className}` : ''}`} style={tone.style}>
               <div className="badge-art"><BadgeArt item={item} size={140} /></div>
               <div className="badge-info">
                 <h2>{item.general ? 'Insignia general' : item.name}</h2>
