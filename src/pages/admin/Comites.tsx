@@ -4,7 +4,7 @@ import CommitteeLogo from '../../components/CommitteeLogo'
 import EditButtons from '../../components/EditButtons'
 import { loadCatalog } from '../../lib/catalog'
 import { useCatalogVersion } from '../../lib/catalogStore'
-import { allCommittees, type Committee } from '../../lib/committees'
+import { allCommittees, committeeColour, type Committee } from '../../lib/committees'
 import { confirmDialog } from '../../lib/dialog'
 import { eventOfTerm } from '../../lib/eventSealStore'
 import { supabase } from '../../lib/supabase'
@@ -127,6 +127,7 @@ export default function Comites() {
 }
 
 const accent = (ink: number): CSSProperties => ({ ['--accent' as string]: `var(--ink-${ink})` })
+const committeeAccent = (c: Committee): CSSProperties => ({ ['--accent' as string]: committeeColour(c.key, c.ink) })
 
 interface ViewProps {
   committees: Committee[]
@@ -194,7 +195,7 @@ function CommitteeCard({ c, people, history, busy, onSave, onToggle, onDelete }:
     setDescription(c.description)
   }
   return (
-    <section className={`card committee-card${off ? ' off' : ''}`} style={accent(c.ink)}>
+    <section className={`card committee-card${off ? ' off' : ''}`} style={committeeAccent(c)}>
       <header className="committee-head">
         <span className="committee-seal-slot"><CommitteeLogo committee={c.key} size={64} label={`Logo del comité ${c.name}`} /></span>
         {editing ? (

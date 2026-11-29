@@ -67,6 +67,8 @@
   --ink-3: #62e3ac;
   --ink-4: #c7a6ff;
   --ink-5: #ffb862;
+  /* the colour of each committee: the one of its logo (public/comites/<key>-color.svg) and of its card in Comités; Bienvenida is the pale blue the coordi chose */
+  --committee-meraki: #8948d4; --committee-carrera: #d93545; --committee-conzumo: #41c47a; --committee-caos: #df7e3e; --committee-clausura: #3259c2; --committee-bienvenida: #b4e2f9;
   /* colour of each group of careers in Carreras y temáticas (and a few more for the groups that may come) */
   --tone-orange: #ff8a1f; --tone-yellow: #ffe033; --tone-red: #ff5b57; --tone-green: #35d98a; --tone-blue: #5b8dff; --tone-purple: #c7a6ff; --tone-teal: #3fd0d0; --tone-pink: #ff8fc8;
   --bright-1: #86adff; --bright-2: #ff8f86; --bright-3: #62e3ac; --bright-4: #c7a6ff; --bright-5: #ffb862; /* the inks on a dark cover */
@@ -125,6 +127,8 @@
   --ink-3: #1b7a52;
   --ink-4: #6a3fa0;
   --ink-5: #a85a00;
+  /* the colour of each committee: the one of its logo (public/comites/<key>-color.svg) and of its card in Comités; Bienvenida is the pale blue the coordi chose */
+  --committee-meraki: #8948d4; --committee-carrera: #d93545; --committee-conzumo: #41c47a; --committee-caos: #df7e3e; --committee-clausura: #3259c2; --committee-bienvenida: #b4e2f9;
   --tone-orange: #f27405; --tone-yellow: #f2c400; --tone-red: #d92b2b; --tone-green: #1e9e5a; --tone-blue: #2458d6; --tone-purple: #6a3fa0; --tone-teal: #0f7f87; --tone-pink: #b5338a;
   --bright-1: #86adff; --bright-2: #ff8f86; --bright-3: #62e3ac; --bright-4: #c7a6ff; --bright-5: #ffb862; /* the inks on a dark cover */
   --logo-ink: #013c9c;

@@ -45,6 +45,9 @@ const MUTED = '#404c78'
 const FAINT = '#525e88'
 const LINE = '#8e9bc0'
 const INKS = ['', '#1f49b8', '#b3261e', '#1b7a52', '#6a3fa0', '#a85a00']
+// The colour of each committee on the paper: the one of its logo, a bit deeper where the logo is light (Bienvenida) so the name can be read.
+const COMMITTEE_HEX: Record<string, string> = { meraki: '#8948d4', carrera: '#c42d3d', conzumo: '#2a9d5f', caos: '#d46a24', clausura: '#2f4fb0', bienvenida: '#4a9fd0' }
+const committeeInk = (key: string, ink: number): string => COMMITTEE_HEX[key] ?? INKS[ink] ?? INKS[1]
 const NAVY = ['#234bb5', '#0c1c55']
 const GOLD = '#ffc53d'
 const FOIL = ['#a47c28', '#f7de8f', '#b98b30', '#f4d575']
@@ -282,7 +285,7 @@ function logoImage(ctx: PageContext, key: string, gold: boolean, x: number, y: n
   const c = committeeOf(key)
   const r = size / 2
   const initial = (c?.name ?? key).charAt(0).toUpperCase()
-  return `<circle cx="${x + r}" cy="${y + r}" r="${r - 4}" fill="none" stroke="${gold ? '#a47c28' : (INKS[c?.ink ?? 1] ?? INK)}" stroke-width="3"/>${text(x + r, y + r + size * 0.14, initial, { size: size * 0.4, weight: 800, fill: gold ? '#a47c28' : (INKS[c?.ink ?? 1] ?? INK), anchor: 'middle' })}`
+  return `<circle cx="${x + r}" cy="${y + r}" r="${r - 4}" fill="none" stroke="${gold ? '#a47c28' : committeeInk(key, c?.ink ?? 1)}" stroke-width="3"/>${text(x + r, y + r + size * 0.14, initial, { size: size * 0.4, weight: 800, fill: gold ? '#a47c28' : committeeInk(key, c?.ink ?? 1), anchor: 'middle' })}`
 }
 
 /** A general page of the committees: the symbol, the name, the general phrase and what the committee is, two to a page. */
@@ -292,7 +295,7 @@ function committeesIntro(ctx: PageContext, items: Committee[], index: number, co
   const ink = INKS[1]
   const block = (c: Committee, i: number) => {
     const y = 176 + i * 300
-    const color = INKS[c.ink] ?? ink
+    const color = committeeInk(c.key, c.ink)
     return `${logoImage(ctx, c.key, false, 56, y, 130)}
     ${text(214, y + 52, c.name, { size: 36, weight: 800, fill: color, stretch: true })}
     ${c.phrase ? lines(214, y + 86, wrap(c.phrase, 30), 22, { size: 16, italic: true, fill: MUTED }) : ''}
@@ -478,13 +481,13 @@ async function loadPhotos(data: MemberPassportData): Promise<{ photo: string | n
   return { photo, photos }
 }
 
-/** The logos the pages need: the coloured one of every committee the booklet introduces, and the golden one where the person coordinates. */
+/** The logos the pages need, on a white background like the paper: the coloured one of every committee the booklet introduces, and the golden one where the person coordinates. */
 export async function loadLogos(data: MemberPassportData): Promise<Record<string, string>> {
   const wanted = new Map<string, { key: string; gold: boolean }>()
   for (const c of COMMITTEES) if (hasLogo(c.key)) wanted.set(c.key, { key: c.key, gold: false })
   for (const r of data.records) for (const { key, lead } of committeesOfRecord(r)) if (hasLogo(key)) wanted.set(`${key}${lead ? '-gold' : ''}`, { key, gold: lead })
   const logos: Record<string, string> = {}
-  await Promise.all([...wanted].map(async ([id, w]) => { const d = await dataUrl(logoUrl(w.key, w.gold)); if (d) logos[id] = d }))
+  await Promise.all([...wanted].map(async ([id, w]) => { const d = await dataUrl(logoUrl(w.key, w.gold, 'blanco')); if (d) logos[id] = d }))
   return logos
 }
 
