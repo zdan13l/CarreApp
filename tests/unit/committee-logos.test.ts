@@ -62,7 +62,7 @@ describe('the logos of the committees', () => {
   it('the colour of each committee is the same in the logo, the cards of the panel (both themes) and the PDF', () => {
     const css = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'index.css'), 'utf8')
     for (const key of Object.keys(COMMITTEE_LOGOS)) expect(css.match(new RegExp(`--committee-${key}: #[0-9a-f]{6}`, 'g')), key).toHaveLength(2) // dark and light theme
-    expect(css).toContain('--committee-bienvenida: #b4e2f9') // the pale blue the coordi chose
+    expect(css).toContain('--committee-bienvenida: #6c98e3') // the periwinkle blue the coordi chose
     expect(fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'pages', 'admin', 'Comites.tsx'), 'utf8')).toMatch(/committeeAccent\(c\)/)
     const pdf = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'lib', 'passportPdf.ts'), 'utf8')
     for (const key of Object.keys(COMMITTEE_LOGOS)) expect(pdf, key).toMatch(new RegExp(`${key}: '#[0-9a-f]{6}'`))
