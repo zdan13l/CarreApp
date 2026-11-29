@@ -2956,10 +2956,25 @@ button.ink-dot.on { box-shadow: 0 0 0 2px var(--text); }
 .committee-badges { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .15rem; }
 .committee-edit-form { flex-wrap: wrap; }
 .committee-edit-form input { flex: 1 1 100%; }
-.committee-versions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; }
-.versions-label { color: var(--text-muted); font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-.committee-versions ul { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
-.committee-versions li { display: grid; justify-items: center; gap: .1rem; color: var(--accent); }
-.committee-versions li small { color: var(--text-muted); font-weight: 700; }
-.committee-versions li.general { opacity: .45; }
-.versions-link { margin-left: auto; font-size: .8125rem; font-weight: 700; }
+.versions-link { display: inline-block; margin-top: .6rem; font-size: .8125rem; font-weight: 700; }
+.committee-description { margin: 0; color: var(--text-muted); font-size: .9rem; line-height: 1.55; }
+.committee-edit-form textarea { flex: 1 1 100%; min-height: 6rem; resize: vertical; }
+.committee-history { padding-top: .2rem; border-top: 1px dashed var(--border-strong); }
+.committee-history > summary { display: flex; align-items: center; gap: .6rem; min-height: 44px; font-size: .8125rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+.committee-history > summary span:first-child { flex: 1; }
+.history-list { display: grid; gap: .6rem; margin: .3rem 0 0; padding: 0; list-style: none; }
+.history-list li { display: flex; align-items: flex-start; gap: .8rem; padding: .6rem .7rem; background: var(--surface-2); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: var(--radius-sm); }
+.history-seal { flex: none; display: grid; place-items: center; width: 52px; height: 52px; color: var(--accent); }
+.history-body { display: grid; gap: .25rem; min-width: 0; }
+.history-body p { margin: 0; font-size: .875rem; line-height: 1.45; overflow-wrap: anywhere; }
+.history-tag { display: inline-block; margin-right: .5rem; padding: 0 .5rem; color: var(--text-muted); background: var(--surface-3); border-radius: 999px; font-size: .75rem; font-weight: 700; }
+.history-tag.gold { color: var(--on-gold); background: var(--gold); }
+
+/* Pasaporte: la parte general de los comités (el símbolo, la frase y qué es cada uno; igual en todas las inducciones) */
+.committee-intro { display: grid; gap: 1.6rem; margin: 0; padding: 0; list-style: none; }
+.committee-intro li { display: flex; align-items: flex-start; gap: 1rem; padding-bottom: 1.3rem; border-bottom: 1px dashed var(--border-strong); }
+.committee-intro li:last-child { padding-bottom: 0; border-bottom: 0; }
+.committee-intro li > div { min-width: 0; }
+.committee-intro-name { margin: 0; color: var(--text); font-size: 1.5rem; font-stretch: 76%; font-weight: 800; letter-spacing: 0; text-transform: none; line-height: 1.1; }
+.committee-intro-phrase { margin: .25rem 0 .5rem; color: var(--text-muted); font-size: .95rem; font-style: italic; line-height: 1.35; }
+.committee-intro-text { margin: 0; color: var(--text); font-size: .9rem; line-height: 1.5; }
