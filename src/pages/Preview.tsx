@@ -762,7 +762,7 @@ export default function Preview() {
           <ComitesView
             committees={COMMITTEES.map((c) => (c.key === off.key ? { ...c, active: false } : c))}
             people={{ clausura: 14, meraki: 9, conzumo: 11, carrera: 8, caos: 12 }}
-            history={{ clausura: [{ termId: 't3', term: '2710', theme: 'Mitologías', eventId: 'e3', coordis: ['Valentina Rojas'], members: ['Camila Rojas', 'Luis Ruiz', 'Ana Pardo'] }, { termId: 't2', term: '2630', theme: 'Mitologías', eventId: 'e2', coordis: ['Sofía Mora'], members: ['Daniel Peña'] }], meraki: [{ termId: 't3', term: '2710', theme: 'Mitologías', eventId: 'e3', coordis: ['Diana Pardo'], members: ['Camilo Mora'] }] }}
+            history={{ clausura: [{ termId: 't3', term: '2710', theme: 'Mitologías', eventId: 'e3', coordis: ['Vale', 'Santi'], members: ['Cami', 'Luchito', 'Anita', 'Dani', 'Pipe', 'Sofi', 'Nico', 'Juanda', 'Mafe', 'Tomás'] }, { termId: 't2', term: '2630', theme: 'Mitologías', eventId: 'e2', coordis: ['Sofi'], members: ['Dani', 'Gabo'] }], meraki: [{ termId: 't3', term: '2710', theme: 'Mitologías', eventId: 'e3', coordis: ['Diana'], members: ['Camilo'] }] }}
             busy={false}
             error={null}
             onAdd={noop}

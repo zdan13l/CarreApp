@@ -2940,10 +2940,14 @@ button.mini.btn-danger { box-shadow: none; }
 /* Comités: las tarjetas como las de grupos y temáticas; cada comité con su tinta, su sello general y los sellos de cada inducción */
 .committee-add { align-items: center; }
 .committee-add input:nth-child(2) { flex: 2 1 14rem; }
-.ink-picker { display: flex; flex: none; align-items: center; gap: .35rem; }
-button.ink-dot { width: 26px; min-width: 26px; height: 26px; min-height: 26px; padding: 0; background: var(--accent); border: 2px solid var(--surface); border-radius: 50%; box-shadow: 0 0 0 1px var(--border-strong); }
-button.ink-dot:hover:not(:disabled) { background: var(--accent); transform: scale(1.12); }
-button.ink-dot.on { box-shadow: 0 0 0 2px var(--text); }
+/* El color libre: un selector que queda vacío hasta que el coordi elige; el input nativo cubre la etiqueta y abre la rueda de color */
+.color-pick { --pick: var(--surface-3); position: relative; display: inline-flex; flex: none; align-items: center; gap: .5rem; min-height: 44px; padding: 0 .75rem 0 .5rem; background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 999px; cursor: pointer; }
+.color-pick input[type='color'] { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; padding: 0; opacity: 0; cursor: pointer; }
+.color-pick:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }
+.color-pick-dot { display: grid; place-items: center; width: 28px; height: 28px; color: var(--text-faint); border: 2px dashed var(--border-strong); border-radius: 50%; }
+.color-pick.on .color-pick-dot { background: var(--pick); border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--border-strong); }
+.color-pick-text { font-size: .8125rem; font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.color-pick.on .color-pick-text { color: var(--text); text-transform: uppercase; }
 .committee-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: 1rem; align-items: start; }
 .committee-grid > .card { margin-top: 0; }
 .committee-card { --accent: var(--gold); position: relative; display: grid; gap: .9rem; padding-top: 1.35rem; overflow: hidden; transition: box-shadow .2s, transform .2s; }
@@ -2966,13 +2970,21 @@ button.ink-dot.on { box-shadow: 0 0 0 2px var(--text); }
 .committee-history { padding-top: .2rem; border-top: 1px dashed var(--border-strong); }
 .committee-history > summary { display: flex; align-items: center; gap: .6rem; min-height: 44px; font-size: .8125rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
 .committee-history > summary span:first-child { flex: 1; }
-.history-list { display: grid; gap: .6rem; margin: .3rem 0 0; padding: 0; list-style: none; }
-.history-list li { display: flex; align-items: flex-start; gap: .8rem; padding: .6rem .7rem; background: var(--surface-2); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: var(--radius-sm); }
-.history-seal { flex: none; display: grid; place-items: center; width: 52px; height: 52px; color: var(--accent); }
-.history-body { display: grid; gap: .25rem; min-width: 0; }
-.history-body p { margin: 0; font-size: .875rem; line-height: 1.45; overflow-wrap: anywhere; }
-.history-tag { display: inline-block; margin-right: .5rem; padding: 0 .5rem; color: var(--text-muted); background: var(--surface-3); border-radius: 999px; font-size: .75rem; font-weight: 700; }
-.history-tag.gold { color: var(--on-gold); background: var(--gold); }
+.history-list { display: grid; gap: .5rem; margin: .3rem 0 0; padding: 0; list-style: none; }
+.history-list > li { display: grid; grid-template-columns: 5.5rem 1fr; align-items: start; gap: .8rem; padding: .65rem .75rem; background: var(--surface-2); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: var(--radius-sm); }
+.history-term { display: grid; gap: .1rem; align-content: start; min-width: 0; }
+.history-term strong { font-family: ui-monospace, 'SF Mono', Consolas, monospace; font-size: 1.05rem; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+.history-term small { color: var(--text-muted); font-size: .75rem; overflow-wrap: anywhere; }
+.history-count { margin-top: .25rem; color: var(--text-faint); font-size: .75rem; }
+.history-people { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0; padding: 0; list-style: none; }
+.person-chip { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .65rem; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 999px; font-size: .8125rem; font-weight: 600; line-height: 1.3; }
+.person-chip.lead { color: var(--on-gold); background: var(--gold); border-color: var(--gold); font-weight: 800; }
+.person-chip.none { color: var(--text-faint); background: transparent; border-style: dashed; font-weight: 500; }
+@media (max-width: 480px) {
+  .history-list > li { grid-template-columns: 1fr; gap: .45rem; }
+  .history-term { grid-template-columns: auto 1fr auto; align-items: baseline; gap: .5rem; }
+  .history-count { margin-top: 0; }
+}
 
 /* Pasaporte: la parte general de los comités (el símbolo, la frase y qué es cada uno; igual en todas las inducciones) */
 .committee-intro { display: grid; gap: 1.6rem; margin: 0; padding: 0; list-style: none; }

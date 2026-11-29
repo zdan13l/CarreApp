@@ -16,7 +16,7 @@ export async function loadCatalog(): Promise<void> {
   if (!supabase) return
   const sb = supabase
   const [com, th, cu, gr, ca, gc, ge] = await Promise.all([
-    sb.from('committees').select('key, name, tagline, myth, ink, active, sort_order, description, general_phrase').order('sort_order'),
+    sb.from('committees').select('key, name, tagline, myth, ink, active, sort_order, description, general_phrase, color').order('sort_order'),
     sb.from('themes').select('key, name, is_global, term_id'),
     sb.from('theme_cultures').select('theme_key, key, name, myth, ink, ornament, emblem, sort_order'),
     sb.from('career_groups').select('id, name, sort_order').order('sort_order'),
@@ -26,7 +26,8 @@ export async function loadCatalog(): Promise<void> {
   ])
   if (!ge.error && ge.data) setGenerations(ge.data as GenerationRow[], (p) => photoUrl(p) ?? '') // the generations and their seals (migration 0039)
   let committees = com
-  if (com.error) committees = (await sb.from('committees').select('key, name, tagline, myth, ink, active, sort_order').order('sort_order')) as unknown as typeof com // before migration 0051
+  if (com.error) committees = (await sb.from('committees').select('key, name, tagline, myth, ink, active, sort_order, description, general_phrase').order('sort_order')) as unknown as typeof com // before migration 0052
+  if (committees.error) committees = (await sb.from('committees').select('key, name, tagline, myth, ink, active, sort_order').order('sort_order')) as unknown as typeof com // before migration 0051
   if (!committees.error && committees.data) setCommittees(committees.data as Parameters<typeof setCommittees>[0])
   if (!th.error && !cu.error && !gr.error && !ca.error && !gc.error) {
     setThemes({

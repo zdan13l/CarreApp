@@ -12,7 +12,7 @@ export default function CommitteeLogo({ committee, gold = false, size = 96, labe
   const name = label ?? `Logo del comité ${c?.name ?? committee}`
   if (!hasLogo(committee)) {
     return (
-      <svg viewBox="0 0 100 100" width={size} height={size} role="img" aria-label={name} className={`committee-logo ${className ?? ''}`} style={{ flex: 'none', color: gold ? 'var(--foil-d)' : committeeColour(committee, c?.ink ?? 1) }}>
+      <svg viewBox="0 0 100 100" width={size} height={size} role="img" aria-label={name} className={`committee-logo ${className ?? ''}`} style={{ flex: 'none', color: gold ? 'var(--foil-d)' : committeeColour(committee, c?.ink ?? 1, c?.color) }}>
         <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" strokeWidth="3" />
         <circle cx="50" cy="50" r="38" fill="none" stroke="currentColor" strokeWidth="1.2" strokeDasharray="4 5" />
         <text x="50" y="52" textAnchor="middle" dominantBaseline="central" fontSize="38" fontWeight={800} fill="currentColor" className="stamp-text">{(c?.name ?? committee).charAt(0).toUpperCase()}</text>
