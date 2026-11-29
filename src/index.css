@@ -2916,6 +2916,13 @@ a.icon-btn { display: inline-flex; align-items: center; justify-content: center;
 .row-actions a.icon-btn:hover { border-color: var(--border-strong); background: var(--surface-2); }
 .row-actions a.icon-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .generation-term { flex: 0 1 11rem; }
+/* Generaciones: del año más antiguo al más reciente; el semestre en que entró es la etiqueta de cada tarjeta */
+.generation-card .committee-seal-slot { width: 76px; height: 76px; background: color-mix(in srgb, var(--accent) 9%, transparent); border-radius: 50%; }
+.gen-year { display: inline-flex; align-items: baseline; gap: .4rem; padding: .15rem .7rem; background: color-mix(in srgb, var(--accent) 15%, var(--surface-2)); border-radius: 999px; }
+.gen-year small { color: var(--text-muted); font-size: .75rem; font-weight: 600; }
+.gen-year b { font-size: 1rem; font-weight: 800; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+.gen-year.none { background: transparent; border: 1px dashed var(--border-strong); }
+.committee-head + .committee-history { padding-top: 0; border-top: 0; } /* the line under the head is the only one */
 .career-list { list-style: none; display: grid; gap: .4rem; align-content: start; flex: 1 1 auto; margin: 0; padding: 0; }
 .career-list li { display: flex; align-items: center; gap: .5rem; min-height: 46px; padding: .15rem .3rem .15rem .8rem; background: var(--surface-2); border: 1px solid var(--border); border-left: 4px solid color-mix(in srgb, var(--accent) 75%, transparent); border-radius: var(--radius-sm); transition: border-color .15s, background-color .15s; }
 .career-list li:hover { background: color-mix(in srgb, var(--accent) 7%, var(--surface-2)); }

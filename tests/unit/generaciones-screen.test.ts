@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import type { GenerationRow } from '../../src/lib/seals'
-import { GeneracionesView } from '../../src/pages/admin/Generaciones'
+import { byYear, GeneracionesView } from '../../src/pages/admin/Generaciones'
 
 const read = (...p: string[]) => fs.readFileSync(path.join(__dirname, '..', '..', ...p), 'utf8')
 const noop = () => {}
@@ -26,13 +26,25 @@ describe('the Generaciones screen', () => {
     expect(page).not.toMatch(/className="eyebrow"|gen-list/) // no old list
   })
 
-  it('says when each one entered and the state of its seal', () => {
+  it('says when each one entered, and nothing about the state of its seal: it is the one everybody sees', () => {
     const page = render()
-    expect(page).toContain('Entró en 2610')
+    expect(page).toMatch(/<small>Entró en<\/small><b>2610<\/b>/)
     expect(page).toContain('Sin semestre de entrada')
-    expect(page).toContain('Sello de siempre')
-    expect(page).toContain('Sello editado')
-    expect(page).toContain('Sin sello todavía')
+    expect(page).not.toMatch(/Sello de siempre|Sello editado|Sin sello todavía|sello de siempre/)
+  })
+
+  it('goes from the oldest year to the newest, and the ones with no semester go last', () => {
+    const list = [row({ key: 'c', name: 'C', term: '2710', sort_order: 1 }), row({ key: 'n', name: 'N', term: null, sort_order: 0 }), row({ key: 'a', name: 'A', term: '2510', sort_order: 3 }), row({ key: 'b', name: 'B', term: '2630', sort_order: 2 }), row({ key: 'b2', name: 'B2', term: '2610', sort_order: 9 })]
+    expect([...list].sort(byYear).map((r) => r.key)).toEqual(['a', 'b2', 'b', 'c', 'n'])
+    const page = render({ rows: list, members: {} })
+    const order = ['>A<', '>B2<', '>B<', '>C<', '>N<'].map((n) => page.indexOf(`<h2>${n.slice(1, -1)}</h2>`))
+    expect(order).toEqual([...order].sort((x, y) => x - y))
+    expect(order.every((i) => i > 0)).toBe(true)
+  })
+
+  it('the members have one single line over them (the one under the head), not two', () => {
+    const css = read('src', 'index.css')
+    expect(css).toMatch(/\.committee-head \+ \.committee-history \{[^}]*border-top: 0/)
   })
 
   it('the buttons: edit the semester, the seal (a link to the workshop) and delete only an empty generation', () => {

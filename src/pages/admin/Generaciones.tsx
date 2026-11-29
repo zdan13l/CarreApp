@@ -104,6 +104,13 @@ export default function Generaciones() {
   )
 }
 
+/** From the oldest generation to the newest by the semester they entered (2510, 2610, 2630, 2710…); the ones with no semester go last. */
+export const byYear = (a: Row, b: Row): number => {
+  if (a.term && b.term && a.term !== b.term) return Number(a.term) - Number(b.term)
+  if (Boolean(a.term) !== Boolean(b.term)) return a.term ? -1 : 1
+  return a.sort_order - b.sort_order || a.name.localeCompare(b.name, 'es')
+}
+
 /** The colour of a generation: the one of its edited seal, else the ink of the seal the app brings. */
 const generationAccent = (r: Row): CSSProperties => ({ ['--accent' as string]: r.color ?? (r.ink >= 1 && r.ink <= 5 ? `var(--ink-${r.ink})` : 'var(--gold)') })
 
@@ -141,7 +148,7 @@ export function GeneracionesView({ rows, members, busy, error, missing, onAdd, o
       </form>
 
       <div className="committee-grid generation-grid">
-        {rows.map((r) => (
+        {[...rows].sort(byYear).map((r) => (
           <GenerationCard key={r.key} r={r} people={members[r.key] ?? []} busy={busy} onSetTerm={onSetTerm} onRemove={onRemove} />
         ))}
         {rows.length === 0 && !missing && <p className="muted">Cargando…</p>}
@@ -153,8 +160,7 @@ export function GeneracionesView({ rows, members, busy, error, missing, onAdd, o
 function GenerationCard({ r, people, busy, onSetTerm, onRemove }: { r: Row; people: HistoryPerson[]; busy: boolean } & Pick<ViewProps, 'onSetTerm' | 'onRemove'>) {
   const [editing, setEditing] = useState(false)
   const [term, setTerm] = useState(r.term ?? '')
-  const edited = Boolean(r.shape)
-  const seal = edited ? 'Sello editado' : r.kind ? 'Sello de siempre' : 'Sin sello todavía'
+  const hasSeal = Boolean(r.shape || r.kind) // whatever the seal is today, it is the one everybody sees: changing it in Sellos updates it everywhere
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (term.trim() !== (r.term ?? '')) onSetTerm(r, term.trim())
@@ -167,7 +173,7 @@ function GenerationCard({ r, people, busy, onSetTerm, onRemove }: { r: Row; peop
   return (
     <section className="card committee-card generation-card" style={generationAccent(r)}>
       <header className="committee-head">
-        <span className="committee-seal-slot">{edited || r.kind ? <GenerationSeals generation={r.name} size={64} /> : <span className="ink-seal" aria-hidden="true">{r.name.trim().charAt(0).toUpperCase()}</span>}</span>
+        <span className="committee-seal-slot">{hasSeal ? <GenerationSeals generation={r.name} size={64} /> : <span className="ink-seal" aria-hidden="true">{r.name.trim().charAt(0).toUpperCase()}</span>}</span>
         {editing ? (
           <form className="row-edit committee-edit-form grow" onSubmit={submit}>
             <input value={term} inputMode="numeric" maxLength={4} autoFocus onChange={(e) => setTerm(e.target.value)} placeholder="2710" aria-label={`Semestre de entrada de ${r.name}`} />
@@ -177,14 +183,11 @@ function GenerationCard({ r, people, busy, onSetTerm, onRemove }: { r: Row; peop
           <>
             <div className="committee-title grow">
               <h2>{r.name}</h2>
-              <small className="muted">{r.term ? `Entró en ${r.term}` : 'Sin semestre de entrada'}</small>
-              <span className="committee-badges">
-                <span className={`badge${edited ? ' ok' : r.kind ? '' : ' warn-tone'}`}>{seal}</span>
-              </span>
+              <span className={`gen-year${r.term ? '' : ' none'}`}>{r.term ? <><small>Entró en</small><b>{r.term}</b></> : <small>Sin semestre de entrada</small>}</span>
             </div>
             <span className="row-actions">
               <button type="button" className="ghost icon-btn" disabled={busy} onClick={() => setEditing(true)} aria-label={`Editar el semestre de ${r.name}`} title="Editar el semestre"><Pencil size={18} /></button>
-              <Link className="ghost icon-btn" to={workshopLink('generation', null, r.key)} aria-label={`${edited ? 'Cambiar' : 'Crear'} el sello de ${r.name}`} title={edited ? 'Cambiar el sello' : r.kind ? 'Cambiar el de siempre' : 'Crear el sello'}><Stamp size={18} /></Link>
+              <Link className="ghost icon-btn" to={workshopLink('generation', null, r.key)} aria-label={`${hasSeal ? 'Cambiar' : 'Crear'} el sello de ${r.name}`} title={hasSeal ? 'Cambiar el sello' : 'Crear el sello'}><Stamp size={18} /></Link>
               <button type="button" className="ghost danger icon-btn" disabled={busy || people.length > 0} onClick={() => onRemove(r)} aria-label={`Eliminar la generación ${r.name}`} title={people.length > 0 ? 'Tiene miembros: solo se puede eliminar una generación vacía' : 'Eliminar'}><Trash2 size={18} /></button>
             </span>
           </>
