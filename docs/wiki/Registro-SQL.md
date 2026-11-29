@@ -758,7 +758,7 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 
 ## 0053 — El logo de un comité hecho con una imagen (2026-11-29)
 
-**Pendiente de aplicar** (a mano en el SQL Editor de Supabase). Hasta que se aplique la app abre igual (lee esta columna aparte y cada comité conserva su logo de siempre); solo falla guardar una imagen nueva, con un mensaje que lo dice.
+**Aplicada en producción el 2026-11-29** (a mano en el SQL Editor de Supabase, confirmado por el mantenedor). Antes de aplicarla la app abría igual (lee esta columna aparte y cada comité conservaba su logo de siempre); solo fallaba guardar una imagen nueva, con un mensaje que lo decía.
 
 **Qué cambia** `committees.logo_path`: la ruta (en el bucket `photos`, carpeta `committees/`) de la imagen de un comité, ya convertida en tinta (blanca sobre transparente). Es opcional y solo acepta rutas dentro de `committees/`. Los seis comités que traen su logo en `public/comites` lo conservan mientras no se suba una imagen; uno nuevo muestra un aro con su inicial.
 
