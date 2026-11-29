@@ -1,6 +1,7 @@
-import { ArrowRightLeft, Check, GraduationCap, Palette, Pencil, Plus, Trash2, X } from 'lucide-react'
+import { ArrowRightLeft, GraduationCap, Palette, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState, type CSSProperties, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import EditButtons from '../../components/EditButtons'
 import EventSealView from '../../components/EventSealView'
 import GroupSeal from '../../components/GroupSeal'
 import { loadCatalog, type CareerRow, type GroupRow } from '../../lib/catalog'
@@ -163,16 +164,6 @@ export function ProgramasView(p: ViewProps) {
 
       {p.tab === 'careers' ? <CareersTab {...p} /> : <ThemesTab {...p} />}
     </>
-  )
-}
-
-/** The two small controls that end every inline edit: a gold check to save and a red cross to cancel. */
-function EditButtons({ busy, disabled, save, cancel, onCancel }: { busy: boolean; disabled?: boolean; save: string; cancel: string; onCancel: () => void }) {
-  return (
-    <span className="edit-buttons">
-      <button className="mini" disabled={busy || disabled} aria-label={save} title={save}><Check size={17} aria-hidden="true" /></button>
-      <button type="button" className="mini btn-danger" onClick={onCancel} aria-label={cancel} title={cancel}><X size={17} aria-hidden="true" /></button>
-    </span>
   )
 }
 

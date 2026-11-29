@@ -40,6 +40,7 @@ import Sellos from './admin/Sellos'
 import Comites from './admin/Comites'
 import Carreras from './admin/Carreras'
 import { ProgramasView } from './admin/Programas'
+import { ComitesView } from './admin/Comites'
 import Insignias from './admin/Insignias'
 import EventSealView from '../components/EventSealView'
 import { SHAPES } from '../lib/eventSeals'
@@ -745,6 +746,29 @@ export default function Preview() {
             </div>
           </header>
           <PassportMatrix teams={towerTeams} matches={towerMatches} baseName={towerBases} codes={towerCodes} />
+        </main>
+      </div>
+    )
+  }
+
+  if (screen === 'comites-lista') {
+    const off = COMMITTEES[COMMITTEES.length - 1]
+    return (
+      <div className="admin tower">
+        <AdminNav event={null} user={user} onSignOut={noop} />
+        <main className="admin-main">
+          <AdminTopbar user={user} onSignOut={noop} />
+          <ComitesView
+            committees={COMMITTEES.map((c) => (c.key === off.key ? { ...c, active: false } : c))}
+            people={{ clausura: 14, meraki: 9, conzumo: 11, carrera: 8, caos: 12 }}
+            versions={{ clausura: [{ eventId: 'e1', code: '2610' }, { eventId: 'e2', code: '2630' }, { eventId: 'e3', code: '2710' }], meraki: [{ eventId: 'e3', code: '2710' }], caos: [{ eventId: 'e3', code: '2710' }] }}
+            busy={false}
+            error={null}
+            onAdd={noop}
+            onSave={noop}
+            onToggle={noop}
+            onDelete={noop}
+          />
         </main>
       </div>
     )

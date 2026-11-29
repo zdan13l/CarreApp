@@ -4,9 +4,11 @@ import CustomSealsManager from '../../components/CustomSealsManager'
 import ElementSeal, { sealNote } from '../../components/ElementSeal'
 import GenerationSeals from '../../components/GenerationSeal'
 import SealEditor, { type SealDesign, type SealImage } from '../../components/SealEditor'
+import CommitteeSeal from '../../components/CommitteeSeal'
 import GroupSeal from '../../components/GroupSeal'
 import { loadCatalog } from '../../lib/catalog'
 import { useCatalogVersion } from '../../lib/catalogStore'
+import { allCommittees } from '../../lib/committees'
 import { hslToHex } from '../../lib/color'
 import { toneOf } from '../../lib/groupTone'
 import { imageUrl, removeEventSeal, saveEventSeal, type EventSeal, type SealShape } from '../../lib/eventSeals'
@@ -187,6 +189,25 @@ export default function Sellos() {
             })}
           </ul>
           <p className="muted">El sello sale de la insignia de cada grupo (crea o cambia las insignias en <Link to="/admin/insignias">Insignias</Link>) y su color es el del grupo en <Link to="/admin/programas">Carreras y temáticas</Link>.</p>
+        </section>
+      ) : kind === 'general-committee' ? (
+        <section className="card">
+          <h2>Comités <span className="muted">· {allCommittees().length}</span></h2>
+          <ul className="seal-rows">
+            {allCommittees().map((c) => (
+              <li key={c.key}>
+                <div className="seal-row">
+                  <CommitteeSeal committee={c.key} size={64} label={`Sello general del comité ${c.name}`} />
+                  <div className="grow">
+                    <strong>{c.name}</strong>
+                    <small className="muted">{c.active === false ? 'fuera de la oferta · ' : ''}sello general: el de siempre</small>
+                  </div>
+                  <button type="button" className="ghost" onClick={() => pickKind('committee')}>Ver las versiones por inducción</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p className="muted">Los comités se agregan, se renombran y se eliminan en <Link to="/admin/comites">Comités</Link>. El sello propio de cada inducción se hace en la sección «Comités» de este taller.</p>
         </section>
       ) : !event ? (
         <p className="warn">Elige la inducción: el sello de {section.one === 'comité' ? 'un comité' : `${section.one === 'base' || section.one === 'temática' ? 'una' : 'un'} ${section.one}`} siempre está ligado a una carrera en especial.</p>
