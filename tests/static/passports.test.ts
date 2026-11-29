@@ -59,7 +59,7 @@ describe('one passport for the whole life in the induction', () => {
     expect(cover).toMatch(/<CareerEmblem career=\{career\}/)
     expect(cover).toMatch(/Inducción Javeriana/)
     for (const word of ['theme', 'culture', 'committee', 'role', 'ctx', 'partners']) expect(cover, word).not.toContain(word)
-    const dni = pass.slice(pass.indexOf("if (spec.kind === 'dni')"), pass.indexOf("} else if (spec.kind === 'induction'"))
+    const dni = pass.slice(pass.indexOf("if (spec.kind === 'dni')"), pass.indexOf("} else if (spec.kind === 'committees'"))
     for (const word of ['theme', 'culture', 'committee', 'role', 'partners', 'ctx']) expect(dni, word).not.toMatch(new RegExp(`\\b${word}\\b`))
     expect(dni).toMatch(/Ingresó a inducción/)
     expect(dni).toMatch(/Generación/)

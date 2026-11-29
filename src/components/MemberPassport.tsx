@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { createPortal } from 'react-dom'
 import { ageOf } from '../lib/birthday'
 import { airportCode } from '../lib/flight'
-import { committeeOf, committeesOfRecord } from '../lib/committees'
+import { committeeIntroPages, committeeOf, committeesOfRecord, type Committee } from '../lib/committees'
 import { sealedGenerationsOf } from '../lib/seals'
 import {
   PASSPORT_ROLE_LONG,
@@ -27,6 +27,7 @@ import Insignia from './Insignia'
 import InsigniaStory from './InsigniaStory'
 import GenerationSeals from './GenerationSeal'
 import CommitteeSeal from './CommitteeSeal'
+import CommitteeSymbol from './CommitteeSymbol'
 import { eventOfTerm } from '../lib/eventSealStore'
 import CultureEmblem, { CultureOrnament } from './CultureEmblem'
 import Mrz from './Mrz'
@@ -92,14 +93,16 @@ export const visaPagesFor = (slots: number, per = PER_PAGE, min = MIN_VISA_PAGES
 
 export type PageSpec =
   | { kind: 'dni' }
+  | { kind: 'committees'; items: Committee[]; index: number }
   | { kind: 'induction'; record: MemberRecord }
   | { kind: 'committee'; record: MemberRecord; committee: string | null; lead: boolean; first: boolean }
   | { kind: 'visa'; record: MemberRecord; index: number; slots: VisaSlot[] }
   | { kind: 'blank'; n: number }
 
-/** The pages of the booklet in order: the identity page, then three or more pages for each induction, then the blank ones. */
+/** The pages of the booklet in order: the identity page, the general pages of the committees, then three or more pages for each induction, then the blank ones. */
 export function pageSpecsOf(data: MemberPassportData): PageSpec[] {
   const specs: PageSpec[] = [{ kind: 'dni' }]
+  committeeIntroPages().forEach((items, index) => specs.push({ kind: 'committees', items, index })) // who the committees are: general, the same for ever
   for (const record of data.records) {
     const slots = visaSlotsOf(record, data.stamps, data.records)
     specs.push({ kind: 'induction', record })
@@ -235,6 +238,31 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
                 <span className={`flap-mini${joined ? ' done' : ''}`}>{joined || 'Por definir'}</span>
               </div>
             </li>
+          </ul>
+        </div>
+      </>
+    )
+  } else if (spec.kind === 'committees') {
+    content = (
+      <>
+        <header className="leaf-head">
+          <div className="grow">
+            <p className="doc-kicker">Los comités · {spec.index + 1} de {committeeIntroPages().length}</p>
+            <h2 className="leaf-title">Quiénes son</h2>
+          </div>
+        </header>
+        <div className="leaf-body">
+          <ul className="committee-intro">
+            {spec.items.map((c) => (
+              <li key={c.key}>
+                <CommitteeSymbol committee={c.key} size={92} />
+                <div>
+                  <p className="committee-intro-name">{c.name}</p>
+                  {c.phrase && <p className="committee-intro-phrase">{c.phrase}</p>}
+                  <p className="committee-intro-text">{c.description}</p>
+                </div>
+              </li>
+            ))}
           </ul>
         </div>
       </>

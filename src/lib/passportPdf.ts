@@ -6,7 +6,7 @@
 // every induction has its own pages (the induction, the committee, the visas) in its own theme; blank pages wait at the end.
 import { createElement, type ReactElement } from 'react'
 import { airportCode } from './flight'
-import { committeeOf, committeesOfRecord } from './committees'
+import { committeeIntroPages, committeeOf, committeesOfRecord, type Committee } from './committees'
 import { embedSealAssets, generationPicture, generationsOf, sealedGenerationsOf, sealForSeed, sealInkVar, type GenerationSeal } from './seals'
 import { ageOf } from './birthday'
 import { personNumber, PASSPORT_ROLE_LONG } from './passports'
@@ -19,6 +19,7 @@ import { medalsOf } from './careers'
 import Insignia from '../components/Insignia'
 import GenerationSeals from '../components/GenerationSeal'
 import CommitteeSeal from '../components/CommitteeSeal'
+import CommitteeSymbol from '../components/CommitteeSymbol'
 import { eventOfTerm, eventSealFilesOf } from './eventSealStore'
 import CultureEmblem, { CultureOrnament } from '../components/CultureEmblem'
 import {
@@ -275,6 +276,28 @@ function identity(ctx: PageContext, no: number, total: number): string {
   return page(ctx, { culture: 'general', mrz: mrzOf(person.full_name, `PUJ<<${careerKey(career).toUpperCase()}<<${personNumber(person.id, person.birth_date).slice(4)}`) }, body, no, total, ink)
 }
 
+/** A general page of the committees: the symbol, the name, the general phrase and what the committee is, two to a page. */
+function committeesIntro(ctx: PageContext, items: Committee[], index: number, count: number, no: number, total: number): string {
+  const { person } = ctx.data
+  const { piece } = pieces(ctx)
+  const career = person.career?.trim() || ctx.data.records[0]?.career || ''
+  const ink = INKS[1]
+  const block = (c: Committee, i: number) => {
+    const y = 176 + i * 300
+    const color = INKS[c.ink] ?? ink
+    return `${piece(createElement(CommitteeSymbol, { committee: c.key, size: 130, color }), 56, y, 130, 130, 0, color)}
+    ${text(214, y + 52, c.name, { size: 36, weight: 800, fill: color, stretch: true })}
+    ${c.phrase ? lines(214, y + 86, wrap(c.phrase, 30), 22, { size: 16, italic: true, fill: MUTED }) : ''}
+    ${lines(56, y + 168, wrap(c.description, 62).slice(0, 7), 20, { size: 14 })}`
+  }
+  const body = `
+    ${text(56, 82, `LOS COMITÉS · ${index + 1} DE ${count}`, { size: 12, mono: true, spacing: 3, fill: FAINT })}
+    ${text(56, 124, 'Quiénes son', { size: 40, weight: 800, fill: ink, stretch: true })}
+    <path d="M56 148H544" stroke="${LINE}" stroke-dasharray="3 4"/>
+    ${items.map(block).join('')}`
+  return page(ctx, { culture: 'general', mrz: mrzOf(person.full_name, `PUJ<<${careerKey(career).toUpperCase()}<<${personNumber(person.id, person.birth_date).slice(4)}`) }, body, no, total, ink)
+}
+
 function look(ctx: PageContext, record: MemberRecord): PageLook & { ink: string } {
   const culture = cultureOf(record.term.theme, record.culture)
   return {
@@ -372,9 +395,11 @@ function committeePagesOf(record: MemberRecord): { key: string | null; lead: boo
 export function passportPageSvgs(ctx: PageContext): string[] {
   const { records, stamps } = ctx.data
   const visaCount = (r: MemberRecord) => Math.max(MIN_VISA_PAGES_PDF, Math.ceil(visaSlotsOf(r, stamps, records).length / PER_PAGE_PDF))
-  const total = 2 + records.reduce((n, r) => n + 1 + committeePagesOf(r).length + visaCount(r), 0) + BLANK_PAGES_PDF
+  const intro = committeeIntroPages()
+  const total = 2 + intro.length + records.reduce((n, r) => n + 1 + committeePagesOf(r).length + visaCount(r), 0) + BLANK_PAGES_PDF
   const svgs = [cover(ctx), identity(ctx, 2, total)]
   let no = 3
+  intro.forEach((items, i) => svgs.push(committeesIntro(ctx, items, i, intro.length, no++, total)))
   for (const r of records) {
     svgs.push(induction(ctx, r, no++, total))
     for (const w of committeePagesOf(r)) svgs.push(committeePage(ctx, r, w, no++, total))
