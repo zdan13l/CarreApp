@@ -105,14 +105,20 @@ export default function Comites() {
       }}
       onSave={(c, name, phrase, description, color) =>
         supabase && void run(async () => {
-          const colour = !hasLogo(c.key) && color && color !== (c.color ?? null) ? { color } : {} // only a changed colour is sent: the column exists from 0052
+          const colour = color ? { color } : {} // only a changed colour is sent (null = unchanged): the column exists from 0052
           const { error: err } = await supabase!.from('committees').update({ name, general_phrase: phrase || null, description: description || null, ...colour }).eq('key', c.key)
           if (err) throw new Error('No se pudo guardar el comité.')
         })
       }
       onToggle={async (c) => {
         if (!supabase) return
-        if (c.active !== false && !(await confirmDialog({ title: `¿Deshabilitar el comité ${c.name}?`, message: 'Deja de ofrecerse al registrar inductores y al armar una carrera. Los pasaportes que ya lo tienen lo conservan.', confirmLabel: 'Deshabilitar', tone: 'danger', icon: 'warning' }))) return
+        const enabling = c.active === false
+        const ok = await confirmDialog(
+          enabling
+            ? { title: `¿Habilitar el comité de ${c.name}?`, message: 'Vuelve a ofrecerse al registrar inductores y al armar una carrera.', confirmLabel: 'Habilitar', icon: 'check' }
+            : { title: `¿Deshabilitar el comité de ${c.name}?`, message: 'Deja de ofrecerse al registrar inductores y al armar una carrera, los pasaportes que ya tienen el comité lo conservan.', confirmLabel: 'Deshabilitar', tone: 'danger', icon: 'warning' },
+        )
+        if (!ok) return
         void run(async () => {
           const { error: err } = await supabase!.from('committees').update({ active: c.active === false }).eq('key', c.key)
           if (err) throw new Error('No se pudo cambiar el comité.')
@@ -120,7 +126,7 @@ export default function Comites() {
       }}
       onDelete={async (c) => {
         if (!supabase) return
-        if (!(await confirmDialog({ title: `¿Eliminar el comité ${c.name}?`, message: 'Sale del catálogo, de las carreras donde participaba y se borran sus sellos y sus palabras por inducción. No se puede deshacer.', confirmLabel: 'Eliminar comité', tone: 'danger', icon: 'trash' }))) return
+        if (!(await confirmDialog({ title: `¿Eliminar el comité de ${c.name}?`, message: 'Sale del catálogo y de las carreras donde participaba, borrando toda su información. No se puede deshacer.', confirmLabel: 'Eliminar comité', tone: 'danger', icon: 'trash' }))) return
         void run(async () => {
           const { error: err } = await supabase!.from('committees').delete().eq('key', c.key)
           if (err) throw new Error(/pasaportes/.test(err.message) ? `El comité ${c.name} tiene personas en sus pasaportes: no se elimina, solo se puede quitar de la oferta.` : 'No se pudo eliminar el comité.')
@@ -139,7 +145,7 @@ interface ViewProps {
   busy: boolean
   error: string | null
   onAdd: (name: string, tagline: string, color: string) => void
-  onSave: (c: Committee, name: string, phrase: string, description: string, color: string | null) => void
+  onSave: (c: Committee, name: string, phrase: string, description: string, color: string | null) => void // color: the new one, or null when it did not change
   onToggle: (c: Committee) => void
   onDelete: (c: Committee) => void
 }
@@ -177,6 +183,13 @@ export function ComitesView({ committees, people, history, busy, error, onAdd, o
   )
 }
 
+/** The colour a committee with a logo has in the current theme (the variable of index.css), as #rrggbb, to start the colour chooser from it. */
+const themeColour = (key: string): string | null => {
+  if (typeof document === 'undefined') return null
+  const v = getComputedStyle(document.documentElement).getPropertyValue(`--committee-${key}`).trim()
+  return /^#[0-9a-fA-F]{6}$/.test(v) ? v.toLowerCase() : null
+}
+
 /** A free colour chooser (the colour wheel of the browser): empty until the coordi picks one, and then it shows the colour and its code. */
 function ColorPick({ value, onChange, disabled, label }: { value: string | null; onChange: (hex: string) => void; disabled?: boolean; label: string }) {
   return (
@@ -193,11 +206,12 @@ function CommitteeCard({ c, people, history, busy, onSave, onToggle, onDelete }:
   const [name, setName] = useState(c.name)
   const [phrase, setPhrase] = useState(c.phrase)
   const [description, setDescription] = useState(c.description)
-  const [color, setColor] = useState<string | null>(c.color ?? null)
+  const current = c.color ?? (hasLogo(c.key) ? themeColour(c.key) : null) // the six with a logo start from the colour of their logo
+  const [color, setColor] = useState<string | null>(current)
   const off = c.active === false
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    if (name.trim() && (name.trim() !== c.name || phrase.trim() !== c.phrase || description.trim() !== c.description || color !== (c.color ?? null))) onSave(c, name.trim(), phrase.trim(), description.trim(), color)
+    if (name.trim() && (name.trim() !== c.name || phrase.trim() !== c.phrase || description.trim() !== c.description || color !== current)) onSave(c, name.trim(), phrase.trim(), description.trim(), color !== current ? color : null)
     setEditing(false)
   }
   const cancel = () => {
@@ -205,7 +219,7 @@ function CommitteeCard({ c, people, history, busy, onSave, onToggle, onDelete }:
     setName(c.name)
     setPhrase(c.phrase)
     setDescription(c.description)
-    setColor(c.color ?? null)
+    setColor(current)
   }
   return (
     <section className={`card committee-card${off ? ' off' : ''}`} style={committeeAccent(c)}>
@@ -216,7 +230,7 @@ function CommitteeCard({ c, people, history, busy, onSave, onToggle, onDelete }:
             <input value={name} maxLength={30} autoFocus onChange={(e) => setName(e.target.value)} aria-label={`Nombre del comité ${c.name}`} />
             <input value={phrase} maxLength={80} onChange={(e) => setPhrase(e.target.value)} placeholder="Su frase general" aria-label={`Frase general del comité ${c.name}`} />
             <textarea value={description} maxLength={600} rows={4} onChange={(e) => setDescription(e.target.value)} placeholder="Qué es el comité, en pocas líneas" aria-label={`Descripción del comité ${c.name}`} />
-            {!hasLogo(c.key) && <ColorPick value={color} onChange={setColor} disabled={busy} label={`Color del comité ${c.name}`} />}
+            <ColorPick value={color} onChange={setColor} disabled={busy} label={`Color del comité ${c.name}`} />
             <EditButtons busy={busy} disabled={!name.trim()} save="Guardar" cancel="Cancelar" onCancel={cancel} />
           </form>
         ) : (
@@ -250,10 +264,10 @@ function CommitteeCard({ c, people, history, busy, onSave, onToggle, onDelete }:
           <ul className="history-list">
             {history.map((h) => (
               <li key={h.termId}>
-                <div className="history-term">
-                  <strong>{h.term}</strong>
-                  {h.theme && <small>{h.theme}</small>}
-                  <span className="history-count">{h.coordis.length + h.members.length} {h.coordis.length + h.members.length === 1 ? 'persona' : 'personas'}</span>
+                <div className="induction-head">
+                  <strong className="induction-year">{h.term}</strong>
+                  {h.theme && <span className="induction-theme">{h.theme}</span>}
+                  <span className="induction-count">{h.coordis.length + h.members.length} {h.coordis.length + h.members.length === 1 ? 'persona' : 'personas'}</span>
                 </div>
                 <ul className="history-people" aria-label={`Quiénes estuvieron en ${h.term}`}>
                   {h.coordis.length === 0 && <li className="person-chip none">Sin coordi</li>}

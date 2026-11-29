@@ -7,7 +7,7 @@ export interface Committee {
   name: string
   tagline: string // the line of the page of the committee in the passport
   ink: 1 | 2 | 3 | 4 | 5 // --ink-N in index.css: the colour of a committee that has no colour of its own (the old ones)
-  color?: string | null // #rrggbb the coordi chose freely when adding the committee (0052); the six with a logo take theirs from the logo
+  color?: string | null // #rrggbb the coordi chose freely (0052); empty = the colour of its logo (the six) or its ink (the old ones)
   myth: string // one line under the tagline in the page of the committee
   description: string // what the committee is, a few lines: the general presentation of the passport (the same in every induction)
   phrase: string // its general phrase, next to its symbol (not the one of a theme)
@@ -66,5 +66,5 @@ export type LogoTone = 'negro' | 'blanco'
 export const logoUrl = (key: string, gold = false, tone: LogoTone = 'negro'): string =>
   `/comites/${key}${gold ? '' : tone === 'blanco' ? '-blanco' : '-color'}.svg`
 
-/** The CSS colour of a committee: the one of its logo, or the one the coordinator chose, or (the old ones) the ink it was given. */
-export const committeeColour = (key: string, ink: number, color?: string | null): string => (hasLogo(key) ? `var(--committee-${key})` : (color ?? `var(--ink-${ink})`))
+/** The CSS colour of a committee: the one the coordinator chose (any committee can be edited), or the one of its logo, or (the old ones) the ink it was given. */
+export const committeeColour = (key: string, ink: number, color?: string | null): string => color ?? (hasLogo(key) ? `var(--committee-${key})` : `var(--ink-${ink})`)

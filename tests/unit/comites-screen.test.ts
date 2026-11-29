@@ -51,6 +51,36 @@ describe('the Comités screen', () => {
     expect(nicknameOf(null, null)).toBe('—')
   })
 
+  it('asks before disabling, before enabling and before deleting, with the words of the coordi', () => {
+    const src = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'pages', 'admin', 'Comites.tsx'), 'utf8')
+    expect(src).toContain('¿Deshabilitar el comité de ${c.name}?')
+    expect(src).toContain('Deja de ofrecerse al registrar inductores y al armar una carrera, los pasaportes que ya tienen el comité lo conservan.')
+    expect(src).toContain('¿Habilitar el comité de ${c.name}?') // enabling asks too
+    expect(src).toContain('¿Eliminar el comité de ${c.name}?')
+    expect(src).toContain('Sale del catálogo y de las carreras donde participaba, borrando toda su información. No se puede deshacer.')
+  })
+
+  it('the colour can be edited in every committee, also the six that come with a logo', () => {
+    const src = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'pages', 'admin', 'Comites.tsx'), 'utf8')
+    expect(src).not.toMatch(/\{!hasLogo\(c\.key\) && <ColorPick/)
+    expect(src).toMatch(/<ColorPick value=\{color\} onChange=\{setColor\}/)
+  })
+
+  it('the history uses the font of the app for the year, the theme and the nicknames (no monospace)', () => {
+    const css = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'index.css'), 'utf8')
+    const block = css.slice(css.indexOf('.history-list {'), css.indexOf('/* Pasaporte: la parte general de los comités'))
+    expect(block).toContain('.induction-year')
+    expect(block).not.toMatch(/monospace|font-family/)
+  })
+
+  it('the cards of Comités, Carreras and Temáticas are the same size', () => {
+    const css = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'index.css'), 'utf8')
+    expect(css).toMatch(/\.catalog-groups \{[^}]*grid-auto-rows: 1fr/)
+    expect(css).toMatch(/\.theme-grid \{[^}]*grid-auto-rows: 1fr/)
+    expect(css).toMatch(/\.committee-grid:not\(:has\(\.committee-history\[open\]\)\) \{ grid-auto-rows: 1fr/)
+    expect(css).toMatch(/\.committee-grid \{[^}]*align-items: stretch/)
+  })
+
   it('reads nicknames, not full names, in the history', () => {
     const src = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'pages', 'admin', 'Comites.tsx'), 'utf8')
     expect(src).toMatch(/from\('passports'\)\.select\('id, full_name, nickname'\)/)
@@ -59,8 +89,9 @@ describe('the Comités screen', () => {
 })
 
 describe('the colour of a committee', () => {
-  it('the ones with a logo keep the colour of the logo; a new one takes the colour the coordi chose; an old one its ink', () => {
-    expect(committeeColour('meraki', 4, '#123456')).toBe('var(--committee-meraki)')
+  it('a committee takes the colour the coordi chose, else the one of its logo, else its ink', () => {
+    expect(committeeColour('meraki', 4, null)).toBe('var(--committee-meraki)')
+    expect(committeeColour('meraki', 4, '#123456')).toBe('#123456') // any committee can be edited
     expect(committeeColour('taller', 1, '#12ab9c')).toBe('#12ab9c')
     expect(committeeColour('viejo', 3, null)).toBe('var(--ink-3)')
     expect(committeeColour('viejo', 3)).toBe('var(--ink-3)')
