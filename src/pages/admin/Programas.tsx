@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom'
 import EditButtons from '../../components/EditButtons'
 import EventSealView from '../../components/EventSealView'
 import GroupSeal from '../../components/GroupSeal'
+import MythologySeal from '../../components/MythologySeal'
 import { loadCatalog, type CareerRow, type GroupRow } from '../../lib/catalog'
 import { useCatalogVersion } from '../../lib/catalogStore'
 import { confirmDialog } from '../../lib/dialog'
@@ -340,6 +341,8 @@ function ThemesTab({ themes, busy, onAddTheme, onRenameTheme, onRemoveTheme }: V
           <li key={t.key} className={`card theme-item${editing === t.key ? ' is-editing' : ''}${t.usedBy ? ' taken' : ''}`} style={accent(i)}>
             {t.seal ? (
               <span className="theme-seal"><EventSealView shape={t.seal.shape} color={t.seal.color} imageUrl={imageUrl(t.seal.image_path)} initial={t.name} size={52} label={`Sello de ${t.name}`} /></span>
+            ) : t.key === 'mitologias' ? (
+              <span className="theme-seal"><MythologySeal size={52} label={`Sello de ${t.name}`} /></span>
             ) : (
               <span className="ink-seal" aria-hidden="true">{t.name.trim().charAt(0).toUpperCase()}</span>
             )}

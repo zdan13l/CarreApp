@@ -4,6 +4,7 @@ import { useCatalogVersion } from '../lib/catalogStore'
 import type { EventSeal, SealKind } from '../lib/eventSeals'
 import { loadElementsAndSeals, sectionOf, workshopLink, type SealElement, type SealEvent } from '../lib/sealElements'
 import ElementSeal, { sealNote } from './ElementSeal'
+import { usesMythology } from '../lib/eventSealStore'
 
 // The seals of ONE section of ONE carrera, read only: only the ones that belong here (the groups page shows the groups' seals, the committees page
 // the committees' ones…). They are not made here: each one has a link to the workshop (Administración global → Sellos), which is the only place
@@ -34,10 +35,10 @@ export default function SectionSeals({ event, kinds, title }: { event: SealEvent
           return (
             <li key={`${e.kind}:${e.ref}`}>
               <div className="seal-row">
-                <ElementSeal element={e} seal={seal} size={52} />
+                <ElementSeal element={e} seal={seal} size={52} eventId={event.id} />
                 <div className="grow">
                   <strong>{e.name}</strong>
-                  <small className="muted">{sectionOf(e.kind)?.one ?? 'coordi'} · {sealNote(e, seal)}</small>
+                  <small className="muted">{sectionOf(e.kind)?.one ?? 'coordi'} · {sealNote(e, seal, usesMythology(event.id))}</small>
                 </div>
                 {e.kind !== 'coordinator' && <Link className="btn-like" to={workshopLink(e.kind, event.id, e.ref)}>{seal ? 'Cambiar en el taller' : 'Crear en el taller'}</Link>}
               </div>

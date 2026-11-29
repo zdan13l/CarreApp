@@ -41,6 +41,8 @@ import Comites from './admin/Comites'
 import Carreras from './admin/Carreras'
 import { ProgramasView } from './admin/Programas'
 import { ComitesView } from './admin/Comites'
+import CommitteeSymbol from '../components/CommitteeSymbol'
+import MythologySeal from '../components/MythologySeal'
 import Insignias from './admin/Insignias'
 import EventSealView from '../components/EventSealView'
 import { SHAPES } from '../lib/eventSeals'
@@ -293,6 +295,32 @@ export default function Preview() {
     const query = new URLSearchParams(window.location.search)
     const [culture, career] = sampleCareers[query.get('cultura') ?? 'nordica'] ?? sampleCareers.nordica
     return <PdfPreview data={memberData('runner', culture, career, query)} />
+  }
+
+  if (screen === 'comites-simbolos') {
+    return (
+      <main className="page">
+        <h1>Símbolos generales de los comités</h1>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: '1.2rem' }}>
+          {COMMITTEES.map((c) => (
+            <figure key={c.key} className="card" style={{ display: 'grid', justifyItems: 'center', gap: '.6rem', margin: 0 }}>
+              <CommitteeSymbol committee={c.key} size={120} />
+              <strong>{c.name}</strong>
+              <small className="muted" style={{ textAlign: 'center' }}>{c.phrase || 'Frase pendiente'}</small>
+              <div style={{ display: 'flex', gap: '.6rem' }}>
+                <CommitteeSymbol committee={c.key} size={48} />
+                <CommitteeSymbol committee={c.key} size={32} />
+              </div>
+            </figure>
+          ))}
+          <figure className="card" style={{ display: 'grid', justifyItems: 'center', gap: '.6rem', margin: 0 }}>
+            <MythologySeal size={120} />
+            <strong>Mitologías</strong>
+            <small className="muted">el sello de la temática</small>
+          </figure>
+        </div>
+      </main>
+    )
   }
 
   if (screen === 'comites') {
@@ -761,7 +789,7 @@ export default function Preview() {
           <ComitesView
             committees={COMMITTEES.map((c) => (c.key === off.key ? { ...c, active: false } : c))}
             people={{ clausura: 14, meraki: 9, conzumo: 11, carrera: 8, caos: 12 }}
-            versions={{ clausura: [{ eventId: 'e1', code: '2610' }, { eventId: 'e2', code: '2630' }, { eventId: 'e3', code: '2710' }], meraki: [{ eventId: 'e3', code: '2710' }], caos: [{ eventId: 'e3', code: '2710' }] }}
+            history={{ clausura: [{ termId: 't3', term: '2710', theme: 'Mitologías', eventId: 'e3', coordis: ['Valentina Rojas'], members: ['Camila Rojas', 'Luis Ruiz', 'Ana Pardo'] }, { termId: 't2', term: '2630', theme: 'Mitologías', eventId: 'e2', coordis: ['Sofía Mora'], members: ['Daniel Peña'] }], meraki: [{ termId: 't3', term: '2710', theme: 'Mitologías', eventId: 'e3', coordis: ['Diana Pardo'], members: ['Camilo Mora'] }] }}
             busy={false}
             error={null}
             onAdd={noop}

@@ -10,6 +10,7 @@ import { loadCatalog } from '../../lib/catalog'
 import { useCatalogVersion } from '../../lib/catalogStore'
 import { allCommittees } from '../../lib/committees'
 import { hslToHex } from '../../lib/color'
+import { usesMythology } from '../../lib/eventSealStore'
 import { toneOf } from '../../lib/groupTone'
 import { imageUrl, removeEventSeal, saveEventSeal, type EventSeal, type SealShape } from '../../lib/eventSeals'
 import { loadGenerationRows, resetGenerationSeal, saveGenerationSeal } from '../../lib/generations'
@@ -226,10 +227,10 @@ export default function Sellos() {
                 return (
                   <li key={key}>
                     <div className="seal-row">
-                      <ElementSeal element={e} seal={seal} size={64} />
+                      <ElementSeal element={e} seal={seal} size={64} eventId={event.id} />
                       <div className="grow">
                         <strong>{e.name}</strong>
-                        <small className="muted">{sealNote(e, seal)}</small>
+                        <small className="muted">{sealNote(e, seal, usesMythology(event.id))}</small>
                       </div>
                       <button type="button" className="ghost" disabled={locked} onClick={() => setOpen(open === key ? null : key)} aria-expanded={open === key}>{seal ? 'Editar sello' : hasDefault ? 'Editar el de siempre' : 'Crear sello'}</button>
                     </div>

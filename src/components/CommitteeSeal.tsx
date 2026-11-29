@@ -1,8 +1,9 @@
 import { useId, type CSSProperties, type ReactNode } from 'react'
 import EventSealView from './EventSealView'
 import { imageUrl } from '../lib/eventSeals'
-import { sealOverride } from '../lib/eventSealStore'
+import { sealOverride, usesMythology } from '../lib/eventSealStore'
 import { COMMITTEES, committeeOf, type CommitteeKey } from '../lib/committees'
+import { symbolNodes } from './CommitteeSymbol'
 import ShapeSeal from './InkSeals'
 
 // The stamp of each committee, in the mythology of the semester:
@@ -132,6 +133,7 @@ export default function CommitteeSeal({
   const c = committeeOf(committee) ?? COMMITTEES[0]
   const own = sealOverride(eventId, 'committee', c.key)
   if (own) return <span style={{ display: 'inline-block', transform: `rotate(${tilt}deg)`, lineHeight: 0 }}><EventSealView shape={own.shape} color={own.color} imageUrl={imageUrl(own.image_path)} initial={c.name} gold={lead} size={size} label={label ?? `Sello del comité ${c.name}${lead ? ', coordi' : ''}`} /></span>
+  const general = Boolean(eventId) && !usesMythology(eventId) // a carrera of another theme: its seal is not made yet, so the general symbol goes inside the ring
   const ink = lead ? `url(#cg${uid})` : 'currentColor'
   const paint: Paint = {
     ink,
@@ -142,8 +144,8 @@ export default function CommitteeSeal({
   }
   const Art = ART[c.key]
   const name = label ?? `Sello del comité ${c.name}${lead ? ', coordi' : ''}`
-  if (c.key === 'bienvenida') return <ShapeSeal kind="shield" art="vest" ink={c.ink} gold={lead} size={size} tilt={tilt} label={name} top="BIENVENIDA" bottom="QUIEN TE RECIBE" />
-  if (c.key === 'meraki') return <ShapeSeal kind="oval" art="butterfly" ink={c.ink} gold={lead} size={size} tilt={tilt} label={name} top="MERAKI" lines={['CON EL ALMA,', 'LA PASIÓN Y', 'EL CORAZÓN']} />
+  if (!general && c.key === 'bienvenida') return <ShapeSeal kind="shield" art="vest" ink={c.ink} gold={lead} size={size} tilt={tilt} label={name} top="BIENVENIDA" bottom="QUIEN TE RECIBE" />
+  if (!general && c.key === 'meraki') return <ShapeSeal kind="oval" art="butterfly" ink={c.ink} gold={lead} size={size} tilt={tilt} label={name} top="MERAKI" lines={['CON EL ALMA,', 'LA PASIÓN Y', 'EL CORAZÓN']} />
   const rays = Array.from({ length: 36 }, (_, i) => {
     const a = i * 10
     const [x1, y1] = polar(50, 50, 44.6, a - 2.6)
@@ -184,7 +186,7 @@ export default function CommitteeSeal({
               <textPath href={`#cb${uid}`} startOffset="50%">{(lead ? `COORDI · ${c.name}` : c.tagline).toUpperCase()}</textPath>
             </text>
             <g transform="translate(50 50) scale(.92) translate(-50 -50)">
-              {Art ? <Art {...paint} /> : <text x="50" y="62" fontSize="34" fontWeight="800" textAnchor="middle" fill={ink} stroke="none" className="stamp-text">{c.name.charAt(0).toUpperCase()}</text>}
+              {general && symbolNodes(c.key) ? <g transform="translate(50 50) scale(.5) translate(-50 -50)">{symbolNodes(c.key)}</g> : Art ? <Art {...paint} /> : <text x="50" y="62" fontSize="34" fontWeight="800" textAnchor="middle" fill={ink} stroke="none" className="stamp-text">{c.name.charAt(0).toUpperCase()}</text>}
             </g>
           </g>
         </g>
