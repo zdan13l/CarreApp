@@ -66,6 +66,7 @@ Historial de **todos los scripts SQL aplicados** en el proyecto de Supabase. Cad
 | 0051 | [`0051_comites_descripcion.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0051_comites_descripcion.sql) | 2026-11-28 | La presentación general de cada comité: su descripción y su frase general |
 | 0052 | [`0052_comites_color.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0052_comites_color.sql) | 2026-11-29 | El color de un comité a libre elección (`committees.color`, #rrggbb) |
 | 0053 | [`0053_comites_logo.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0053_comites_logo.sql) | 2026-11-29 | El logo de un comité hecho con una imagen subida en el taller de sellos (`committees.logo_path`) |
+| 0054 | [`0054_renombrar_generacion.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0054_renombrar_generacion.sql) | 2026-11-29 | Cambiar el nombre de una generación en todas las personas que la tienen (`rename_generation`) |
 | — | [`push_setup.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/push_setup.sql) | _pendiente_ | Guarda la clave del envío y programa la revisión cada 10 s (se corre una vez, con tu clave) |
 | — | [`seed_admin.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/seed_admin.sql) | 2026-11-15 | Crea el primer administrador y la Carrera inicial (no es una migración; se corre una vez) |
 
@@ -767,6 +768,18 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 **Verificación** `tests/db/comites-logo-0053.test.ts` (ninguno trae imagen; el coordi guarda y quita la ruta; solo se acepta una ruta de `committees/`; nadie más la cambia) y `tests/unit/committee-logo-maker.test.ts` (la plantilla, las tres versiones, el nombre que se ajusta, el escape, los ids que no se mezclan).
 
 **Cómo revertir** `alter table public.committees drop column logo_path;` (las imágenes quedan en el bucket: se pueden borrar a mano de `committees/`).
+
+## 0054 — Cambiar el nombre de una generación (2026-11-29)
+
+**Aplicada en producción el 2026-11-29** (a mano en el SQL Editor de Supabase, confirmado por el mantenedor). Antes de aplicarla, Generaciones abría y funcionaba igual; solo fallaba cambiar un nombre, con un mensaje que lo decía.
+
+**Qué cambia** `rename_generation(clave, nombre nuevo)` (solo el coordi): cambia el nombre y la clave que sale de él en el catálogo `generations` y, en el mismo paso, el nombre que guarda cada persona que pertenece a ella (`passports.generation`, que guarda los nombres: «Barbies / Peluches»; las otras generaciones de una persona no se tocan). El sello, el semestre y el orden de la generación se conservan. El guard de 0039 sigue impidiendo un UPDATE suelto del nombre: la función lo deja pasar solo dentro de su transacción. Rechaza un nombre repetido, uno de menos de 3 o más de 20 letras y una generación que no existe.
+
+**Por qué** El nombre se había dejado fijo porque las personas guardan la generación por su nombre. Con esta función se puede corregir sin dejar a nadie en una generación que ya no existe, como se hizo con las carreras (0048).
+
+**Verificación** `tests/db/renombrar-generacion-0054.test.ts` (cambia el catálogo y a cada persona sin tocar sus otras generaciones; conserva el sello; un cambio solo de tildes o mayúsculas mantiene la clave; nombre repetido, corto o inexistente se rechazan sin cambiar nada; solo el coordi; el UPDATE suelto sigue rechazado; una generación con personas no se borra).
+
+**Cómo revertir** Volver a crear `generations_guard()` como estaba en 0039 y `drop function public.rename_generation(text, text);` (los nombres ya cambiados quedan como están).
 
 ## Plantilla para nuevos registros
 
