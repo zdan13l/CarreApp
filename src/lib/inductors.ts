@@ -4,7 +4,7 @@ import { birthdayProblem, parseBirthday } from './birthday'
 import { shortCareer } from './careers'
 import { nameKey, passportUsername, newPassword, type PassportPerson, type PassportRecordRow } from './passports'
 import { readTablesFromFile } from './bulk'
-import { generationsOf, GENERATIONS } from './seals'
+import { generationKeyOf, generationsOf, GENERATIONS } from './seals'
 import { appleTrack, isSongLink, type PassportSong } from './songs'
 import { createPassportUser, deleteUser } from './usersApi'
 import { USERNAME_PATTERN } from './username'
@@ -90,7 +90,7 @@ export function inductorsFilterLink({ careers = [], generation }: { careers?: st
 /** The filters an address asks for (`?carrera=…&carrera=…&generacion=…`), or null when it asks for none. */
 export function filtersFromParams(params: URLSearchParams): Filters | null {
   const careers = [...new Set(params.getAll('carrera').map((c) => careerId(c)).filter(Boolean))]
-  const generations = params.getAll('generacion').map((g) => g.trim()).filter(Boolean)
+  const generations = params.getAll('generacion').map((g) => generationKeyOf(g)).filter(Boolean) // by its key (Peluches, peluches and PELUCHES are the same)
   if (careers.length + generations.length === 0) return null
   return { ...NO_FILTERS, careers, generations }
 }

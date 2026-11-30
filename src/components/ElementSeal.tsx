@@ -20,7 +20,7 @@ export default function ElementSeal({ element, seal, size = 64 }: { element: Sea
 /** One line under the name: what the seal is. */
 export function sealNote(element: SealElement, seal?: EventSeal, mythology = true): string {
   if (element.kind === 'coordinator') return 'Dorado: se pone solo al elegir al coordi'
-  if (seal) return `sello propio de esta carrera · ${seal.color}`
+  if (seal) return 'sello propio de esta carrera'
   if (element.kind === 'theme') return element.template === 'mitologias' ? 'el sello de la temática Mitologías' : 'sin sello todavía'
   if (element.kind === 'subtheme' || element.kind === 'base') return mythology ? 'sello de Mitologías (el de esta carrera mientras no haga uno propio)' : 'todavía no tiene sello propio en esta carrera'
   return 'sin sello todavía'

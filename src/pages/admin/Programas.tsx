@@ -197,6 +197,7 @@ function CareersTab({ groups, careers, badges, busy, onAddGroup, onSaveGroup, on
         <input value={newGroup} maxLength={40} onChange={(e) => setNewGroup(e.target.value)} placeholder="Un grupo nuevo" aria-label="Nombre del grupo nuevo" disabled={busy} />
         <ColorPick value={newColor} onChange={setNewColor} disabled={busy} label="Color del grupo nuevo" />
         <button disabled={busy || !newGroup.trim() || !newColor} title={newColor ? undefined : 'Elige primero el color del grupo'}><Plus size={18} aria-hidden="true" /> Agregar grupo</button>
+        {newGroup.trim() && !newColor && <small className="muted add-hint" role="status">Elige el color del grupo para poder agregarlo.</small>}
       </form>
       <div className="catalog-groups">
         {groups.map((g) => (

@@ -75,5 +75,24 @@ export const fileNameMatches = (c: { key: string; name: string }): boolean =>
 export const logoUrl = (key: string, gold = false, tone: LogoTone = 'negro'): string =>
   `/comites/${key}${gold ? '' : tone === 'blanco' ? '-blanco' : '-color'}.svg`
 
+/** The letters of a name as plain lower case (no accents, no spaces): what two committee names are compared by. */
+export const plainName = (name: string): string => name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, '')
+
+/**
+ * The key of a new committee: its name in plain letters, at most 20. When another committee already has that key («Comité de Convivencia y Bienestar» and
+ * «Comité de Convivencia y Salud» give the same first 20 letters) a letter is added to it, so two different names never fight for one key. Null: the name
+ * has fewer than 3 letters or no key is left.
+ */
+export function committeeKeyFor(name: string, taken: string[]): string | null {
+  const base = plainName(name).slice(0, 20)
+  if (base.length < 3) return null
+  if (!taken.includes(base)) return base
+  for (const letter of 'bcdefghijklmnopqrstuvwxyz') {
+    const key = `${base.slice(0, 19)}${letter}`
+    if (!taken.includes(key)) return key
+  }
+  return null
+}
+
 /** The CSS colour of a committee: the one the coordinator chose (any committee can be edited), or the one of its logo, or (the old ones) the ink it was given. */
 export const committeeColour = (key: string, ink: number, color?: string | null): string => color ?? (hasFileLogo(key) ? `var(--committee-${key})` : `var(--ink-${ink})`)

@@ -1,7 +1,7 @@
 import { careerKey } from '../components/CareerEmblem'
 
 /** The name of a career without the word «Ingeniería» (Ingeniería de Sistemas → Sistemas). */
-export const shortCareer = (career: string) => career.replace(/^ingenier[ií]a\s+(de\s+|en\s+)?/i, '').trim() || career
+export const shortCareer = (career: string) => career.normalize('NFC').replace(/^ingenier[ií]a\s+(de\s+|en\s+)?/i, '').trim() || career
 
 export interface PersonMedal {
   career: string

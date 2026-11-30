@@ -7,14 +7,12 @@ import InfoBox from '../../components/InfoBox'
 import EditButtons from '../../components/EditButtons'
 import { loadCatalog } from '../../lib/catalog'
 import { useCatalogVersion } from '../../lib/catalogStore'
-import { allCommittees, committeeColour, hasFileLogo, type Committee } from '../../lib/committees'
+import { allCommittees, committeeColour, committeeKeyFor, hasFileLogo, plainName, type Committee } from '../../lib/committees'
 import { confirmDialog } from '../../lib/dialog'
 import { eventOfTerm } from '../../lib/eventSealStore'
 import { supabase } from '../../lib/supabase'
 import { errMsg } from './AdminContext'
 import PageTitle from './PageTitle'
-
-const slug = (name: string) => name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, '').slice(0, 20)
 
 /** The address that opens ONE person in the global Inductores. */
 export const inductorLink = (id: string): string => `/admin/inductores?persona=${encodeURIComponent(id)}`
@@ -105,10 +103,11 @@ export default function Comites() {
       busy={busy}
       error={error}
       onAdd={(name, phrase, color) => {
-        const key = slug(name)
         if (!supabase) return
-        if (key.length < 3) return setError('El nombre necesita al menos 3 letras.')
-        if (allCommittees().some((c) => c.key === key)) return setError('Ya existe un comité con ese nombre.')
+        if (plainName(name).length < 3) return setError('El nombre necesita al menos 3 letras.')
+        if (allCommittees().some((c) => plainName(c.name) === plainName(name))) return setError('Ya existe un comité con ese nombre.')
+        const key = committeeKeyFor(name, allCommittees().map((c) => c.key))
+        if (!key) return setError('No se pudo armar la clave de ese comité: prueba con otro nombre.')
         void run(async () => {
           const { error: err } = await supabase!.from('committees').insert({ key, name, tagline: phrase || null, general_phrase: phrase || null, ink: 1, color, sort_order: allCommittees().length + 1 })
           if (err) throw new Error(/color/.test(err.message) ? 'Falta aplicar la migración 0052 (el color de los comités) en Supabase.' : 'No se pudo crear el comité.')
@@ -188,6 +187,7 @@ export function ComitesView({ committees, people, history, busy, error, onAdd, o
         <input value={newPhrase} maxLength={80} onChange={(e) => setNewPhrase(e.target.value)} placeholder="Su frase" aria-label="Frase del comité nuevo" disabled={busy} />
         <ColorPick value={newColor} onChange={setNewColor} disabled={busy} label="Color del comité nuevo" />
         <button disabled={busy || !newName.trim() || !newColor} title={newColor ? undefined : 'Elige primero el color del comité'}><Plus size={18} aria-hidden="true" /> Agregar comité</button>
+        {newName.trim() && !newColor && <small className="muted add-hint" role="status">Elige el color del comité para poder agregarlo.</small>}
       </form>
 
       <div className="committee-grid">

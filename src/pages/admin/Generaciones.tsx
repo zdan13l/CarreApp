@@ -19,6 +19,9 @@ import PageTitle from './PageTitle'
 type Row = GenerationRow
 
 const COLUMNS = 'key, name, term, sort_order, kind, ink, source_file, shape, color, image_path'
+// a person keeps their generations joined by « / » and they are read by splitting on these signs: a name with one would split the generation of everybody in it (0057)
+const SEPARATORS = /[/,+]/
+const NO_SEPARATORS = 'El nombre no puede llevar «/», «,» ni «+».'
 
 // GLOBAL: the generations (Champiñones, Peluches, Barbies, Minichips, Textiles…) are permanent and belong to ALL the inducciones. Here they are
 // listed as cards (like the committees), given their semester, added and removed, and each one shows its members by nickname, every one a link that
@@ -78,6 +81,7 @@ export default function Generaciones() {
       onAdd={(name, term) => {
         const key = generationKeyOf(name)
         if (!supabase) return
+        if (SEPARATORS.test(name)) return setError(NO_SEPARATORS)
         if (key.length < 3 || key.length > 20 || name.length > 30) return setError('El nombre necesita entre 3 y 20 letras.')
         if (term && !/^\d{4}$/.test(term)) return setError('El semestre son 4 números, por ejemplo 2810.')
         void run(async () => {
@@ -88,13 +92,14 @@ export default function Generaciones() {
       onSave={(r, name, term) => {
         if (!supabase) return
         const key = generationKeyOf(name)
+        if (SEPARATORS.test(name)) return setError(NO_SEPARATORS)
         if (key.length < 3 || key.length > 20 || name.length > 30) return setError('El nombre necesita entre 3 y 20 letras.')
         if (term && !/^\d{4}$/.test(term)) return setError('El semestre son 4 números, por ejemplo 2810.')
         void run(async () => {
           if (name !== r.name) {
             // the name changes in the catalog and in everybody who belongs to the generation, in one step (migration 0054)
             const { error: err } = await supabase!.rpc('rename_generation', { p_key: r.key, p_name: name })
-            if (err) throw new Error(/Ya existe/.test(err.message) ? 'Ya existe una generación con ese nombre.' : /entre 3 y 20/.test(err.message) ? 'El nombre necesita entre 3 y 20 letras.' : /rename_generation|schema cache/i.test(err.message) ? 'Falta aplicar la migración 0054 (cambiar el nombre de una generación) en Supabase.' : 'No se pudo cambiar el nombre.')
+            if (err) throw new Error(/Ya existe/.test(err.message) ? 'Ya existe una generación con ese nombre.' : /no puede llevar/.test(err.message) ? NO_SEPARATORS : /entre 3 y 20/.test(err.message) ? 'El nombre necesita entre 3 y 20 letras.' : /rename_generation|schema cache/i.test(err.message) ? 'Falta aplicar la migración 0054 (cambiar el nombre de una generación) en Supabase.' : 'No se pudo cambiar el nombre.')
           }
           if (term !== (r.term ?? '')) {
             const { error: err } = await supabase!.from('generations').update({ term: term || null }).eq('key', key)
