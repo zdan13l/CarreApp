@@ -28,7 +28,7 @@ import { TeamCard } from './admin/Grupos'
 import { RoundCard } from './admin/Cruces'
 import BaseSealCard from '../components/BaseSealCard'
 import { CrucesList, BaseGuide, BaseTicket, BaseWhere, ClosedDesk, MatchCard, NextRound, RotationCard, type BaseMatch, type Team } from './BaseHome'
-import { ArchiveCard, type Archive } from './admin/Historial'
+import { HistorialView, type Archive } from './admin/Historial'
 import { GENERATIONS, SEAL_ORDER, sealForSeed, sealInkVar } from '../lib/seals'
 import GenerationSeals from '../components/GenerationSeal'
 import { AfterCard, CurrentRound, FinishedCard, ItemResults, StatusBar, TopTab, type RouteMatch } from './RunnerHome'
@@ -43,7 +43,7 @@ import { committeeLogoSvg, hexOfColour } from '../lib/committeeLogo'
 import { bakedLogoUrl } from '../lib/committees'
 import Comites from './admin/Comites'
 import { GeneracionesView } from './admin/Generaciones'
-import Carreras from './admin/Carreras'
+import Carreras, { CarrerasView } from './admin/Carreras'
 import { ProgramasView } from './admin/Programas'
 import { ComitesView } from './admin/Comites'
 import CommitteeLogo from '../components/CommitteeLogo'
@@ -480,15 +480,44 @@ export default function Preview() {
 
   if (screen === 'historial') {
     const items = ['barra', 'pregunta', 'minijuego']
-    const archive: Archive = {
-      id: 'h1', event_name: 'Carrera 2710', term_name: '2710', archived_at: '2027-01-22T20:30:00Z', matches_played: 4,
-      standings: [{ team: 'Fénix', points: 9 }, { team: 'Quimeras', points: 8 }, { team: 'Titanes', points: 6 }, { team: 'Sirenas', points: 5 }],
-      results: [1, 2].flatMap((round) => items.map((item, i) => ({ round, base: round === 1 ? 'Atrio' : 'Biblioteca', team_a: 'Fénix', team_b: round === 1 ? 'Titanes' : 'Quimeras', item, winner: i === 2 ? 'Titanes' : 'Fénix', voided: round === 2 && i === 1 }))),
-    }
+    const mk = (id: string, name: string, at: string, standings: { team: string; points: number }[], rounds: number): Archive => ({
+      id, event_name: name, term_name: name.slice(-4), archived_at: at, matches_played: rounds * 2, standings,
+      results: Array.from({ length: rounds }, (_, r) => r + 1).flatMap((round) => items.map((item, i) => ({ round, base: round === 1 ? 'Atrio' : 'Biblioteca', team_a: standings[0].team, team_b: standings[round % standings.length || 1].team, item, winner: i === 2 && round === 2 ? null : (i % 2 ? standings[0].team : standings[round % standings.length || 1].team), voided: i === 2 && round === 2 }))),
+    })
+    const archives = [
+      mk('h1', 'Carrera 2710', '2027-01-22T20:30:00Z', [{ team: 'Fénix', points: 9 }, { team: 'Quimeras', points: 8 }, { team: 'Titanes', points: 6 }, { team: 'Sirenas', points: 5 }, { team: 'Dioses Griegos', points: 2 }], 2),
+      mk('h2', 'Carrera 2630', '2026-08-14T18:10:00Z', [{ team: 'Valkirias', points: 7 }, { team: 'Sirenas', points: 7 }, { team: 'Faraones', points: 4 }], 1),
+    ]
     return (
-      <AppShell title="Historial" user={user}>
-        <ArchiveCard a={archive} onRemove={noop} />
-      </AppShell>
+      <div className="admin tower">
+        <AdminNav event={null} user={user} onSignOut={noop} />
+        <main className="admin-main">
+          <AdminTopbar user={user} onSignOut={noop} />
+          <HistorialView archives={archives} loading={false} missing={false} error={null} onRemove={noop} />
+        </main>
+      </div>
+    )
+  }
+
+  if (screen === 'carreras-lista') {
+    // every carrera as a ticket: the permanent test one, two open and two finished; and a theme still free to create another
+    const base = { is_active: false, started_at: null, term_id: null, coordinator_id: null, max_travel_minutes: 10 }
+    const events = [
+      { ...base, id: 'e0', name: 'Carrera de prueba', code: null, phase: 'enabled' as const, is_test: true },
+      { ...base, id: 'e3', name: 'Carrera 2710', code: '2710', phase: 'started' as const, is_test: false, is_active: true },
+      { ...base, id: 'e2', name: 'Carrera 2630', code: '2630', phase: 'archived' as const, is_test: false },
+      { ...base, id: 'e1', name: 'Carrera 2610', code: '2610', phase: 'archived' as const, is_test: false },
+    ]
+    const counts = { e0: { teams: 4, bases: 5, matches: 10 }, e3: { teams: 8, bases: 12, matches: 40 }, e2: { teams: 8, bases: 12, matches: 40 } }
+    const templates = [{ key: 'mitologias', name: 'Mitologías', usedBy: 'Carrera 2710' }, { key: 'zodiaco', name: 'Zodiaco', usedBy: null }]
+    return (
+      <div className="admin tower">
+        <AdminNav event={null} user={user} onSignOut={noop} />
+        <main className="admin-main">
+          <AdminTopbar user={user} onSignOut={noop} />
+          <CarrerasView events={events} counts={counts} next="2730" templates={templates as never} free={templates.filter((t) => !t.usedBy) as never} template="zodiaco" onTemplate={noop} busy={false} error={null} onCreate={noop} />
+        </main>
+      </div>
     )
   }
 
