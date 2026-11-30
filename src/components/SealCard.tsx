@@ -9,6 +9,7 @@ export default function SealCard({
   eyebrow,
   title,
   note,
+  extra,
   accent,
   action,
   open = false,
@@ -20,6 +21,7 @@ export default function SealCard({
   eyebrow?: string // a line over the name: the carrera it belongs to, when seals of several are shown together
   title: string
   note: string
+  extra?: ReactNode // a row under the note (the chips of what is done and what is missing)
   accent?: CSSProperties
   action?: string // the label of the button; none: a seal that is not edited here
   open?: boolean
@@ -34,6 +36,7 @@ export default function SealCard({
         {eyebrow && <span className="seal-card-eyebrow">{eyebrow}</span>}
         <h2>{title}</h2>
         <small className="muted">{note}</small>
+        {extra}
       </div>
       {action && onToggle && (
         <button type="button" className="ghost seal-card-action" disabled={disabled} onClick={onToggle} aria-expanded={open}>{action}</button>

@@ -3,10 +3,12 @@
 //   /preview/runner  /preview/runner-ruta  /preview/runner-top  /preview/runner-fin
 //   /preview/base    /preview/base-info    /preview/admin    /preview/admin-forms
 import { useEffect, useState, type CSSProperties } from 'react'
-import { BookMarked, BellRing, HeartHandshake, Camera, ChevronRight, ClipboardCheck, FileSpreadsheet, KeyRound, LocateFixed, Search, Trash2, Flag, MapPin, Stamp as StampIcon, Trophy, UserPlus, Users } from 'lucide-react'
+import { BookMarked, BellRing, HeartHandshake, Camera, ChevronRight, ClipboardCheck, FileSpreadsheet, KeyRound, LocateFixed, Search, Trash2, Flag, MapPin, Stamp as StampIcon, Trophy, UserCog, UserPlus, Users } from 'lucide-react'
 import { useParams } from 'react-router-dom'
 import AppShell from '../components/AppShell'
 import Avatar from '../components/Avatar'
+import InfoBox from '../components/InfoBox'
+import PageTitle from './admin/PageTitle'
 import BottomNav from '../components/BottomNav'
 import Crest from '../components/Crest'
 import Kpi from '../components/Kpi'
@@ -25,6 +27,7 @@ import CarreraTicket from '../components/CarreraTicket'
 import { INSIGNIA_KEYS, MedallaBadge } from '../components/Insignia'
 import PrepSteps, { PrepReport } from '../components/PrepSteps'
 import { TeamCard } from './admin/Grupos'
+import { BaseCard } from './admin/Bases'
 import { RoundCard } from './admin/Cruces'
 import BaseSealCard from '../components/BaseSealCard'
 import { CrucesList, BaseGuide, BaseTicket, BaseWhere, ClosedDesk, MatchCard, NextRound, RotationCard, type BaseMatch, type Team } from './BaseHome'
@@ -61,7 +64,7 @@ import TeamDialog from '../components/TeamDialog'
 import NoActiveCarrera from '../components/NoActiveCarrera'
 import { confirmDialog, promptDialog } from '../lib/dialog'
 import TeamNames from '../components/TeamNames'
-import type { MatchRow, StandingRow, TeamRow } from '../types'
+import type { BaseRow, MatchRow, StandingRow, TeamRow } from '../types'
 import CultureEmblem from '../components/CultureEmblem'
 import { COMMITTEES } from '../lib/committees'
 import MemberPage from '../components/MemberPage'
@@ -135,6 +138,12 @@ const baseMatchPlaying: BaseMatch = {
   match_scores: [{ item: 'barra', winner_team_id: 't0', voided: false }],
 }
 
+const baseRowA: BaseRow = {
+  id: 'ba', name: 'Atrio', location_photo_path: '/campus-800.jpg', lat: 4.6286, lng: -74.0647, sort_order: 1,
+  base_details: { info: 'Punto de encuentro histórico de la Universidad.' } as BaseRow['base_details'],
+  base_questions: [1, 2, 3, 4, 5].map((n) => ({ id: `q${n}`, base_id: 'ba', position: n, question: `Pregunta ${n}`, answer: n < 5 ? `Respuesta ${n}` : null })) as BaseRow['base_questions'],
+  base_staff: [{ user_id: 'u1' }],
+}
 const teamRow: TeamRow = {
   id: 't0', name: 'Dioses Griegos', photo_path: null, sort_order: 0,
   team_runners: [{ user_id: 'u1', is_gps_tracker: true }, { user_id: 'u2', is_gps_tracker: false }],
@@ -1008,7 +1017,7 @@ export default function Preview() {
                 </div>
                 <h2 className="section-title">Rondas</h2>
                 <RoundPager round={2} total={3} matches={2} finished={1} onChange={noop} showAll={false} onToggleAll={noop} />
-                <div className="grid">
+                <div className="round-grid">
                   <RoundCard
                     round={1}
                     matches={adminMatches}
@@ -1021,54 +1030,54 @@ export default function Preview() {
                     busy={false}
                     onChange={noopAsync}
                   />
+                </div>
+                <header className="seal-event-head"><h2>Los grupos</h2><span className="badge">1</span></header>
+                <div className="team-grid">
                   <TeamCard team={teamRow} runners={profiles} free={profiles.slice(2)} onChange={noopAsync} />
                 </div>
+                <header className="seal-event-head"><h2>Las bases</h2><span className="badge">3</span></header>
+                <ul className="seal-grid base-grid">
+                  <BaseCard base={baseRowA} staff={profiles} taken={new Set()} onChange={noopAsync} />
+                  <BaseCard base={{ ...baseRowA, id: 'bb', name: 'Cancha de Fútbol', location_photo_path: null, lat: null, lng: null, base_details: null, base_questions: [], base_staff: [] }} staff={profiles} taken={new Set()} onChange={noopAsync} />
+                  <BaseCard base={{ ...baseRowA, id: 'bc', name: 'Biblioteca' }} staff={profiles} taken={new Set()} onChange={noopAsync} />
+                </ul>
               </>
             )
           ) : (
             <>
-              <h1>Usuarios</h1>
-              <p className="muted">6 usuarios. Las contraseñas no se pueden consultar después: cópialas al crearlas.</p>
+              <PageTitle step={8}>Usuarios</PageTitle>
+              <InfoBox icon={<UserCog size={24} aria-hidden="true" />} title="¿Qué es un usuario de la carrera?">
+                <p>Un usuario es el acceso con el que alguien entra a la app durante la carrera: un corredor que camina con un grupo, o un inductor que atiende una base y califica.</p>
+              </InfoBox>
               <section className="card creds">
                 <h2>Usuario creado: Nicolás Pérez</h2>
                 <p>Usuario: <strong>nico</strong></p>
                 <p>Contraseña: <strong className="mono">k7Pq3mXz</strong></p>
-                <div className="row">
-                  <button>Copiar</button>
-                  <button className="ghost">Cerrar</button>
-                </div>
+                <div className="row"><button>Copiar</button><button className="ghost">Cerrar</button></div>
               </section>
-              <section className="card">
-                <h2>Crear usuario</h2>
-                <form className="form" onSubmit={(e) => e.preventDefault()}>
-                  <label>Nombre completo<input defaultValue="María José Pérez" /></label>
-                  <label>Usuario (para entrar)<input defaultValue="maria.perez" /></label>
-                  <label>Rol<select defaultValue="runner"><option value="runner">Corredor</option><option>Inductor de base</option></select></label>
-                  <label>Contraseña sugerida<div className="row"><input className="grow mono" defaultValue="Hs82WnQa" /><button type="button" className="ghost">Otra</button></div></label>
-                  <p className="error">Ese usuario ya existe.</p>
-                  <button type="submit">Crear usuario</button>
-                </form>
-              </section>
-              <section className="card">
-                <h2>Lista</h2>
-                <ul className="list">
-                  {[['Daniel Rodríguez', 'daniel', 'Corredor'], ['Vanesa Gómez', 'vanesa', 'Inductor de base'], ['María José Pérez Villamizar', 'maria.perez', 'Corredor']].map(([n, u, r]) => (
-                    <li key={u}>
-                      <Avatar name={n} size={44} />
-                      <span className="grow">
-                        {n}
-                        <small className="muted"> @{u} · {r}</small>
-                      </span>
-                      <label className="btn-like icon-only" title="Agregar foto">
-                        <Camera size={18} aria-hidden="true" />
-                        <span className="sr-only">Agregar foto a {n}</span>
-                      </label>
-                      <button className="ghost"><KeyRound size={16} aria-hidden="true" /> Contraseña</button>
+              <header className="seal-event-head"><h2><UserPlus size={18} aria-hidden="true" /> Crear un usuario</h2></header>
+              <form className="card user-add" onSubmit={(e) => e.preventDefault()}>
+                <label>Nombre completo<input defaultValue="María José Pérez" /></label>
+                <label>Usuario (para entrar)<input defaultValue="maria.perez" /></label>
+                <label>Rol<select defaultValue="runner"><option value="runner">Corredor</option><option>Inductor de base</option></select></label>
+                <label>Contraseña sugerida<div className="row"><input className="grow mono" defaultValue="Hs82WnQa" /><button type="button" className="ghost">Otra</button></div></label>
+                <p className="error user-add-error">Ese usuario ya existe.</p>
+                <button type="submit" className="user-add-submit"><UserPlus size={18} aria-hidden="true" /> Crear usuario</button>
+              </form>
+              <header className="seal-event-head"><h2><UserCog size={18} aria-hidden="true" /> Los usuarios</h2><span className="badge">3</span></header>
+              <ul className="user-grid">
+                {[['Daniel Rodríguez', 'daniel', 'Corredor'], ['Vanesa Gómez', 'vanesa', 'Inductor de base'], ['María José Pérez Villamizar', 'maria.perez', 'Corredor']].map(([n, u, r]) => (
+                  <li key={u} className="card user-card">
+                    <Avatar name={n} size={52} />
+                    <span className="user-info"><strong>{n}</strong><small className="muted">@{u}</small><span className={`badge${r === 'Corredor' ? '' : ' ok'}`}>{r}</span></span>
+                    <span className="row-actions user-actions">
+                      <label className="btn-like icon-only" title="Agregar foto"><Camera size={18} aria-hidden="true" /><span className="sr-only">Agregar foto a {n}</span></label>
+                      <button className="ghost icon-btn" aria-label={`Generar una contraseña nueva para ${n}`}><KeyRound size={18} aria-hidden="true" /></button>
                       <button className="ghost danger icon-btn" aria-label={`Eliminar ${n}`}><Trash2 size={18} /></button>
-                    </li>
-                  ))}
-                </ul>
-              </section>
+                    </span>
+                  </li>
+                ))}
+              </ul>
               <section className="card">
                 <h2>Cargar desde un archivo</h2>
                 <p className="muted">Crea muchos usuarios de una vez con una plantilla de Word, Excel o CSV.</p>

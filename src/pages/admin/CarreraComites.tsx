@@ -1,10 +1,12 @@
-import { StepTag } from './PageTitle'
+import { Crown, Network } from 'lucide-react'
+import InfoBox from '../../components/InfoBox'
+import PageTitle from './PageTitle'
 import { useCallback, useEffect, useState } from 'react'
 import CommitteeLogo from '../../components/CommitteeLogo'
 import EventSealView from '../../components/EventSealView'
 import { loadCatalog } from '../../lib/catalog'
 import { useCatalogVersion } from '../../lib/catalogStore'
-import { allCommittees, committeesOfRecord } from '../../lib/committees'
+import { allCommittees, committeeColour, committeesOfRecord } from '../../lib/committees'
 import { loadEventSeals, type EventSeal } from '../../lib/eventSeals'
 import { supabase } from '../../lib/supabase'
 import { errMsg, useAdmin } from './AdminContext'
@@ -120,52 +122,60 @@ export default function CarreraComites() {
   const committees = allCommittees().filter((c) => c.active !== false || assigned.has(c.key))
   return (
     <>
-      <header className="page-head">
-        <div className="head-title">
-                    <h1>Coordi y comités</h1>
-                    <StepTag n={6} />
-        </div>
-        <p className="head-meta">El coordi y los comités cambian de una carrera a otra y no se heredan.</p>
-      </header>
-      {error && <p className="error">{error}</p>}
+      <PageTitle step={6}>Coordi y comités</PageTitle>
+      <InfoBox icon={<Network size={24} aria-hidden="true" />} title="¿Quién coordina y qué hacen los comités en una carrera?">
+        <p>El coordi de la carrera es quien la dirige: recibe el sello dorado y es quien aparece como coordi en el pasaporte de esa edición.</p>
+        <p>Los comités son los equipos de inductores (Clausura, Meraki, Carrera…). Aquí eliges cuáles participan en esta carrera y quién coordina cada uno; quien coordina un comité lleva su logo dorado.</p>
+        <p>El coordi y los comités cambian de una carrera a otra y no se heredan.</p>
+      </InfoBox>
+      {error && <p className="error" role="alert">{error}</p>}
 
-      <section className="card committee-card">
-        <EventSealView shape={goldSeal?.shape ?? 'circle'} color={goldSeal?.color ?? 'currentColor'} gold size={84} initial={coordinator?.full_name} label="Sello dorado del coordi" />
-        <div className="committee-body">
-          <h2>Coordi de la carrera</h2>
-          {coordinator ? <p><strong>{coordinator.full_name}</strong> (@{coordinator.username}): recibe el sello dorado.</p> : <p className="warn">Esta carrera todavía no tiene coordi: elige uno para que reciba el sello dorado.</p>}
-          <select value={event.coordinator_id ?? ''} disabled={busy || locked} onChange={(e) => setCarreraCoordi(e.target.value)} aria-label="Coordi de la carrera">
-            <option value="">Sin coordi</option>
-            {people.map((p) => <option key={p.id} value={p.id}>{p.full_name} (@{p.username})</option>)}
-          </select>
-        </div>
+      <header className="seal-event-head"><h2><Crown size={18} aria-hidden="true" /> Coordi de la carrera</h2></header>
+      <section className="card committee-card event-coordi">
+        <header className="committee-head">
+          <span className="committee-seal-slot"><EventSealView shape={goldSeal?.shape ?? 'circle'} color={goldSeal?.color ?? 'currentColor'} gold size={64} initial={coordinator?.full_name} label="Sello dorado del coordi" /></span>
+          <div className="committee-title grow">
+            <h2>{coordinator ? coordinator.full_name : 'Sin coordi todavía'}</h2>
+            <small className="muted">{coordinator ? `@${coordinator.username} · recibe el sello dorado` : 'Elige uno para que reciba el sello dorado'}</small>
+          </div>
+        </header>
+        <select value={event.coordinator_id ?? ''} disabled={busy || locked} onChange={(e) => setCarreraCoordi(e.target.value)} aria-label="Coordi de la carrera">
+          <option value="">Sin coordi</option>
+          {people.map((p) => <option key={p.id} value={p.id}>{p.full_name} (@{p.username})</option>)}
+        </select>
       </section>
 
-      <h2 className="section-title">Comités de esta carrera</h2>
-      <div className="committee-list">
+      <header className="seal-event-head"><h2><Network size={18} aria-hidden="true" /> Comités de esta carrera</h2><span className="badge">{assigned.size} de {committees.length}</span></header>
+      <div className="committee-grid">
         {committees.map((c) => {
           const on = assigned.has(c.key)
           const coordis = coordisOf(c.key)
           return (
-            <section key={c.key} className={`card committee-card${on ? '' : ' off'}`}>
-              <CommitteeLogo committee={c.key} gold={on && coordis.length > 0} size={84} label={`Logo del comité ${c.name}`} />
-              <div className="committee-body">
-                <label className="inline-field">
-                  <span><input type="checkbox" checked={on} disabled={busy || locked} onChange={(e) => toggle(c.key, e.target.checked)} /> <strong>{c.name}</strong> participa en esta carrera</span>
-                </label>
-                {on && (
-                  <div className="committee-coordi">
-                    {coordis.length === 0 ? <p className="warn">Sin coordi en esta carrera: elige uno.</p> : <p><strong>Coordi{coordis.length > 1 ? 's' : ''}:</strong> {coordis.map((r) => r.passports?.full_name).join(', ')}</p>}
-                    <select value="" disabled={busy || locked || records.length === 0} onChange={(e) => e.target.value && setCoordi(c.key, e.target.value)} aria-label={`Coordi de ${c.name}`}>
-                      <option value="">{records.length === 0 ? 'Primero agrega inductores a esta carrera' : coordis.length ? 'Cambiar coordi…' : 'Elegir coordi…'}</option>
-                      {[...records]
-                        .sort((a, b) => (a.passports?.full_name ?? '').localeCompare(b.passports?.full_name ?? '', 'es'))
-                        .filter((r) => !coordis.some((x) => x.id === r.id))
-                        .map((r) => <option key={r.id} value={r.id}>{r.passports?.full_name} (@{r.passports?.username})</option>)}
-                    </select>
-                  </div>
-                )}
-              </div>
+            <section key={c.key} className={`card committee-card${on ? '' : ' off'}`} style={{ ['--accent' as string]: committeeColour(c.key, c.ink, c.color) }}>
+              <header className="committee-head">
+                <span className="committee-seal-slot"><CommitteeLogo committee={c.key} gold={on && coordis.length > 0} size={64} label={`Logo del comité ${c.name}`} /></span>
+                <div className="committee-title grow">
+                  <h2>{c.name}</h2>
+                  <label className="switch-row">
+                    <input type="checkbox" checked={on} disabled={busy || locked} onChange={(e) => toggle(c.key, e.target.checked)} />
+                    <span>Participa en esta carrera</span>
+                  </label>
+                </div>
+              </header>
+              {on ? (
+                <div className="committee-coordi">
+                  {coordis.length === 0 ? <p className="warn">Sin coordi en esta carrera: elige uno.</p> : <p><strong>Coordi{coordis.length > 1 ? 's' : ''}:</strong> {coordis.map((r) => r.passports?.full_name).join(', ')}</p>}
+                  <select value="" disabled={busy || locked || records.length === 0} onChange={(e) => e.target.value && setCoordi(c.key, e.target.value)} aria-label={`Coordi de ${c.name}`}>
+                    <option value="">{records.length === 0 ? 'Primero agrega inductores a esta carrera' : coordis.length ? 'Cambiar coordi…' : 'Elegir coordi…'}</option>
+                    {[...records]
+                      .sort((a, b) => (a.passports?.full_name ?? '').localeCompare(b.passports?.full_name ?? '', 'es'))
+                      .filter((r) => !coordis.some((x) => x.id === r.id))
+                      .map((r) => <option key={r.id} value={r.id}>{r.passports?.full_name} (@{r.passports?.username})</option>)}
+                  </select>
+                </div>
+              ) : (
+                <p className="muted">No participa: actívalo para elegirle coordi.</p>
+              )}
             </section>
           )
         })}

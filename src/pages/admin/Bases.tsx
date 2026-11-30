@@ -1,9 +1,11 @@
 import PageTitle from './PageTitle'
 import SectionSeals from '../../components/SectionSeals'
 import type { SealKind } from '../../lib/eventSeals'
-import { MapPin, Trash2, X } from 'lucide-react'
+import { MapPin, Plus, Trash2, X } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import BaseLocationEditor from '../../components/BaseLocationEditor'
+import InfoBox from '../../components/InfoBox'
+import SealCard from '../../components/SealCard'
 import PhotoField from '../../components/PhotoField'
 import Stamp from '../../components/Stamp'
 import { airportCode } from '../../lib/flight'
@@ -80,27 +82,26 @@ export default function Bases() {
 
   return (
     <>
-            <PageTitle step={4}>Bases</PageTitle>
-      <p className="muted">{bases.length} bases (destinos) en {event.name}. Cada una tiene su código de aeropuerto y su propio sello.</p>
+      <PageTitle step={4}>Bases</PageTitle>
+      <InfoBox icon={<MapPin size={24} aria-hidden="true" />} title="¿Qué es una base?">
+        <p>Una base es un puesto del campus donde dos grupos se enfrentan en tres pruebas: la barra, la pregunta y el minijuego. Cada prueba vale un punto.</p>
+        <p>Cada base tiene su foto del lugar, la información que se da, al menos {MIN_QUESTIONS} preguntas con su respuesta, su ubicación en el mapa y un inductor que la atiende y califica. De la foto sale su sello en el pasaporte.</p>
+        <p>Hoy hay {bases.length} en {event.name}, y cada una tiene su código de aeropuerto.</p>
+      </InfoBox>
 
-      <section className="card">
-        <h2>Agregar base</h2>
-        <form className="form" onSubmit={addBase}>
-          <label>
-            Nombre de la base
-            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
-          </label>
-          {error && <p className="error">{error}</p>}
-          <button type="submit" disabled={busy || !name.trim()}>Agregar base</button>
-        </form>
-        <p className="muted">Después completa su foto, información y 3 preguntas en la tarjeta.</p>
-      </section>
+      <form className="card catalog-add base-add" onSubmit={addBase}>
+        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="Una base nueva" aria-label="Nombre de la base nueva" disabled={busy} />
+        <button type="submit" disabled={busy || !name.trim()}><Plus size={18} aria-hidden="true" /> Agregar base</button>
+        <small className="muted add-hint">Después completa su foto, información, preguntas y ubicación abriendo su tarjeta.</small>
+      </form>
+      {error && <p className="error" role="alert">{error}</p>}
 
-      <div className="grid">
+      <header className="seal-event-head"><h2><MapPin size={18} aria-hidden="true" /> Las bases</h2><span className="badge">{bases.length}</span></header>
+      <ul className="seal-grid base-grid">
         {bases.map((b) => (
           <BaseCard key={b.id} base={b} staff={staff} taken={taken} onChange={load} />
         ))}
-      </div>
+      </ul>
       <SectionSeals event={event} kinds={SEAL_KINDS} title="Sellos de las bases" />
     </>
   )
@@ -127,6 +128,7 @@ export function BaseCard({
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
   const [showMap, setShowMap] = useState(false) // a Mapbox map per card would exhaust the browser's WebGL contexts
+  const [open, setOpen] = useState(false) // the card opens in place, over the whole row, to be edited
 
   const sb = supabase!
 
@@ -200,16 +202,31 @@ export function BaseCard({
   }
 
   const available = staff.filter((p) => !taken.has(p.id))
+  // what is done and what is missing, at a glance (the card is closed)
+  const withAnswer = base.base_questions.filter((q) => q.question.trim() && (q.answer ?? '').trim()).length
+  const checks: { ok: boolean; label: string }[] = [
+    { ok: Boolean(base.location_photo_path), label: 'Foto' },
+    { ok: Boolean((infoOf(base.base_details) ?? '').trim()), label: 'Información' },
+    { ok: withAnswer >= MIN_QUESTIONS, label: `Preguntas ${Math.min(withAnswer, MAX_QUESTIONS)}/${MIN_QUESTIONS}` },
+    { ok: base.lat !== null && base.lng !== null, label: 'Mapa' },
+    { ok: base.base_staff.length > 0, label: 'Inductor' },
+  ]
 
   return (
-    <section className="card">
-      <div className="base-stamp">
-        <Stamp seed={base.id} name={base.name} photoPath={base.location_photo_path} round={0} state="stamped" size={84} straight />
-        <p>
-          <strong>Destino <span className="mono gate-code">{airportCode(base.name)}</span></strong>
-          Así es su sello en el pasaporte de los grupos. Sale de la foto del lugar.
-        </p>
-      </div>
+    <SealCard
+      art={<Stamp seed={base.id} name={base.name} photoPath={base.location_photo_path} round={0} state="stamped" size={84} straight />}
+      eyebrow={`Destino ${airportCode(base.name)}`}
+      title={base.name}
+      note={checks.every((c) => c.ok) ? 'Lista: no le falta nada' : 'Le falta algo para poder habilitar la carrera'}
+      extra={<span className="base-checks">{checks.map((c) => <span key={c.label} className={`badge${c.ok ? ' ok' : ' warn-tone'}`}>{c.label}</span>)}</span>}
+      action={open ? 'Cerrar' : 'Editar base'}
+      open={open}
+      onToggle={() => setOpen((v) => !v)}
+    >
+    <div className="base-editor">
+      <section className="seal-field">
+        <h4>El lugar</h4>
+        <p className="muted">Así es su sello en el pasaporte de los grupos: sale de la foto del lugar.</p>
       <PhotoField path={base.location_photo_path} label={`Dónde queda ${base.name}`} busy={busy} onPick={(f) => void changePhoto(f)} />
 
       <div className="form">
@@ -221,6 +238,12 @@ export function BaseCard({
           Información que se da en la base
           <textarea value={info} onChange={(e) => setInfo(e.target.value)} rows={4} maxLength={1500} />
         </label>
+      </div>
+      </section>
+
+      <section className="seal-field">
+        <h4>Preguntas</h4>
+      <div className="form">
         <fieldset>
           <legend>Posibles preguntas (mínimo {MIN_QUESTIONS}, cada una con su respuesta)</legend>
           {questions.map((q, i) => (
@@ -250,19 +273,21 @@ export function BaseCard({
             <p className="muted">Faltan {MIN_QUESTIONS - questions.filter((q) => q.question.trim() && q.answer.trim()).length} preguntas con su respuesta para poder activar la carrera.</p>
           )}
         </fieldset>
-        <button disabled={busy || !name.trim()} onClick={() => void save()}>Guardar base</button>
-        {saved && <p className="ok-text">Guardado.</p>}
       </div>
+      </section>
 
-      <h3>Ubicación en el mapa</h3>
+      <section className="seal-field">
+        <h4>Ubicación en el mapa</h4>
       <p className="muted">{base.lat !== null && base.lng !== null ? 'Ubicación marcada.' : 'Todavía sin ubicación.'}</p>
       <button className="ghost" type="button" aria-expanded={showMap} onClick={() => setShowMap((v) => !v)}>
         <MapPin size={18} aria-hidden="true" />
         {showMap ? 'Ocultar el mapa' : base.lat !== null ? 'Ver o cambiar en el mapa' : 'Marcar en el mapa'}
       </button>
       {showMap && <BaseLocationEditor compact baseId={base.id} name={base.name} lat={base.lat} lng={base.lng} onSaved={onChange} />}
+      </section>
 
-      <h3>Inductores de la base</h3>
+      <section className="seal-field">
+        <h4>Inductores de la base</h4>
       {base.base_staff.length === 0 && <p className="muted">Sin inductores asignados.</p>}
       <ul className="list">
         {base.base_staff.map((s) => {
@@ -282,12 +307,18 @@ export function BaseCard({
         </select>
         <button disabled={busy || !pick} onClick={() => void addStaff()}>Asignar</button>
       </div>
+      </section>
 
-      {error && <p className="error">{error}</p>}
-      <button className="ghost danger" disabled={busy} onClick={remove}>
-        <Trash2 size={18} aria-hidden="true" />
-        Eliminar base
-      </button>
-    </section>
+      {error && <p className="error base-error" role="alert">{error}</p>}
+      <div className="seal-actions base-actions">
+        <button disabled={busy || !name.trim()} onClick={() => void save()}>Guardar base</button>
+        {saved && <span className="ok-text">Guardado.</span>}
+        <button className="ghost danger" disabled={busy} onClick={remove}>
+          <Trash2 size={18} aria-hidden="true" />
+          Eliminar base
+        </button>
+      </div>
+    </div>
+    </SealCard>
   )
 }

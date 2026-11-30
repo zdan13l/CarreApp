@@ -2379,11 +2379,55 @@ button.map-recenter.ghost.icon { width: 44px; min-width: 44px; padding: 0; justi
 .career-chips li { display: flex; gap: .5rem; align-items: center; padding: .4rem .6rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); }
 .career-chips li > span { flex: 1; min-width: 0; font-weight: 600; }
 .career-chips select { width: auto; max-width: 9rem; }
-.culture-grid { display: grid; gap: .8rem; margin: .6rem 0 1rem; }
+/* Bases: la tarjeta cerrada dice qué tiene y qué le falta; abierta ocupa la fila con su formulario en recuadros */
+.base-checks { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem; margin-top: .3rem; }
+.base-add { align-items: center; }
+.base-editor { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+.base-editor .base-error, .base-editor .base-actions { grid-column: 1 / -1; }
+.base-editor .seal-field .form { margin: 0; }
+.base-editor fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: .5rem; }
+.base-editor legend { padding: 0; font-size: .875rem; font-weight: 600; margin-bottom: .4rem; }
+@media (max-width: 760px) { .base-editor { grid-template-columns: minmax(0, 1fr); } }
+.round-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); align-items: stretch; gap: 1rem; margin: .6rem 0 1rem; }
+.round-card { position: relative; display: flex; flex-direction: column; gap: .7rem; margin-top: 0; padding-top: 1.35rem; overflow: hidden; }
+.round-card::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--gold); }
+.round-card > * { margin-top: 0; margin-bottom: 0; }
+.round-card .seal-event-head { margin: 0; }
+.round-card .list li { padding: .5rem .65rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.round-card .add-match { margin-top: auto; }
+.schedule-review > .seal-event-head { margin-bottom: .6rem; }
+/* Usuarios: crear uno en una barra de campos y cada usuario como una tarjeta */
+.user-add { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); align-items: end; gap: .8rem 1rem; margin-bottom: 1.4rem; }
+.user-add label { display: grid; gap: .3rem; margin: 0; font-weight: 600; font-size: .875rem; }
+.user-add .row { flex-wrap: nowrap; }
+.user-add-error, .user-add-submit { grid-column: 1 / -1; }
+.user-add-submit { justify-self: start; }
+.user-filter { margin-left: auto; width: auto; min-width: 11rem; }
+.user-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: .8rem; margin: 0 0 1.4rem; padding: 0; list-style: none; }
+.user-card { display: flex; align-items: center; gap: .8rem; margin-top: 0; padding: .8rem .9rem; }
+.user-card .user-info { display: grid; justify-items: start; gap: .1rem; min-width: 0; flex: 1; }
+.user-card .user-info strong { overflow-wrap: anywhere; }
+.user-actions { flex: none; }
+/* Grupos participantes: una tarjeta por grupo, del mismo tamaño en su fila */
+.team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); align-items: stretch; gap: 1rem; margin-bottom: 1.4rem; }
+.team-card { display: flex; flex-direction: column; gap: .7rem; margin-top: 0; padding-top: 1.35rem; position: relative; overflow: hidden; }
+.team-card::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--gold); }
+.team-card > * { margin-top: 0; margin-bottom: 0; }
+.team-head { display: flex; align-items: flex-start; gap: .8rem; padding-bottom: .8rem; border-bottom: 1px dashed var(--border-strong); }
+.team-name { display: grid; gap: .5rem; min-width: 0; }
+.team-name .row-actions { justify-content: flex-end; }
+.team-card h3 { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: 0; }
+.team-card h3 small { font-weight: 500; letter-spacing: 0; text-transform: none; }
+.team-photo-pick { cursor: pointer; }
+.team-add { align-items: center; }
+.culture-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 1rem; margin: .6rem 0 1.4rem; }
+.culture-grid > .card { margin-top: 0; }
+.culture-edit .sub-actions { flex: 1 1 100%; justify-content: flex-end; }
+.step-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
 .culture-edit { display: flex; gap: .8rem; align-items: center; }
 .culture-edit > div { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
 .culture-edit input { flex: 1 1 100%; min-width: 0; }
-.culture-add { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }
+.culture-add { align-items: center; margin: 0 0 1rem; }
 .culture-add input { flex: 1 1 10rem; min-width: 0; }
 .culture-add select { width: auto; }
 

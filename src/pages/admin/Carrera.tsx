@@ -1,4 +1,6 @@
-import { StepTag } from './PageTitle'
+import { Clock, Settings2, Upload } from 'lucide-react'
+import InfoBox from '../../components/InfoBox'
+import PageTitle from './PageTitle'
 import { useAdmin } from './AdminContext'
 import BulkImport from './BulkImport'
 import TravelTimes from './TravelTimes'
@@ -11,19 +13,19 @@ export default function Carrera() {
   const { event, reload } = useAdmin()
   return (
     <>
-      <header className="page-head">
-        <div className="head-title">
-                    <h1>Configuración</h1>
-                    <StepTag n={1} />
-        </div>
-        <p className="head-meta">Carga desde un archivo y tiempos de traslado de esta carrera.</p>
-      </header>
-      <div className="live-grid">
+      <PageTitle step={1}>Configuración</PageTitle>
+      <InfoBox icon={<Settings2 size={24} aria-hidden="true" />} title="¿Qué se configura aquí?">
+        <p>Los ajustes de esta carrera que no son de un grupo ni de una base: cuánto puede tardar un grupo en llegar a la siguiente base, y la carga de todo desde un archivo.</p>
+        <p>Si un grupo pasa más del tiempo permitido entre que termina una base y llega a la siguiente, suena una alerta a sus corredores y la ves en «En vivo». Hay un tiempo general y cada tramo puede tener el suyo.</p>
+        <p>Con una plantilla de Word o Excel puedes cargar de una vez los grupos, las bases, las personas, los cruces y los tiempos; antes de crear nada ves una vista previa con los errores.</p>
+      </InfoBox>
+      <div className="live-grid config-grid">
         <div>
+          <header className="seal-event-head"><h2><Upload size={18} aria-hidden="true" /> Cargar desde un archivo</h2></header>
           <BulkImport />
         </div>
         <div>
-          {event && <h2 className="section-title">Alertas de demora</h2>}
+          <header className="seal-event-head"><h2><Clock size={18} aria-hidden="true" /> Alertas de demora</h2></header>
           {event && <TravelSetting key={event.id} eventId={event.id} minutes={event.max_travel_minutes} onSaved={reload} />}
           {event && <TravelTimes key={`t-${event.id}`} eventId={event.id} defaultMinutes={event.max_travel_minutes} />}
         </div>

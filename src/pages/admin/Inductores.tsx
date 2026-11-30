@@ -626,7 +626,11 @@ export default function Inductores({ fixedTermId }: { fixedTermId?: string | nul
     <>
       <PageTitle step={fixedTermId ? 7 : undefined}>Inductores</PageTitle>
       {isCarrera && (
-        <p className="muted">Quiénes participan en ESTA carrera y con qué papel: carrera, rol, comité, grupo o base. Las personas se registran una sola vez en Administración global → Inductores.</p>
+        <InfoBox icon={<Users size={24} aria-hidden="true" />} title="¿Quiénes son los inductores de una carrera?">
+          <p>Son las personas que participan en ESTA edición y con qué papel: su carrera, su rol (corredor, base o coordi), su comité, y el grupo o la base que les toca.</p>
+          <p>Las personas se registran una sola vez, en Administración global → Inductores. Aquí solo se suman a esta carrera o se quitan de ella, sin tocar a las demás.</p>
+          <p>Los inductores activos con carrera entran solos a cada carrera nueva; el botón «Sumar a los activos que faltan» repite eso para los que llegaron tarde.</p>
+        </InfoBox>
       )}
       {!isCarrera && (
         <InfoBox icon={<HeartHandshake size={24} aria-hidden="true" />} title="¿Qué es un inductor?" footer="Amar y servir">

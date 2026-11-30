@@ -1,7 +1,7 @@
 import PageTitle from './PageTitle'
-import { Trash2 } from 'lucide-react'
+import { BellRing, ClipboardCheck, Plus, Swords, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { BellRing } from 'lucide-react'
+import InfoBox from '../../components/InfoBox'
 import { sendMatchAlert } from '../../components/DelaysPanel'
 import RoundPager from '../../components/RoundPager'
 import { analyzeSchedule, currentRound, formatTime, matchErrorMessage } from '../../lib/schedule'
@@ -91,12 +91,13 @@ export default function Cruces() {
 
   return (
     <>
-            <PageTitle step={5}>Cruces</PageTitle>
-      <p className="muted">
-        {teams.length} grupos · {bases.length} bases · {matches.length} cruces en {maxRound} rondas.
-        Cada pareja de grupos solo puede enfrentarse una vez; la app lo valida.
-      </p>
-      {error && <p className="error">{error}</p>}
+      <PageTitle step={5}>Cruces</PageTitle>
+      <InfoBox icon={<Swords size={24} aria-hidden="true" />} title="¿Qué es un cruce?">
+        <p>Un cruce es un enfrentamiento entre dos grupos en una base, dentro de una ronda. El cronograma completo es la lista de cruces ronda por ronda.</p>
+        <p>Cada pareja de grupos solo puede enfrentarse una vez, un grupo juega una sola vez por ronda y una base atiende un solo cruce por ronda: la app no deja romper estas reglas.</p>
+        <p>Hoy hay {teams.length} grupos, {bases.length} bases y {matches.length} cruces en {maxRound} rondas. El cronograma se arma a mano.</p>
+      </InfoBox>
+      {error && <p className="error" role="alert">{error}</p>}
 
       {notEnough ? (
         <p className="warn">Necesitas al menos 2 grupos y 1 base para armar cruces.</p>
@@ -110,8 +111,8 @@ export default function Cruces() {
       )}
 
       {matches.length > 0 && (
-        <section className="card">
-          <h2>Revisión del cronograma</h2>
+        <section className="card schedule-review">
+          <header className="seal-event-head"><h2><ClipboardCheck size={18} aria-hidden="true" /> Revisión del cronograma</h2></header>
           <p>
             {analysis.pairsPlanned} de {analysis.pairsTotal} enfrentamientos posibles están programados.
           </p>
@@ -127,7 +128,7 @@ export default function Cruces() {
 
       {!notEnough && (
         <>
-          <h2 className="section-title">Rondas</h2>
+          <header className="seal-event-head"><h2><Swords size={18} aria-hidden="true" /> Rondas</h2><span className="badge">{roundCount}</span></header>
           <RoundPager
             round={shownRound}
             total={roundCount}
@@ -137,7 +138,7 @@ export default function Cruces() {
             showAll={showAll}
             onToggleAll={setShowAll}
           />
-          <div className="grid">
+          <div className="round-grid">
             {Array.from({ length: roundCount }, (_, i) => i + 1).filter((r) => showAll || r === shownRound).map((r) => (
               <RoundCard
                 key={r}
@@ -155,7 +156,7 @@ export default function Cruces() {
             ))}
           </div>
           <div className="row">
-            <button className="ghost" onClick={() => { setExtraRounds(roundCount + 1); setSelected(roundCount + 1) }}>+ Agregar ronda</button>
+            <button className="ghost" onClick={() => { setExtraRounds(roundCount + 1); setSelected(roundCount + 1) }}><Plus size={16} aria-hidden="true" /> Agregar ronda</button>
             {matches.length > 0 && <button className="ghost danger" disabled={busy} onClick={clearAll}>Borrar todos los cruces</button>}
           </div>
         </>
@@ -245,8 +246,8 @@ export function RoundCard({
   const disabled = busy || parentBusy
 
   return (
-    <section className="card">
-      <h2>Ronda {round}</h2>
+    <section className="card round-card">
+      <header className="seal-event-head"><h2>Ronda {round}</h2><span className="badge">{matches.length === 1 ? '1 cruce' : `${matches.length} cruces`}</span></header>
       {matches.length === 0 && <p className="muted">Sin cruces.</p>}
       <ul className="list">
         {matches.map((m) => (
@@ -285,11 +286,11 @@ export function RoundCard({
             <option value="">{a && rivals.length === 0 ? 'Sin rivales nuevos' : 'Grupo B…'}</option>
             {rivals.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
           </select>
-          <button disabled={disabled || !baseId || !a || !b} onClick={() => void add()}>Agregar cruce</button>
+          <button disabled={disabled || !baseId || !a || !b} onClick={() => void add()}><Plus size={16} aria-hidden="true" /> Agregar cruce</button>
         </div>
       )}
-      {notice && <p className="ok-text">{notice}</p>}
-      {error && <p className="error">{error}</p>}
+      {notice && <p className="ok-text" role="status">{notice}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
     </section>
   )
 }

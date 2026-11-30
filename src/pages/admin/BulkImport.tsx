@@ -279,7 +279,6 @@ export default function BulkImport() {
 
   return (
     <section className="card">
-      <h2>Cargar la carrera desde un archivo</h2>
       <p className="muted">
         Con una plantilla de Word o Excel puedes cargar todo lo necesario para empezar: la carrera, los grupos, las bases
         (información, preguntas y ubicación), las personas con su usuario, los cruces y los tiempos entre bases. Todas las

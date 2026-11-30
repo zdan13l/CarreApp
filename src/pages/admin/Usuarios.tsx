@@ -1,7 +1,8 @@
 import PageTitle from './PageTitle'
-import { Camera, Copy, KeyRound, Trash2 } from 'lucide-react'
+import { Camera, Copy, KeyRound, Trash2, UserCog, UserPlus } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import Avatar from '../../components/Avatar'
+import InfoBox from '../../components/InfoBox'
 import { useAuth } from '../../lib/auth'
 import { generatePassword } from '../../lib/password'
 import { deletePhoto, uploadPhoto } from '../../lib/storage'
@@ -129,8 +130,12 @@ export default function Usuarios() {
 
   return (
     <>
-            <PageTitle step={8}>Usuarios</PageTitle>
-      <p className="muted">{mine.length} usuarios en {event?.name ?? 'esta carrera'} (los corredores e inductores son propios de cada carrera). Las contraseñas no se pueden consultar después: cópialas al crearlas.</p>
+      <PageTitle step={8}>Usuarios</PageTitle>
+      <InfoBox icon={<UserCog size={24} aria-hidden="true" />} title="¿Qué es un usuario de la carrera?">
+        <p>Un usuario es el acceso con el que alguien entra a la app durante la carrera: un corredor que camina con un grupo, o un inductor que atiende una base y califica.</p>
+        <p>Cada carrera tiene los suyos (no se comparten con otras) y se asignan a su grupo o a su base en los pasos de Grupos y Bases. El pasaporte personal de cada inductor es aparte: se registra en Administración global → Inductores.</p>
+        <p>Las contraseñas no se pueden consultar después: se muestran una sola vez al crearlas, así que cópialas. Hoy hay {mine.length} en {event?.name ?? 'esta carrera'}.</p>
+      </InfoBox>
 
       {creds && (
         <section className="card creds">
@@ -147,9 +152,8 @@ export default function Usuarios() {
         </section>
       )}
 
-      <section className="card">
-        <h2>Crear usuario</h2>
-        <form className="form" onSubmit={onCreate}>
+      <header className="seal-event-head"><h2><UserPlus size={18} aria-hidden="true" /> Crear un usuario</h2></header>
+      <form className="card user-add" onSubmit={onCreate}>
           <label>
             Nombre completo
             <input
@@ -189,31 +193,33 @@ export default function Usuarios() {
               <button type="button" className="ghost" onClick={() => setPassword(generatePassword())}>Otra</button>
             </div>
           </label>
-          {error && <p className="error">{error}</p>}
-          <button type="submit" disabled={busy || !fullName.trim() || !username.trim() || password.length < 6 || (role !== 'admin' && !eventId)}>
-            {busy ? 'Creando…' : 'Crear usuario'}
+          {error && <p className="error user-add-error" role="alert">{error}</p>}
+          <button type="submit" className="user-add-submit" disabled={busy || !fullName.trim() || !username.trim() || password.length < 6 || (role !== 'admin' && !eventId)}>
+            <UserPlus size={18} aria-hidden="true" /> {busy ? 'Creando…' : 'Crear usuario'}
           </button>
-        </form>
-      </section>
+      </form>
 
-      <section className="card">
-        <div className="row">
-          <h2 className="grow">Lista</h2>
-          <select value={filter} onChange={(e) => setFilter(e.target.value as UserRole | 'all')} aria-label="Filtrar por rol">
-            <option value="all">Todos</option>
-            <option value="runner">Corredores</option>
-            <option value="base">Inductores de base</option>
-            <option value="admin">Coordi</option>
-          </select>
-        </div>
-        <ul className="list">
+      <header className="seal-event-head">
+        <h2><UserCog size={18} aria-hidden="true" /> Los usuarios</h2>
+        <span className="badge">{shown.length === mine.length ? mine.length : `${shown.length} de ${mine.length}`}</span>
+        <select className="user-filter" value={filter} onChange={(e) => setFilter(e.target.value as UserRole | 'all')} aria-label="Filtrar por rol">
+          <option value="all">Todos</option>
+          <option value="runner">Corredores</option>
+          <option value="base">Inductores de base</option>
+          <option value="admin">Coordi</option>
+        </select>
+      </header>
+      {shown.length === 0 && <p className="muted">No hay usuarios para mostrar.</p>}
+        <ul className="user-grid">
           {shown.map((u) => (
-            <li key={u.id}>
-              <Avatar name={u.full_name} photoPath={u.photo_path} size={44} />
-              <span className="grow">
-                {u.full_name}
-                <small className="muted"> @{u.username} · {ROLE_LABEL[u.role]}</small>
+            <li key={u.id} className="card user-card">
+              <Avatar name={u.full_name} photoPath={u.photo_path} size={52} />
+              <span className="user-info">
+                <strong>{u.full_name}</strong>
+                <small className="muted">@{u.username}</small>
+                <span className={`badge${u.role === 'admin' ? ' warn-tone' : u.role === 'base' ? ' ok' : ''}`}>{ROLE_LABEL[u.role]}</span>
               </span>
+              <span className="row-actions user-actions">
               {photosReady && (
                 <label className={`btn-like icon-only${busy ? ' disabled' : ''}`} title={u.photo_path ? 'Cambiar foto' : 'Agregar foto'}>
                   <Camera size={18} aria-hidden="true" />
@@ -231,20 +237,19 @@ export default function Usuarios() {
                   />
                 </label>
               )}
-              <button className="ghost" disabled={busy} onClick={() => onReset(u)} title="Generar una contraseña nueva">
-                <KeyRound size={16} aria-hidden="true" />
-                Contraseña
+              <button className="ghost icon-btn" disabled={busy} onClick={() => onReset(u)} aria-label={`Generar una contraseña nueva para ${u.full_name}`} title="Generar una contraseña nueva">
+                <KeyRound size={18} aria-hidden="true" />
               </button>
               {u.id !== me?.id && (
                 <button className="ghost danger icon-btn" disabled={busy} onClick={() => onDelete(u)} aria-label={`Eliminar ${u.full_name}`} title="Eliminar usuario"><Trash2 size={18} /></button>
               )}
+              </span>
             </li>
           ))}
         </ul>
-      </section>
 
       {orphans.length > 0 && (
-        <section className="card">
+        <section className="card orphans-card">
           <h2>Sin Carrera asignada</h2>
           <p className="muted">Usuarios creados antes de que cada carrera tuviera los suyos. Asígnalos a {event?.name ?? 'esta carrera'} o elimínalos.</p>
           <ul className="list">

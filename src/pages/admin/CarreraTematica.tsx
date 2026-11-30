@@ -1,7 +1,8 @@
-import { StepTag } from './PageTitle'
+import InfoBox from '../../components/InfoBox'
+import PageTitle from './PageTitle'
 import type { SealKind } from '../../lib/eventSeals'
 import SectionSeals from '../../components/SectionSeals'
-import { Plus } from 'lucide-react'
+import { Check, Layers, Palette, Plus, Shapes, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { CultureSeal } from '../../components/Seals'
 import { loadCatalog } from '../../lib/catalog'
@@ -103,14 +104,13 @@ export default function CarreraTematica() {
   const repeated = subs.filter((s) => used.filter((k) => k === s.key).length > 1)
   return (
     <>
-      <header className="page-head">
-        <div className="head-title">
-                    <h1>Temática</h1>
-                    <StepTag n={2} />
-        </div>
-        <p className="head-meta">La temática se eligió al crear la carrera. Aquí armas sus subtemáticas, una por cada grupo de carreras, y sus sellos: son solo de esta edición y no afectan a otras carreras.</p>
-      </header>
-      {error && <p className="error">{error}</p>}
+      <PageTitle step={2}>Temática</PageTitle>
+      <InfoBox icon={<Palette size={24} aria-hidden="true" />} title="¿Qué es la temática de una carrera?">
+        <p>La temática es el universo que viste a esta carrera: con ella se ven la competencia, los sellos de las bases y el pasaporte de quienes participan.</p>
+        <p>Se eligió al crear la carrera, y aquí la armas: una subtemática (una cultura) por cada grupo de carreras, cada una con su sello. Son solo de esta edición y no afectan a otras carreras.</p>
+        <p>Cuando cada grupo de carreras tenga la suya, en Inductores pulsa «Sumar a los activos que faltan» para que cada persona reciba la de su carrera.</p>
+      </InfoBox>
+      {error && <p className="error" role="alert">{error}</p>}
 
       <section className="card">
         <h2>Temática principal</h2>
@@ -121,21 +121,21 @@ export default function CarreraTematica() {
         {repeated.length > 0 && <p className="warn">Dos grupos comparten la subtemática {repeated.map((s) => s.name).join(', ')}: cada grupo debería tener la suya.</p>}
       </section>
 
-      <h2 className="section-title">Subtemáticas</h2>
+      <header className="seal-event-head"><h2><Shapes size={18} aria-hidden="true" /> Subtemáticas</h2><span className="badge">{subs.length}</span></header>
+      <form className="culture-add card catalog-add" onSubmit={(e) => { e.preventDefault(); addSub(e.currentTarget) }}>
+        <input name="name" placeholder="Nueva subtemática" aria-label="Nombre de la subtemática nueva" maxLength={30} required />
+        <input name="myth" placeholder="Una línea sobre ella" aria-label="Una línea sobre la subtemática nueva" maxLength={160} />
+        <select name="ink" defaultValue="1" aria-label="Color">{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>Tinta {n}</option>)}</select>
+        <select name="ornament" defaultValue="plain" aria-label="Borde">{ORNAMENTS.map((o) => <option key={o} value={o}>{o}</option>)}</select>
+        <button disabled={busy}><Plus size={18} aria-hidden="true" /> Agregar subtemática</button>
+      </form>
       <div className="culture-grid">
         {subs.map((s) => (
           <SubEditor key={`${th.key}-${s.key}`} theme={th.key} s={s} busy={busy} onSave={saveSub} onRemove={removeSub} />
         ))}
       </div>
-      <form className="culture-add card" onSubmit={(e) => { e.preventDefault(); addSub(e.currentTarget) }}>
-        <input name="name" placeholder="Nueva subtemática" maxLength={30} required />
-        <input name="myth" placeholder="Una línea sobre ella" maxLength={160} />
-        <select name="ink" defaultValue="1" aria-label="Color">{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>Tinta {n}</option>)}</select>
-        <select name="ornament" defaultValue="plain" aria-label="Borde">{ORNAMENTS.map((o) => <option key={o} value={o}>{o}</option>)}</select>
-        <button disabled={busy}><Plus size={18} aria-hidden="true" /> Agregar subtemática</button>
-      </form>
 
-      <h2 className="section-title">Subtemática de cada grupo de carreras</h2>
+      <header className="seal-event-head"><h2><Layers size={18} aria-hidden="true" /> Subtemática de cada grupo de carreras</h2><span className="badge">{groups.length}</span></header>
       <section className="card">
         <ul className="career-chips">
           {groups.map((g) => (
@@ -175,8 +175,10 @@ function SubEditor({ theme, s, busy, onSave, onRemove }: { theme: string; s: Sub
       <div>
         <input value={name} maxLength={30} onChange={(e) => setName(e.target.value)} aria-label={`Nombre de la subtemática ${s.name}`} />
         <input value={myth} maxLength={160} onChange={(e) => setMyth(e.target.value)} aria-label={`Descripción de ${s.name}`} />
-        {changed && <button type="button" disabled={busy || !name.trim()} onClick={() => onSave(s, { name: name.trim(), myth: myth.trim() || null })}>Guardar</button>}
-        <button type="button" className="ghost danger" disabled={busy} onClick={() => onRemove(s)}>Quitar</button>
+        <span className="row-actions sub-actions">
+          {changed && <button type="button" className="mini" disabled={busy || !name.trim()} onClick={() => onSave(s, { name: name.trim(), myth: myth.trim() || null })} aria-label={`Guardar ${s.name}`} title="Guardar"><Check size={17} aria-hidden="true" /></button>}
+          <button type="button" className="ghost danger icon-btn" disabled={busy} onClick={() => onRemove(s)} aria-label={`Quitar la subtemática ${s.name}`} title="Quitar"><Trash2 size={18} aria-hidden="true" /></button>
+        </span>
       </div>
     </div>
   )

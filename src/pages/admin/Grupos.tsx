@@ -1,6 +1,7 @@
 import PageTitle from './PageTitle'
-import { Radio, Trash2, X } from 'lucide-react'
+import { Check, ImagePlus, Plus, Radio, Trash2, Users, X } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import InfoBox from '../../components/InfoBox'
 import PhotoField from '../../components/PhotoField'
 import { deletePhoto, uploadPhoto } from '../../lib/storage'
 import { supabase } from '../../lib/supabase'
@@ -69,26 +70,25 @@ export default function Grupos() {
 
   return (
     <>
-            <PageTitle step={3}>Grupos participantes</PageTitle>
-      <p className="muted">{teams.length} grupos en {event.name}</p>
+      <PageTitle step={3}>Grupos participantes</PageTitle>
+      <InfoBox icon={<Users size={24} aria-hidden="true" />} title="¿Qué es un grupo participante?">
+        <p>Un grupo es un equipo de neos que recorre el campus junto: compite en cada base contra otro grupo y suma puntos.</p>
+        <p>Cada grupo lleva un nombre, una foto (obligatoria para habilitar la carrera) y al menos un corredor, un inductor que camina con él y usa la app. Si hay dos corredores, uno es el que transmite el GPS.</p>
+        <p>Los grupos son solo de esta carrera. Hoy hay {teams.length} en {event.name}.</p>
+      </InfoBox>
 
-      <section className="card">
-        <h2>Agregar grupo</h2>
-        <form className="form" onSubmit={addTeam}>
-          <label>
-            Nombre del grupo
-            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} />
-          </label>
-          <label>
-            Foto (opcional ahora, obligatoria para activar)
-            <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-          </label>
-          {error && <p className="error">{error}</p>}
-          <button type="submit" disabled={busy || !name.trim()}>{busy ? 'Guardando…' : 'Agregar grupo'}</button>
-        </form>
-      </section>
+      <form className="card catalog-add team-add" onSubmit={addTeam}>
+        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="Un grupo nuevo" aria-label="Nombre del grupo nuevo" disabled={busy} />
+        <label className="btn-like ghost team-photo-pick">
+          <ImagePlus size={16} aria-hidden="true" /> {file ? file.name : 'Foto (obligatoria para habilitar)'}
+          <input type="file" accept="image/*" hidden aria-label="Foto del grupo nuevo" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+        </label>
+        <button type="submit" disabled={busy || !name.trim()}><Plus size={18} aria-hidden="true" /> {busy ? 'Guardando…' : 'Agregar grupo'}</button>
+      </form>
+      {error && <p className="error" role="alert">{error}</p>}
 
-      <div className="grid">
+      <header className="seal-event-head"><h2><Users size={18} aria-hidden="true" /> Los grupos</h2><span className="badge">{teams.length}</span></header>
+      <div className="team-grid">
         {teams.map((t) => (
           <TeamCard key={t.id} team={t} runners={runners} free={free} onChange={load} />
         ))}
@@ -181,14 +181,19 @@ export function TeamCard({
   }
 
   return (
-    <section className="card">
-      <PhotoField path={team.photo_path} label={`Foto de ${team.name}`} busy={busy} onPick={(f) => void changePhoto(f)} />
-      <div className="row">
-        <input className="grow" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} aria-label="Nombre del grupo" />
-        <button disabled={busy || !name.trim() || name.trim() === team.name} onClick={() => void saveName()}>Guardar</button>
-      </div>
+    <section className="card team-card">
+      <header className="team-head">
+        <PhotoField path={team.photo_path} label={`Foto de ${team.name}`} busy={busy} onPick={(f) => void changePhoto(f)} />
+        <div className="team-name grow">
+          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} aria-label="Nombre del grupo" />
+          <span className="row-actions">
+            {name.trim() && name.trim() !== team.name && <button type="button" className="mini" disabled={busy} onClick={() => void saveName()} aria-label={`Guardar el nombre de ${team.name}`} title="Guardar el nombre"><Check size={17} aria-hidden="true" /></button>}
+            <button type="button" className="ghost danger icon-btn" disabled={busy} onClick={remove} aria-label={`Eliminar el grupo ${team.name}`} title="Eliminar el grupo"><Trash2 size={18} aria-hidden="true" /></button>
+          </span>
+        </div>
+      </header>
 
-      <h3>Corredores ({team.team_runners.length}, mínimo 1: la pareja puede compartir un usuario)</h3>
+      <h3>Corredores <span className="badge">{team.team_runners.length}</span> <small className="muted">mínimo 1: la pareja puede compartir un usuario</small></h3>
       {team.team_runners.length === 0 && <p className="muted">Sin corredores.</p>}
       <ul className="list">
         {team.team_runners.map((r) => {
@@ -214,11 +219,7 @@ export function TeamCard({
         <button disabled={busy || !pick} onClick={() => void addRunner()}>Agregar</button>
       </div>
 
-      {error && <p className="error">{error}</p>}
-      <button className="ghost danger" disabled={busy} onClick={remove}>
-        <Trash2 size={18} aria-hidden="true" />
-        Eliminar grupo
-      </button>
+      {error && <p className="error" role="alert">{error}</p>}
     </section>
   )
 }
