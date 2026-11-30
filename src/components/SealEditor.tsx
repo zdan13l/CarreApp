@@ -1,8 +1,10 @@
-import { Upload } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Check, ImageOff, Upload } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { hslToHex } from '../lib/color'
 import { pictureToInk } from '../lib/customSeals'
 import { SHAPES, SHAPE_LABEL, type SealShape } from '../lib/eventSeals'
 import { errMsg } from '../pages/admin/AdminContext'
+import ColorPick from './ColorPick'
 import EventSealView from './EventSealView'
 
 export interface SealDesign {
@@ -13,9 +15,12 @@ export interface SealDesign {
 }
 export type SealImage = { blob: Blob } | 'keep' | 'remove'
 
-// The editor of ONE seal: shape, colour and a picture (turned into ink), with a preview. It is used by the workshop only (Administración global →
-// Sellos): it does not know what the seal is for, the page that opens it saves it. `fallbackImage` is the picture the app brings, kept while none
-// is uploaded.
+// A handful of colours to start from (the colour wheel of ColorPick is there for any other)
+const PALETTE = [0, 28, 48, 140, 178, 214, 262, 318].map((h) => hslToHex(h, 62, 42))
+
+// The editor of ONE seal, as a small studio: the seal big on the left, and on the right its three decisions in order: the shape (every one drawn),
+// the colour and the picture (turned into ink), with the buttons at the bottom. It is used by the workshop only (Administración global → Sellos):
+// it does not know what the seal is for, the page that opens it saves it. `fallbackImage` is the picture the app brings, kept while none is uploaded.
 export default function SealEditor({
   name,
   design,
@@ -35,6 +40,7 @@ export default function SealEditor({
   onSave: (shape: SealShape, color: string, image: SealImage) => Promise<string | null>
   onReset?: () => Promise<string | null>
 }) {
+  const input = useRef<HTMLInputElement>(null)
   const [shape, setShape] = useState<SealShape>(design?.shape ?? 'circle')
   const [color, setColor] = useState(design?.color ?? defaultColor)
   const [file, setFile] = useState<File | null>(null)
@@ -66,6 +72,7 @@ export default function SealEditor({
 
   const shownImage = preview ?? (removeImage ? null : (design?.imageUrl ?? fallbackImage ?? null))
   const keepsImage = !file && !removeImage ? (design?.imagePath ?? null) : null
+  const hasImage = Boolean(file || (design?.imagePath && !removeImage))
   const duplicate = others.find((o) => o.shape === shape && o.color.toLowerCase() === color.toLowerCase() && (o.image_path ?? '') === (file ? '\0new' : (keepsImage ?? '')))
 
   async function save() {
@@ -91,32 +98,66 @@ export default function SealEditor({
   }
 
   return (
-    <div className="seal-editor">
-      <EventSealView shape={shape} color={color} imageUrl={shownImage} initial={name} size={132} label="Previsualización del sello" />
+    <div className="seal-editor seal-studio">
+      <div className="seal-stage" style={{ ['--stage' as string]: color }}>
+        <EventSealView shape={shape} color={color} imageUrl={shownImage} initial={name} size={150} label="Previsualización del sello" />
+        <strong>{name}</strong>
+        <small>Así se verá el sello</small>
+      </div>
+
       <div className="seal-fields">
-        <label className="inline-field">
-          Forma
-          <select value={shape} onChange={(e) => setShape(e.target.value as SealShape)}>
-            {SHAPES.map((s) => <option key={s} value={s}>{SHAPE_LABEL[s]}</option>)}
-          </select>
-        </label>
-        <label className="inline-field">
-          Color
-          <input type="color" value={color} onChange={(e) => setColor(e.target.value)} />
-        </label>
-        <label className="btn-like">
-          <Upload size={16} aria-hidden="true" /> {file ? file.name : design?.imagePath ? 'Cambiar imagen' : 'Subir imagen'}
-          <input type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => { setFile(e.target.files?.[0] ?? null); setRemoveImage(false) }} />
-        </label>
-        {(file || design?.imagePath) && (
-          <>
-            <label className="inline-field"><span><input type="checkbox" checked={invert} onChange={(e) => setInvert(e.target.checked)} /> Dibujo claro sobre fondo oscuro (invertir)</span></label>
-            <button type="button" className="ghost" onClick={() => { setFile(null); setRemoveImage(true) }}>Quitar imagen</button>
-          </>
-        )}
+        <section className="seal-field">
+          <h4>Forma</h4>
+          <div className="shape-grid" role="radiogroup" aria-label="Forma">
+            {SHAPES.map((s) => (
+              <button key={s} type="button" role="radio" aria-checked={shape === s} aria-label={SHAPE_LABEL[s]} className={`shape-option${shape === s ? ' on' : ''}`} onClick={() => setShape(s)}>
+                <EventSealView shape={s} color={color} initial={name} size={40} label="" />
+                <span>{SHAPE_LABEL[s]}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="seal-field">
+          <h4>Color</h4>
+          <div className="color-row">
+            <ColorPick value={color} onChange={setColor} disabled={busy} label="Color del sello" />
+            <div className="swatches" role="group" aria-label="Colores para empezar">
+              {PALETTE.map((c) => (
+                <button key={c} type="button" className={`swatch${color.toLowerCase() === c.toLowerCase() ? ' on' : ''}`} style={{ background: c }} aria-label={`Usar el color ${c}`} title={c} onClick={() => setColor(c)}>
+                  {color.toLowerCase() === c.toLowerCase() && <Check size={14} aria-hidden="true" />}
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="seal-field">
+          <h4>Imagen</h4>
+          <div className="image-row">
+            <input ref={input} type="file" accept="image/png,image/jpeg,image/webp" hidden aria-label="Imagen del sello" onChange={(e) => { setFile(e.target.files?.[0] ?? null); setRemoveImage(false); e.target.value = '' }} />
+            <button type="button" className="ghost" disabled={busy} onClick={() => input.current?.click()}>
+              <Upload size={16} aria-hidden="true" /> {file ? 'Elegir otra imagen' : hasImage ? 'Cambiar imagen' : 'Subir imagen'}
+            </button>
+            {hasImage && (
+              <button type="button" className="ghost" disabled={busy} onClick={() => { setFile(null); setRemoveImage(true) }}>
+                <ImageOff size={16} aria-hidden="true" /> Quitar imagen
+              </button>
+            )}
+          </div>
+          {file && <small className="muted file-name">{file.name}</small>}
+          {hasImage && (
+            <label className="switch-row">
+              <input type="checkbox" checked={invert} onChange={(e) => setInvert(e.target.checked)} />
+              <span>Mi dibujo es claro sobre fondo oscuro</span>
+            </label>
+          )}
+          <small className="muted">PNG, JPG o WebP de hasta 2 MB. La imagen se vuelve tinta del color del sello.</small>
+        </section>
+
         {duplicate && <p className="warn">Otro sello de este tipo en esta carrera ya usa este diseño: cambia la forma, el color o la imagen.</p>}
-        {msg && <p className="error">{msg}</p>}
-        <div className="row">
+        {msg && <p className="error" role="alert">{msg}</p>}
+        <div className="seal-actions">
           <button disabled={busy || Boolean(duplicate)} onClick={() => void save()}>{busy ? 'Guardando…' : 'Guardar sello'}</button>
           {onReset && <button type="button" className="ghost danger" disabled={busy} onClick={() => void reset()}>{resetLabel ?? 'Quitar sello'}</button>}
         </div>

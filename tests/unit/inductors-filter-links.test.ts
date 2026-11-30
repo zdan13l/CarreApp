@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import { badgeItems } from '../../src/lib/badges'
-import { filtersFromParams, inductorsFilterLink, NO_FILTERS, passesFilters } from '../../src/lib/inductors'
+import { careerId, filtersFromParams, inductorsFilterLink, NO_FILTERS, passesFilters } from '../../src/lib/inductors'
 import type { GenerationRow } from '../../src/lib/seals'
 import { GeneracionesView } from '../../src/pages/admin/Generaciones'
 import { InsigniasView } from '../../src/pages/admin/Insignias'
@@ -23,7 +23,7 @@ describe('the address that opens Inductores with filters', () => {
     const params = new URL(link, 'http://x.test').searchParams
     expect(params.getAll('carrera')).toEqual(['Electrónica', 'Ingeniería Mecatrónica'])
     expect(params.get('generacion')).toBe('peluches')
-    expect(filtersFromParams(params)).toEqual({ ...NO_FILTERS, careers: ['Electrónica', 'Ingeniería Mecatrónica'], generations: ['peluches'] })
+    expect(filtersFromParams(params)).toEqual({ ...NO_FILTERS, careers: ['electronica', 'mecatronica'], generations: ['peluches'] }) // by what the career IS
     expect(inductorsFilterLink({})).toBe('/admin/inductores')
     expect(filtersFromParams(new URLSearchParams('persona=abc'))).toBeNull() // another kind of link: no filters
     expect(filtersFromParams(new URLSearchParams('carrera=&generacion=%20'))).toBeNull()
@@ -38,12 +38,28 @@ describe('the address that opens Inductores with filters', () => {
     expect(pass(null)).toBe(false)
   })
 
+  it('a career is the same however it was written: the links of the catalog find the people of the old passports', () => {
+    expect(careerId('Ingeniería de Sistemas')).toBe('sistemas')
+    expect(careerId('Sistemas')).toBe('sistemas')
+    expect(careerId('Ingeniería Industrial')).toBe(careerId('Industrial'))
+    expect(careerId('Ingeniería Mecánica')).toBe(careerId('Mecánica'))
+    expect(careerId('  INGENIERÍA   CIVIL ')).toBe(careerId('Civil'))
+    expect(careerId('Bioingeniería')).toBe('bioingenieria') // «Bioingeniería» is not «Ingeniería …»: it keeps its word
+    expect(careerId(null)).toBe('')
+    for (const [catalog, saved] of [['Sistemas', 'Ingeniería de Sistemas'], ['Industrial', 'Ingeniería Industrial'], ['Mecánica', 'Ingeniería Mecánica'], ['Civil', 'Ingeniería Civil'], ['Redes', 'Redes']]) {
+      const f = filtersFromParams(new URLSearchParams(inductorsFilterLink({ careers: [catalog] }).split('?')[1]))!
+      expect(passesFilters(f, { state: 'active', career: saved }), `${catalog} / ${saved}`).toBe(true)
+      expect(passesFilters(f, { state: 'active', career: 'Mecatrónica' }), catalog).toBe(false)
+    }
+    expect(passesFilters({ ...NO_FILTERS, careers: ['Ingeniería de Sistemas'] }, { state: 'active', career: 'Sistemas' })).toBe(true) // and the other way round
+  })
+
   it('Inductores applies them once and cleans the address, and offers a career a link chose even if nobody has it', () => {
     const src = read('src', 'pages', 'admin', 'Inductores.tsx')
     expect(src).toContain('filtersFromParams(params)')
     expect(src).toMatch(/setFilters\(from\)/)
     expect(src).toMatch(/next\.delete\('carrera'\); next\.delete\('generacion'\)/)
-    expect(src).toMatch(/\.\.\.filters\.careers\]\)\]/)
+    expect(src).toMatch(/\.\.\.filters\.careers\.map\(careerId\)\]\)\]/) // one option per career, whatever way it was written
   })
 })
 

@@ -32,6 +32,13 @@ export function matchCareer(text: string, catalog: string[]): string | null {
 /** «Ingeniería de Sistemas» → «Sistemas»: the short name that fits in a filter chip. */
 export { shortCareer }
 
+/**
+ * What a career IS, whatever way it was written: without the word «Ingeniería», accents, capitals or punctuation («Ingeniería de Sistemas» and
+ * «Sistemas» are the same career). The catalog and the careers people were registered with do not always use the same words, so the filters and
+ * the links compare careers by this.
+ */
+export const careerId = (name: string | null | undefined): string => plain(shortCareer((name ?? '').trim()))
+
 // ---------- the list: search and filters ----------
 
 export type PersonState = 'active' | 'ancestor' | 'disabled'
@@ -82,7 +89,7 @@ export function inductorsFilterLink({ careers = [], generation }: { careers?: st
 
 /** The filters an address asks for (`?carrera=…&carrera=…&generacion=…`), or null when it asks for none. */
 export function filtersFromParams(params: URLSearchParams): Filters | null {
-  const careers = params.getAll('carrera').map((c) => c.trim()).filter(Boolean)
+  const careers = [...new Set(params.getAll('carrera').map((c) => careerId(c)).filter(Boolean))]
   const generations = params.getAll('generacion').map((g) => g.trim()).filter(Boolean)
   if (careers.length + generations.length === 0) return null
   return { ...NO_FILTERS, careers, generations }
@@ -92,7 +99,7 @@ export function filtersFromParams(params: URLSearchParams): Filters | null {
 export function passesFilters(f: Filters, person: { state: PersonState; career: string | null; role?: string | null; generation?: string | null }): boolean {
   if (f.generations.length && !generationsOf(person.generation).some((g) => f.generations.includes(g.key))) return false
   if (f.states.length && !f.states.includes(person.state)) return false
-  if (f.careers.length && !(person.career && f.careers.includes(person.career))) return false
+  if (f.careers.length && !(person.career && f.careers.some((c) => careerId(c) === careerId(person.career)))) return false
   if (f.roles.length && !(person.role && f.roles.includes(person.role))) return false
   return true
 }

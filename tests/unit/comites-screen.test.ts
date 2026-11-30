@@ -79,7 +79,8 @@ describe('the Comités screen', () => {
 
   it('the history uses the font of the app for the year, the theme and the nicknames (no monospace)', () => {
     const css = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'index.css'), 'utf8')
-    const block = css.slice(css.indexOf('.history-list {'), css.indexOf('/* Pasaporte: la parte general de los comités'))
+    const start = css.indexOf('.history-list {')
+    const block = css.slice(start, css.indexOf('.person-chip.none', start)) // the rules of the history: the year, the theme and the chips
     expect(block).toContain('.induction-year')
     expect(block).not.toMatch(/monospace|font-family/)
   })

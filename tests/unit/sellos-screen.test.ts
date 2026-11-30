@@ -82,6 +82,19 @@ describe('the seal workshop', () => {
     expect(css).toMatch(/\.seal-card\.open \{ grid-column: 1 \/ -1/)
   })
 
+  it('the themes of all the inducciones are shown together: one seal per theme, one grid', () => {
+    const all = render({ kind: 'theme' })
+    expect(all.match(/class="seal-grid"/g)).toHaveLength(1) // not one section per carrera
+    expect(all).not.toContain('class="seal-event"')
+    expect(all.match(/class="card seal-card"/g)).toHaveLength(2) // the theme of each carrera
+    expect(all).toContain('<span class="seal-card-eyebrow">Carrera 2710</span>')
+    expect(all).toContain('<span class="seal-card-eyebrow">Carrera 2630 · finalizada</span>') // each card says which carrera it is of
+    const one = render({ kind: 'theme', eventId: 'e3' })
+    expect(one).toContain('class="seal-event"') // one inducción chosen: its own section as always
+    expect(one).not.toContain('seal-card-eyebrow')
+    expect(render({ kind: 'theme', blocks: blocks.map((b) => ({ ...b, elements: [] })) })).toContain('Ninguna carrera tiene temática todavía')
+  })
+
   it('the permanent sections do not ask for an inducción', () => {
     for (const kind of ['generation', 'group', 'committee'] as const) {
       const page = render({ kind })
@@ -115,5 +128,28 @@ describe('the seal workshop', () => {
     expect(src).toMatch(/<CustomSealsManager eventId=\{event\.id\}/)
     expect(src).toMatch(/loadCatalog\(\)/)
     expect(src).not.toMatch(/Elige la inducción/)
+  })
+})
+
+describe('the seal editor', () => {
+  it('is a small studio: the seal big, and the shape, the colour and the picture in order, with the buttons at the bottom', () => {
+    const src = read('src', 'components', 'SealEditor.tsx')
+    for (const w of ['seal-studio', 'seal-stage', 'Previsualización del sello', 'Así se verá el sello', 'Forma', 'Color', 'Imagen', 'Subir imagen', 'Quitar imagen', 'Guardar sello']) expect(src, w).toContain(w)
+    expect(src).toContain('SHAPES.map') // every shape drawn, not a drop-down
+    expect(src).toContain('<ColorPick') // the colour wheel of the other screens
+    expect(src).toContain('PALETTE.map') // and a few colours to start from
+    expect(src).not.toMatch(/<select/)
+    expect(src).not.toMatch(/type="color"/) // through ColorPick
+  })
+
+  it('renders its three sections and the eleven shapes', async () => {
+    const { default: SealEditor } = await import('../../src/components/SealEditor')
+    const html = renderToStaticMarkup(createElement(SealEditor, { name: 'Biblioteca', design: null, defaultColor: '#8948d4', onSave: ok }))
+    expect(html).toContain('Así se verá el sello')
+    expect(html.match(/class="shape-option/g)).toHaveLength(11)
+    expect(html).toContain('shape-option on') // the one chosen
+    expect(html.match(/class="swatch/g)?.length).toBeGreaterThanOrEqual(8)
+    expect(html).toContain('Guardar sello')
+    expect(html).not.toContain('Quitar imagen') // no picture yet
   })
 })

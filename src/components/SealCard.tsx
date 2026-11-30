@@ -6,6 +6,7 @@ import type { CSSProperties, ReactNode } from 'react'
  */
 export default function SealCard({
   art,
+  eyebrow,
   title,
   note,
   accent,
@@ -16,6 +17,7 @@ export default function SealCard({
   children,
 }: {
   art: ReactNode
+  eyebrow?: string // a line over the name: the carrera it belongs to, when seals of several are shown together
   title: string
   note: string
   accent?: CSSProperties
@@ -29,6 +31,7 @@ export default function SealCard({
     <li className={`card seal-card${open ? ' open' : ''}`} style={accent}>
       <div className="seal-card-art">{art}</div>
       <div className="seal-card-info">
+        {eyebrow && <span className="seal-card-eyebrow">{eyebrow}</span>}
         <h2>{title}</h2>
         <small className="muted">{note}</small>
       </div>

@@ -2461,8 +2461,30 @@ button.map-recenter.ghost.icon { width: 44px; min-width: 44px; padding: 0; justi
 .seal-row { display: flex; align-items: center; gap: .8rem; }
 .seal-row .grow { display: grid; gap: .1rem; min-width: 0; }
 .event-seal { display: inline-block; flex: none; line-height: 0; }
-.seal-editor { display: flex; flex-wrap: wrap; gap: 1.2rem; margin-top: .8rem; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); }
+.seal-editor { display: flex; flex-wrap: wrap; gap: 1.2rem; margin-top: .8rem; padding: 1.1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); }
 .seal-fields { flex: 1 1 14rem; display: grid; gap: .6rem; min-width: 0; }
+/* el editor de un sello: el sello grande a la izquierda y, a la derecha, sus decisiones en orden (forma, color, imagen) */
+.seal-studio { display: grid; grid-template-columns: minmax(11rem, 14rem) minmax(0, 1fr); align-items: start; gap: 1.4rem; }
+@media (max-width: 760px) { .seal-studio { grid-template-columns: minmax(0, 1fr); } }
+.seal-stage { --stage: var(--gold); position: sticky; top: 1rem; display: grid; justify-items: center; gap: .3rem; padding: 1.4rem 1rem 1.1rem; text-align: center; background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--stage) 20%, var(--surface)), var(--surface) 72%); border: 1px solid color-mix(in srgb, var(--stage) 30%, var(--border)); border-radius: var(--radius); }
+.seal-stage strong { margin-top: .4rem; overflow-wrap: anywhere; }
+.seal-stage small { color: var(--text-muted); }
+.seal-field { display: grid; align-content: start; gap: .55rem; padding: .85rem 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.seal-field h4 { margin: 0; color: var(--text-muted); font-size: .75rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+.shape-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.2rem, 1fr)); gap: .45rem; }
+button.shape-option { display: grid; justify-items: center; gap: .15rem; min-height: 0; padding: .5rem .2rem .4rem; color: var(--text-muted); background: var(--surface-2); border: 2px solid transparent; border-radius: var(--radius-sm); box-shadow: none; font-size: .75rem; font-weight: 700; line-height: 1.15; }
+button.shape-option:hover:not(:disabled) { background: var(--surface-3); transform: none; }
+button.shape-option.on { color: var(--text); background: color-mix(in srgb, var(--gold) 16%, var(--surface)); border-color: var(--gold); }
+.color-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .9rem; }
+.swatches { display: flex; flex-wrap: wrap; gap: .4rem; }
+button.swatch { display: grid; place-items: center; width: 28px; min-width: 28px; height: 28px; min-height: 28px; padding: 0; color: white; border: 2px solid var(--surface); border-radius: 50%; box-shadow: 0 0 0 1px var(--border-strong); }
+button.swatch:hover:not(:disabled) { transform: scale(1.12); }
+button.swatch.on { box-shadow: 0 0 0 2px var(--text); }
+.image-row { display: flex; flex-wrap: wrap; gap: .5rem; }
+.file-name { overflow-wrap: anywhere; }
+.switch-row { display: flex; align-items: center; gap: .55rem; font-size: .875rem; cursor: pointer; }
+.switch-row input { width: 18px; min-width: 18px; height: 18px; min-height: 18px; margin: 0; accent-color: var(--gold); }
+.seal-actions { display: flex; flex-wrap: wrap; gap: .5rem; padding-top: .2rem; }
 
 /* El taller de sellos: elegir para qué es el sello */
 .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: .5rem 0; }
@@ -3029,7 +3051,7 @@ a.person-chip:focus-visible { outline: 2px solid var(--gold); outline-offset: 2p
    pertenecen a una inducción, todas las inducciones una debajo de la otra. */
 .seal-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: 1rem 0 .6rem; }
 @media (max-width: 800px) { .seal-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 480px) { .seal-tabs .action-tab { padding-inline: .6rem; gap: .4rem; } .seal-tabs .action-tab small { font-size: .7rem; } }
+@media (max-width: 480px) { .seal-tabs .action-tab { padding-inline: .6rem; gap: .4rem; } .seal-tabs .action-tab small { font-size: .75rem; } }
 .seal-rule { margin: .2rem 0 1rem; }
 .seal-induction { align-items: center; margin-bottom: 1.2rem; }
 .seal-induction .inline-field { flex: 0 1 22rem; }
@@ -3041,6 +3063,7 @@ a.person-chip:focus-visible { outline: 2px solid var(--gold); outline-offset: 2p
 .seal-card-art { display: grid; place-items: center; width: 100%; min-height: 108px; padding: .3rem 0; background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 68%); color: var(--accent); }
 .seal-card-info { display: grid; gap: .1rem; justify-items: center; min-width: 0; }
 .seal-card-info h2 { margin: 0; font-size: 1.3rem; overflow-wrap: anywhere; }
+.seal-card-eyebrow { color: var(--text-muted); font: 800 .7rem/1.2 ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; }
 .seal-card-info small { max-width: 24ch; text-wrap: balance; }
 .seal-card-action { margin-top: auto; }
 .seal-card.open { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .6rem 1.1rem; text-align: left; }

@@ -11,6 +11,7 @@ import PersonEditor from '../../components/PersonEditor'
 import { Audition } from '../../components/SongCell'
 import { confirmDialog } from '../../lib/dialog'
 import {
+  careerId,
   careerOfPerson,
   filtersFromParams,
   hasFilters,
@@ -590,12 +591,15 @@ export default function Inductores({ fixedTermId }: { fixedTermId?: string | nul
   const shown = focusId ? scope.filter((x) => x.passport.id === focusId) : scope.filter((x) => passesFilters(filters, { state: stateOf(x), career: careerOf(x), role: x.record?.role, generation: x.passport.generation }) && matchesSearch(x.passport, careerOf(x), search))
   const count = (test: (x: PersonRow) => boolean) => scope.filter(test).length
   // (a career that a link chose is offered even when nobody has it, so it shows as a chip that can be removed)
-  const careersHere = [...new Set([...scope.map(careerOf).filter((c): c is string => Boolean(c)), ...filters.careers])].sort((a, b) => a.localeCompare(b, 'es'))
+  // the careers are told apart by what they ARE (`careerId`): «Ingeniería de Sistemas» of an old passport and «Sistemas» of the catalog are one option
+  const careerNameOf = new Map<string, string>()
+  for (const c of [...scope.map(careerOf), ...careerNames]) if (c && !careerNameOf.has(careerId(c))) careerNameOf.set(careerId(c), shortCareer(c))
+  const careersHere = [...new Set([...scope.map((x) => careerId(careerOf(x))).filter(Boolean), ...filters.careers.map(careerId)])].sort((a, b) => (careerNameOf.get(a) ?? a).localeCompare(careerNameOf.get(b) ?? b, 'es'))
   const groups: ChipGroup[] = [
     ...(isCarrera
       ? [{ id: 'role', label: 'Rol', options: PASSPORT_ROLES.map((x) => ({ value: x, label: PASSPORT_ROLE_LABEL[x], count: count((p) => p.record?.role === x) })).filter((o) => o.count > 0), selected: filters.roles, onChange: (roles: string[]) => setFilters({ ...filters, roles }) }]
       : []),
-    { id: 'career', label: 'Carrera', options: careersHere.map((c) => ({ value: c, label: shortCareer(c), count: count((p) => careerOf(p) === c) })), selected: filters.careers, onChange: (careersSel) => setFilters({ ...filters, careers: careersSel }) },
+    { id: 'career', label: 'Carrera', options: careersHere.map((c) => ({ value: c, label: careerNameOf.get(c) ?? c, count: count((p) => careerId(careerOf(p)) === c) })), selected: filters.careers.map(careerId), onChange: (careersSel) => setFilters({ ...filters, careers: careersSel }) },
     // every generation of the catalog is offered (also the ones nobody has yet, like Textiles, which has no semester), newest first
     ...(isCarrera ? [] : [{ id: 'generation', label: 'Generación', options: [...GENERATIONS].reverse().map((g) => ({ value: g.key, label: g.name, count: count((p) => generationsOf(p.passport.generation).some((x) => x.key === g.key)) })), selected: filters.generations, onChange: (generationsSel: string[]) => setFilters({ ...filters, generations: generationsSel }) }]),
     ...(isCarrera

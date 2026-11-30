@@ -179,6 +179,40 @@ export function SellosView(p: SellosViewProps) {
   const countOf = (k: SealSection): number =>
     k === 'generation' ? p.generations.length : k === 'group' ? p.groups.length : k === 'committee' ? p.committees.length : shownBlocks.reduce((n, b) => n + elementsOf(b, k).length, 0)
 
+  /** The card of one element (a theme, a subtheme, a base) of one inducción. */
+  const elementCard = (event: EventOption, e: SealElement, seals: EventSeal[], i: number, eyebrow?: string) => {
+    const locked = event.phase === 'archived'
+    const seal = seals.find((x) => x.kind === e.kind && x.ref === e.ref)
+    const key = `${event.id}:${e.ref}`
+    const design: SealDesign | null = seal ? { shape: seal.shape, color: seal.color, imagePath: seal.image_path, imageUrl: imageUrl(seal.image_path) } : null
+    const hasDefault = e.kind === 'subtheme' || e.kind === 'base'
+    return (
+      <SealCard
+        key={key}
+        art={<ElementSeal element={e} seal={seal} size={84} />}
+        eyebrow={eyebrow}
+        title={e.name}
+        note={sealNote(e, seal, usesMythology(event.id))}
+        accent={accentOf(seal?.color)}
+        action={seal ? 'Editar sello' : hasDefault ? 'Editar el de siempre' : 'Crear sello'}
+        disabled={locked}
+        open={p.open === key}
+        onToggle={() => p.onOpen(p.open === key ? null : key)}
+      >
+        <SealEditor
+          key={key}
+          name={e.name}
+          design={design}
+          defaultColor={hslToHex((i * 47 + 20) % 360, 62, 40)}
+          others={seals.filter((x) => x.kind === e.kind && x.ref !== e.ref)}
+          resetLabel={hasDefault ? 'Volver al de siempre' : 'Quitar sello'}
+          onReset={seal ? () => p.onResetElement(seal) : undefined}
+          onSave={(shape, color, image: SealImage) => p.onSaveElement(event, e, seal, shape, color, image)}
+        />
+      </SealCard>
+    )
+  }
+
   if (p.missing) return <p className="warn">Falta aplicar la migración 0037 (sellos propios de cada carrera).</p>
 
   return (
@@ -297,61 +331,42 @@ export function SellosView(p: SellosViewProps) {
       ) : shownBlocks.length === 0 ? (
         <p className="warn">No se encontró esa inducción: elige otra o vuelve a «Todas las inducciones».</p>
       ) : (
-        shownBlocks.map(({ event, elements: all, seals }) => {
-          const elements = all.filter((e) => e.kind === kind)
-          const locked = event.phase === 'archived'
-          return (
-            <section key={event.id} className="seal-event" aria-label={eventLabel(event)}>
-              <header className="seal-event-head">
-                <h2>{eventLabel(event)}</h2>
-                <span className="badge">{plural(kind, elements.length)}</span>
-                {locked && <span className="badge warn-tone">Finalizada · solo lectura</span>}
-              </header>
-              {elements.length === 0 ? (
-                <p className="muted">Esta carrera no tiene {section.title.toLowerCase()} todavía{kind === 'base' ? ' (créalas en Bases)' : ''}.</p>
-              ) : (
-                <ul className="seal-grid">
-                  {elements.map((e, i) => {
-                    const seal = seals.find((s) => s.kind === e.kind && s.ref === e.ref)
-                    const key = `${event.id}:${e.ref}`
-                    const design: SealDesign | null = seal ? { shape: seal.shape, color: seal.color, imagePath: seal.image_path, imageUrl: imageUrl(seal.image_path) } : null
-                    const hasDefault = e.kind === 'subtheme' || e.kind === 'base'
-                    return (
-                      <SealCard
-                        key={key}
-                        art={<ElementSeal element={e} seal={seal} size={84} />}
-                        title={e.name}
-                        note={sealNote(e, seal, usesMythology(event.id))}
-                        accent={accentOf(seal?.color)}
-                        action={seal ? 'Editar sello' : hasDefault ? 'Editar el de siempre' : 'Crear sello'}
-                        disabled={locked}
-                        open={p.open === key}
-                        onToggle={() => p.onOpen(p.open === key ? null : key)}
-                      >
-                        <SealEditor
-                          key={key}
-                          name={e.name}
-                          design={design}
-                          defaultColor={hslToHex((i * 47 + 20) % 360, 62, 40)}
-                          others={seals.filter((s) => s.kind === e.kind && s.ref !== e.ref)}
-                          resetLabel={hasDefault ? 'Volver al de siempre' : 'Quitar sello'}
-                          onReset={seal ? () => p.onResetElement(seal) : undefined}
-                          onSave={(shape, color, image: SealImage) => p.onSaveElement(event, e, seal, shape, color, image)}
-                        />
-                      </SealCard>
-                    )
-                  })}
-                </ul>
-              )}
-              {kind === 'base' && !locked && (
-                <details className="seal-extra">
-                  <summary>Sellos propios de las bases de {eventLabel(event)}</summary>
-                  <CustomSealsManager eventId={event.id} />
-                </details>
-              )}
-            </section>
-          )
-        })
+        kind === 'theme' && !p.eventId ? (
+          // there is ONE seal per theme and one theme per carrera: with all the inducciones they are shown together, in one grid
+          (() => {
+            const cards = shownBlocks.flatMap(({ event, elements, seals }) => elements.filter((e) => e.kind === kind).map((e) => ({ event, e, seals })))
+            return cards.length === 0 ? (
+              <p className="muted">Ninguna carrera tiene temática todavía.</p>
+            ) : (
+              <ul className="seal-grid">{cards.map(({ event, e, seals }, i) => elementCard(event, e, seals, i, `${eventLabel(event)}${event.phase === 'archived' ? ' · finalizada' : ''}`))}</ul>
+            )
+          })()
+        ) : (
+          shownBlocks.map(({ event, elements: all, seals }) => {
+            const elements = all.filter((e) => e.kind === kind)
+            const locked = event.phase === 'archived'
+            return (
+              <section key={event.id} className="seal-event" aria-label={eventLabel(event)}>
+                <header className="seal-event-head">
+                  <h2>{eventLabel(event)}</h2>
+                  <span className="badge">{plural(kind, elements.length)}</span>
+                  {locked && <span className="badge warn-tone">Finalizada · solo lectura</span>}
+                </header>
+                {elements.length === 0 ? (
+                  <p className="muted">Esta carrera no tiene {section.title.toLowerCase()} todavía{kind === 'base' ? ' (créalas en Bases)' : ''}.</p>
+                ) : (
+                  <ul className="seal-grid">{elements.map((e, i) => elementCard(event, e, seals, i))}</ul>
+                )}
+                {kind === 'base' && !locked && (
+                  <details className="seal-extra">
+                    <summary>Sellos propios de las bases de {eventLabel(event)}</summary>
+                    <CustomSealsManager eventId={event.id} />
+                  </details>
+                )}
+              </section>
+            )
+          })
+        )
       )}
     </>
   )
