@@ -2,7 +2,16 @@
 
 Guía para ensayar una Carrera de verdad con teléfonos, antes del día. Usa la **Carrera de prueba** lista para cargar: `carrera-de-prueba.xlsx` (botón "Carrera de prueba" en *Carrera > Cargar la Carrera desde un archivo*, o en `public/plantillas/`).
 
-## Qué trae la Carrera de prueba
+## La Carrera de prueba permanente ya viene cargada
+La carrera marcada **PRUEBA** en *Todas las carreras* trae sus datos (2026-11-30), inventados a propósito y sin nada de mitología, para probar sin configurar nada: **7 grupos** de frutas (Mangos, Fresas, Limones, Uvas, Piñas, Papayas y Cerezas; con 7, uno descansa en cada ronda), **4 bases** (Faro, Mercado, Estación y Mirador) con su información, su ubicación en el campus y **5 preguntas con respuesta**, las fotos de ejemplo de la app, **18 cruces en 6 rondas**, los **tiempos entre bases** (3 a 5 min; el general, 8) y **11 usuarios**: `prueba.c1` … `prueba.c7` (un corredor por grupo, el del GPS) y `prueba.i1` … `prueba.i4` (un inductor por base). No falta nada para habilitarla: en su *Resumen y control* se habilita y se inicia (solo puede haber una carrera activa a la vez). Los datos están en `scripts/testCarreraData.ts` y se cargan con `scripts/seed-test-carrera.ts`:
+```
+npx tsx --env-file=.env.local scripts/seed-test-carrera.ts --dry            # muestra lo que haría
+npx tsx --env-file=.env.local scripts/seed-test-carrera.ts --yes            # la carga (si ya tiene grupos, se niega)
+npx tsx --env-file=.env.local scripts/seed-test-carrera.ts --yes --reset    # la vacía y la vuelve a cargar
+```
+Solo toca la carrera de prueba (nunca otra carrera, pasaportes ni usuarios reales). Guarda un Excel con los @ y las contraseñas (se generan en ese momento: no están en el repositorio) y no se puede correr si la carrera está iniciada o terminada. Para dejarla otra vez como nueva después de un ensayo basta *Reiniciar* (conserva todo menos el avance).
+
+## Qué trae el archivo «carrera-de-prueba.xlsx» (la otra manera: crea una carrera aparte)
 - **6 grupos:** Dioses Griegos, Dioses Nórdicos, Samuráis, Guerreros Aztecas, Vikingos, Gladiadores.
 - **3 bases** con información, 3 preguntas y ubicación en el campus: Atrio, Cancha de Fútbol, Biblioteca.
 - **9 usuarios:** 6 corredores (**uno por grupo**, compartido por la pareja, y es el que transmite el GPS) y 3 inductores, con usuarios `prueba.c1` … `prueba.c6` y `prueba.i1` … `prueba.i3`. **Las contraseñas se generan al subir el archivo** y se muestran una sola vez: cópialas (no están en el archivo ni en el repositorio).
