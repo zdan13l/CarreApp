@@ -69,6 +69,7 @@ Historial de **todos los scripts SQL aplicados** en el proyecto de Supabase. Cad
 | 0054 | [`0054_renombrar_generacion.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0054_renombrar_generacion.sql) | 2026-11-29 | Cambiar el nombre de una generación en todas las personas que la tienen (`rename_generation`) |
 | 0055 | [`0055_insignias_por_grupo.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0055_insignias_por_grupo.sql) | 2026-11-29 | Una insignia por grupo de carreras (nace, se renombra y se va con el grupo) y la insignia general |
 | 0056 | [`0056_color_del_grupo.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0056_color_del_grupo.sql) | 2026-11-29 | El color de un grupo de carreras a libre elección (`career_groups.color`, #rrggbb) |
+| 0057 | [`0057_endurecer_nombres_y_claves.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0057_endurecer_nombres_y_claves.sql) | 2026-11-30 | Tres cierres de la revisión: sin «/», «,» ni «+» en el nombre de una generación, la insignia general no se mueve y la ruta de la imagen de un comité sin «..» |
 | — | [`push_setup.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/push_setup.sql) | _pendiente_ | Guarda la clave del envío y programa la revisión cada 10 s (se corre una vez, con tu clave) |
 | — | [`seed_admin.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/seed_admin.sql) | 2026-11-15 | Crea el primer administrador y la Carrera inicial (no es una migración; se corre una vez) |
 
@@ -806,6 +807,18 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 **Verificación** `tests/db/color-del-grupo-0056.test.ts` (los existentes no traen color; el coordi crea y cambia el color; solo se acepta `#rrggbb`; nadie más lo cambia) y `tests/unit/screen-explainers.test.ts`.
 
 **Cómo revertir** `alter table public.career_groups drop column color;`
+
+## 0057 — Tres cierres: nombres de generación, insignia general y ruta de la imagen (2026-11-30)
+
+**Pendiente de aplicar** (a mano en el SQL Editor de Supabase). Hasta que se aplique, todo funciona como antes: la app ya valida el nombre de una generación; lo que no tendrá todavía es el cierre en la base de datos.
+
+**Qué cambia** (1) `generations.name` no puede llevar «/», «,» ni «+» (`generations_name_no_separator`): las personas guardan sus generaciones unidas por « / » y se leen partiendo por esos signos, así que un nombre con ellos partiría la generación de todos los que la tienen; `rename_generation()` lo rechaza con «El nombre de una generación no puede llevar …». (2) El guard de la insignia general (`badges_guard`) ahora también se dispara al **actualizar**: su clave no cambia y no se le pone grupo (antes solo estaba protegida contra el borrado y, cambiándole la clave, se podía borrar); su imagen sí se puede cambiar. (3) `committees.logo_path` no puede llevar «..» (`committees_logo_path_clean`).
+
+**Por qué** Los tres salieron de la séptima ejecución del agente de pruebas, que los encontró como hallazgos menores: ninguno se podía provocar desde las pantallas, pero la base no los impedía.
+
+**Verificación** `tests/db/qa-0052-0056.test.ts` (los nombres con signos se rechazan con y sin personas y por el catálogo; la general no se mueve ni se borra y su imagen sí cambia; una ruta con «..» se rechaza y una limpia se acepta) y las pruebas de 0054 y 0055, que siguen pasando.
+
+**Cómo revertir** `alter table public.generations drop constraint generations_name_no_separator; alter table public.committees drop constraint committees_logo_path_clean;` y volver a crear `badges_guard()` y su trigger como en 0055 (solo `before delete`); `rename_generation()` como en 0054.
 
 ## Plantilla para nuevos registros
 
