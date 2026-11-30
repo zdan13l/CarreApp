@@ -45,6 +45,9 @@ Además de los tres roles de la operación, cada inductor tiene un **usuario per
 ## Usuarios y Carreras
 Corredores e inductores pertenecen a **una** Carrera (`profiles.event_id`) y no pueden asignarse a otra; el coordinador no pertenece a ninguna y ve todas. Ver [Registro SQL](Registro-SQL) `0014`.
 
+## El catálogo global
+Comités, grupos de carreras, insignias y generaciones los lee cualquier usuario con sesión y **solo el coordinador** los escribe (RLS `is_admin()`). Las funciones `rename_career()` (0048) y `rename_generation()` (0054) son del coordinador y cambian un nombre en el catálogo y en todas las personas que lo guardan; la insignia general no se mueve ni se borra (0055, 0057).
+
 ## Lo que cada rol puede leer (desde la migración 0019)
 - Cada persona lee solo los datos de **su Carrera**; el coordinador lee todas.
 - **Puntajes** (y el ranking): solo el coordinador, el inductor de esa base y los corredores de ese cruce. Los demás no pueden saber quién va ganando.

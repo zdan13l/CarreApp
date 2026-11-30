@@ -166,6 +166,16 @@ erDiagram
 
 **Sellos de una carrera (0040):** `event_seals` (kind, ref, forma, color, imagen) siempre pertenece a una carrera y solo puede ir en un elemento de ella (`event_seals_valid_ref`); se borra con su elemento. Los sellos de generación son globales (`generations`).
 
+## Catálogo global (comités, grupos de carreras, insignias, generaciones)
+Se edita desde el panel (Administración global) y lo lee toda la app; solo el coordi escribe, todos los usuarios con sesión leen.
+
+| Tabla | Qué guarda | Notas |
+|---|---|---|
+| `committees` | los comités: `key` (3 a 20 letras), `name`, `tagline`, `general_phrase`, `description`, `ink`, `active` | `color` `#rrggbb` a libre elección (0052; vacío = el color de su logo o su tinta), `logo_path` de la imagen del logo en `photos/committees/` (0053; sin «..», 0057); un comité con personas en pasaportes no se elimina (0050) |
+| `career_groups` + `careers` | los grupos de carreras y sus carreras (cada carrera en un solo grupo) | `color` a libre elección (0056); crear, renombrar o borrar un grupo crea, renombra o borra su insignia (0055) |
+| `badges` | las insignias: una por grupo y la **general** | `image_path` es el logo en el centro de la medalla; un grupo tiene una sola (`badges_one_per_group`); la general (`key = 'general'`, sin grupo) no se mueve ni se borra (0055, 0057) |
+| `generations` | las generaciones: `key` (sale del nombre), `name`, semestre, sello | el nombre no puede llevar «/», «,» ni «+» (0057); solo se cambia con `rename_generation()` (0054), que actualiza a todas las personas que la tienen; una con personas no se borra (0039) |
+
 ## Reglas de negocio (las hace cumplir la base de datos)
 
 | Regla | Cómo se garantiza |
