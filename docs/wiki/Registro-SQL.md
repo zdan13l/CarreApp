@@ -810,7 +810,7 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 
 ## 0057 — Tres cierres: nombres de generación, insignia general y ruta de la imagen (2026-11-30)
 
-**Pendiente de aplicar** (a mano en el SQL Editor de Supabase). Hasta que se aplique, todo funciona como antes: la app ya valida el nombre de una generación; lo que no tendrá todavía es el cierre en la base de datos.
+**Aplicada en producción el 2026-11-30** (a mano en el SQL Editor de Supabase, confirmado por el mantenedor). Antes de aplicarla todo funcionaba igual: la app ya validaba el nombre de una generación; faltaba el cierre en la base de datos.
 
 **Qué cambia** (1) `generations.name` no puede llevar «/», «,» ni «+» (`generations_name_no_separator`): las personas guardan sus generaciones unidas por « / » y se leen partiendo por esos signos, así que un nombre con ellos partiría la generación de todos los que la tienen; `rename_generation()` lo rechaza con «El nombre de una generación no puede llevar …». (2) El guard de la insignia general (`badges_guard`) ahora también se dispara al **actualizar**: su clave no cambia y no se le pone grupo (antes solo estaba protegida contra el borrado y, cambiándole la clave, se podía borrar); su imagen sí se puede cambiar. (3) `committees.logo_path` no puede llevar «..» (`committees_logo_path_clean`).
 

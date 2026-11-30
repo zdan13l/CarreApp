@@ -2,9 +2,21 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Los ocho pasos de una carrera, en el estilo de las pantallas globales (2026-11-30)
+- **Todos los pasos** abren con el título y su «Paso n de 8» (`PageTitle`) y una **explicación** (`InfoBox`, como las de Administración global): *¿Qué se configura aquí?*, *¿Qué es la temática de una carrera?*, *¿Qué es un grupo participante?*, *¿Qué es una base?*, *¿Qué es un cruce?*, *¿Quién coordina y qué hacen los comités en una carrera?*, *¿Quiénes son los inductores de una carrera?* y *¿Qué es un usuario de la carrera?*. Los textos son un primer borrador para que la coordinación los ajuste.
+- **1 · Configuración:** dos columnas con encabezados (*Cargar desde un archivo* y *Alertas de demora*, con el tiempo general y el de cada tramo).
+- **2 · Temática:** la barra dorada para agregar una subtemática, las subtemáticas como tarjetas del mismo tamaño con botones de ícono (guardar y quitar) y la subtemática de cada grupo de carreras.
+- **3 · Grupos participantes:** la barra dorada (nombre y foto) y una tarjeta por grupo con su foto, el nombre, los corredores (con el del GPS) y el botón de eliminar como ícono.
+- **4 · Bases:** una tarjeta por base con su sello y su código de destino y, **cerrada**, las fichas de lo que tiene y lo que le falta (Foto, Información, Preguntas 4/5, Mapa, Inductor); al abrirla ocupa toda la fila y el formulario queda en recuadros (El lugar, Preguntas, Ubicación, Inductores).
+- **5 · Cruces:** cada ronda es una tarjeta con sus cruces y el formulario para agregar uno; encabezados para la revisión del cronograma y las rondas.
+- **6 · Coordi y comités:** el coordi de la carrera y los comités como las tarjetas de la pantalla de Comités (logo, interruptor «Participa en esta carrera» y su coordi), del mismo tamaño.
+- **7 · Inductores:** la misma lista global, con su explicación propia dentro de la carrera.
+- **8 · Usuarios:** una barra para crear un usuario en campos y cada usuario como una tarjeta (foto, @, rol, y los botones de foto, contraseña y eliminar como íconos).
+- Sin cambios de lógica ni de base de datos: solo la forma. `SealCard` aprendió a mostrar una fila de fichas bajo el nombre (`extra`).
+
 ## Los hallazgos del agente de pruebas, corregidos (2026-11-30)
 - La séptima ejecución de `carreapp-tester` pasó todo (1169 pruebas, las 9 roturas deliberadas detectadas, sin desbordes ni texto menor de 12 px) y dejó nueve puntos menores. Quedan corregidos:
-- **Migración 0057** (pendiente de aplicar a mano): un nombre de generación no puede llevar «/», «,» ni «+» (la pantalla ya lo avisa antes y `rename_generation` lo dice con claridad); la **insignia general no se mueve** (ni clave ni grupo; antes se le podía cambiar la clave y borrarla); y la ruta de la imagen de un comité no lleva «..».
+- **Migración 0057** (aplicada): un nombre de generación no puede llevar «/», «,» ni «+» (la pantalla ya lo avisa antes y `rename_generation` lo dice con claridad); la **insignia general no se mueve** (ni clave ni grupo; antes se le podía cambiar la clave y borrarla); y la ruta de la imagen de un comité no lleva «..».
 - **`careerId` con tildes descompuestas** (las que salen de un Excel de Mac): `shortCareer` normaliza antes de comparar. **`?generacion=Peluches`** con mayúscula ya encuentra a la generación (se lee por su clave).
 - **Claves de comités:** dos nombres distintos que dan la misma clave (`Comité de Convivencia y Bienestar` / `… y Salud`, `Comité 2` / `Comité`) ya no chocan: el segundo recibe una letra más (`committeeKeyFor`); «Ya existe un comité con ese nombre» solo sale cuando el nombre de verdad se repite.
 - **Pantallas:** el enlace de la cantidad de carreras de Insignias y los nombres de grupos y comités miden al menos 24 px de alto; *Agregar comité* y *Agregar grupo* dicen en pantalla (no solo en un texto emergente) que falta elegir el color; Sellos ya no muestra el color en bruto («· #8948d4»); se quitó la vista previa vieja `admin-generaciones`.
