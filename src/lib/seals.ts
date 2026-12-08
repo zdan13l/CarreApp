@@ -19,12 +19,15 @@ const scallop = (n: number, r: number, bump: number, cx = 50, cy = 40) => {
 // ---------- where the pictures come from ----------
 const SEAL_DIR = '/sellos/'
 const embedded = new Map<string, string>() // file -> data URL, filled before the PDF is drawn (an SVG turned into an image cannot fetch)
-export const assetUrl = (file: string) => embedded.get(file) ?? (/^https?:/.test(file) ? file : SEAL_DIR + file)
+// A full address (the Storage of Supabase, the picture being edited in the browser as blob:/data:, a file of /public) is used as it is; only a
+// bare file name is one of the pictures of /public/sellos. (A blob: preview read as `/sellos/blob:…` never loaded: the editor kept waiting.)
+const isAddress = (file: string) => /^(https?:|blob:|data:|\/)/.test(file)
+export const assetUrl = (file: string) => embedded.get(file) ?? (isAddress(file) ? file : SEAL_DIR + file)
 
 export async function embedSealAssets(files: string[]): Promise<void> {
   for (const file of new Set(files)) {
     if (embedded.has(file)) continue
-    const blob = await (await fetch(/^https?:/.test(file) ? file : SEAL_DIR + file)).blob()
+    const blob = await (await fetch(isAddress(file) ? file : SEAL_DIR + file)).blob()
     const url = await new Promise<string>((resolve, reject) => {
       const reader = new FileReader()
       reader.onload = () => resolve(String(reader.result))
