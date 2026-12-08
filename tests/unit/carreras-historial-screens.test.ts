@@ -5,7 +5,6 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
-import { PHASE_LABEL, PHASE_ORDER } from '../../src/lib/phase'
 import type { EventRow } from '../../src/types'
 import { CarrerasView, type CarrerasViewProps } from '../../src/pages/admin/Carreras'
 import { HistorialView, ranked, type Archive } from '../../src/pages/admin/Historial'
@@ -22,12 +21,10 @@ const baseProps: CarrerasViewProps = {
 const carreras = (over: Partial<CarrerasViewProps> = {}) => renderToStaticMarkup(createElement(MemoryRouter, null, createElement(CarrerasView, { ...baseProps, ...over })))
 
 describe('Todas las carreras', () => {
-  it('opens with what a carrera is, and the five states it goes through', () => {
+  it('opens straight on the carreras, without a box that explains what a carrera is', () => {
     const page = carreras()
-    expect(page).toContain('class="card info-box"')
-    expect(page).toContain('¿Qué es una carrera?')
-    expect(page).toContain(`Pasa por cinco estados: ${PHASE_ORDER.map((p) => PHASE_LABEL[p]).join(', ')}`)
-    expect(page).toContain('Administración global')
+    expect(page).not.toContain('class="card info-box"')
+    expect(page).not.toContain('¿Qué es una carrera?')
   })
 
   it('creates a new one from the gold bar of the other screens: theme and the next code', () => {
@@ -112,7 +109,10 @@ describe('Historial de resultados', () => {
 
   it('knows what to say while loading, with nothing saved and with the migration pending', () => {
     expect(historial([], { loading: true })).toContain('Cargando…')
-    expect(historial([])).toContain('Todavía no hay historial')
+    const empty = historial([])
+    expect(empty).toContain('class="empty-state history-empty" role="status"')
+    expect(empty).toContain('Todavía no hay resultados guardados')
+    expect(empty).toContain('quedan aquí para siempre')
     expect(historial([], { missing: true })).toContain('0028_event_archives.sql')
     expect(historial([], { error: 'No se pudo borrar.' })).toContain('role="alert"')
   })

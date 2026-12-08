@@ -500,7 +500,7 @@ export default function Preview() {
         <AdminNav event={null} user={user} onSignOut={noop} />
         <main className="admin-main">
           <AdminTopbar user={user} onSignOut={noop} />
-          <HistorialView archives={archives} loading={false} missing={false} error={null} onRemove={noop} />
+          <HistorialView archives={new URLSearchParams(window.location.search).has('vacio') ? [] : archives} loading={false} missing={false} error={null} onRemove={noop} />
         </main>
       </div>
     )

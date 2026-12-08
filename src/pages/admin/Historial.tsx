@@ -172,16 +172,19 @@ export function HistorialView({ archives, loading, missing, error, onRemove }: {
       <PageTitle>Historial de resultados</PageTitle>
       <InfoBox icon={<History size={24} aria-hidden="true" />} title="¿Qué es el historial de resultados?">
         <p>Es el recuerdo de cada carrera: su tabla final y cada punto de cada cruce, guardados antes de reiniciarla.</p>
-        <p>Se escriben con los nombres de los grupos y de las bases de ese momento, así que quedan completos aunque después se cambien o se borren.</p>
-        <p>Las carreras no se eliminan: se quedan en el historial. Aquí solo se consultan, y se puede borrar un historial que ya no haga falta.</p>
+        <p>Se guardan con los nombres de los grupos y de las bases, así que quedan completos aunque después se cambien o se borren.</p>
+        <p>Las carreras no se eliminan: quedan en el historial. Aquí solo se consultan, y se puede borrar un historial que ya no haga falta.</p>
       </InfoBox>
       {missing && <p className="warn" role="status">Falta aplicar la migración <span className="mono">0028_event_archives.sql</span> para guardar el historial de puntajes.</p>}
       {error && <p className="error" role="alert">{error}</p>}
       {loading ? (
         <p className="muted">Cargando…</p>
       ) : archives.length === 0 && !missing ? (
-        <section className="card">
-          <p className="muted">Todavía no hay historial: aparece cuando se desactiva una carrera que ya tuvo puntos.</p>
+        <section className="empty-state history-empty" role="status">
+          <span className="empty-icon" aria-hidden="true"><Trophy size={34} /></span>
+          <h2>Todavía no hay resultados guardados</h2>
+          <p className="muted">Cuando una carrera que ya tuvo puntos se deshabilita, su tabla final y cada punto de sus cruces quedan aquí para siempre.</p>
+          <p className="muted">Mientras tanto, los puntajes de la carrera en curso se ven en su Resumen y control.</p>
         </section>
       ) : (
         <div className="archive-grid">
