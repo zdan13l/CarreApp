@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><!-- sello de la Carrera de prueba: blanco donde hay tinta -->
+<path d="M50 90C30 76 16 58 18 42c2-12 14-16 32-12 18-4 30 0 32 12 2 16-12 34-32 48z" fill="#fff"/>
+<g fill="#000"><ellipse cx="34" cy="44" rx="1.6" ry="2.4"/><ellipse cx="46" cy="42" rx="1.6" ry="2.4"/><ellipse cx="58" cy="43" rx="1.6" ry="2.4"/><ellipse cx="68" cy="46" rx="1.6" ry="2.4"/><ellipse cx="40" cy="55" rx="1.6" ry="2.4"/><ellipse cx="52" cy="54" rx="1.6" ry="2.4"/><ellipse cx="63" cy="57" rx="1.6" ry="2.4"/><ellipse cx="45" cy="66" rx="1.6" ry="2.4"/><ellipse cx="56" cy="67" rx="1.6" ry="2.4"/><ellipse cx="50" cy="78" rx="1.6" ry="2.4"/><ellipse cx="30" cy="50" rx="1.6" ry="2.4"/><ellipse cx="72" cy="52" rx="1.6" ry="2.4"/></g>
+<path d="M50 32l-14-14 10 4 4-12 4 12 10-4z" fill="#fff"/>
+</svg>

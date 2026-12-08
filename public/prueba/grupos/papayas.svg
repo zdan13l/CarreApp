@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><!-- foto de un grupo de la Carrera de prueba -->
+<defs><radialGradient id="g" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#ffe5b4"/><stop offset="1" stop-color="#f77f00"/></radialGradient></defs>
+<rect width="800" height="600" fill="url(#g)"/>
+<ellipse cx="400" cy="300" rx="200" ry="130" fill="#43aa8b"/><ellipse cx="400" cy="300" rx="180" ry="112" fill="#ff7b00"/><ellipse cx="400" cy="300" rx="110" ry="50" fill="#9d0208" opacity=".25"/><circle cx="330" cy="288" r="11" fill="#1b1b1b"/><circle cx="358" cy="312" r="11" fill="#1b1b1b"/><circle cx="386" cy="288" r="11" fill="#1b1b1b"/><circle cx="414" cy="312" r="11" fill="#1b1b1b"/><circle cx="442" cy="288" r="11" fill="#1b1b1b"/><circle cx="470" cy="312" r="11" fill="#1b1b1b"/>
+<rect x="0" y="520" width="800" height="80" fill="#000" opacity=".55"/>
+<text x="40" y="572" font-family="Arial, Helvetica, sans-serif" font-size="40" font-weight="800" fill="#fff">Grupo Papayas</text>
+<g transform="rotate(-6 640 70)"><rect x="548" y="34" width="210" height="62" rx="12" fill="#111" stroke="#ffd23f" stroke-width="4" stroke-dasharray="10 6"/>
+<text x="653" y="77" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="32" font-weight="800" letter-spacing="6" fill="#ffd23f">PRUEBA</text></g>
+</svg>

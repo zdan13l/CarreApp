@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><!-- sello de la Carrera de prueba: blanco donde hay tinta -->
+<circle cx="50" cy="50" r="40" fill="#fff"/><circle cx="50" cy="50" r="33" fill="#000"/><circle cx="50" cy="50" r="31" fill="#fff"/>
+<g stroke="#000" stroke-width="3.2"><line x1="50" y1="50" x2="81.0" y2="50.0"/><line x1="50" y1="50" x2="71.9" y2="71.9"/><line x1="50" y1="50" x2="50.0" y2="81.0"/><line x1="50" y1="50" x2="28.1" y2="71.9"/><line x1="50" y1="50" x2="19.0" y2="50.0"/><line x1="50" y1="50" x2="28.1" y2="28.1"/><line x1="50" y1="50" x2="50.0" y2="19.0"/><line x1="50" y1="50" x2="71.9" y2="28.1"/></g><circle cx="50" cy="50" r="5" fill="#fff"/>
+</svg>

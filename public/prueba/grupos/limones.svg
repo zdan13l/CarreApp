@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><!-- foto de un grupo de la Carrera de prueba -->
+<defs><radialGradient id="g" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff3b0"/><stop offset="1" stop-color="#e9c46a"/></radialGradient></defs>
+<rect width="800" height="600" fill="url(#g)"/>
+<ellipse cx="400" cy="310" rx="170" ry="125" fill="#ffd60a"/><ellipse cx="235" cy="310" rx="22" ry="16" fill="#ffd60a"/><ellipse cx="565" cy="310" rx="22" ry="16" fill="#ffd60a"/><ellipse cx="350" cy="260" rx="60" ry="25" fill="#fff" opacity=".35"/><path d="M420 190c25-35 70-45 105-35-25 35-70 48-105 35z" fill="#55a630"/>
+<rect x="0" y="520" width="800" height="80" fill="#000" opacity=".55"/>
+<text x="40" y="572" font-family="Arial, Helvetica, sans-serif" font-size="40" font-weight="800" fill="#fff">Grupo Limones</text>
+<g transform="rotate(-6 640 70)"><rect x="548" y="34" width="210" height="62" rx="12" fill="#111" stroke="#ffd23f" stroke-width="4" stroke-dasharray="10 6"/>
+<text x="653" y="77" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="32" font-weight="800" letter-spacing="6" fill="#ffd23f">PRUEBA</text></g>
+</svg>

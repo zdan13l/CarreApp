@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><!-- foto de un grupo de la Carrera de prueba -->
+<defs><radialGradient id="g" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#ffccd5"/><stop offset="1" stop-color="#ff4d6d"/></radialGradient></defs>
+<rect width="800" height="600" fill="url(#g)"/>
+<path d="M400 470C300 400 250 320 260 250c10-60 70-80 140-60 70-20 130 0 140 60 10 70-40 150-140 220z" fill="#e63946"/><ellipse cx="330" cy="260" rx="6" ry="9" fill="#ffe8a3"/><ellipse cx="380" cy="250" rx="6" ry="9" fill="#ffe8a3"/><ellipse cx="430" cy="252" rx="6" ry="9" fill="#ffe8a3"/><ellipse cx="470" cy="268" rx="6" ry="9" fill="#ffe8a3"/><ellipse cx="350" cy="310" rx="6" ry="9" fill="#ffe8a3"/><ellipse cx="405" cy="305" rx="6" ry="9" fill="#ffe8a3"/><ellipse cx="455" cy="320" rx="6" ry="9" fill="#ffe8a3"/><ellipse cx="380" cy="360" rx="6" ry="9" fill="#ffe8a3"/><ellipse cx="430" cy="365" rx="6" ry="9" fill="#ffe8a3"/><ellipse cx="400" cy="420" rx="6" ry="9" fill="#ffe8a3"/><path d="M400 200l-70-60 50 20 20-60 20 60 50-20z" fill="#2b9348"/>
+<rect x="0" y="520" width="800" height="80" fill="#000" opacity=".55"/>
+<text x="40" y="572" font-family="Arial, Helvetica, sans-serif" font-size="40" font-weight="800" fill="#fff">Grupo Fresas</text>
+<g transform="rotate(-6 640 70)"><rect x="548" y="34" width="210" height="62" rx="12" fill="#111" stroke="#ffd23f" stroke-width="4" stroke-dasharray="10 6"/>
+<text x="653" y="77" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="32" font-weight="800" letter-spacing="6" fill="#ffd23f">PRUEBA</text></g>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><!-- sello de la Carrera de prueba: blanco donde hay tinta -->
+<path d="M14 30h72l-4 14H18z" fill="#fff"/>
+<path d="M18 44a8 7 0 0 0 16 0a8 7 0 0 0 16 0a8 7 0 0 0 16 0a8 7 0 0 0 16 0z" fill="#fff"/><path d="M32 30l-3 14M50 30v14M68 30l3 14" stroke="#000" stroke-width="2.4"/>
+<rect x="20" y="54" width="60" height="30" rx="2" fill="#fff"/><rect x="28" y="60" width="18" height="24" fill="#000"/><rect x="54" y="60" width="18" height="12" fill="#000"/>
+<path d="M50 30V16M44 16h12" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+</svg>
