@@ -2,6 +2,14 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El taller de sellos: ventana emergente y la imagen que no cargaba (2026-12-08)
+- **La imagen que se quedaba cargando:** la vista previa de una imagen recién elegida es una dirección `blob:` del navegador y `assetUrl` (`lib/seals.ts`) le anteponía `/sellos/` como a los dibujos de la app, así que nunca cargaba. Ahora una dirección completa (`https:`, `blob:`, `data:`, `/…`) se usa tal cual. Además el editor dice «Preparando la imagen…» mientras la convierte en tinta y, si el navegador no la puede leer (un HEIC, un archivo dañado), lo dice en vez de quedarse esperando.
+- **El editor en una ventana emergente** (`SealModal`, dibujada sobre `<body>`): la cabeza siempre muestra para qué es el sello, su nombre y su línea (una generación: el semestre en que entraron), y se sale con la X, Escape, el fondo o **Cancelar** sin guardar nada. Ya no se abre debajo de la tarjeta.
+- **Menos espacio vacío:** el sello ocupa la columna izquierda de arriba abajo, las formas van más juntas y el color y la imagen quedan lado a lado; los botones quedan fijos abajo. En el teléfono es una hoja desde abajo con el sello fijo arriba.
+- **Volver al de siempre** (y quitar un sello o el logo de un comité) pide confirmación (`resetQuestion`).
+- **Generaciones** de la más antigua a la más nueva (`byYear`, el mismo orden de Generaciones). El texto de *¿Qué es un sello?* es el que dio el coordi, sin la línea de reglas bajo las pestañas, y los enlaces del final de cada sección son una tarjeta con botones (`SealMore`).
+- Sin cambios de base de datos.
+
 ## Los ocho pasos de una carrera, en el estilo de las pantallas globales (2026-11-30)
 - **Todos los pasos** abren con el título y su «Paso n de 8» (`PageTitle`) y una **explicación** (`InfoBox`, como las de Administración global): *¿Qué se configura aquí?*, *¿Qué es la temática de una carrera?*, *¿Qué es un grupo participante?*, *¿Qué es una base?*, *¿Qué es un cruce?*, *¿Quién coordina y qué hacen los comités en una carrera?*, *¿Quiénes son los inductores de una carrera?* y *¿Qué es un usuario de la carrera?*. Los textos son un primer borrador para que la coordinación los ajuste.
 - **1 · Configuración:** dos columnas con encabezados (*Cargar desde un archivo* y *Alertas de demora*, con el tiempo general y el de cada tramo).
