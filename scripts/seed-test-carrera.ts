@@ -14,7 +14,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import writeXlsxFile from 'write-excel-file/node'
 import { generatePassword } from '../src/lib/password'
 import {
-  TEST_BASES, TEST_GROUPS, TEST_MAX_TRAVEL_MINUTES, TEST_PHOTOS, TEST_ROUNDS, TEST_USER_PREFIX, testLogins, testMatches, testTravel,
+  TEST_BASES, TEST_GROUPS, TEST_MAX_TRAVEL_MINUTES, TEST_ROUNDS, TEST_TERM, TEST_USER_PREFIX, testBasePhoto, testBaseSeal, testGroupPhoto, testLogins, testMatches, testTravel,
 } from './testCarreraData'
 
 const EMAIL_DOMAIN = 'carreapp.test'
@@ -44,8 +44,10 @@ async function main() {
   if (!url || !key) throw new Error('Faltan VITE_SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY en .env.local.')
   const db: SupabaseClient = createClient(url, key, { auth: { persistSession: false } })
 
-  const event = must(await db.from('events').select('id, name, phase').eq('is_test', true).maybeSingle(), 'buscar la carrera de prueba')
+  const event = must(await db.from('events').select('id, name, phase, terms(name)').eq('is_test', true).maybeSingle(), 'buscar la carrera de prueba')
   if (!event) throw new Error('No existe la carrera de prueba (falta la migración 0036).')
+  const term = (event as { terms?: { name: string } | { name: string }[] | null }).terms
+  if ((Array.isArray(term) ? term[0]?.name : term?.name) !== TEST_TERM) throw new Error('La carrera de prueba todavía usa el semestre de una carrera real: aplica antes la migración 0058.')
   if (event.phase === 'started' || event.phase === 'finished') throw new Error(`La carrera de prueba está "${event.phase}": termínala y reiníciala (o finalízala) antes de cargarle datos.`)
 
   const { count } = await db.from('teams').select('id', { count: 'exact', head: true }).eq('event_id', event.id)
@@ -57,15 +59,16 @@ async function main() {
   must(await db.from('events').update({ max_travel_minutes: TEST_MAX_TRAVEL_MINUTES }).eq('id', event.id), 'tiempo máximo de traslado')
 
   const teams = must(
-    await db.from('teams').insert(TEST_GROUPS.map((name, i) => ({ event_id: event.id, name, photo_path: TEST_PHOTOS[i % TEST_PHOTOS.length], sort_order: i + 1 }))).select('id, name'),
+    await db.from('teams').insert(TEST_GROUPS.map((name, i) => ({ event_id: event.id, name, photo_path: testGroupPhoto(name), sort_order: i + 1 }))).select('id, name'),
     'crear los grupos',
   )
   const bases = must(
-    await db.from('bases').insert(TEST_BASES.map((b, i) => ({ event_id: event.id, name: b.name, location_photo_path: TEST_PHOTOS[(i + 1) % TEST_PHOTOS.length], lat: b.lat, lng: b.lng, sort_order: i + 1 }))).select('id, name'),
+    await db.from('bases').insert(TEST_BASES.map((b, i) => ({ event_id: event.id, name: b.name, location_photo_path: testBasePhoto(b.name), lat: b.lat, lng: b.lng, sort_order: i + 1 }))).select('id, name'),
     'crear las bases',
   )
   const teamId = new Map(teams.map((t) => [t.name, t.id]))
   const baseId = new Map(bases.map((b) => [b.name, b.id]))
+  must(await db.from('event_seals').insert(TEST_BASES.map((b, i) => ({ event_id: event.id, kind: 'base', ref: baseId.get(b.name)!, ...testBaseSeal(b.name, i) }))), 'sellos de las bases')
   must(await db.from('base_details').insert(TEST_BASES.map((b) => ({ base_id: baseId.get(b.name)!, info: b.info }))), 'información de las bases')
   must(await db.from('base_questions').insert(TEST_BASES.flatMap((b) => b.questions.map(([question, answer], k) => ({ base_id: baseId.get(b.name)!, position: k + 1, question, answer })))), 'preguntas de las bases')
   must(await db.from('matches').insert(matches.map((m) => ({ event_id: event.id, round_number: m.round, base_id: baseId.get(m.base)!, team_a: teamId.get(m.teamA)!, team_b: teamId.get(m.teamB)! }))), 'crear los cruces')

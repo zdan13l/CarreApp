@@ -1,14 +1,25 @@
 // The data the permanent TEST carrera ("Carrera de prueba", the one marked PRUEBA in Todas las carreras) comes with, so it can be tested at once and
 // nobody has to configure anything: 7 groups named after fruits, 4 bases with their information and five questions with their answers, the
 // matches of 6 rounds (7 groups: one rests every round, so the rest can be tried too), the minutes between the bases and a login for every
-// group (the runner of the GPS) and every base. Nothing here has to do with the theme of any real carrera (no mythology): it is made-up on purpose.
+// group (the runner of the GPS) and every base. Nothing here has to do with the theme of any real carrera (no mythology): it is made-up on purpose,
+// and so are its semester, its theme (Frutería), its seals and its pictures (migration 0058 and public/prueba).
 // It is plain data and a few pure functions: scripts/seed-test-carrera.ts writes it to the database and tests/ check it against the real rules.
 import { generateSchedule } from '../src/lib/schedule'
 
 export const TEST_MAX_TRAVEL_MINUTES = 8
 export const TEST_ROUNDS = 6
-/** The pictures that ship with the app, used while nobody uploads a real one: with them the carrera can be enabled at once. */
-export const TEST_PHOTOS = ['/campus.jpg', '/campus-800.jpg', '/campus-noche.jpg']
+/** The semester and the theme of the test carrera: its own, made up and plainly a test (migration 0058), never the one of a real carrera. */
+export const TEST_TERM = 'PRUEBA'
+export const TEST_THEME = { key: 'carrera-de-prueba', name: 'Frutería (prueba)', subthemes: ['Tropicales', 'Cítricas', 'Frutos rojos', 'Silvestres'] }
+/** The file name of a group or a base: lower case, without accents (Piñas → pinas, Estación → estacion). */
+export const testKey = (name: string) => name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+/** The pictures of the test carrera, its own (public/prueba, with the PRUEBA tag): never the photos of the campus the real carreras use. */
+export const testGroupPhoto = (name: string) => `/prueba/grupos/${testKey(name)}.svg`
+export const testBasePhoto = (name: string) => `/prueba/bases/${testKey(name)}.svg`
+/** The seal of every base of the test carrera: its own drawing (public/prueba/sellos) in its own shape and colour, none repeated. */
+const SEAL_SHAPES = ['tablet', 'roundsq', 'pentagon', 'oval'] as const
+const SEAL_COLOURS = ['#0077b6', '#e76f51', '#5a189a', '#2d6a4f']
+export const testBaseSeal = (name: string, i: number) => ({ shape: SEAL_SHAPES[i % SEAL_SHAPES.length], color: SEAL_COLOURS[i % SEAL_COLOURS.length], image_path: `/prueba/sellos/${testKey(name)}.svg` })
 /** Every login of the test carrera starts like this, so they can be told apart (and cleaned) from the real ones. */
 export const TEST_USER_PREFIX = 'prueba.'
 

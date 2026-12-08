@@ -32,8 +32,8 @@ export const eventOfTerm = (termId: string | null | undefined): string | null =>
 
 /**
  * Do the drawings the app has always had (the 15 stamps of the bases, the cultures, the committee seals, the seal of the theme) belong to this
- * carrera? They are the ones of the theme MITOLOGÍAS (the induction 2710 and the test carrera). A carrera whose theme comes from another template
- * does not use them: it makes its own seals in the workshop and, until then, shows the general symbols. Without a carrera, or before its theme is
+ * carrera? They are the ones of the theme MITOLOGÍAS (the induction 2710; the test carrera has its own made-up theme since 0058). A carrera whose
+ * theme comes from another template does not use them: it makes its own seals in the workshop and, until then, shows the general symbols. Without a carrera, or before its theme is
  * known, they are used as they always were.
  */
 export const usesMythology = (eventId: string | null | undefined): boolean => {

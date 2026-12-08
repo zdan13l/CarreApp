@@ -349,7 +349,8 @@ export default function Inductores({ fixedTermId }: { fixedTermId?: string | nul
     setMissingSql(false)
     const list = (t.data ?? []) as TermRow[]
     setTerms(list)
-    const current = fixedTermId && list.some((x) => x.id === fixedTermId) ? fixedTermId : termId && list.some((x) => x.id === termId) ? termId : (list.find((x) => x.is_current) ?? list[0])?.id ?? null
+    // without a fixed one: the current semester, else the newest real one (a code like 2710; the test carrera's «PRUEBA» never)
+    const current = fixedTermId && list.some((x) => x.id === fixedTermId) ? fixedTermId : termId && list.some((x) => x.id === termId) ? termId : (list.find((x) => x.is_current) ?? list.find((x) => /^\d{4}$/.test(x.name)) ?? list[0])?.id ?? null
     setTermId(current)
     setWelcome(list.find((x) => x.id === current)?.welcome ?? '')
     const words = current ? await supabase.from('term_committees').select('term_id, committee, message').eq('term_id', current) : { data: [], error: null }
