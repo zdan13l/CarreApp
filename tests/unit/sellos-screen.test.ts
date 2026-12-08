@@ -83,6 +83,8 @@ describe('the seal workshop', () => {
     expect(page).not.toContain('Editar el de siempre')
     expect(page).toMatch(/Finalizada · solo lectura/)
     expect(page).toContain('aria-label="Ver en grande el sello de Cancha"') // tapping a seal opens it big
+    const card = read('src', 'components', 'SealCard.tsx')
+    expect(card).not.toContain('seal-zoom-actions') // the big seal has only the X: no buttons, no note under it
     expect(page).toContain('Cada base imprime un sello único, si esta carrera necesita más súbelos aquí')
     const archived = page.slice(page.indexOf('aria-label="Carrera 2630"'))
     expect(archived.match(/<button[^>]*disabled=""[^>]*class="ghost seal-card-action"|class="ghost seal-card-action"[^>]*disabled=""/g)?.length).toBe(2)

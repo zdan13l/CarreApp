@@ -5,8 +5,8 @@ import SealModal from './SealModal'
 /**
  * One seal of the workshop as a card, like the ones of Comités and Generaciones: the seal big in the middle, its name and one line of what it is, and
  * the button that opens its editor. In the workshop (`popup`) the editor opens in a pop-up (SealModal); elsewhere (Bases) an open card takes the whole
- * row (the seal, the name and the button on one line, the editor under them). With `zoom`, tapping the seal opens it big in a pop-up, with the same
- * button to edit it.
+ * row (the seal, the name and the button on one line, the editor under them). With `zoom`, tapping the seal opens it big in a pop-up: only the seal
+ * and its name, closed with the X (or Escape, or the background).
  */
 export interface SealZoom {
   art: ReactNode // the same seal, drawn big
@@ -69,13 +69,6 @@ export default function SealCard({
         <SealModal eyebrow={zoom.eyebrow} title={title} subtitle={zoom.subtitle} accent={zoom.color} compact closeLabel="Cerrar" onClose={() => setBig(false)}>
           <div className="seal-zoom">
             <div className="seal-zoom-art">{zoom.art}</div>
-            {note && <p className="muted">{note}</p>}
-            <div className="seal-zoom-actions">
-              <button type="button" className="ghost" onClick={() => setBig(false)}>Cerrar</button>
-              {action && onToggle && !disabled && (
-                <button type="button" className={/^borrar/i.test(action) ? 'ghost danger' : 'seal-save'} onClick={() => { setBig(false); onToggle() }}>{action}</button>
-              )}
-            </div>
           </div>
         </SealModal>
       )}

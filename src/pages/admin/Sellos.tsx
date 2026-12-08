@@ -298,7 +298,7 @@ export function SellosView(p: SellosViewProps) {
                   action={g.shape ? 'Editar sello' : g.kind ? 'Editar el de siempre' : 'Crear sello'}
                   popup
                   onToggle={() => p.onOpen(g.key)}
-                  zoom={{ art: g.shape || g.kind ? <GenerationSeals generation={g.name} size={240} /> : <span className="ink-seal big" aria-hidden="true">{g.name.trim().charAt(0).toUpperCase()}</span>, eyebrow: 'Sello de la generación', subtitle: entered, color: ink ?? undefined }}
+                  zoom={{ art: g.shape || g.kind ? <GenerationSeals generation={g.name} size={240} /> : <span className="ink-seal big" aria-hidden="true">{g.name.trim().charAt(0).toUpperCase()}</span>, eyebrow: 'Sello de la generación', color: ink ?? undefined }}
                 />
               )
             })}

@@ -3196,12 +3196,10 @@ button.seal-card-zoom:focus-visible .seal-card-zoom-hint { opacity: 1; }
 @media (hover: none) { .seal-card-zoom-hint { opacity: .85; } }
 .seal-modal.compact { width: min(460px, 100%); }
 .seal-zoom { display: grid; justify-items: center; gap: .8rem; text-align: center; }
-.seal-zoom-art { display: grid; place-items: center; width: 100%; padding: 1.4rem 0 1.2rem; color: var(--accent); background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 66%); }
+.seal-zoom-art { display: grid; place-items: center; width: 100%; padding: 1.4rem 0 1.8rem; color: var(--accent); background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 66%); }
 .seal-zoom-art > * { max-width: 100%; }
-.seal-zoom > p { margin: 0; }
 .seal-zoom-face .seal-face { width: 240px; height: 240px; }
 .ink-seal.big { width: 180px; height: 180px; border-width: 4px; font-size: 5.5rem; box-shadow: inset 0 0 0 8px var(--surface), inset 0 0 0 11px color-mix(in srgb, var(--accent) 45%, transparent); }
-.seal-zoom-actions { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; width: calc(100% + 2.7rem); margin: 0 -1.35rem; padding: .85rem 1.35rem max(1rem, env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--border); }
 .seal-stage small { display: inline-flex; align-items: center; gap: .35rem; }
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
