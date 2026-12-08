@@ -1,10 +1,13 @@
 // The data the permanent TEST carrera comes with (scripts/testCarreraData.ts, loaded by scripts/seed-test-carrera.ts): it is written to the database
 // the same way the script does, under the real rules, and the carrera must be ready to be enabled with nothing left to configure.
+import fs from 'node:fs'
+import path from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import {
-  TEST_BASES, TEST_GROUPS, TEST_MAX_TRAVEL_MINUTES, TEST_PHOTOS, TEST_ROUNDS, testLogins, testMatches, testTravel,
+  TEST_BASES, TEST_GROUPS, TEST_MAX_TRAVEL_MINUTES, TEST_ROUNDS, TEST_TERM, TEST_THEME, testBasePhoto, testBaseSeal, testGroupPhoto, testLogins, testMatches, testTravel,
 } from '../../scripts/testCarreraData'
 import { createDb, type TestDb } from './harness'
+import { getAdmin } from './seed'
 
 let db: TestDb
 let eventId = ''
@@ -26,9 +29,11 @@ describe('the test carrera comes ready', () => {
   })
 
   it('has the groups, the bases, five questions with answer in each base, the matches, the minutes and a login for every group and base', async () => {
-    for (const [i, name] of TEST_GROUPS.entries()) await db.sql(`insert into public.teams (event_id, name, photo_path, sort_order) values ($1, $2, $3, $4)`, [eventId, name, TEST_PHOTOS[i % TEST_PHOTOS.length], i + 1])
+    for (const [i, name] of TEST_GROUPS.entries()) await db.sql(`insert into public.teams (event_id, name, photo_path, sort_order) values ($1, $2, $3, $4)`, [eventId, name, testGroupPhoto(name), i + 1])
     for (const [i, b] of TEST_BASES.entries()) {
-      const [row] = await db.sql<{ id: string }>(`insert into public.bases (event_id, name, location_photo_path, lat, lng, sort_order) values ($1, $2, $3, $4, $5, $6) returning id`, [eventId, b.name, TEST_PHOTOS[(i + 1) % TEST_PHOTOS.length], b.lat, b.lng, i + 1])
+      const [row] = await db.sql<{ id: string }>(`insert into public.bases (event_id, name, location_photo_path, lat, lng, sort_order) values ($1, $2, $3, $4, $5, $6) returning id`, [eventId, b.name, testBasePhoto(b.name), b.lat, b.lng, i + 1])
+      const seal = testBaseSeal(b.name, i)
+      await db.sql(`insert into public.event_seals (event_id, kind, ref, shape, color, image_path) values ($1, 'base', $2, $3, $4, $5)`, [eventId, row.id, seal.shape, seal.color, seal.image_path])
       await db.sql(`insert into public.base_details (base_id, info) values ($1, $2)`, [row.id, b.info])
       for (const [k, [question, answer]] of b.questions.entries()) await db.sql(`insert into public.base_questions (base_id, position, question, answer) values ($1, $2, $3, $4)`, [row.id, k + 1, question, answer])
     }
@@ -98,5 +103,66 @@ describe('the schedule of the test carrera', () => {
       expect(t.minutes).toBeGreaterThanOrEqual(3)
       expect(t.minutes).toBeLessThanOrEqual(5)
     }
+  })
+})
+
+async function person(id: string, username: string) {
+  await db.sql(`insert into auth.users (id, email) values ($1, $2)`, [id, `${username}@carreapp.test`])
+  await db.sql(`insert into public.passports (id, username, full_name) values ($1, $2, $3)`, [id, username, username])
+  return { id }
+}
+
+const publicFile = (url: string) => fs.existsSync(path.join(__dirname, '..', '..', 'public', url))
+
+describe('the test carrera has its own things (0058): nothing a real carrera will use', () => {
+  it('its own semester and a made-up theme that says it is a test, with four subthemes', async () => {
+    const [e] = await db.sql<{ term: string; theme: string; name: string; template_of: string }>(
+      `select tm.name as term, th.key as theme, th.name, th.template_of from public.events e join public.terms tm on tm.id = e.term_id join public.themes th on th.term_id = e.term_id where e.is_test`)
+    expect(e).toEqual({ term: TEST_TERM, theme: TEST_THEME.key, name: TEST_THEME.name, template_of: TEST_THEME.key })
+    expect(e.name).toMatch(/prueba/i)
+    const subs = await db.sql<{ name: string }>(`select name from public.theme_cultures where theme_key = $1 order by sort_order`, [TEST_THEME.key])
+    expect(subs.map((x) => x.name)).toEqual(TEST_THEME.subthemes)
+    // not Mitologías, and no real carrera shares its semester
+    expect((await db.sql(`select 1 from public.events where term_id = (select term_id from public.events where is_test) and not is_test`)).length).toBe(0)
+    expect((await db.sql<{ n: number }>(`select count(*)::int as n from public.group_cultures where theme_key = $1`, [TEST_THEME.key]))[0].n).toBe((await db.sql<{ n: number }>(`select count(*)::int as n from public.career_groups`))[0].n)
+  })
+
+  it('its seals and pictures are its own drawings in public/prueba, and they exist', async () => {
+    const seals = await db.sql<{ kind: string; image_path: string | null }>(`select kind, image_path from public.event_seals where event_id = $1 and kind in ('theme', 'subtheme', 'base')`, [eventId])
+    expect(seals.filter((x) => x.kind === 'theme')).toHaveLength(1)
+    expect(seals.filter((x) => x.kind === 'subtheme')).toHaveLength(4)
+    for (const x of seals) {
+      expect(x.image_path, x.kind).toMatch(/^\/prueba\/sellos\/[a-z]+\.svg$/)
+      expect(publicFile(x.image_path!), x.image_path!).toBe(true)
+    }
+    for (const g of TEST_GROUPS) expect(publicFile(testGroupPhoto(g)), g).toBe(true)
+    for (const b of TEST_BASES) expect(publicFile(testBasePhoto(b.name)), b.name).toBe(true)
+    const photos = await db.sql<{ p: string }>(`select photo_path as p from public.teams where event_id = $1 union all select location_photo_path from public.bases where event_id = $1`, [eventId])
+    for (const x of photos) expect(x.p).toMatch(/^\/prueba\//) // never the photos of the campus
+  })
+
+  it('no real inductor enters it: the coordi cannot enroll them and no passport gets an induction in it', async () => {
+    const admin = await getAdmin(db)
+    await expect(db.asUser(admin).sql(`select public.enroll_active_inductors($1)`, [eventId])).rejects.toThrow(/no lleva inductores reales/)
+    const p = await person('00000000-0000-4000-8000-0000000000a1', 'persona.real')
+    const [term] = await db.sql<{ id: string }>(`select term_id as id from public.events where is_test`)
+    await expect(db.sql(`insert into public.passport_records (passport_id, term_id, role, career, culture) values ($1, $2, 'runner', 'Sistemas', 'nordica')`, [p.id, term.id])).rejects.toThrow(/no lleva inductores reales/)
+  })
+
+  it('run over a test carrera still in a real semester, it moves it out and lets go of the records that pointed at it', async () => {
+    const [real] = await db.sql<{ id: string }>(`insert into public.terms (name, theme) values ('2790', 'mitologias') returning id`)
+    const [team] = await db.sql<{ id: string }>(`select id from public.teams where event_id = $1 limit 1`, [eventId])
+    await db.sql(`delete from public.event_seals where event_id = $1 and kind in ('theme', 'subtheme')`, [eventId])
+    await db.sql(`update public.events set term_id = $1 where is_test`, [real.id])
+    const p = await person('00000000-0000-4000-8000-0000000000a2', 'otra.persona')
+    // the state before 0058: a real person's record pointing at a group of the test carrera (the new guard did not exist)
+    await db.sql(`alter table public.passport_records disable trigger passport_records_not_test`)
+    const [rec] = await db.sql<{ id: string }>(`insert into public.passport_records (passport_id, term_id, role, career, culture, team_id) values ($1, $2, 'runner', 'Sistemas', 'nordica', $3) returning id`, [p.id, real.id, team.id])
+    await db.sql(`alter table public.passport_records enable trigger passport_records_not_test`)
+    await db.pg.exec(fs.readFileSync(path.join(__dirname, '..', '..', 'supabase', 'migrations', '0058_carrera_de_prueba_propia.sql'), 'utf8'))
+    expect((await db.sql<{ name: string }>(`select tm.name from public.events e join public.terms tm on tm.id = e.term_id where e.is_test`))[0].name).toBe(TEST_TERM)
+    const [after] = await db.sql<{ team_id: string | null; term_id: string }>(`select team_id, term_id from public.passport_records where id = $1`, [rec.id])
+    expect(after).toEqual({ team_id: null, term_id: real.id }) // the person stays in the real semester, without the test group
+    expect((await db.sql(`select 1 from public.event_seals where event_id = $1 and kind = 'subtheme'`, [eventId])).length).toBe(4)
   })
 })

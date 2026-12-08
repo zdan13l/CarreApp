@@ -38,7 +38,7 @@ describe('a theme is used once (0049)', () => {
   it('the permanent test carrera has its own copy of a theme but takes nothing', async () => {
     const theme = await newTemplate(db)
     const admin = await getAdmin(db)
-    const [term] = await db.sql<{ id: string }>(`insert into public.terms (name, theme) values ('PRUEBA', $1) returning id`, [theme])
+    const [term] = await db.sql<{ id: string }>(`insert into public.terms (name, theme) values ('PRUEBA-0049', $1) returning id`, [theme])
     await db.sql(`select public.copy_theme_for_term($1, $2)`, [term.id, theme])
     await db.sql(`update public.events set term_id = $1 where is_test`, [term.id])
     expect((await db.sql(`select 1 from public.themes where term_id = $1 and template_of = $2`, [term.id, theme])).length).toBe(1)
