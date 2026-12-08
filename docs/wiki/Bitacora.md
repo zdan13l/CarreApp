@@ -2,6 +2,12 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## La carrera de prueba ya no gasta lo de la carrera real (2026-12-08)
+- **Su propio semestre y su temática** (0058): la carrera de prueba seguía en el semestre 2710 de la carrera real, así que usaba Mitologías, sus subtemáticas, sus sellos y veía a los inductores de ese semestre. Ahora está en el semestre **PRUEBA** con la temática inventada **«Frutería (prueba)»** (Tropicales, Cítricas, Frutos rojos y Silvestres).
+- **Sellos y fotos propios** en `public/prueba/` (fuera del precaché del service worker): un dibujo para la temática, uno por subtemática y uno por base (faro, puesto de mercado, reloj de estación, catalejo), y fotos de los 7 grupos de frutas y las 4 bases con una etiqueta PRUEBA, para que nadie las confunda con las de verdad. Las fotos del campus quedan para la carrera real.
+- **Ningún inductor real entra en la de prueba:** sumar inductores se rechaza y ningún pasaporte puede tener una inducción en su semestre; se prueba con los usuarios `prueba.*`.
+- `scripts/seed-test-carrera.ts` exige la 0058 y carga las fotos y sellos de prueba (`testGroupPhoto`, `testBasePhoto`, `testBaseSeal` en `scripts/testCarreraData.ts`). La lista global de Inductores, sin semestre actual marcado, abre en el más nuevo con código (nunca en PRUEBA).
+
 ## El taller de sellos, más limpio: filtro de inducciones y sellos extra de las bases (2026-12-08)
 - **Filtro de inducciones** (Temática, Subtemáticas y Bases): en vez de un desplegable y una frase («Los sellos de las 2 inducciones, una debajo de la otra») son fichas: *Todas las inducciones* y una por carrera, cada una con cuántos sellos de la sección tiene; las finalizadas van punteadas.
 - **Sin notas de más:** ya no se escriben «sello propio de esta carrera», «el sello de la temática Mitologías» ni «sello de Mitologías (el de esta carrera mientras no haga uno propio)» (`sealNote` devuelve vacío y la tarjeta no dibuja la línea), ni «El icono central de su insignia…» en cada grupo de carreras (la tarjeta del final lo explica).

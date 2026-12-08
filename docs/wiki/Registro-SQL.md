@@ -70,6 +70,7 @@ Historial de **todos los scripts SQL aplicados** en el proyecto de Supabase. Cad
 | 0055 | [`0055_insignias_por_grupo.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0055_insignias_por_grupo.sql) | 2026-11-29 | Una insignia por grupo de carreras (nace, se renombra y se va con el grupo) y la insignia general |
 | 0056 | [`0056_color_del_grupo.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0056_color_del_grupo.sql) | 2026-11-29 | El color de un grupo de carreras a libre elección (`career_groups.color`, #rrggbb) |
 | 0057 | [`0057_endurecer_nombres_y_claves.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0057_endurecer_nombres_y_claves.sql) | 2026-11-30 | Tres cierres de la revisión: sin «/», «,» ni «+» en el nombre de una generación, la insignia general no se mueve y la ruta de la imagen de un comité sin «..» |
+| 0058 | [`0058_carrera_de_prueba_propia.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0058_carrera_de_prueba_propia.sql) | 2026-12-08 | La carrera de prueba sale del semestre 2710: su propio semestre «PRUEBA», la temática inventada «Frutería (prueba)», sellos y fotos propios en `public/prueba/` y ningún inductor real |
 | — | [`push_setup.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/push_setup.sql) | _pendiente_ | Guarda la clave del envío y programa la revisión cada 10 s (se corre una vez, con tu clave) |
 | — | [`seed_admin.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/seed_admin.sql) | 2026-11-15 | Crea el primer administrador y la Carrera inicial (no es una migración; se corre una vez) |
 
@@ -819,6 +820,18 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 **Verificación** `tests/db/qa-0052-0056.test.ts` (los nombres con signos se rechazan con y sin personas y por el catálogo; la general no se mueve ni se borra y su imagen sí cambia; una ruta con «..» se rechaza y una limpia se acepta) y las pruebas de 0054 y 0055, que siguen pasando.
 
 **Cómo revertir** `alter table public.generations drop constraint generations_name_no_separator; alter table public.committees drop constraint committees_logo_path_clean;` y volver a crear `badges_guard()` y su trigger como en 0055 (solo `before delete`); `rename_generation()` como en 0054.
+
+## 0058 — La carrera de prueba tiene lo suyo (2026-12-08)
+
+**Pendiente de aplicar** (a mano en el SQL Editor de Supabase). Sin ella la app funciona igual; solo que la carrera de prueba sigue usando la temática, los sellos y las fotos de la carrera real.
+
+**Qué cambia** (1) La carrera de prueba (`events.is_test`) pasa del semestre 2710 a uno propio, **PRUEBA**, con una temática inventada que se nota que es de prueba: `carrera-de-prueba`, «Frutería (prueba)», con cuatro subtemáticas (Tropicales, Cítricas, Frutos rojos y Silvestres) y la subtemática de cada grupo de carreras. (2) Sus sellos de temática, subtemáticas y bases se borran y se crean otros con dibujos propios (`/prueba/sellos/*.svg`: blancos donde hay tinta, como pide el taller); las fotos de sus grupos y bases que eran las del campus (`/campus…`) o estaban vacías pasan a `/prueba/grupos/*.svg` y `/prueba/bases/*.svg`, que llevan la etiqueta PRUEBA. Lo que el coordi haya subido a mano no se toca. (3) Los registros de pasaporte de otro semestre que apuntaban a un grupo o una base de la carrera de prueba se sueltan (la persona sigue en su semestre). (4) La carrera de prueba no lleva inductores reales: `enroll_active_inductors()` la rechaza («La carrera de prueba no lleva inductores reales…») y el trigger `passport_records_not_test` impide que un registro de pasaporte quede en su semestre, así ningún pasaporte gana una inducción de mentira.
+
+**Por qué** La carrera de prueba era la vieja «Carrera 2710» renombrada (0036) y seguía en el semestre 2710: reutilizaba la temática Mitologías, sus sellos, las fotos del campus y los inductores de la carrera real. Lo que se va a usar de verdad no debe gastarse en ensayos.
+
+**Verificación** `tests/db/carrera-de-prueba.test.ts`: el semestre es PRUEBA y la temática la de prueba con sus 4 subtemáticas y ninguna carrera real comparte semestre; sus sellos y fotos son de `/prueba/` y los archivos existen; el coordi no puede sumar inductores ni crear registros en ese semestre; y corriéndola sobre una carrera de prueba aún en un semestre real, la mueve, suelta el registro que apuntaba a su grupo y deja 4 sellos de subtemática. `tests/db/tematica-unica-0049.test.ts` sigue pasando (la carrera de prueba no toma ninguna temática). Después de aplicarla, para datos frescos: `npx tsx --env-file=.env.local scripts/seed-test-carrera.ts --yes --reset`.
+
+**Cómo revertir** `drop trigger passport_records_not_test on public.passport_records; drop function public.passport_records_not_in_test();`, `enroll_active_inductors()` como en 0045, y devolver la carrera de prueba a su semestre: `update public.events set term_id = (select id from public.terms where name = '2710') where is_test;` (sus sellos y fotos de `/prueba/` pueden quedarse o borrarse con `delete from public.event_seals where event_id = (select id from public.events where is_test) and image_path like '/prueba/%';`).
 
 ## Plantilla para nuevos registros
 
