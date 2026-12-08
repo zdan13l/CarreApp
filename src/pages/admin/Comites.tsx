@@ -177,8 +177,8 @@ export function ComitesView({ committees, people, history, busy, error, onAdd, o
       <PageTitle>Comités</PageTitle>
       <InfoBox icon={<Network size={24} aria-hidden="true" />} title="¿Qué es un comité?">
         <p>Un comité es un equipo de inductores que se encarga de una parte de la inducción, con su misión, su logo y su color.</p>
-        <p>Son Clausura, Meraki, Conzumo, Carrera, Caos y Bienvenida, y se pueden agregar más. En cada inducción, cada inductor pertenece a un comité, o a más de uno.</p>
-        <p>Cada comité tiene coordinadores: quien coordina lleva el logo dorado y el resto lo lleva del color del comité. Aquí se ve quiénes estuvieron en cada inducción.</p>
+        <p>En cada inducción, cada inductor puede pertenecer a uno o a más comités. Cada comité tiene sus coordinadores, que llevan el logo dorado; el resto lo lleva en el color del comité.</p>
+        <p>Aquí se ve quiénes estuvieron en cada inducción.</p>
       </InfoBox>
       {error && <p className="error" role="alert">{error}</p>}
 

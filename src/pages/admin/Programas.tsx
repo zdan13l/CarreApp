@@ -190,8 +190,7 @@ function CareersTab({ groups, careers, badges, busy, onAddGroup, onSaveGroup, on
     <>
       <InfoBox icon={<GraduationCap size={24} aria-hidden="true" />} title="¿Qué es un grupo de carreras?">
         <p>Un grupo reúne carreras de ingeniería afines, para que quien llega se sienta parte de un equipo desde el primer día.</p>
-        <p>Entre todos los grupos están todas las carreras de ingeniería de la Javeriana: cada carrera pertenece a un solo grupo (por ejemplo, Electrónica, Mecatrónica y Redes forman Tronicas), y se puede mover, renombrar o agregar.</p>
-        <p>Cada grupo tiene su color y su insignia, que lo identifican en la Carrera, en las insignias y en el pasaporte.</p>
+        <p>Entre todos los grupos están todas las carreras de ingeniería, y cada una pertenece a un solo grupo. Cada grupo tiene su color y su insignia, que lo identifican en la Carrera, en las insignias y en el pasaporte.</p>
       </InfoBox>
       <form className="card catalog-add group-add" onSubmit={submitGroup}>
         <input value={newGroup} maxLength={40} onChange={(e) => setNewGroup(e.target.value)} placeholder="Un grupo nuevo" aria-label="Nombre del grupo nuevo" disabled={busy} />
@@ -353,8 +352,7 @@ function ThemesTab({ themes, busy, onAddTheme, onRenameTheme, onRemoveTheme }: V
     <>
       <InfoBox icon={<Palette size={24} aria-hidden="true" />} title="¿Qué es una temática de inducción?">
         <p>Cada inducción tiene un universo que la envuelve y le da su estilo a todo lo que se ve en ella: la temática.</p>
-        <p>Con ella se visten la Carrera, los sellos de las bases y el pasaporte. Por ejemplo, la temática Mitologías trae sus culturas (nórdica, griega, mexicana, china y egipcia) con sus dioses y criaturas.</p>
-        <p>Aquí solo se llevan los nombres. Al crear una carrera se elige una temática libre y queda ligada a esa carrera: dentro de ella cada grupo de carreras recibe su subtemática y sus sellos.</p>
+        <p>Con ella se visten la Carrera, los sellos de las bases y el pasaporte. Al crear una carrera se elige una temática libre, que queda ligada a esa carrera; dentro de ella, cada grupo de carreras recibe su subtemática y sus sellos.</p>
       </InfoBox>
       <form className="card catalog-add" onSubmit={submit}>
         <input value={newTheme} maxLength={40} onChange={(e) => setNewTheme(e.target.value)} placeholder="Una temática nueva" aria-label="Nombre de la temática nueva" disabled={busy} />

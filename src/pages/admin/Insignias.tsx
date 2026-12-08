@@ -79,10 +79,9 @@ export function InsigniasView({ items, loading = false, error = null, busy = fal
     <>
       <PageTitle>Insignias</PageTitle>
       <InfoBox icon={<Medal size={24} aria-hidden="true" />} title="¿Qué es una insignia?" footer="Amar y servir">
-        <p>Una insignia es la medalla que identifica a un grupo de carreras en la Javeriana.</p>
-        <p>Hay una por cada grupo y la insignia general, para las carreras que no son ingenierías. Se ve en el pasaporte de cada persona, con la imagen que se sube aquí en el centro.</p>
-        <p>Se representa con la Cruz San Pedro Claver porque es la distinción de la Javeriana que honra el servicio a los demás: sus ocho brazos abiertos son como un sol que se reparte y su cinta lleva los colores de la bandera de la Universidad, amarillo, blanco y azul.</p>
-        <p>Llevarla es recordar que el saber vale por lo que se pone al servicio de otros.</p>
+        <p>Una insignia es la medalla que identifica a cada uno de los grupos de carreras de ingeniería.</p>
+        <p>Hay una por cada grupo y una insignia general para las carreras que no son ingenierías. Se ve en el pasaporte de cada persona.</p>
+        <p>Se representa con la Cruz San Pedro Claver, la distinción de la Javeriana que honra el servicio a los demás: llevarla es recordar que el saber vale por lo que se pone al servicio de otros.</p>
       </InfoBox>
       {error && <p className="error" role="alert">{error}</p>}
       {missing && !error && <p className="warn">Falta aplicar la migración 0055 (una insignia por grupo de carreras y la general) en Supabase.</p>}

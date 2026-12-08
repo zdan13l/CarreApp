@@ -1,9 +1,8 @@
-import { Archive, FlaskConical, Flag, LayoutGrid, Plus } from 'lucide-react'
+import { Archive, FlaskConical, Flag, Plus } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import InfoBox from '../../components/InfoBox'
 import { confirmDialog } from '../../lib/dialog'
-import { PHASE_LABEL, PHASE_ORDER } from '../../lib/phase'
+import { PHASE_LABEL } from '../../lib/phase'
 import { loadTemplates, type TemplateUse } from '../../lib/themeUse'
 import { supabase } from '../../lib/supabase'
 import type { EventRow } from '../../types'
@@ -95,12 +94,6 @@ export function CarrerasView({ events, counts, next, templates, free, template, 
   return (
     <>
       <PageTitle>Todas las carreras</PageTitle>
-      <InfoBox icon={<LayoutGrid size={24} aria-hidden="true" />} title="¿Qué es una carrera?">
-        <p>Una carrera es una edición de la inducción: la competencia entre grupos de un semestre, con su código (2710, 2730, 2810…) y su propia temática.</p>
-        <p>Cada una tiene su configuración: grupos, bases, cruces y usuarios. Lo que se comparte entre todas (inductores, comités, generaciones, insignias y sellos) está en Administración global.</p>
-        <p>Pasa por cinco estados: {PHASE_ORDER.map((p) => PHASE_LABEL[p]).join(', ')}. Al finalizarla queda en el historial con todos sus datos.</p>
-      </InfoBox>
-
       <form className="card catalog-add carrera-add" onSubmit={(e) => { e.preventDefault(); onCreate() }}>
         {free.length > 0 && (
           <select value={template} onChange={(e) => onTemplate(e.target.value)} aria-label="Temática de la nueva carrera">

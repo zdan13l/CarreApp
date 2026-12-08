@@ -27,14 +27,14 @@ describe('every global screen says what its things are', () => {
     const page = programas('careers')
     expect(page).toContain('class="card info-box"')
     expect(page).toContain('¿Qué es un grupo de carreras?')
-    expect(page).toContain('todas las carreras de ingeniería de la Javeriana')
-    expect(page).toContain('cada carrera pertenece a un solo grupo')
+    expect(page).toContain('están todas las carreras de ingeniería')
+    expect(page).toContain('cada una pertenece a un solo grupo')
   })
 
   it('Temáticas: what an induction theme is', () => {
     const page = programas('themes')
     expect(page).toContain('¿Qué es una temática de inducción?')
-    expect(page).toContain('Mitologías')
+    expect(page).toContain('un universo que la envuelve')
     expect(page).toContain('queda ligada a esa carrera')
     expect(page).not.toContain('¿Qué es un grupo de carreras?') // each tab has its own
   })
@@ -43,21 +43,22 @@ describe('every global screen says what its things are', () => {
     const page = html(createElement(GeneracionesView, { rows: [], members: {}, busy: false, error: null, missing: false, onAdd: noop, onSave: noop, onRemove: noop }))
     expect(page).toContain('¿Qué es una generación?')
     expect(page).toContain('el semestre en que entró')
-    expect(page).toContain('Es permanente')
+    expect(page).toContain('es permanente')
   })
 
   it('Comités: what a committee is', () => {
     const page = html(createElement(ComitesView, { committees: COMMITTEES, people: {}, history: {}, busy: false, error: null, onAdd: noop, onSave: noop, onToggle: noop, onDelete: noop }))
     expect(page).toContain('¿Qué es un comité?')
-    expect(page).toContain('quien coordina lleva el logo dorado')
+    expect(page).toContain('uno o a más comités')
+    expect(page).toContain('que llevan el logo dorado')
   })
 
   it('Insignias: what an insignia is and why it is the Cruz San Pedro Claver', () => {
     const page = html(createElement(InsigniasView, { items: badgeItems(groups, [], []) }))
     expect(page).toContain('¿Qué es una insignia?')
-    expect(page).toContain('Se representa con la Cruz San Pedro Claver porque')
+    expect(page).toContain('Se representa con la Cruz San Pedro Claver')
     expect(page).toContain('la distinción de la Javeriana que honra el servicio a los demás')
-    expect(page).toContain('amarillo, blanco y azul')
+    expect(page).toContain('el saber vale por lo que se pone al servicio de otros')
   })
 
   it('Inductores keeps its own, through the same component', () => {
