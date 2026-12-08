@@ -2,6 +2,13 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El taller de sellos: filtro en su recuadro, sellos en grande y la inducción en vez de «de siempre» (2026-12-08)
+- **Filtro de inducciones** en un recuadro propio bajo las pestañas (con su icono y la palabra *Inducción*), para que no se pierda entre las tarjetas. **Al pasar el mouse** la ficha entera se tiñe de dorado, con su número, y no solo el borde.
+- **Ver un sello en grande:** tocar el sello de cualquier tarjeta (generaciones, grupos, comités, temática, subtemáticas, bases y sellos extra) lo abre en una ventana angosta (`SealCard` con `zoom`, `SealModal compact`), con *Cerrar* y el mismo botón de la tarjeta (editar; en un sello extra, borrar en rojo). En la tarjeta, un icono de ampliar aparece al pasar el mouse (siempre visible en el teléfono).
+- **La inducción en vez de «de siempre»:** el sello de una subtemática de Mitologías lleva en su banda la inducción que lo usa (*2710*) en lugar de «DE SIEMPRE», y los botones dicen *Editar el de 2710* / *Volver al de 2710* (`resetQuestion` lo pregunta igual). Las generaciones y los comités, que son de todas las inducciones, siguen con *de siempre*.
+- **Sellos extra de las bases:** el texto ahora es «Cada base imprime un sello único, si esta carrera necesita más súbelos aquí».
+- **Cinco subtemáticas en la de prueba** (0059): una por grupo de carreras; se suma *Andinas* con su sello.
+
 ## La carrera de prueba ya no gasta lo de la carrera real (2026-12-08)
 - **Su propio semestre y su temática** (0058): la carrera de prueba seguía en el semestre 2710 de la carrera real, así que usaba Mitologías, sus subtemáticas, sus sellos y veía a los inductores de ese semestre. Ahora está en el semestre **PRUEBA** con la temática inventada **«Frutería (prueba)»** (Tropicales, Cítricas, Frutos rojos y Silvestres).
 - **Sellos y fotos propios** en `public/prueba/` (fuera del precaché del service worker): un dibujo para la temática, uno por subtemática y uno por base (faro, puesto de mercado, reloj de estación, catalejo), y fotos de los 7 grupos de frutas y las 4 bases con una etiqueta PRUEBA, para que nadie las confunda con las de verdad. Las fotos del campus quedan para la carrera real.

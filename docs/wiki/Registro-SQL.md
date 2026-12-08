@@ -71,6 +71,7 @@ Historial de **todos los scripts SQL aplicados** en el proyecto de Supabase. Cad
 | 0056 | [`0056_color_del_grupo.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0056_color_del_grupo.sql) | 2026-11-29 | El color de un grupo de carreras a libre elección (`career_groups.color`, #rrggbb) |
 | 0057 | [`0057_endurecer_nombres_y_claves.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0057_endurecer_nombres_y_claves.sql) | 2026-11-30 | Tres cierres de la revisión: sin «/», «,» ni «+» en el nombre de una generación, la insignia general no se mueve y la ruta de la imagen de un comité sin «..» |
 | 0058 | [`0058_carrera_de_prueba_propia.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0058_carrera_de_prueba_propia.sql) | 2026-12-08 | La carrera de prueba sale del semestre 2710: su propio semestre «PRUEBA», la temática inventada «Frutería (prueba)», sellos y fotos propios en `public/prueba/` y ningún inductor real |
+| 0059 | [`0059_prueba_cinco_subtematicas.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0059_prueba_cinco_subtematicas.sql) | 2026-12-08 | La temática de prueba tiene una subtemática por grupo de carreras (5): suma «Andinas» con su sello y reparte una distinta a cada grupo |
 | — | [`push_setup.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/push_setup.sql) | _pendiente_ | Guarda la clave del envío y programa la revisión cada 10 s (se corre una vez, con tu clave) |
 | — | [`seed_admin.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/seed_admin.sql) | 2026-11-15 | Crea el primer administrador y la Carrera inicial (no es una migración; se corre una vez) |
 
@@ -832,6 +833,18 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 **Verificación** `tests/db/carrera-de-prueba.test.ts`: el semestre es PRUEBA y la temática la de prueba con sus 4 subtemáticas y ninguna carrera real comparte semestre; sus sellos y fotos son de `/prueba/` y los archivos existen; el coordi no puede sumar inductores ni crear registros en ese semestre; y corriéndola sobre una carrera de prueba aún en un semestre real, la mueve, suelta el registro que apuntaba a su grupo y deja 4 sellos de subtemática. `tests/db/tematica-unica-0049.test.ts` sigue pasando (la carrera de prueba no toma ninguna temática). Después de aplicarla, para datos frescos: `npx tsx --env-file=.env.local scripts/seed-test-carrera.ts --yes --reset`.
 
 **Cómo revertir** `drop trigger passport_records_not_test on public.passport_records; drop function public.passport_records_not_in_test();`, `enroll_active_inductors()` como en 0045, y devolver la carrera de prueba a su semestre: `update public.events set term_id = (select id from public.terms where name = '2710') where is_test;` (sus sellos y fotos de `/prueba/` pueden quedarse o borrarse con `delete from public.event_seals where event_id = (select id from public.events where is_test) and image_path like '/prueba/%';`).
+
+## 0059 — Cinco subtemáticas en la temática de prueba (2026-12-08)
+
+**Pendiente de aplicar** (a mano en el SQL Editor de Supabase). Sin ella la app funciona igual; la carrera de prueba sigue con cuatro subtemáticas y un grupo de carreras repite una.
+
+**Qué cambia** La temática «Frutería (prueba)» (`carrera-de-prueba`) suma la quinta subtemática, **Andinas** (uchuva, lulo, curuba; tinta 5), con su sello propio en la carrera de prueba (arco verde, `/prueba/sellos/andinas.svg`), y `group_cultures` le da a cada grupo de carreras una subtemática distinta, en el orden de los grupos (Tronicas → Tropicales, Sistemas → Cítricas, Industrial → Frutos rojos, Biomec → Silvestres, Civil → Andinas).
+
+**Por qué** Una temática tiene tantas subtemáticas como grupos de carreras: cada grupo lleva la suya. La 0058 le dio cuatro y un grupo repetía.
+
+**Verificación** `tests/db/carrera-de-prueba.test.ts`: hay tantas subtemáticas como grupos de carreras, cada grupo tiene una distinta, la carrera de prueba tiene un sello por subtemática y sus dibujos existen; correr 0058 y 0059 otra vez deja lo mismo.
+
+**Cómo revertir** `delete from public.event_seals where kind = 'subtheme' and ref = 'andinas' and event_id = (select id from public.events where is_test); delete from public.theme_cultures where theme_key = 'carrera-de-prueba' and key = 'andinas';` (los grupos que la tenían quedan sin subtemática en esa temática: volver a repartir como en 0058).
 
 ## Plantilla para nuevos registros
 
