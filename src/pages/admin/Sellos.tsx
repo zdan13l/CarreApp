@@ -247,16 +247,16 @@ export function SellosView(p: SellosViewProps) {
         })}
       </div>
 
-      {section.perCarrera && (
-        <div className="card catalog-add seal-induction">
-          <label className="inline-field">
-            Inducción
-            <select value={p.eventId ?? ''} onChange={(e) => p.onEvent(e.target.value || null)} aria-label="Inducción de los sellos">
-              <option value="">Todas las inducciones</option>
-              {p.events.map((e) => <option key={e.id} value={e.id}>{eventLabel(e)}</option>)}
-            </select>
-          </label>
-          <span className="muted">{p.eventId ? 'Solo los sellos de esa inducción.' : `Los sellos de las ${p.events.length} inducciones, una debajo de la otra.`}</span>
+      {section.perCarrera && p.events.length > 0 && (
+        // the inducciones as chips, each with how many of this section it has: «Todas» first (the default)
+        <div className="induction-filter" role="radiogroup" aria-label="Inducción de los sellos">
+          <span className="induction-filter-label">Inducción</span>
+          {[{ id: null as string | null, label: 'Todas las inducciones', n: p.blocks.reduce((n, b) => n + elementsOf(b, kind).length, 0), archived: false }, ...p.events.map((e) => ({ id: e.id as string | null, label: eventLabel(e), n: elementsOf(p.blocks.find((b) => b.event.id === e.id) ?? { event: e, elements: [], seals: [] }, kind).length, archived: e.phase === 'archived' }))].map((o) => (
+            <button key={o.id ?? 'all'} type="button" role="radio" aria-checked={p.eventId === o.id} className={`induction-chip${p.eventId === o.id ? ' on' : ''}${o.archived ? ' archived' : ''}`} onClick={() => p.onEvent(o.id)} title={o.archived ? 'Finalizada: solo lectura' : undefined}>
+              {o.label}
+              <span className="induction-count">{o.n}</span>
+            </button>
+          ))}
         </div>
       )}
 
@@ -340,7 +340,7 @@ export function SellosView(p: SellosViewProps) {
                 key={g.id}
                 art={<GroupSeal groupKey={g.badge?.key} imageUrl={g.badge?.image_path ? photoUrl(g.badge.image_path) : null} initial={g.name} color="var(--accent, var(--gold))" size={84} label={`Sello de ${g.name}`} />}
                 title={g.name}
-                note={g.badge ? 'El icono central de su insignia, en el color del grupo' : 'Su inicial, hasta que tenga insignia'}
+                note={g.badge ? undefined : 'Su inicial, hasta que tenga insignia'}
                 accent={accentOf(toneColourOf(p.groups, g, (id) => p.groups.find((x) => x.id === id)?.badge?.key))}
               />
             ))}
@@ -385,12 +385,7 @@ export function SellosView(p: SellosViewProps) {
                 ) : (
                   <ul className="seal-grid">{elements.map((e, i) => elementCard(event, e, seals, i))}</ul>
                 )}
-                {kind === 'base' && !locked && (
-                  <details className="seal-extra">
-                    <summary>Sellos propios de las bases de {eventLabel(event)}</summary>
-                    <CustomSealsManager eventId={event.id} />
-                  </details>
-                )}
+                {kind === 'base' && !locked && <CustomSealsManager eventId={event.id} eventName={eventLabel(event)} />}
               </section>
             )
           })

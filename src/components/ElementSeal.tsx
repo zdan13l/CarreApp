@@ -17,11 +17,11 @@ export default function ElementSeal({ element, seal, size = 64 }: { element: Sea
   return <Stamp seed={e.ref} name={e.name} round={0} state="stamped" size={size} straight />
 }
 
-/** One line under the name: what the seal is. */
+/** One line under the name, only when it says something the seal itself does not show ('' otherwise: a seal of its own, or the one of Mitologías). */
 export function sealNote(element: SealElement, seal?: EventSeal, mythology = true): string {
   if (element.kind === 'coordinator') return 'Dorado: se pone solo al elegir al coordi'
-  if (seal) return 'sello propio de esta carrera'
-  if (element.kind === 'theme') return element.template === 'mitologias' ? 'el sello de la temática Mitologías' : 'sin sello todavía'
-  if (element.kind === 'subtheme' || element.kind === 'base') return mythology ? 'sello de Mitologías (el de esta carrera mientras no haga uno propio)' : 'todavía no tiene sello propio en esta carrera'
+  if (seal) return ''
+  if (element.kind === 'theme') return element.template === 'mitologias' ? '' : 'sin sello todavía'
+  if (element.kind === 'subtheme' || element.kind === 'base') return mythology ? '' : 'todavía no tiene sello propio en esta carrera'
   return 'sin sello todavía'
 }

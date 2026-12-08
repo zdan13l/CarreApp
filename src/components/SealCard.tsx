@@ -22,7 +22,7 @@ export default function SealCard({
   art: ReactNode
   eyebrow?: string // a line over the name: the carrera it belongs to, when seals of several are shown together
   title: string
-  note: string
+  note?: string // none: nothing more to say than the seal and its name
   extra?: ReactNode // a row under the note (the chips of what is done and what is missing)
   accent?: CSSProperties
   action?: string // the label of the button; none: a seal that is not edited here
@@ -38,7 +38,7 @@ export default function SealCard({
       <div className="seal-card-info">
         {eyebrow && <span className="seal-card-eyebrow">{eyebrow}</span>}
         <h2>{title}</h2>
-        <small className="muted">{note}</small>
+        {note && <small className="muted">{note}</small>}
         {extra}
       </div>
       {action && onToggle && (

@@ -38,7 +38,7 @@ export default function SectionSeals({ event, kinds, title }: { event: SealEvent
                 <ElementSeal element={e} seal={seal} size={52} />
                 <div className="grow">
                   <strong>{e.name}</strong>
-                  <small className="muted">{sectionOf(e.kind)?.one ?? 'coordi'} · {sealNote(e, seal, usesMythology(event.id))}</small>
+                  <small className="muted">{[sectionOf(e.kind)?.one ?? 'coordi', sealNote(e, seal, usesMythology(event.id))].filter(Boolean).join(' · ')}</small>
                 </div>
                 {e.kind !== 'coordinator' && <Link className="btn-like" to={workshopLink(e.kind, event.id, e.ref)}>{seal ? 'Cambiar en el taller' : 'Crear en el taller'}</Link>}
               </div>
