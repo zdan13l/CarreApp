@@ -2,6 +2,13 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El taller de sellos, más limpio: filtro de inducciones y sellos extra de las bases (2026-12-08)
+- **Filtro de inducciones** (Temática, Subtemáticas y Bases): en vez de un desplegable y una frase («Los sellos de las 2 inducciones, una debajo de la otra») son fichas: *Todas las inducciones* y una por carrera, cada una con cuántos sellos de la sección tiene; las finalizadas van punteadas.
+- **Sin notas de más:** ya no se escriben «sello propio de esta carrera», «el sello de la temática Mitologías» ni «sello de Mitologías (el de esta carrera mientras no haga uno propio)» (`sealNote` devuelve vacío y la tarjeta no dibuja la línea), ni «El icono central de su insignia…» en cada grupo de carreras (la tarjeta del final lo explica).
+- **Sellos extra para las bases** (`CustomSealsManager`): ya no están plegados tras un botón poco claro. Bajo las bases de cada carrera, una cabecera dice para qué son y cuántas bases caben (`capacityLine`, contando solo las bases de esa carrera), cada sello extra es una tarjeta como las demás y la última, *Subir un sello extra*, abre la ventana emergente con el mismo estudio del editor (imagen, nombre, cultura, qué es y color con `ColorField`).
+- **Cancelar y la X** de las ventanas emergentes van en rojo.
+- Sin cambios de base de datos.
+
 ## El taller de sellos: ventana emergente y la imagen que no cargaba (2026-12-08)
 - **La imagen que se quedaba cargando:** la vista previa de una imagen recién elegida es una dirección `blob:` del navegador y `assetUrl` (`lib/seals.ts`) le anteponía `/sellos/` como a los dibujos de la app, así que nunca cargaba. Ahora una dirección completa (`https:`, `blob:`, `data:`, `/…`) se usa tal cual. Además el editor dice «Preparando la imagen…» mientras la convierte en tinta y, si el navegador no la puede leer (un HEIC, un archivo dañado), lo dice en vez de quedarse esperando.
 - **El editor en una ventana emergente** (`SealModal`, dibujada sobre `<body>`): la cabeza siempre muestra para qué es el sello, su nombre y su línea (una generación: el semestre en que entraron), y se sale con la X, Escape, el fondo o **Cancelar** sin guardar nada. Ya no se abre debajo de la tarjeta.
