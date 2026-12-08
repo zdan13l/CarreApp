@@ -13,6 +13,8 @@ export default function SealModal({
   title,
   subtitle,
   accent,
+  compact = false,
+  closeLabel = 'Cerrar sin guardar',
   onClose,
   children,
 }: {
@@ -20,6 +22,8 @@ export default function SealModal({
   title: string
   subtitle?: string
   accent?: string
+  compact?: boolean // a narrow window: a seal seen big, not its editor
+  closeLabel?: string
   onClose: () => void
   children: ReactNode
 }) {
@@ -48,14 +52,14 @@ export default function SealModal({
   // drawn on <body>: inside the panel a parent with its own layer (the floating menu, the page turns) would keep it under the page
   const content = (
     <div className="seal-modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="seal-modal" role="dialog" aria-modal="true" aria-labelledby={`${id}t`} style={accent ? ({ ['--accent' as string]: accent } as CSSProperties) : undefined}>
+      <div className={`seal-modal${compact ? ' compact' : ''}`} role="dialog" aria-modal="true" aria-labelledby={`${id}t`} style={accent ? ({ ['--accent' as string]: accent } as CSSProperties) : undefined}>
         <header className="seal-modal-head">
           <div className="seal-modal-title">
             <span className="seal-modal-eyebrow">{eyebrow}</span>
             <h2 id={`${id}t`}>{title}</h2>
             {subtitle && <small>{subtitle}</small>}
           </div>
-          <button ref={close} type="button" className="ghost danger icon-btn seal-modal-close" onClick={onClose} aria-label="Cerrar sin guardar">
+          <button ref={close} type="button" className="ghost danger icon-btn seal-modal-close" onClick={onClose} aria-label={closeLabel}>
             <X size={20} aria-hidden="true" />
           </button>
         </header>

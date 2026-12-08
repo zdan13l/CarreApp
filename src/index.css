@@ -3107,15 +3107,23 @@ a.person-chip:focus-visible { outline: 2px solid var(--gold); outline-offset: 2p
 .seal-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: 1rem 0 1.25rem; }
 @media (max-width: 800px) { .seal-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .seal-tabs .action-tab { padding-inline: .6rem; gap: .4rem; } .seal-tabs .action-tab small { font-size: .75rem; } }
-/* el filtro de las inducciones: fichas, «Todas» primero, cada una con cuántos sellos de la sección tiene */
-.induction-filter { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin: 0 0 1.3rem; }
-.induction-filter-label { margin-right: .25rem; color: var(--text-muted); font: 800 .75rem/1.2 ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; }
-button.induction-chip { display: inline-flex; align-items: center; gap: .5rem; min-height: 40px; padding: .35rem .5rem .35rem .9rem; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 999px; box-shadow: none; font-weight: 700; }
-button.induction-chip:hover:not(:disabled) { background: var(--surface-2); border-color: var(--gold); transform: none; }
-button.induction-chip.on { color: var(--on-gold); background: var(--gold); border-color: var(--gold); }
+/* el filtro de las inducciones: un recuadro propio bajo las pestañas, con fichas («Todas» primero), cada una con cuántos sellos de la sección tiene */
+.induction-filter { display: flex; flex-direction: column; gap: .7rem; margin: 0 0 1.4rem; padding: .9rem 1rem 1rem; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: var(--shadow); }
+.induction-filter-label { display: inline-flex; align-items: center; gap: .45rem; color: var(--text-muted); font: 800 .75rem/1.2 ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; }
+.induction-filter-label svg { color: var(--gold-ink); }
+.induction-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+button.induction-chip { display: inline-flex; align-items: center; gap: .5rem; min-height: 40px; padding: .35rem .5rem .35rem .9rem; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 999px; box-shadow: none; font-weight: 700; transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease; }
+button.induction-chip.on { color: var(--on-gold); background: var(--gold); border-color: var(--gold); box-shadow: 0 2px 8px color-mix(in srgb, var(--gold) 35%, transparent); }
 button.induction-chip.archived:not(.on) { color: var(--text-muted); border-style: dashed; }
-.induction-count { display: grid; place-items: center; min-width: 1.6rem; height: 1.6rem; padding: 0 .4rem; color: var(--text-muted); background: var(--surface-2); border-radius: 999px; font-size: .75rem; font-variant-numeric: tabular-nums; }
+button.induction-chip:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.induction-count { display: grid; place-items: center; min-width: 1.6rem; height: 1.6rem; padding: 0 .4rem; color: var(--text-muted); background: var(--surface); border-radius: 999px; font-size: .75rem; font-variant-numeric: tabular-nums; transition: background-color .15s ease, color .15s ease; }
 button.induction-chip.on .induction-count { color: var(--on-gold); background: color-mix(in srgb, var(--on-gold) 14%, transparent); }
+/* al pasar el mouse la ficha entera se tiñe de dorado (no solo el borde), y su número también */
+@media (hover: hover) and (pointer: fine) {
+  button.induction-chip:not(.on):hover:not(:disabled) { color: var(--text); background: color-mix(in srgb, var(--gold) 22%, var(--surface)); border-color: var(--gold); box-shadow: 0 2px 8px color-mix(in srgb, var(--gold) 25%, transparent); transform: none; }
+  button.induction-chip:not(.on):hover:not(:disabled) .induction-count { color: var(--text); background: color-mix(in srgb, var(--gold) 40%, var(--surface)); }
+  button.induction-chip.on:hover { background: var(--gold-hover); border-color: var(--gold-hover); transform: none; }
+}
 .seal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); align-items: stretch; gap: 1rem; margin: 0 0 1rem; padding: 0; list-style: none; }
 .seal-grid:not(:has(.seal-card.open)) { grid-auto-rows: 1fr; } /* at rest every seal is the same size; the open one takes its row */
 .seal-card { --accent: var(--gold); position: relative; display: flex; flex-direction: column; align-items: center; gap: .55rem; margin-top: 0; padding-top: 1.35rem; overflow: hidden; text-align: center; transition: box-shadow .2s, transform .2s; }
@@ -3173,6 +3181,25 @@ button.induction-chip.on .induction-count { color: var(--on-gold); background: c
 .seal-modal .seal-actions .seal-reset { margin-right: auto; }
 .seal-modal .seal-save { min-width: 10rem; }
 .seal-stage.preparing .event-seal { opacity: .45; }
+/* ver un sello en grande: tocar el sello de una tarjeta lo abre en una ventana angosta, sobre su halo de color */
+button.seal-card-zoom { position: relative; margin: 0; border: 0; border-radius: 14px; box-shadow: none; cursor: zoom-in; font: inherit; transition: background-color .15s ease; }
+button.seal-card-zoom:hover:not(:disabled) { transform: none; }
+button.seal-card-zoom:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.seal-card-zoom-hint { position: absolute; top: .3rem; right: .45rem; display: grid; place-items: center; width: 28px; height: 28px; color: var(--text-muted); background: var(--surface); border: 1px solid var(--border); border-radius: 50%; opacity: 0; transition: opacity .15s ease; }
+button.seal-card-zoom:focus-visible .seal-card-zoom-hint { opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  button.seal-card-zoom:hover { background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%); }
+  button.seal-card-zoom:hover .seal-card-zoom-hint { opacity: 1; }
+}
+@media (hover: none) { .seal-card-zoom-hint { opacity: .85; } }
+.seal-modal.compact { width: min(460px, 100%); }
+.seal-zoom { display: grid; justify-items: center; gap: .8rem; text-align: center; }
+.seal-zoom-art { display: grid; place-items: center; width: 100%; padding: 1.4rem 0 1.2rem; color: var(--accent); background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 66%); }
+.seal-zoom-art > * { max-width: 100%; }
+.seal-zoom > p { margin: 0; }
+.seal-zoom-face .seal-face { width: 240px; height: 240px; }
+.ink-seal.big { width: 180px; height: 180px; border-width: 4px; font-size: 5.5rem; box-shadow: inset 0 0 0 8px var(--surface), inset 0 0 0 11px color-mix(in srgb, var(--accent) 45%, transparent); }
+.seal-zoom-actions { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; width: calc(100% + 2.7rem); margin: 0 -1.35rem; padding: .85rem 1.35rem max(1rem, env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--border); }
 .seal-stage small { display: inline-flex; align-items: center; gap: .35rem; }
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }

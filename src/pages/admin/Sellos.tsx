@@ -1,4 +1,4 @@
-import { ArrowRight, Baby, GraduationCap, MapPin, Network, Palette, Shapes, Stamp, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Baby, GraduationCap, ListFilter, MapPin, Network, Palette, Shapes, Stamp, type LucideIcon } from 'lucide-react'
 import type { CSSProperties, ReactNode } from 'react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -192,6 +192,9 @@ export function SellosView(p: SellosViewProps) {
     const key = `${event.id}:${e.ref}`
     const design: SealDesign | null = seal ? { shape: seal.shape, color: seal.color, imagePath: seal.image_path, imageUrl: imageUrl(seal.image_path) } : null
     const hasDefault = e.kind === 'subtheme' || e.kind === 'base'
+    // the seal the app brings (the drawings of Mitologías) is named by the induction that uses it: «el de 2710»
+    const brought = hasDefault && usesMythology(event.id)
+    const ofInduction = `de ${event.code ?? (event.is_test ? 'prueba' : eventLabel(event))}`
     if (p.open === key && !locked)
       modal = (
         <SealModal key={key} eyebrow={`Sello de la ${NAME[e.kind][0]}`} title={e.name} subtitle={eventLabel(event)} accent={seal?.color} onClose={close}>
@@ -200,7 +203,7 @@ export function SellosView(p: SellosViewProps) {
             design={design}
             defaultColor={hslToHex((i * 47 + 20) % 360, 62, 40)}
             others={seals.filter((x) => x.kind === e.kind && x.ref !== e.ref)}
-            resetLabel={hasDefault ? 'Volver al de siempre' : 'Quitar sello'}
+            resetLabel={brought ? `Volver al ${ofInduction}` : 'Quitar sello'}
             onReset={seal ? () => p.onResetElement(seal) : undefined}
             onSave={(shape, color, image: SealImage) => p.onSaveElement(event, e, seal, shape, color, image)}
             onCancel={close}
@@ -210,15 +213,16 @@ export function SellosView(p: SellosViewProps) {
     return (
       <SealCard
         key={key}
-        art={<ElementSeal element={e} seal={seal} size={84} />}
+        art={<ElementSeal element={e} seal={seal} size={84} induction={event.code} />}
         eyebrow={eyebrow}
         title={e.name}
         note={sealNote(e, seal, usesMythology(event.id))}
         accent={accentOf(seal?.color)}
-        action={seal ? 'Editar sello' : hasDefault ? 'Editar el de siempre' : 'Crear sello'}
+        action={seal ? 'Editar sello' : brought ? `Editar el ${ofInduction}` : 'Crear sello'}
         disabled={locked}
         popup
         onToggle={() => p.onOpen(key)}
+        zoom={{ art: <ElementSeal element={e} seal={seal} size={240} induction={event.code} />, eyebrow: `Sello de la ${NAME[e.kind][0]}`, subtitle: eventLabel(event), color: seal?.color }}
       />
     )
   }
@@ -249,14 +253,16 @@ export function SellosView(p: SellosViewProps) {
 
       {section.perCarrera && p.events.length > 0 && (
         // the inducciones as chips, each with how many of this section it has: «Todas» first (the default)
-        <div className="induction-filter" role="radiogroup" aria-label="Inducción de los sellos">
-          <span className="induction-filter-label">Inducción</span>
+        <div className="induction-filter">
+          <span className="induction-filter-label" id="induction-filter-label"><ListFilter size={16} aria-hidden="true" />Inducción</span>
+          <div className="induction-chips" role="radiogroup" aria-labelledby="induction-filter-label">
           {[{ id: null as string | null, label: 'Todas las inducciones', n: p.blocks.reduce((n, b) => n + elementsOf(b, kind).length, 0), archived: false }, ...p.events.map((e) => ({ id: e.id as string | null, label: eventLabel(e), n: elementsOf(p.blocks.find((b) => b.event.id === e.id) ?? { event: e, elements: [], seals: [] }, kind).length, archived: e.phase === 'archived' }))].map((o) => (
             <button key={o.id ?? 'all'} type="button" role="radio" aria-checked={p.eventId === o.id} className={`induction-chip${p.eventId === o.id ? ' on' : ''}${o.archived ? ' archived' : ''}`} onClick={() => p.onEvent(o.id)} title={o.archived ? 'Finalizada: solo lectura' : undefined}>
               {o.label}
               <span className="induction-count">{o.n}</span>
             </button>
           ))}
+          </div>
         </div>
       )}
 
@@ -292,6 +298,7 @@ export function SellosView(p: SellosViewProps) {
                   action={g.shape ? 'Editar sello' : g.kind ? 'Editar el de siempre' : 'Crear sello'}
                   popup
                   onToggle={() => p.onOpen(g.key)}
+                  zoom={{ art: g.shape || g.kind ? <GenerationSeals generation={g.name} size={240} /> : <span className="ink-seal big" aria-hidden="true">{g.name.trim().charAt(0).toUpperCase()}</span>, eyebrow: 'Sello de la generación', subtitle: entered, color: ink ?? undefined }}
                 />
               )
             })}
@@ -326,6 +333,7 @@ export function SellosView(p: SellosViewProps) {
                   action={c.logoPath ? 'Cambiar imagen' : 'Subir imagen'}
                   popup
                   onToggle={() => p.onOpen(c.key)}
+                  zoom={{ art: <CommitteeLogo committee={c.key} size={240} label={`Logo del comité ${c.name}`} />, eyebrow: 'Logo del comité', color: colour }}
                 />
               )
             })}
@@ -335,15 +343,20 @@ export function SellosView(p: SellosViewProps) {
       ) : kind === 'group' ? (
         <>
           <ul className="seal-grid">
-            {p.groups.map((g) => (
-              <SealCard
-                key={g.id}
-                art={<GroupSeal groupKey={g.badge?.key} imageUrl={g.badge?.image_path ? photoUrl(g.badge.image_path) : null} initial={g.name} color="var(--accent, var(--gold))" size={84} label={`Sello de ${g.name}`} />}
-                title={g.name}
-                note={g.badge ? undefined : 'Su inicial, hasta que tenga insignia'}
-                accent={accentOf(toneColourOf(p.groups, g, (id) => p.groups.find((x) => x.id === id)?.badge?.key))}
-              />
-            ))}
+            {p.groups.map((g) => {
+              const tone = toneColourOf(p.groups, g, (id) => p.groups.find((x) => x.id === id)?.badge?.key)
+              const seal = (size: number) => <GroupSeal groupKey={g.badge?.key} imageUrl={g.badge?.image_path ? photoUrl(g.badge.image_path) : null} initial={g.name} color="var(--accent, var(--gold))" size={size} label={`Sello de ${g.name}`} />
+              return (
+                <SealCard
+                  key={g.id}
+                  art={seal(84)}
+                  title={g.name}
+                  note={g.badge ? undefined : 'Su inicial, hasta que tenga insignia'}
+                  accent={accentOf(tone)}
+                  zoom={{ art: seal(240), eyebrow: 'Sello del grupo de carreras', color: tone }}
+                />
+              )
+            })}
           </ul>
           <SealMore
             icon={GraduationCap}

@@ -37,8 +37,10 @@ export function ColorField({ color, onChange, disabled }: { color: string; onCha
 
 /** What the confirmation of the reset button says: going back to the seal the app brings, or taking the seal away. */
 export function resetQuestion(name: string, label: string): { title: string; message: string; confirmLabel: string } {
-  return /de siempre/i.test(label)
-    ? { title: '¿Volver al sello de siempre?', message: `Se borra el sello editado de «${name}» y vuelve el que trae la app. Esto no se puede deshacer.`, confirmLabel: 'Sí, volver al de siempre' }
+  // «Volver al de siempre» / «Volver al de 2710»: back to the seal the app brings (for a carrera, named by its induction)
+  const back = /^volver al de (.+)$/i.exec(label.trim())
+  return back
+    ? { title: `¿Volver al sello de ${back[1]}?`, message: `Se borra el sello editado de «${name}» y vuelve el que trae la app. Esto no se puede deshacer.`, confirmLabel: `Sí, volver al de ${back[1]}` }
     : { title: `¿${label}?`, message: `Se borra el sello de «${name}». Esto no se puede deshacer.`, confirmLabel: `Sí, ${label.charAt(0).toLowerCase()}${label.slice(1)}` }
 }
 

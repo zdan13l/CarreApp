@@ -62,6 +62,7 @@ describe('the seal workshop', () => {
     const all = render()
     expect(all).toMatch(/role="radio" aria-checked="true" class="induction-chip on">Todas las inducciones<span class="induction-count">4</)
     expect(all).not.toContain('una debajo de la otra') // no line of text: the chips say it
+    expect(all).toMatch(/<div class="induction-filter"><span class="induction-filter-label"[^>]*>.*Inducción<\/span><div class="induction-chips" role="radiogroup"/) // one box of its own
     expect(all).toMatch(/class="induction-chip archived"[^>]*>Carrera 2630<span class="induction-count">2</)
     expect(all.match(/class="seal-event"/g)).toHaveLength(2)
     expect(all).toContain('>Carrera 2710</h2>')
@@ -78,8 +79,11 @@ describe('the seal workshop', () => {
     const page = render({ eventId: null })
     expect(page.match(/class="card seal-card"/g)).toHaveLength(4)
     expect(page).toContain('Editar sello') // Cancha of 2710 has its own
-    expect(page).toContain('Editar el de siempre')
+    expect(page).toContain('Editar el de 2710') // the seal the app brings is named by its induction, not «de siempre»
+    expect(page).not.toContain('Editar el de siempre')
     expect(page).toMatch(/Finalizada · solo lectura/)
+    expect(page).toContain('aria-label="Ver en grande el sello de Cancha"') // tapping a seal opens it big
+    expect(page).toContain('Cada base imprime un sello único, si esta carrera necesita más súbelos aquí')
     const archived = page.slice(page.indexOf('aria-label="Carrera 2630"'))
     expect(archived.match(/<button[^>]*disabled=""[^>]*class="ghost seal-card-action"|class="ghost seal-card-action"[^>]*disabled=""/g)?.length).toBe(2)
     expect(page).toContain('aria-label="Sellos extra de las bases de Carrera 2710"')
@@ -213,6 +217,7 @@ describe('the workshop, reworked', () => {
     const { resetQuestion } = await import('../../src/components/SealEditor')
     expect(resetQuestion('Peluches', 'Volver al de siempre')).toMatchObject({ title: '¿Volver al sello de siempre?', confirmLabel: 'Sí, volver al de siempre' })
     expect(resetQuestion('Peluches', 'Volver al de siempre').message).toContain('«Peluches»')
+    expect(resetQuestion('Olimpo', 'Volver al de 2710')).toMatchObject({ title: '¿Volver al sello de 2710?', confirmLabel: 'Sí, volver al de 2710' })
     expect(resetQuestion('Mitologías', 'Quitar sello')).toMatchObject({ title: '¿Quitar sello?', confirmLabel: 'Sí, quitar sello' })
     for (const f of ['SealEditor.tsx', 'CommitteeLogoEditor.tsx']) expect(read('src', 'components', f), f).toMatch(/confirmDialog\(\{ \.\.\.resetQuestion/)
   })

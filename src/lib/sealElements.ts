@@ -13,6 +13,7 @@ export interface SealElement {
 
 export interface SealEvent {
   id: string
+  code?: string | null // the induction: 2710
   term_id?: string | null
   coordinator_id?: string | null
 }

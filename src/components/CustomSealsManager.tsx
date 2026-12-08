@@ -7,7 +7,7 @@ import SealModal from './SealModal'
 import { hslToHex } from '../lib/color'
 import { confirmDialog } from '../lib/dialog'
 import { loadCustomSeals, pictureToInk, removeSeal, uploadSeal } from '../lib/customSeals'
-import { MYTH_SEALS, sealCount, type CustomSealRow, type MythSeal } from '../lib/seals'
+import { sealCount, type CustomSealRow, type MythSeal } from '../lib/seals'
 import { supabase } from '../lib/supabase'
 import { photoUrl } from '../lib/storage'
 
@@ -72,7 +72,7 @@ export default function CustomSealsManager({ eventId, eventName }: { eventId: st
         <span className="seal-more-icon" aria-hidden="true"><Stamp size={22} /></span>
         <div className="custom-seals-title">
           <h3>Sellos extra para las bases</h3>
-          <small>Cada base imprime un sello distinto. La app trae {MYTH_SEALS.length}; si esta carrera necesita más, súbelos aquí: solo valen para ella.</small>
+          <small>Cada base imprime un sello único, si esta carrera necesita más súbelos aquí</small>
         </div>
         <span className={`badge${line.full ? ' warn-tone' : ''}`}>{line.text}</span>
       </header>
@@ -83,6 +83,7 @@ export default function CustomSealsManager({ eventId, eventName }: { eventId: st
           <SealCard
             key={r.id}
             art={<SealFace seal={faceOf(r.id, r.name, photoUrl(r.path) ?? '', r.color, r.culture, r.story ?? '')} color={r.color} />}
+            zoom={{ art: <span className="seal-zoom-face"><SealFace seal={faceOf(r.id, r.name, photoUrl(r.path) ?? '', r.color, r.culture, r.story ?? '')} color={r.color} /></span>, eyebrow: 'Sello extra de las bases', subtitle: eventName, color: r.color }}
             title={r.name}
             note={`${CULTURES[r.culture] ?? r.culture} · sello extra`}
             accent={{ ['--accent' as string]: r.color }}
