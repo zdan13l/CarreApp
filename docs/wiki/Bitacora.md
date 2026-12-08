@@ -2,6 +2,12 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Las explicaciones de las pantallas globales, más claras (2026-12-08)
+- **Textos nuevos** (los del coordi, con la redacción pulida) en *¿Qué es una insignia?*, *¿Qué es una generación?*, *¿Qué es un comité?*, *¿Qué es un grupo de carreras?*, *¿Qué es una temática de inducción?* y *¿Qué es el historial de resultados?*: más cortos, sin listas de ejemplos que envejecen (los nombres de los comités, las culturas de Mitologías, los semestres).
+- **Todas las carreras** ya no abre con *¿Qué es una carrera?*: va directo a crear una y a la lista.
+- **Historial vacío:** en vez de una línea gris, un estado vacío con su icono, «Todavía no hay resultados guardados», qué se guarda y cuándo (al deshabilitar una carrera que ya tuvo puntos) y dónde ver mientras tanto los puntajes de la carrera en curso. En la vista previa, `/preview/historial?vacio`.
+- Sin cambios de base de datos.
+
 ## El taller de sellos: filtro en su recuadro, sellos en grande y la inducción en vez de «de siempre» (2026-12-08)
 - **Filtro de inducciones** en un recuadro propio bajo las pestañas (con su icono y la palabra *Inducción*), para que no se pierda entre las tarjetas. **Al pasar el mouse** la ficha entera se tiñe de dorado, con su número, y no solo el borde.
 - **Ver un sello en grande:** tocar el sello de cualquier tarjeta (generaciones, grupos, comités, temática, subtemáticas, bases y sellos extra) lo abre en una ventana angosta (`SealCard` con `zoom`, `SealModal compact`), con *Cerrar* y el mismo botón de la tarjeta (editar; en un sello extra, borrar en rojo). En la tarjeta, un icono de ampliar aparece al pasar el mouse (siempre visible en el teléfono).
