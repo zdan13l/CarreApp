@@ -1,8 +1,10 @@
-import { Upload } from 'lucide-react'
+import { ImageUp, LoaderCircle, Upload } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { committeeColour, type Committee } from '../lib/committees'
 import { committeeLogoSvg, hexOfColour, logoInk } from '../lib/committeeLogo'
+import { confirmDialog } from '../lib/dialog'
 import { errMsg } from '../pages/admin/AdminContext'
+import { resetQuestion } from './SealEditor'
 
 const VERSIONS = [
   { key: 'dorado', title: 'Dorado sobre negro', note: 'quien coordina', gold: true, surface: 'negro' as const },
@@ -17,11 +19,13 @@ export default function CommitteeLogoEditor({
   resetLabel,
   onSave,
   onReset,
+  onCancel,
 }: {
   committee: Committee
   resetLabel: string
   onSave: (blob: Blob) => Promise<string | null>
   onReset?: () => Promise<string | null>
+  onCancel?: () => void
 }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
   const input = useRef<HTMLInputElement>(null)
@@ -63,29 +67,41 @@ export default function CommitteeLogoEditor({
   }
   async function reset() {
     if (!onReset) return
+    if (!(await confirmDialog({ ...resetQuestion(committee.name, resetLabel), tone: 'danger', icon: 'warning', cancelLabel: 'No, dejarlo como está' }))) return
     setBusy(true)
     const err = await onReset()
     setBusy(false)
     if (err) setError(err)
   }
 
+  const preparing = Boolean(file && !ink && !error)
   return (
     <div className="seal-editor committee-logo-editor">
-      <p className="muted">
-        Sube solo la imagen: el círculo, los aros, las estrellas y el nombre «{committee.name}» ya están definidos, así todos los comités siguen la misma dinámica. De la imagen se hacen solos los tres logos.
+      <p className="muted logo-editor-intro">
+        Sube solo la imagen: el círculo, los aros, las estrellas y el nombre «{committee.name}» ya están definidos. De ella se hacen solos los tres logos.
       </p>
-      <div className="logo-editor-pick">
-        <input ref={input} type="file" accept="image/*" hidden onChange={(e) => { setFile(e.target.files?.[0] ?? null); setInvert(null); e.target.value = '' }} aria-label={`Imagen del logo del comité ${committee.name}`} />
-        <button type="button" className="ghost" disabled={busy} onClick={() => input.current?.click()}><Upload size={16} aria-hidden="true" /> {file ? 'Elegir otra imagen' : 'Subir imagen'}</button>
-        {ink && (
-          <label className="logo-editor-invert">
-            <input type="checkbox" checked={ink.inverted} onChange={(e) => setInvert(e.target.checked)} disabled={busy} />
-            Mi dibujo es claro sobre fondo oscuro
-          </label>
-        )}
-      </div>
+      <input ref={input} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => { setInk(null); setError(null); setFile(e.target.files?.[0] ?? null); setInvert(null); e.target.value = '' }} aria-label={`Imagen del logo del comité ${committee.name}`} />
+      {file && (
+        <div className="logo-editor-pick">
+          <button type="button" className="ghost" disabled={busy || preparing} onClick={() => input.current?.click()}><Upload size={16} aria-hidden="true" /> Elegir otra imagen</button>
+          {ink && (
+            <label className="switch-row">
+              <input type="checkbox" checked={ink.inverted} onChange={(e) => setInvert(e.target.checked)} disabled={busy} />
+              <span>Mi dibujo es claro sobre fondo oscuro</span>
+            </label>
+          )}
+        </div>
+      )}
       {error && <p className="error" role="alert">{error}</p>}
-      {url ? (
+      {preparing ? (
+        <p className="logo-editor-wait"><LoaderCircle size={18} className="spin" aria-hidden="true" /> Preparando los tres logos…</p>
+      ) : !url ? (
+        <button type="button" className="upload-drop" disabled={busy} onClick={() => input.current?.click()}>
+          <ImageUp size={28} aria-hidden="true" />
+          <strong>Subir la imagen del comité</strong>
+          <small>PNG, JPG o WebP; mejor un dibujo sobre fondo liso</small>
+        </button>
+      ) : url ? (
         <ul className="logo-versions" aria-label="Los tres logos que se crean">
           {VERSIONS.map((v) => (
             <li key={v.key} className={`logo-version ${v.surface}`}>
@@ -95,13 +111,12 @@ export default function CommitteeLogoEditor({
             </li>
           ))}
         </ul>
-      ) : (
-        <p className="muted">Elige la imagen para ver los tres logos.</p>
-      )}
-      <div className="row-edit">
-        <button type="button" disabled={busy || !ink} onClick={() => void save()}>{busy ? 'Guardando…' : 'Guardar logo'}</button>
+      ) : null}
+      <footer className="seal-actions">
         {onReset && <button type="button" className="ghost danger" disabled={busy} onClick={() => void reset()}>{resetLabel}</button>}
-      </div>
+        {onCancel && <button type="button" className="ghost" disabled={busy} onClick={onCancel}>Cancelar</button>}
+        <button type="button" className="seal-save" disabled={busy || !ink} onClick={() => void save()}>{busy ? 'Guardando…' : 'Guardar logo'}</button>
+      </footer>
     </div>
   )
 }

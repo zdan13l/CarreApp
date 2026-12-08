@@ -1,5 +1,5 @@
-import { Baby, GraduationCap, MapPin, Network, Palette, Shapes, Stamp, type LucideIcon } from 'lucide-react'
-import type { CSSProperties } from 'react'
+import { ArrowRight, Baby, GraduationCap, MapPin, Network, Palette, Shapes, Stamp, type LucideIcon } from 'lucide-react'
+import type { CSSProperties, ReactNode } from 'react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import CommitteeLogo from '../../components/CommitteeLogo'
@@ -11,6 +11,7 @@ import GroupSeal from '../../components/GroupSeal'
 import InfoBox from '../../components/InfoBox'
 import SealCard from '../../components/SealCard'
 import SealEditor, { type SealDesign, type SealImage } from '../../components/SealEditor'
+import SealModal from '../../components/SealModal'
 import { loadCatalog } from '../../lib/catalog'
 import { useCatalogVersion } from '../../lib/catalogStore'
 import { hslToHex } from '../../lib/color'
@@ -24,6 +25,7 @@ import { loadElementsAndSeals, SECTIONS, sectionOf, type SealElement, type SealS
 import type { GenerationRow } from '../../lib/seals'
 import { photoUrl } from '../../lib/storage'
 import { supabase } from '../../lib/supabase'
+import { byYear } from './Generaciones'
 import PageTitle from './PageTitle'
 
 export interface EventOption {
@@ -179,6 +181,10 @@ export function SellosView(p: SellosViewProps) {
   const countOf = (k: SealSection): number =>
     k === 'generation' ? p.generations.length : k === 'group' ? p.groups.length : k === 'committee' ? p.committees.length : shownBlocks.reduce((n, b) => n + elementsOf(b, k).length, 0)
 
+  const close = () => p.onOpen(null)
+  // the seal being edited opens in a pop-up over the page (only one at a time): each card that is open leaves its editor here
+  let modal: ReactNode = null
+
   /** The card of one element (a theme, a subtheme, a base) of one inducción. */
   const elementCard = (event: EventOption, e: SealElement, seals: EventSeal[], i: number, eyebrow?: string) => {
     const locked = event.phase === 'archived'
@@ -186,6 +192,21 @@ export function SellosView(p: SellosViewProps) {
     const key = `${event.id}:${e.ref}`
     const design: SealDesign | null = seal ? { shape: seal.shape, color: seal.color, imagePath: seal.image_path, imageUrl: imageUrl(seal.image_path) } : null
     const hasDefault = e.kind === 'subtheme' || e.kind === 'base'
+    if (p.open === key && !locked)
+      modal = (
+        <SealModal key={key} eyebrow={`Sello de la ${NAME[e.kind][0]}`} title={e.name} subtitle={eventLabel(event)} accent={seal?.color} onClose={close}>
+          <SealEditor
+            name={e.name}
+            design={design}
+            defaultColor={hslToHex((i * 47 + 20) % 360, 62, 40)}
+            others={seals.filter((x) => x.kind === e.kind && x.ref !== e.ref)}
+            resetLabel={hasDefault ? 'Volver al de siempre' : 'Quitar sello'}
+            onReset={seal ? () => p.onResetElement(seal) : undefined}
+            onSave={(shape, color, image: SealImage) => p.onSaveElement(event, e, seal, shape, color, image)}
+            onCancel={close}
+          />
+        </SealModal>
+      )
     return (
       <SealCard
         key={key}
@@ -196,20 +217,9 @@ export function SellosView(p: SellosViewProps) {
         accent={accentOf(seal?.color)}
         action={seal ? 'Editar sello' : hasDefault ? 'Editar el de siempre' : 'Crear sello'}
         disabled={locked}
-        open={p.open === key}
-        onToggle={() => p.onOpen(p.open === key ? null : key)}
-      >
-        <SealEditor
-          key={key}
-          name={e.name}
-          design={design}
-          defaultColor={hslToHex((i * 47 + 20) % 360, 62, 40)}
-          others={seals.filter((x) => x.kind === e.kind && x.ref !== e.ref)}
-          resetLabel={hasDefault ? 'Volver al de siempre' : 'Quitar sello'}
-          onReset={seal ? () => p.onResetElement(seal) : undefined}
-          onSave={(shape, color, image: SealImage) => p.onSaveElement(event, e, seal, shape, color, image)}
-        />
-      </SealCard>
+        popup
+        onToggle={() => p.onOpen(key)}
+      />
     )
   }
 
@@ -219,9 +229,9 @@ export function SellosView(p: SellosViewProps) {
     <>
       <PageTitle>Sellos</PageTitle>
       <InfoBox icon={<Stamp size={24} aria-hidden="true" />} title="¿Qué es un sello?">
-        <p>Un sello es la marca que representa algo en el pasaporte y en la Carrera: una generación, un grupo de carreras, un comité, una temática, una subtemática o una base.</p>
-        <p>Aquí, en el taller, se crean y se cambian todos. Los de las generaciones, los grupos y los comités son permanentes y valen para todas las inducciones; los de la temática, las subtemáticas y las bases pertenecen a una inducción en especial.</p>
-        <p>Cada base imprime su sello en el pasaporte de quien termina su cruce: por eso se llaman sellos, como los de un viaje.</p>
+        <p>Un sello es una pequeña representación de inducción en el pasaporte y en la carrera.</p>
+        <p>Aquí, en el taller se crean, y se editan todos los sellos, los sellos permanentes para todas las inducciones son los de las generaciones, los grupos y los comités, mientras que, los de la temática, las subtemáticas y las bases pertenecen a una inducción en especial.</p>
+        <p>Cada base imprime su sello en el pasaporte de quien pase por allí.</p>
       </InfoBox>
       {p.error && <p className="error" role="alert">{p.error}</p>}
 
@@ -236,7 +246,6 @@ export function SellosView(p: SellosViewProps) {
           )
         })}
       </div>
-      <p className="muted seal-rule">{section.rule}</p>
 
       {section.perCarrera && (
         <div className="card catalog-add seal-induction">
@@ -254,60 +263,74 @@ export function SellosView(p: SellosViewProps) {
       {kind === 'generation' ? (
         <>
           <ul className="seal-grid">
-            {p.generations.map((g, i) => {
+            {[...p.generations].sort(byYear).map((g, i) => {
               const design: SealDesign | null = g.shape && g.color ? { shape: g.shape as SealShape, color: g.color, imagePath: g.image_path, imageUrl: g.image_path ? photoUrl(g.image_path) : null } : null
+              const entered = g.term ? `Entraron en ${g.term}` : 'Sin semestre de entrada'
+              const ink = g.color ?? (g.ink >= 1 && g.ink <= 5 ? `var(--ink-${g.ink})` : null)
+              if (p.open === g.key)
+                modal = (
+                  <SealModal key={g.key} eyebrow="Sello de la generación" title={g.name} subtitle={entered} accent={ink ?? undefined} onClose={close}>
+                    <SealEditor
+                      name={g.name}
+                      design={design}
+                      fallbackImage={g.source_file}
+                      defaultColor={hslToHex((i * 53 + 15) % 360, 62, 40)}
+                      resetLabel="Volver al de siempre"
+                      onReset={g.shape ? () => p.onResetGeneration(g) : undefined}
+                      onSave={(shape, color, image: SealImage) => p.onSaveGeneration(g, shape, color, image)}
+                      onCancel={close}
+                    />
+                  </SealModal>
+                )
               return (
                 <SealCard
                   key={g.key}
                   art={g.shape || g.kind ? <GenerationSeals generation={g.name} size={84} /> : <span className="ink-seal" aria-hidden="true">{g.name.trim().charAt(0).toUpperCase()}</span>}
                   title={g.name}
-                  note={g.term ? `Entraron en ${g.term}` : 'Sin semestre de entrada'}
-                  accent={accentOf(g.color ?? (g.ink >= 1 && g.ink <= 5 ? `var(--ink-${g.ink})` : null))}
+                  note={entered}
+                  accent={accentOf(ink)}
                   action={g.shape ? 'Editar sello' : g.kind ? 'Editar el de siempre' : 'Crear sello'}
-                  open={p.open === g.key}
-                  onToggle={() => p.onOpen(p.open === g.key ? null : g.key)}
-                >
-                  <SealEditor
-                    key={g.key}
-                    name={g.name}
-                    design={design}
-                    fallbackImage={g.source_file}
-                    defaultColor={hslToHex((i * 53 + 15) % 360, 62, 40)}
-                    resetLabel="Volver al de siempre"
-                    onReset={g.shape ? () => p.onResetGeneration(g) : undefined}
-                    onSave={(shape, color, image: SealImage) => p.onSaveGeneration(g, shape, color, image)}
-                  />
-                </SealCard>
+                  popup
+                  onToggle={() => p.onOpen(g.key)}
+                />
               )
             })}
           </ul>
-          <p className="muted">Para agregar una generación nueva o corregir su semestre, ve a <Link to="/admin/generaciones">Generaciones</Link>.</p>
+          <SealMore icon={Baby} title="¿Falta una generación?" text="Las generaciones nuevas, su nombre y el semestre en que entraron se manejan en Generaciones." links={[['/admin/generaciones', 'Ir a Generaciones']]} />
         </>
       ) : kind === 'committee' ? (
         <>
           <ul className="seal-grid">
-            {p.committees.map((c) => (
-              <SealCard
-                key={c.key}
-                art={<CommitteeLogo committee={c.key} size={84} label={`Logo del comité ${c.name}`} />}
-                title={c.name}
-                note={c.logoPath ? 'Logo hecho con su imagen' : hasFileLogo(c.key) ? 'Su logo de siempre' : 'Sin logo todavía: un aro con su inicial'}
-                accent={accentOf(committeeColour(c.key, c.ink, c.color))}
-                action={c.logoPath ? 'Cambiar imagen' : 'Subir imagen'}
-                open={p.open === c.key}
-                onToggle={() => p.onOpen(p.open === c.key ? null : c.key)}
-              >
-                <CommitteeLogoEditor
+            {p.committees.map((c) => {
+              const note = c.logoPath ? 'Logo hecho con su imagen' : hasFileLogo(c.key) ? 'Su logo de siempre' : 'Sin logo todavía: un aro con su inicial'
+              const colour = committeeColour(c.key, c.ink, c.color)
+              if (p.open === c.key)
+                modal = (
+                  <SealModal key={c.key} eyebrow="Logo del comité" title={c.name} subtitle={note} accent={colour} onClose={close}>
+                    <CommitteeLogoEditor
+                      committee={c}
+                      resetLabel={hasFileLogo(c.key) ? 'Volver al de siempre' : 'Quitar imagen'}
+                      onSave={(blob) => p.onSaveCommittee(c, blob)}
+                      onReset={c.logoPath ? () => p.onResetCommittee(c) : undefined}
+                      onCancel={close}
+                    />
+                  </SealModal>
+                )
+              return (
+                <SealCard
                   key={c.key}
-                  committee={c}
-                  resetLabel={hasFileLogo(c.key) ? 'Volver al de siempre' : 'Quitar imagen'}
-                  onSave={(blob) => p.onSaveCommittee(c, blob)}
-                  onReset={c.logoPath ? () => p.onResetCommittee(c) : undefined}
+                  art={<CommitteeLogo committee={c.key} size={84} label={`Logo del comité ${c.name}`} />}
+                  title={c.name}
+                  note={note}
+                  accent={accentOf(colour)}
+                  action={c.logoPath ? 'Cambiar imagen' : 'Subir imagen'}
+                  popup
+                  onToggle={() => p.onOpen(c.key)}
                 />
-              </SealCard>
-            ))}
+              )
+            })}
           </ul>
-          <p className="muted">Para agregar un comité nuevo o cambiar su color, ve a <Link to="/admin/comites">Comités</Link>.</p>
+          <SealMore icon={Network} title="¿Falta un comité o quieres cambiar su color?" text="Los comités nuevos, su color y su descripción se manejan en Comités." links={[['/admin/comites', 'Ir a Comités']]} />
         </>
       ) : kind === 'group' ? (
         <>
@@ -322,7 +345,12 @@ export function SellosView(p: SellosViewProps) {
               />
             ))}
           </ul>
-          <p className="muted">El sello sale de la insignia de cada grupo (su imagen se sube en <Link to="/admin/insignias">Insignias</Link>) y su color es el del grupo en <Link to="/admin/programas">Carreras y temáticas</Link>.</p>
+          <SealMore
+            icon={GraduationCap}
+            title="¿De dónde sale este sello?"
+            text="Del icono central de la insignia de cada grupo, en el color del grupo: no se edita aquí."
+            links={[['/admin/insignias', 'Subir la imagen en Insignias'], ['/admin/programas', 'Cambiar el color en Carreras y temáticas']]}
+          />
         </>
       ) : p.loading ? (
         <p className="muted">Cargando…</p>
@@ -368,6 +396,25 @@ export function SellosView(p: SellosViewProps) {
           })
         )
       )}
+      {modal}
     </>
+  )
+}
+
+/** The card at the end of a section that says where its things are created, with a button to go there. */
+function SealMore({ icon: Icon, title, text, links }: { icon: LucideIcon; title: string; text: string; links: [string, string][] }) {
+  return (
+    <aside className="card seal-more">
+      <span className="seal-more-icon" aria-hidden="true"><Icon size={22} /></span>
+      <div className="seal-more-text">
+        <strong>{title}</strong>
+        <small>{text}</small>
+      </div>
+      <div className="seal-more-links">
+        {links.map(([to, label]) => (
+          <Link key={to} to={to} className="btn-like">{label} <ArrowRight size={16} aria-hidden="true" /></Link>
+        ))}
+      </div>
+    </aside>
   )
 }

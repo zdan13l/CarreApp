@@ -1139,7 +1139,7 @@ function SellosPreview({ user }: { user: Parameters<typeof AdminNav>[0]['user'] 
   const q = new URLSearchParams(window.location.search)
   const [kind, setKind] = useState<SealSection>((q.get('kind') as SealSection) || 'generation')
   const [eventId, setEventId] = useState<string | null>(null)
-  const [open, setOpen] = useState<string | null>(null)
+  const [open, setOpen] = useState<string | null>(q.get('open'))
   const events = [
     { id: 'e3', name: 'Carrera 2710', code: '2710', is_test: false, term_id: 't3', coordinator_id: null, phase: 'enabled' },
     { id: 'e2', name: 'Carrera 2630', code: '2630', is_test: false, term_id: 't2', coordinator_id: null, phase: 'archived' },
@@ -1158,7 +1158,8 @@ function SellosPreview({ user }: { user: Parameters<typeof AdminNav>[0]['user'] 
     ].slice(0, n === 2 ? 4 : 6),
     seals: [seal(event.id, 'subtheme', 'nordica', 'shield', 'var(--ink-4)'), seal(event.id, 'base', `b${n}1`, 'hexagon', 'var(--ink-2)')],
   }))
-  const rows = GENERATIONS.map((g, i) => ({ key: g.key, name: g.name, term: g.term, sort_order: i, kind: g.kind, ink: g.ink, source_file: null, shape: null, color: null, image_path: null }))
+  // in the order of the catalog (sort_order), not by year: the workshop puts them from the oldest to the newest; the first one has an edited seal
+  const rows = [...GENERATIONS].reverse().map((g, i) => ({ key: g.key, name: g.name, term: g.term, sort_order: i, kind: g.kind, ink: g.ink, source_file: null, shape: i === 0 ? ('shield' as const) : null, color: i === 0 ? hslToHex(165, 45, 34) : null, image_path: null }))
   const groups = ['Tronicas', 'Sistemas', 'Industrial', 'Biomec', 'Civil'].map((name, i) => ({ id: `g${i}`, name, badge: { key: name.toLowerCase(), image_path: null } }))
   const ok = () => Promise.resolve(null)
   return (

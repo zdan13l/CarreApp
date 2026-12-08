@@ -2,7 +2,8 @@ import type { CSSProperties, ReactNode } from 'react'
 
 /**
  * One seal of the workshop as a card, like the ones of Comités and Generaciones: the seal big in the middle, its name and one line of what it is, and
- * the button that opens its editor. An open card takes the whole row (the seal, the name and the button on one line, the editor under them).
+ * the button that opens its editor. In the workshop (`popup`) the editor opens in a pop-up (SealModal); elsewhere (Bases) an open card takes the whole
+ * row (the seal, the name and the button on one line, the editor under them).
  */
 export default function SealCard({
   art,
@@ -13,6 +14,7 @@ export default function SealCard({
   accent,
   action,
   open = false,
+  popup = false,
   disabled = false,
   onToggle,
   children,
@@ -25,6 +27,7 @@ export default function SealCard({
   accent?: CSSProperties
   action?: string // the label of the button; none: a seal that is not edited here
   open?: boolean
+  popup?: boolean // the button opens the editor in a pop-up (the seal workshop), not under the card
   disabled?: boolean
   onToggle?: () => void
   children?: ReactNode // the editor, shown when the card is open
@@ -39,7 +42,7 @@ export default function SealCard({
         {extra}
       </div>
       {action && onToggle && (
-        <button type="button" className="ghost seal-card-action" disabled={disabled} onClick={onToggle} aria-expanded={open}>{action}</button>
+        <button type="button" className="ghost seal-card-action" disabled={disabled} onClick={onToggle} {...(popup ? { 'aria-haspopup': 'dialog' as const } : { 'aria-expanded': open })}>{action}</button>
       )}
       {open && children && <div className="seal-card-editor">{children}</div>}
     </li>

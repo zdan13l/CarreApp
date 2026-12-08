@@ -35,8 +35,14 @@ describe('the seal workshop', () => {
     const page = render()
     expect(page).toContain('class="card info-box"')
     expect(page).toContain('¿Qué es un sello?')
-    expect(page).toContain('Aquí, en el taller, se crean y se cambian todos')
-    expect(page).toContain('por eso se llaman sellos')
+    expect(page).toContain('Un sello es una pequeña representación de inducción en el pasaporte y en la carrera.')
+    expect(page).toContain('Aquí, en el taller se crean, y se editan todos los sellos')
+    expect(page).toContain('Cada base imprime su sello en el pasaporte de quien pase por allí.')
+  })
+
+  it('has no line of rules under the tabs: the explanation says it once', () => {
+    for (const kind of ['generation', 'group', 'committee', 'theme', 'subtheme', 'base'] as const) expect(render({ kind }), kind).not.toContain('seal-rule')
+    expect(read('src', 'pages', 'admin', 'Sellos.tsx')).not.toContain('section.rule')
   })
 
   it('has the six sections as tabs, each with how many it has', () => {
@@ -151,5 +157,71 @@ describe('the seal editor', () => {
     expect(html.match(/class="swatch/g)?.length).toBeGreaterThanOrEqual(8)
     expect(html).toContain('Guardar sello')
     expect(html).not.toContain('Quitar imagen') // no picture yet
+  })
+})
+
+describe('the workshop, reworked', () => {
+  const gens = [gen('minichips', 'Minichips', { term: '2710', sort_order: 1 }), gen('sin', 'Pendiente', { term: null, sort_order: 0 }), gen('champi', 'Champiñones', { term: '2510', sort_order: 3 }), gen('barbies', 'Barbies', { term: '2630', sort_order: 2 }), gen('peluches', 'Peluches', { term: '2610', sort_order: 4 })]
+
+  it('puts the generations from the oldest to the newest, whatever the order of the catalog', () => {
+    const page = render({ kind: 'generation', generations: gens })
+    const order = [...page.matchAll(/<h2>([^<]+)<\/h2>/g)].map((m) => m[1]).filter((n) => gens.some((g) => g.name === n))
+    expect(order).toEqual(['Champiñones', 'Peluches', 'Barbies', 'Minichips', 'Pendiente'])
+  })
+
+  it('opens the editor in a pop-up that always says the name and the semester it entered, with a way out', () => {
+    const closed = render({ kind: 'generation', generations: gens })
+    expect(closed).not.toContain('seal-modal')
+    expect(closed).toContain('aria-haspopup="dialog"') // the button says it opens a window
+    const page = render({ kind: 'generation', generations: gens, open: 'peluches' })
+    const modal = page.slice(page.indexOf('class="seal-modal"'))
+    expect(modal).toContain('role="dialog"')
+    expect(modal).toContain('Sello de la generación')
+    expect(modal).toMatch(/<h2 id="[^"]+">Peluches<\/h2>/)
+    expect(modal).toContain('<small>Entraron en 2610</small>')
+    expect(modal).toContain('aria-label="Cerrar sin guardar"')
+    expect(modal).toContain('>Cancelar<')
+    expect(modal).toContain('Guardar sello')
+    expect(page).not.toContain('class="card seal-card open"') // the card stays the same size: nothing opens under it
+  })
+
+  it('a seal of an inducción and a committee logo open the same way', () => {
+    const base = render({ kind: 'base', eventId: 'e3', open: 'e3:b1' })
+    expect(base).toContain('Sello de la base')
+    expect(base).toContain('<small>Carrera 2710</small>')
+    const committee = render({ kind: 'committee', open: COMMITTEES[0].key })
+    expect(committee).toContain('Logo del comité')
+    expect(committee).toContain('Subir la imagen del comité') // a big place to drop the picture
+    expect(committee).toContain('>Cancelar<')
+    expect(render({ kind: 'base', open: 'e2:b1' })).not.toContain('seal-modal') // a finalised carrera does not open
+  })
+
+  it('ends a section with a card that says where its things are made, with buttons', () => {
+    const g = render({ kind: 'generation' })
+    expect(g).toContain('class="card seal-more"')
+    expect(g).toContain('href="/admin/generaciones"')
+    expect(render({ kind: 'committee' })).toContain('href="/admin/comites"')
+    const groups = render({ kind: 'group' })
+    expect(groups).toContain('href="/admin/insignias"')
+    expect(groups).toContain('href="/admin/programas"')
+    expect(groups.match(/class="btn-like"/g)).toHaveLength(2)
+  })
+
+  it('asks before going back to the seal of always or taking a seal away', async () => {
+    const { resetQuestion } = await import('../../src/components/SealEditor')
+    expect(resetQuestion('Peluches', 'Volver al de siempre')).toMatchObject({ title: '¿Volver al sello de siempre?', confirmLabel: 'Sí, volver al de siempre' })
+    expect(resetQuestion('Peluches', 'Volver al de siempre').message).toContain('«Peluches»')
+    expect(resetQuestion('Mitologías', 'Quitar sello')).toMatchObject({ title: '¿Quitar sello?', confirmLabel: 'Sí, quitar sello' })
+    for (const f of ['SealEditor.tsx', 'CommitteeLogoEditor.tsx']) expect(read('src', 'components', f), f).toMatch(/confirmDialog\(\{ \.\.\.resetQuestion/)
+  })
+
+  it('shows the picture being edited: a blob: or data: address is used as it is, not as a file of /sellos', async () => {
+    const { assetUrl } = await import('../../src/lib/seals')
+    expect(assetUrl('blob:http://localhost:5173/abc')).toBe('blob:http://localhost:5173/abc')
+    expect(assetUrl('data:image/png;base64,AAAA')).toBe('data:image/png;base64,AAAA')
+    expect(assetUrl('https://x.supabase.co/storage/v1/object/public/photos/a.png')).toMatch(/^https:/)
+    expect(assetUrl('ink/zeus.png')).toBe('/sellos/ink/zeus.png')
+    expect(read('src', 'components', 'SealEditor.tsx')).toContain('Preparando la imagen…') // and says it is working on it, or why it could not
+    expect(read('src', 'components', 'SealEditor.tsx')).toContain('No se pudo leer esa imagen')
   })
 })
