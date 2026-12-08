@@ -115,7 +115,7 @@ async function person(id: string, username: string) {
 const publicFile = (url: string) => fs.existsSync(path.join(__dirname, '..', '..', 'public', url))
 
 describe('the test carrera has its own things (0058): nothing a real carrera will use', () => {
-  it('its own semester and a made-up theme that says it is a test, with four subthemes', async () => {
+  it('its own semester and a made-up theme that says it is a test, with one subtheme per career group (0059)', async () => {
     const [e] = await db.sql<{ term: string; theme: string; name: string; template_of: string }>(
       `select tm.name as term, th.key as theme, th.name, th.template_of from public.events e join public.terms tm on tm.id = e.term_id join public.themes th on th.term_id = e.term_id where e.is_test`)
     expect(e).toEqual({ term: TEST_TERM, theme: TEST_THEME.key, name: TEST_THEME.name, template_of: TEST_THEME.key })
@@ -124,13 +124,16 @@ describe('the test carrera has its own things (0058): nothing a real carrera wil
     expect(subs.map((x) => x.name)).toEqual(TEST_THEME.subthemes)
     // not Mitologías, and no real carrera shares its semester
     expect((await db.sql(`select 1 from public.events where term_id = (select term_id from public.events where is_test) and not is_test`)).length).toBe(0)
-    expect((await db.sql<{ n: number }>(`select count(*)::int as n from public.group_cultures where theme_key = $1`, [TEST_THEME.key]))[0].n).toBe((await db.sql<{ n: number }>(`select count(*)::int as n from public.career_groups`))[0].n)
+    const groups = (await db.sql<{ n: number }>(`select count(*)::int as n from public.career_groups`))[0].n
+    expect(subs).toHaveLength(groups) // as many subthemes as career groups
+    const [g] = await db.sql<{ n: number; distinct: number }>(`select count(*)::int as n, count(distinct culture_key)::int as distinct from public.group_cultures where theme_key = $1`, [TEST_THEME.key])
+    expect(g).toEqual({ n: groups, distinct: groups }) // and each group its own one
   })
 
   it('its seals and pictures are its own drawings in public/prueba, and they exist', async () => {
     const seals = await db.sql<{ kind: string; image_path: string | null }>(`select kind, image_path from public.event_seals where event_id = $1 and kind in ('theme', 'subtheme', 'base')`, [eventId])
     expect(seals.filter((x) => x.kind === 'theme')).toHaveLength(1)
-    expect(seals.filter((x) => x.kind === 'subtheme')).toHaveLength(4)
+    expect(seals.filter((x) => x.kind === 'subtheme')).toHaveLength(TEST_THEME.subthemes.length)
     for (const x of seals) {
       expect(x.image_path, x.kind).toMatch(/^\/prueba\/sellos\/[a-z]+\.svg$/)
       expect(publicFile(x.image_path!), x.image_path!).toBe(true)
@@ -159,10 +162,10 @@ describe('the test carrera has its own things (0058): nothing a real carrera wil
     await db.sql(`alter table public.passport_records disable trigger passport_records_not_test`)
     const [rec] = await db.sql<{ id: string }>(`insert into public.passport_records (passport_id, term_id, role, career, culture, team_id) values ($1, $2, 'runner', 'Sistemas', 'nordica', $3) returning id`, [p.id, real.id, team.id])
     await db.sql(`alter table public.passport_records enable trigger passport_records_not_test`)
-    await db.pg.exec(fs.readFileSync(path.join(__dirname, '..', '..', 'supabase', 'migrations', '0058_carrera_de_prueba_propia.sql'), 'utf8'))
+    for (const f of ['0058_carrera_de_prueba_propia.sql', '0059_prueba_cinco_subtematicas.sql']) await db.pg.exec(fs.readFileSync(path.join(__dirname, '..', '..', 'supabase', 'migrations', f), 'utf8'))
     expect((await db.sql<{ name: string }>(`select tm.name from public.events e join public.terms tm on tm.id = e.term_id where e.is_test`))[0].name).toBe(TEST_TERM)
     const [after] = await db.sql<{ team_id: string | null; term_id: string }>(`select team_id, term_id from public.passport_records where id = $1`, [rec.id])
     expect(after).toEqual({ team_id: null, term_id: real.id }) // the person stays in the real semester, without the test group
-    expect((await db.sql(`select 1 from public.event_seals where event_id = $1 and kind = 'subtheme'`, [eventId])).length).toBe(4)
+    expect((await db.sql(`select 1 from public.event_seals where event_id = $1 and kind = 'subtheme'`, [eventId])).length).toBe(TEST_THEME.subthemes.length)
   })
 })

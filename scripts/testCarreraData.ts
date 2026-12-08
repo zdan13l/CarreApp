@@ -10,7 +10,7 @@ export const TEST_MAX_TRAVEL_MINUTES = 8
 export const TEST_ROUNDS = 6
 /** The semester and the theme of the test carrera: its own, made up and plainly a test (migration 0058), never the one of a real carrera. */
 export const TEST_TERM = 'PRUEBA'
-export const TEST_THEME = { key: 'carrera-de-prueba', name: 'Frutería (prueba)', subthemes: ['Tropicales', 'Cítricas', 'Frutos rojos', 'Silvestres'] }
+export const TEST_THEME = { key: 'carrera-de-prueba', name: 'Frutería (prueba)', subthemes: ['Tropicales', 'Cítricas', 'Frutos rojos', 'Silvestres', 'Andinas'] } // one per career group (0059)
 /** The file name of a group or a base: lower case, without accents (Piñas → pinas, Estación → estacion). */
 export const testKey = (name: string) => name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 /** The pictures of the test carrera, its own (public/prueba, with the PRUEBA tag): never the photos of the campus the real carreras use. */
