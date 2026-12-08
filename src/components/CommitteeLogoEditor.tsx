@@ -113,8 +113,8 @@ export default function CommitteeLogoEditor({
         </ul>
       ) : null}
       <footer className="seal-actions">
-        {onReset && <button type="button" className="ghost danger" disabled={busy} onClick={() => void reset()}>{resetLabel}</button>}
-        {onCancel && <button type="button" className="ghost" disabled={busy} onClick={onCancel}>Cancelar</button>}
+        {onReset && <button type="button" className="ghost danger seal-reset" disabled={busy} onClick={() => void reset()}>{resetLabel}</button>}
+        {onCancel && <button type="button" className="ghost danger" disabled={busy} onClick={onCancel}>Cancelar</button>}
         <button type="button" className="seal-save" disabled={busy || !ink} onClick={() => void save()}>{busy ? 'Guardando…' : 'Guardar logo'}</button>
       </footer>
     </div>

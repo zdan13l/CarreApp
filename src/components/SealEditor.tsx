@@ -19,6 +19,22 @@ export type SealImage = { blob: Blob } | 'keep' | 'remove'
 // A handful of colours to start from (the colour wheel of ColorPick is there for any other)
 const PALETTE = [0, 28, 48, 140, 178, 214, 262, 318].map((h) => hslToHex(h, 62, 42))
 
+/** The colour of a seal: the colour wheel (ColorPick) and a few colours to start from. */
+export function ColorField({ color, onChange, disabled }: { color: string; onChange: (hex: string) => void; disabled?: boolean }) {
+  return (
+    <div className="color-row">
+      <ColorPick value={color} onChange={onChange} disabled={disabled} label="Color del sello" />
+      <div className="swatches" role="group" aria-label="Colores para empezar">
+        {PALETTE.map((c) => (
+          <button key={c} type="button" className={`swatch${color.toLowerCase() === c.toLowerCase() ? ' on' : ''}`} style={{ background: c }} aria-label={`Usar el color ${c}`} title={c} disabled={disabled} onClick={() => onChange(c)}>
+            {color.toLowerCase() === c.toLowerCase() && <Check size={14} aria-hidden="true" />}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 /** What the confirmation of the reset button says: going back to the seal the app brings, or taking the seal away. */
 export function resetQuestion(name: string, label: string): { title: string; message: string; confirmLabel: string } {
   return /de siempre/i.test(label)
@@ -142,16 +158,7 @@ export default function SealEditor({
         <div className="seal-field-pair">
           <section className="seal-field">
             <h4>Color</h4>
-            <div className="color-row">
-              <ColorPick value={color} onChange={setColor} disabled={busy} label="Color del sello" />
-              <div className="swatches" role="group" aria-label="Colores para empezar">
-                {PALETTE.map((c) => (
-                  <button key={c} type="button" className={`swatch${color.toLowerCase() === c.toLowerCase() ? ' on' : ''}`} style={{ background: c }} aria-label={`Usar el color ${c}`} title={c} onClick={() => setColor(c)}>
-                    {color.toLowerCase() === c.toLowerCase() && <Check size={14} aria-hidden="true" />}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <ColorField color={color} onChange={setColor} disabled={busy} />
           </section>
 
           <section className="seal-field">
@@ -183,8 +190,8 @@ export default function SealEditor({
       </div>
 
       <footer className="seal-actions">
-        {onReset && <button type="button" className="ghost danger" disabled={busy} onClick={() => void reset()}>{resetLabel ?? 'Quitar sello'}</button>}
-        {onCancel && <button type="button" className="ghost" disabled={busy} onClick={onCancel}>Cancelar</button>}
+        {onReset && <button type="button" className="ghost danger seal-reset" disabled={busy} onClick={() => void reset()}>{resetLabel ?? 'Quitar sello'}</button>}
+        {onCancel && <button type="button" className="ghost danger" disabled={busy} onClick={onCancel}>Cancelar</button>}
         <button type="button" className="seal-save" disabled={busy || preparing || Boolean(duplicate)} onClick={() => void save()}>{busy ? 'Guardando…' : 'Guardar sello'}</button>
       </footer>
     </div>

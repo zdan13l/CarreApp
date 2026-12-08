@@ -60,14 +60,15 @@ describe('the seal workshop', () => {
 
   it('shows ALL the inducciones by default, one under the other, and the one chosen alone', () => {
     const all = render()
-    expect(all).toContain('<option value="" selected="">Todas las inducciones</option>')
-    expect(all).toContain('Los sellos de las 2 inducciones')
+    expect(all).toMatch(/role="radio" aria-checked="true" class="induction-chip on">Todas las inducciones<span class="induction-count">4</)
+    expect(all).not.toContain('una debajo de la otra') // no line of text: the chips say it
+    expect(all).toMatch(/class="induction-chip archived"[^>]*>Carrera 2630<span class="induction-count">2</)
     expect(all.match(/class="seal-event"/g)).toHaveLength(2)
     expect(all).toContain('>Carrera 2710</h2>')
     expect(all).toContain('>Carrera 2630</h2>')
     const one = render({ eventId: 'e3' })
     expect(one.match(/class="seal-event"/g)).toHaveLength(1)
-    expect(one).toContain('Solo los sellos de esa inducción.')
+    expect(one).toMatch(/aria-checked="true" class="induction-chip on">Carrera 2710</)
     expect(one).toContain('2 bases')
     expect(one).not.toContain('>Carrera 2630</h2>')
     expect(render({ eventId: 'nope' })).toContain('No se encontró esa inducción')
@@ -81,8 +82,9 @@ describe('the seal workshop', () => {
     expect(page).toMatch(/Finalizada · solo lectura/)
     const archived = page.slice(page.indexOf('aria-label="Carrera 2630"'))
     expect(archived.match(/<button[^>]*disabled=""[^>]*class="ghost seal-card-action"|class="ghost seal-card-action"[^>]*disabled=""/g)?.length).toBe(2)
-    expect(page).toContain('Sellos propios de las bases de Carrera 2710')
-    expect(page).not.toContain('Sellos propios de las bases de Carrera 2630') // not in a finalised one
+    expect(page).toContain('aria-label="Sellos extra de las bases de Carrera 2710"')
+    expect(page).not.toContain('Sellos extra de las bases de Carrera 2630') // not in a finalised one
+    expect(page).not.toContain('seal-extra') // not folded away: always in sight
     const css = read('src', 'index.css')
     expect(css).toMatch(/\.seal-grid:not\(:has\(\.seal-card\.open\)\) \{ grid-auto-rows: 1fr/)
     expect(css).toMatch(/\.seal-card\.open \{ grid-column: 1 \/ -1/)
@@ -223,5 +225,45 @@ describe('the workshop, reworked', () => {
     expect(assetUrl('ink/zeus.png')).toBe('/sellos/ink/zeus.png')
     expect(read('src', 'components', 'SealEditor.tsx')).toContain('Preparando la imagen…') // and says it is working on it, or why it could not
     expect(read('src', 'components', 'SealEditor.tsx')).toContain('No se pudo leer esa imagen')
+  })
+})
+
+describe('the workshop, cleaner', () => {
+  it('says nothing under a seal that the seal already shows', async () => {
+    const { sealNote } = await import('../../src/components/ElementSeal')
+    expect(sealNote({ kind: 'base', ref: 'b', name: 'Faro' }, seal)).toBe('')
+    expect(sealNote({ kind: 'theme', ref: 't', name: 'Mitologías', template: 'mitologias' })).toBe('')
+    expect(sealNote({ kind: 'subtheme', ref: 'nordica', name: 'Nórdica', theme: 't' })).toBe('')
+    expect(sealNote({ kind: 'base', ref: 'b', name: 'Faro' }, undefined, false)).toBe('todavía no tiene sello propio en esta carrera') // another theme: still worth saying
+    const page = render({ kind: 'base' }) + render({ kind: 'theme' }) + render({ kind: 'subtheme' })
+    for (const gone of ['sello propio de esta carrera', 'el sello de la temática Mitologías', 'mientras no haga uno propio']) expect(page, gone).not.toContain(gone)
+    expect(page).not.toMatch(/<small class="muted"><\/small>/) // no empty line either
+  })
+
+  it('the groups keep only their name (the card at the end explains where the seal comes from)', () => {
+    const page = render({ kind: 'group' })
+    expect(page).not.toContain('El icono central de su insignia, en el color del grupo<')
+    expect(page).toContain('¿De dónde sale este sello?')
+  })
+
+  it('the extra seals of the bases: cards like the others, a card to upload one in the pop-up, and how many bases fit', async () => {
+    const page = render({ kind: 'base', eventId: 'e3' })
+    expect(page).toContain('Sellos extra para las bases')
+    expect(page).toContain('class="card seal-card seal-card-add"')
+    expect(page).toContain('Subir un sello extra')
+    const src = read('src', 'components', 'CustomSealsManager.tsx')
+    expect(src).toContain('<SealModal')
+    expect(src).toContain('seal-studio') // the same studio as the editor of the workshop
+    expect(src).toContain('<ColorField')
+    expect(src).not.toMatch(/type="color"/)
+    const { capacityLine } = await import('../../src/components/CustomSealsManager')
+    expect(capacityLine(3, 15)).toEqual({ text: '3 bases y 15 sellos: caben 12 bases más', full: false })
+    expect(capacityLine(1, 2).text).toBe('1 base y 2 sellos: caben 1 base más')
+    expect(capacityLine(15, 15).full).toBe(true)
+  })
+
+  it('the cancel button and the X of the pop-ups are red', () => {
+    expect(read('src', 'components', 'SealModal.tsx')).toMatch(/className="ghost danger icon-btn seal-modal-close"/)
+    for (const f of ['SealEditor.tsx', 'CommitteeLogoEditor.tsx', 'CustomSealsManager.tsx']) expect(read('src', 'components', f), f).toMatch(/className="ghost danger" disabled=\{busy\} onClick=\{onCancel\}>Cancelar</)
   })
 })

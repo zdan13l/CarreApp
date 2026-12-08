@@ -1,6 +1,9 @@
-import { Trash2, Upload } from 'lucide-react'
+import { ImageUp, LoaderCircle, Plus, Stamp, Upload } from 'lucide-react'
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { MythPicture } from './InkSeals'
+import SealCard from './SealCard'
+import { ColorField } from './SealEditor'
+import SealModal from './SealModal'
 import { hslToHex } from '../lib/color'
 import { confirmDialog } from '../lib/dialog'
 import { loadCustomSeals, pictureToInk, removeSeal, uploadSeal } from '../lib/customSeals'
@@ -22,15 +25,98 @@ export function SealFace({ seal, color }: { seal: MythSeal; color: string }) {
     </span>
   )
 }
+const faceOf = (id: string, name: string, file: string, color: string, culture = 'otra', story = ''): MythSeal => ({ key: id, name, story, culture, frame: 'circle', file, color })
 
-// The coordinator's place for the seals: the ones the app brings (each with its own colour) and the ones uploaded. A Carrera cannot have more
-// bases than seals (migration 0034): to have more bases, upload more seals here first.
-export default function CustomSealsManager({ eventId }: { eventId: string }) {
+/** What the line of the extra seals says: how many bases the carrera has against the seals it can print, and what to do when they run out. */
+export function capacityLine(bases: number, seals: number): { text: string; full: boolean } {
+  const free = seals - bases
+  if (free <= 0) return { text: `${bases} bases y ${seals} sellos: ya no caben más bases, sube un sello antes de crear otra`, full: true }
+  return { text: `${bases} ${bases === 1 ? 'base' : 'bases'} y ${seals} sellos: caben ${free} ${free === 1 ? 'base más' : 'bases más'}`, full: false }
+}
+
+// The extra seals of the bases of ONE carrera, inside the Bases section of the seal workshop. Every base prints a different seal: the app brings
+// fifteen (the ones of always) and here more are uploaded, only for this carrera (a carrera cannot have more bases than seals, migration 0034).
+// Each extra seal is a card like the others; the last card uploads a new one in the pop-up of the workshop.
+export default function CustomSealsManager({ eventId, eventName }: { eventId: string; eventName: string }) {
   const [custom, setCustom] = useState<CustomSealRow[]>([])
-  const [bases, setBases] = useState<{ event: string; n: number }[]>([])
+  const [bases, setBases] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
+  const [open, setOpen] = useState(false)
+
+  const load = useCallback(async () => {
+    setCustom((await loadCustomSeals()).filter((r) => r.event_id === eventId))
+    if (!supabase) return
+    const { count } = await supabase.from('bases').select('id', { count: 'exact', head: true }).eq('event_id', eventId)
+    setBases(count ?? 0)
+  }, [eventId])
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  const capacity = sealCount(eventId)
+  const line = capacityLine(bases, capacity)
+
+  async function remove(row: CustomSealRow) {
+    if (!(await confirmDialog({ title: `¿Borrar el sello «${row.name}»?`, message: 'Las bases que lo tenían reciben otro sello. Esto no se puede deshacer.', confirmLabel: 'Sí, borrar sello', cancelLabel: 'No, dejarlo', tone: 'danger', icon: 'trash' }))) return
+    setError(null)
+    setNotice(null)
+    const err = await removeSeal(row)
+    if (err) setError(err)
+    else await load()
+  }
+
+  return (
+    <section className="custom-seals" aria-label={`Sellos extra de las bases de ${eventName}`}>
+      <header className="custom-seals-head">
+        <span className="seal-more-icon" aria-hidden="true"><Stamp size={22} /></span>
+        <div className="custom-seals-title">
+          <h3>Sellos extra para las bases</h3>
+          <small>Cada base imprime un sello distinto. La app trae {MYTH_SEALS.length}; si esta carrera necesita más, súbelos aquí: solo valen para ella.</small>
+        </div>
+        <span className={`badge${line.full ? ' warn-tone' : ''}`}>{line.text}</span>
+      </header>
+      {error && <p className="error" role="alert">{error}</p>}
+      {notice && <p className="ok-box">{notice}</p>}
+      <ul className="seal-grid">
+        {custom.map((r) => (
+          <SealCard
+            key={r.id}
+            art={<SealFace seal={faceOf(r.id, r.name, photoUrl(r.path) ?? '', r.color, r.culture, r.story ?? '')} color={r.color} />}
+            title={r.name}
+            note={`${CULTURES[r.culture] ?? r.culture} · sello extra`}
+            accent={{ ['--accent' as string]: r.color }}
+            action="Borrar sello"
+            onToggle={() => void remove(r)}
+          />
+        ))}
+        <li className="card seal-card seal-card-add">
+          <button type="button" className="seal-add" aria-haspopup="dialog" onClick={() => { setNotice(null); setOpen(true) }}>
+            <span className="seal-add-icon" aria-hidden="true"><Plus size={26} /></span>
+            <strong>Subir un sello extra</strong>
+            <small>{custom.length === 0 ? 'Esta carrera usa solo los de la app' : `${custom.length} ${custom.length === 1 ? 'sello extra' : 'sellos extra'} en esta carrera`}</small>
+          </button>
+        </li>
+      </ul>
+      {open && (
+        <SealModal eyebrow="Sello extra de las bases" title="Nuevo sello" subtitle={eventName} onClose={() => setOpen(false)}>
+          <CustomSealEditor
+            eventId={eventId}
+            onCancel={() => setOpen(false)}
+            onDone={async (name) => {
+              setOpen(false)
+              setNotice(`Sello «${name}» agregado.`)
+              await load()
+            }}
+          />
+        </SealModal>
+      )}
+    </section>
+  )
+}
+
+/** Uploading ONE extra seal: the same studio as the editor of the workshop (the seal big on the left; the picture, its name and its colour). */
+function CustomSealEditor({ eventId, onCancel, onDone }: { eventId: string; onCancel: () => void; onDone: (name: string) => Promise<void> }) {
   const [file, setFile] = useState<File | null>(null)
   const [invert, setInvert] = useState(false)
   const [name, setName] = useState('')
@@ -38,154 +124,112 @@ export default function CustomSealsManager({ eventId }: { eventId: string }) {
   const [color, setColor] = useState(() => hslToHex(170, 60, 35))
   const [story, setStory] = useState('')
   const [preview, setPreview] = useState<string | null>(null)
+  const [preparing, setPreparing] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState<string | null>(null)
+  const pick = () => document.getElementById(`custom-seal-file-${eventId}`)?.click()
 
-  const load = useCallback(async () => {
-    setCustom((await loadCustomSeals()).filter((r) => r.event_id === eventId))
-    if (!supabase) return
-    const [{ data: b }, { data: e }] = await Promise.all([supabase.from('bases').select('event_id'), supabase.from('events').select('id, name')])
-    const names = new Map((e ?? []).map((x) => [x.id as string, x.name as string]))
-    const count = new Map<string, number>()
-    for (const r of b ?? []) count.set(r.event_id as string, (count.get(r.event_id as string) ?? 0) + 1)
-    setBases([...count].map(([id, n]) => ({ event: names.get(id) ?? '—', n })).sort((x, y) => y.n - x.n))
-  }, [eventId])
-  useEffect(() => {
-    void load()
-  }, [load])
-
-  // the converted picture, shown before uploading
+  // the picture turned into ink, shown before uploading
   useEffect(() => {
     let url: string | null = null
     let cancelled = false
     if (!file) {
       setPreview(null)
+      setPreparing(false)
       return
     }
+    setPreparing(true)
     void pictureToInk(file, invert, 256)
       .then((blob) => {
         if (cancelled) return
         url = URL.createObjectURL(blob)
         setPreview(url)
       })
-      .catch(() => setPreview(null))
+      .catch(() => {
+        if (cancelled) return
+        setFile(null)
+        setMsg('No se pudo leer esa imagen. Prueba con una PNG, JPG o WebP.')
+      })
+      .finally(() => !cancelled && setPreparing(false))
     return () => {
       cancelled = true
       if (url) URL.revokeObjectURL(url)
     }
   }, [file, invert])
 
-  const capacity = sealCount(eventId)
-  const most = bases[0]?.n ?? 0
-
   async function upload() {
     if (!file || !name.trim()) return
     setBusy(true)
-    setError(null)
-    setNotice(null)
+    setMsg(null)
     try {
       const blob = await pictureToInk(file, invert)
       const err = await uploadSeal(blob, { name, culture, color, story, event_id: eventId })
-      if (err) setError(err)
-      else {
-        setNotice(`Sello «${name.trim()}» agregado. Ya hay ${capacity + 1} sellos.`)
-        setFile(null)
-        setName('')
-        setStory('')
-        await load()
-      }
+      if (err) setMsg(err)
+      else await onDone(name.trim())
     } catch {
-      setError('No se pudo leer la imagen.')
+      setMsg('No se pudo leer la imagen.')
     } finally {
       setBusy(false)
     }
   }
 
-  async function remove(row: CustomSealRow) {
-    if (!(await confirmDialog({ title: `¿Borrar el sello «${row.name}»?`, message: 'Las bases que lo tenían reciben otro sello.', confirmLabel: 'Borrar sello', tone: 'danger', icon: 'trash' }))) return
-    setError(null)
-    const err = await removeSeal(row)
-    if (err) setError(err)
-    else await load()
-  }
-
   return (
-    <>
-      <h2 className="section-title">Sellos extra para las bases de esta carrera</h2>
-      {error && <p className="error">{error}</p>}
-      {notice && <p className="ok-box">{notice}</p>}
-
-      <section className="card">
-        <h2>
-          {capacity} sellos <span className="muted">· hasta {capacity} bases en esta carrera</span>
-        </h2>
-        <p className="muted">
-          {bases.length === 0
-            ? 'Todavía no hay bases.'
-            : `La carrera con más bases tiene ${most}${most >= capacity ? ': ya no caben más, sube sellos antes de crear otra base' : `, quedan ${capacity - most} sellos libres`}.`}
-        </p>
-        <div className="seal-grid">
-          {custom.map((r) => {
-            const s: MythSeal = { key: r.id, name: r.name, story: r.story ?? '', culture: r.culture, frame: 'circle', file: photoUrl(r.path) ?? '', color: r.color }
-            return (
-              <figure key={r.id} className="seal-item custom">
-                <SealFace seal={s} color={r.color} />
-                <figcaption>
-                  <strong>{r.name}</strong>
-                  <small>{CULTURES[r.culture] ?? r.culture}</small>
-                  <i className="swatch" style={{ background: r.color }} aria-hidden="true" />
-                </figcaption>
-                <button type="button" className="ghost icon-btn danger" onClick={() => void remove(r)} aria-label={`Borrar el sello ${r.name}`} title="Borrar">
-                  <Trash2 size={18} />
-                </button>
-              </figure>
-            )
-          })}
-        </div>
-        <p className="muted">Los {MYTH_SEALS.length} sellos de la app (los de siempre) están disponibles para todas las carreras; aquí solo se suben los extra de esta.</p>
-      </section>
-
-      <section className="card">
-        <h2>Subir un sello</h2>
-        <p className="muted">Sube un dibujo (mejor oscuro sobre fondo claro, o con fondo transparente, hasta 2 MB). La app lo convierte a tinta y lo imprime en el color que elijas.</p>
-        <label className="inline-field">
-          Imagen
-          <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-        </label>
-        <label className="inline-field">
-          <span>
-            <input type="checkbox" checked={invert} onChange={(e) => setInvert(e.target.checked)} /> El dibujo es claro sobre fondo oscuro (invertir)
-          </span>
-        </label>
-        <label className="inline-field">
-          Nombre
-          <input value={name} maxLength={40} onChange={(e) => setName(e.target.value)} placeholder="Colibrí" />
-        </label>
-        <label className="inline-field">
-          Mitología
-          <select value={culture} onChange={(e) => setCulture(e.target.value)}>
-            {Object.entries(CULTURES).map(([k, v]) => (
-              <option key={k} value={k}>{v}</option>
-            ))}
-          </select>
-        </label>
-        <label className="inline-field">
-          Color (distinto al de los demás sellos)
-          <input type="color" value={color} onChange={(e) => setColor(e.target.value)} />
-        </label>
-        <label className="inline-field">
-          Qué es (opcional)
-          <input value={story} maxLength={400} onChange={(e) => setStory(e.target.value)} placeholder="Una frase para el inductor de la base" />
-        </label>
-        {preview && (
-          <span className="seal-face seal-preview" style={{ '--stamp-ink': color } as CSSProperties}>
-            <span className="seal-mask" style={{ WebkitMaskImage: `url(${preview})`, maskImage: `url(${preview})` }} />
-          </span>
+    <div className="seal-editor seal-studio">
+      <div className={`seal-stage${preparing ? ' preparing' : ''}`} style={{ ['--stage' as string]: color }}>
+        {preview ? (
+          <span className="seal-stage-face"><SealFace seal={faceOf('preview', name, preview, color)} color={color} /></span>
+        ) : (
+          <span className="seal-stage-empty" aria-hidden="true"><ImageUp size={40} /></span>
         )}
-        <div className="row">
-          <button disabled={busy || !file || !name.trim()} onClick={() => void upload()}>
-            <Upload size={18} aria-hidden="true" /> {busy ? 'Subiendo…' : 'Subir sello'}
-          </button>
+        <small>{preparing ? <><LoaderCircle size={14} className="spin" aria-hidden="true" /> Preparando la imagen…</> : preview ? 'Así se verá el sello' : 'Sube la imagen para verlo'}</small>
+      </div>
+
+      <div className="seal-fields">
+        <section className="seal-field">
+          <h4>Imagen</h4>
+          <input id={`custom-seal-file-${eventId}`} type="file" accept="image/png,image/jpeg,image/webp" hidden aria-label="Imagen del sello extra" onChange={(e) => { setMsg(null); setFile(e.target.files?.[0] ?? null); e.target.value = '' }} />
+          {file ? (
+            <>
+              <div className="image-row">
+                <button type="button" className="ghost" disabled={busy || preparing} onClick={pick}><Upload size={16} aria-hidden="true" /> Elegir otra imagen</button>
+              </div>
+              <small className="muted file-name">{file.name}</small>
+              <label className="switch-row">
+                <input type="checkbox" checked={invert} onChange={(e) => setInvert(e.target.checked)} />
+                <span>Mi dibujo es claro sobre fondo oscuro</span>
+              </label>
+            </>
+          ) : (
+            <button type="button" className="upload-drop compact" disabled={busy} onClick={pick}>
+              <ImageUp size={26} aria-hidden="true" />
+              <strong>Subir la imagen del sello</strong>
+              <small>PNG, JPG o WebP; mejor un dibujo oscuro sobre fondo claro o transparente</small>
+            </button>
+          )}
+        </section>
+
+        <div className="seal-field-pair name-first">
+          <section className="seal-field">
+            <h4>Nombre</h4>
+            <input value={name} maxLength={40} onChange={(e) => setName(e.target.value)} placeholder="Colibrí" aria-label="Nombre del sello" />
+            <select value={culture} onChange={(e) => setCulture(e.target.value)} aria-label="Cultura del sello">
+              {Object.entries(CULTURES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            </select>
+            <input value={story} maxLength={400} onChange={(e) => setStory(e.target.value)} placeholder="Qué es (opcional): una frase para el inductor" aria-label="Qué es el sello (opcional)" />
+          </section>
+          <section className="seal-field">
+            <h4>Color</h4>
+            <ColorField color={color} onChange={setColor} disabled={busy} />
+            <small className="muted">Distinto al de los demás sellos de esta carrera.</small>
+          </section>
         </div>
-      </section>
-    </>
+        {msg && <p className="error" role="alert">{msg}</p>}
+      </div>
+
+      <footer className="seal-actions">
+        <button type="button" className="ghost danger" disabled={busy} onClick={onCancel}>Cancelar</button>
+        <button type="button" className="seal-save" disabled={busy || preparing || !file || !name.trim()} onClick={() => void upload()}>{busy ? 'Subiendo…' : 'Subir sello'}</button>
+      </footer>
+    </div>
   )
 }

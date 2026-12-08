@@ -3107,8 +3107,15 @@ a.person-chip:focus-visible { outline: 2px solid var(--gold); outline-offset: 2p
 .seal-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: 1rem 0 1.25rem; }
 @media (max-width: 800px) { .seal-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .seal-tabs .action-tab { padding-inline: .6rem; gap: .4rem; } .seal-tabs .action-tab small { font-size: .75rem; } }
-.seal-induction { align-items: center; margin-bottom: 1.2rem; }
-.seal-induction .inline-field { flex: 0 1 22rem; }
+/* el filtro de las inducciones: fichas, «Todas» primero, cada una con cuántos sellos de la sección tiene */
+.induction-filter { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin: 0 0 1.3rem; }
+.induction-filter-label { margin-right: .25rem; color: var(--text-muted); font: 800 .75rem/1.2 ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; }
+button.induction-chip { display: inline-flex; align-items: center; gap: .5rem; min-height: 40px; padding: .35rem .5rem .35rem .9rem; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 999px; box-shadow: none; font-weight: 700; }
+button.induction-chip:hover:not(:disabled) { background: var(--surface-2); border-color: var(--gold); transform: none; }
+button.induction-chip.on { color: var(--on-gold); background: var(--gold); border-color: var(--gold); }
+button.induction-chip.archived:not(.on) { color: var(--text-muted); border-style: dashed; }
+.induction-count { display: grid; place-items: center; min-width: 1.6rem; height: 1.6rem; padding: 0 .4rem; color: var(--text-muted); background: var(--surface-2); border-radius: 999px; font-size: .75rem; font-variant-numeric: tabular-nums; }
+button.induction-chip.on .induction-count { color: var(--on-gold); background: color-mix(in srgb, var(--on-gold) 14%, transparent); }
 .seal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); align-items: stretch; gap: 1rem; margin: 0 0 1rem; padding: 0; list-style: none; }
 .seal-grid:not(:has(.seal-card.open)) { grid-auto-rows: 1fr; } /* at rest every seal is the same size; the open one takes its row */
 .seal-card { --accent: var(--gold); position: relative; display: flex; flex-direction: column; align-items: center; gap: .55rem; margin-top: 0; padding-top: 1.35rem; overflow: hidden; text-align: center; transition: box-shadow .2s, transform .2s; }
@@ -3151,6 +3158,7 @@ a.person-chip:focus-visible { outline: 2px solid var(--gold); outline-offset: 2p
 .seal-modal-title small { color: var(--text-muted); font-weight: 600; }
 .seal-modal-eyebrow { color: var(--text-muted); font: 800 .75rem/1.2 ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; }
 .seal-modal-close { flex: none; border-radius: 50%; }
+.seal-modal-close.danger { border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
 .seal-modal-body { overflow-y: auto; overscroll-behavior: contain; padding: 1.1rem 1.35rem 0; }
 .seal-modal .seal-editor { margin: 0; padding: 0; background: none; border: 0; border-radius: 0; }
 .seal-modal .seal-studio { grid-template-columns: 13.5rem minmax(0, 1fr); gap: 1.1rem 1.25rem; }
@@ -3158,10 +3166,11 @@ a.person-chip:focus-visible { outline: 2px solid var(--gold); outline-offset: 2p
 .seal-modal .seal-fields { gap: .75rem; }
 .seal-modal .shape-grid { grid-template-columns: repeat(auto-fill, minmax(4.4rem, 1fr)); gap: .4rem; }
 .seal-field-pair { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: .75rem; }
-@media (max-width: 560px) { .seal-field-pair { grid-template-columns: minmax(0, 1fr); } }
+.seal-field-pair.name-first { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+@media (max-width: 560px) { .seal-field-pair, .seal-field-pair.name-first { grid-template-columns: minmax(0, 1fr); } }
 .seal-field-pair .swatches { gap: .32rem; }
 .seal-modal .seal-actions { grid-column: 1 / -1; position: sticky; bottom: 0; z-index: 1; justify-content: flex-end; margin: 0 -1.35rem; padding: .85rem 1.35rem max(1rem, env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--border); }
-.seal-modal .seal-actions .danger { margin-right: auto; }
+.seal-modal .seal-actions .seal-reset { margin-right: auto; }
 .seal-modal .seal-save { min-width: 10rem; }
 .seal-stage.preparing .event-seal { opacity: .45; }
 .seal-stage small { display: inline-flex; align-items: center; gap: .35rem; }
@@ -3188,11 +3197,26 @@ button.upload-drop:hover:not(:disabled) { background: color-mix(in srgb, var(--a
   .seal-modal-body { padding-inline: 1rem; }
   .seal-modal .seal-actions { margin-inline: -1rem; padding-inline: 1rem; }
   .seal-modal .seal-actions button { flex: 1 1 auto; }
-  .seal-modal .seal-actions .danger { flex-basis: 100%; margin-right: 0; order: 3; }
+  .seal-modal .seal-actions .seal-reset { flex-basis: 100%; margin-right: 0; order: 3; }
 }
 @media (prefers-reduced-motion: reduce) { .seal-modal, .seal-modal-backdrop { animation: none; } .spin { animation-duration: 3s; } }
-.seal-extra { margin-top: .4rem; }
-.seal-extra > summary { min-height: 44px; display: flex; align-items: center; color: var(--text-muted); font-size: .8125rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+/* los sellos extra de las bases de una carrera: una cabecera que dice para qué son y cuántas bases caben, y sus tarjetas; la última sube uno */
+.custom-seals { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px dashed var(--border-strong); }
+.custom-seals-head { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1rem; margin-bottom: .9rem; }
+.custom-seals-title { display: grid; gap: .1rem; flex: 1 1 18rem; min-width: 0; }
+.custom-seals-title h3 { margin: 0; color: var(--text); font-family: inherit; font-size: 1.15rem; font-weight: 800; letter-spacing: 0; text-transform: none; }
+.custom-seals-title small { color: var(--text-muted); text-wrap: pretty; }
+.seal-card.seal-card-add { padding: 0; border-style: dashed; border-color: color-mix(in srgb, var(--gold) 50%, var(--border-strong)); background: color-mix(in srgb, var(--gold) 5%, var(--surface)); box-shadow: none; }
+.seal-card.seal-card-add::before { display: none; }
+button.seal-add { display: grid; justify-items: center; align-content: center; gap: .35rem; width: 100%; height: 100%; min-height: 13rem; padding: 1.2rem; color: var(--text); background: none; border: 0; box-shadow: none; text-align: center; }
+button.seal-add:hover:not(:disabled) { background: color-mix(in srgb, var(--gold) 10%, transparent); transform: none; }
+button.seal-add small { color: var(--text-muted); font-weight: 500; }
+.seal-add-icon { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: .2rem; color: var(--gold-ink); background: color-mix(in srgb, var(--gold) 18%, var(--surface)); border: 1px dashed var(--gold); border-radius: 50%; }
+.seal-stage-face .seal-face { width: 168px; height: 168px; }
+.seal-stage-empty { display: grid; place-items: center; width: 168px; height: 168px; color: var(--text-faint); border: 2px dashed var(--border-strong); border-radius: 50%; }
+button.upload-drop.compact { min-height: 7.5rem; padding: 1rem; }
+.seal-field input:not([type='checkbox']):not([type='color']):not([type='file']), .seal-field select { width: 100%; }
+@media (max-width: 700px) { .seal-modal .seal-stage-face .seal-face, .seal-modal .seal-stage-empty { width: 96px; height: 96px; } }
 
 /* Historial de resultados: una tarjeta por carrera guardada, con su podio, el resto de la tabla y, plegado, cada punto */
 .archive-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); align-items: stretch; gap: 1rem; }

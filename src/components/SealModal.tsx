@@ -55,7 +55,7 @@ export default function SealModal({
             <h2 id={`${id}t`}>{title}</h2>
             {subtitle && <small>{subtitle}</small>}
           </div>
-          <button ref={close} type="button" className="ghost icon-btn seal-modal-close" onClick={onClose} aria-label="Cerrar sin guardar">
+          <button ref={close} type="button" className="ghost danger icon-btn seal-modal-close" onClick={onClose} aria-label="Cerrar sin guardar">
             <X size={20} aria-hidden="true" />
           </button>
         </header>
