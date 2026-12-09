@@ -5,7 +5,7 @@ Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 ## Usuarios: ventana de contraseñas, foto con recorte y sugeridos editables (2026-12-10)
 - Los sugeridos ya no llevan el código de la carrera en el @ (con número solo si está tomado) y se pueden editar antes de crearlos.
 - La foto se recorta en círculo (como en Inductores), también al crear el usuario. «Nuevo usuario» es un pase con la foto a un lado y los campos al otro.
-- Solo corredor o base: el coordi ya no aparece en la lista.
+- El rol se llama «base» (no «inductor de base»). La tarjeta del coordi sigue en la lista, como antes.
 - Las contraseñas salen en una ventana que no se cierra sola y pregunta si no se copiaron.
 - Al final, el camino a Grupos y Bases para corregir dónde está cada usuario.
 
