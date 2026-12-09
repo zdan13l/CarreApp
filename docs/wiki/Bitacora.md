@@ -2,6 +2,12 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Temática más clara (2026-12-08)
+- **Arriba, la temática y lo que le falta:** el nombre (se edita ahí mismo), tres cifras (subtemáticas, grupos de carreras, cuántos tienen subtemática) y lo que falta: grupos sin subtemática, dos grupos con la misma, subtemáticas que nadie usa. Cuando no falta nada lo dice en verde.
+- **Las subtemáticas son tarjetas** (tres por fila): su sello, su tinta y su borde con nombre («Tinta azul · borde runas», ya no «Tinta 1» ni «runes»), **los grupos de carreras que la usan** como fichas y los botones Quitar y Guardar. La última tarjeta agrega una nueva.
+- **La subtemática de cada grupo de carreras** es una grilla: cada grupo con el sello de su subtemática y su selector; el que no tiene queda marcado en ámbar.
+- Los sellos de las subtemáticas dicen el nombre de la temática (antes la clave interna, como «C2710»).
+
 ## Configuración sin espacios vacíos (2026-12-08)
 - **Dos secciones a lo ancho** en vez de dos columnas: con muchos tramos, la columna de las alertas se alargaba y la de la carga quedaba con un hueco enorme.
 - **Alertas de demora:** el tiempo general es una sola fila (qué es, los minutos y Guardar). Los tramos son una **grilla de casillas** que llena el ancho (tres por fila en un computador), con un resumen arriba («16 tramos · 6 con tiempo propio · 10 con el general») y los botones *Calcular con el mapa* y *Guardar tiempos* (este solo se enciende si cambiaste algo). Los tramos con tiempo propio llevan el borde dorado.
