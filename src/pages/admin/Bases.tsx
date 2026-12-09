@@ -97,7 +97,7 @@ export default function Bases() {
         <p>Cada base tiene su foto del lugar, la información que se da, al menos {MIN_QUESTIONS} preguntas con su respuesta, su ubicación en el mapa y un inductor que la atiende y califica. Su sello en el pasaporte se elige abajo, entre los sellos de la carrera.</p>
         <p>Hoy hay {bases.length} en {event.name}, y cada una tiene su código de aeropuerto.</p>
       </InfoBox>
-      {sealKeys && <MissingSealsNotice eventId={event.id} poolSize={pool.length} generic={standing.generic} />}
+      {sealKeys && <MissingSealsNotice eventId={event.id} poolSize={pool.length} generic={standing.generic} unused={standing.unused} />}
 
       <form className="card catalog-add base-add" onSubmit={addBase}>
         <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="Una base nueva" aria-label="Nombre de la base nueva" disabled={busy} />

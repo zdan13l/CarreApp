@@ -220,7 +220,7 @@ export function SellosView(p: SellosViewProps) {
         title={e.name}
         note={sealNote(e, seal, usesMythology(event.id))}
         accent={accentOf(seal?.color)}
-        action={seal ? 'Editar sello' : brought ? `Editar el ${ofInduction}` : 'Crear sello'}
+        action={seal || brought ? 'Editar' : 'Crear sello'}
         disabled={locked}
         popup
         onToggle={() => p.onOpen(key)}
@@ -297,7 +297,7 @@ export function SellosView(p: SellosViewProps) {
                   title={g.name}
                   note={entered}
                   accent={accentOf(ink)}
-                  action={g.shape ? 'Editar sello' : g.kind ? 'Editar el de siempre' : 'Crear sello'}
+                  action={g.shape || g.kind ? 'Editar' : 'Crear sello'}
                   popup
                   onToggle={() => p.onOpen(g.key)}
                   zoom={{ art: g.shape || g.kind ? <GenerationSeals generation={g.name} size={220} /> : <span className="ink-seal big" aria-hidden="true">{g.name.trim().charAt(0).toUpperCase()}</span>, eyebrow: 'Sello de la generación', color: ink ?? undefined }}
@@ -403,6 +403,7 @@ export function SellosView(p: SellosViewProps) {
                     appSeals={usesMythology(event.id)}
                     bases={elements.map((e) => ({ id: e.ref, name: e.name, sealKey: e.sealKey }))}
                     seals={seals}
+                    subthemes={all.filter((x) => x.kind === 'subtheme').map((x) => ({ key: x.ref, name: x.name }))}
                     locked={locked}
                     onChanged={p.onSealsChanged}
                   />

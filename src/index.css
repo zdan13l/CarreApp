@@ -1973,7 +1973,7 @@ button.stop-share.ghost { width: auto; min-width: 16rem; max-width: 100%; justif
    Revisión del tester: botón deshabilitado legible y "Apurar" dentro del aviso de demora
    ===================================================================== */
 /* Un botón principal deshabilitado ya no se desvanece (opacity .45 lo dejaba en ~2:1): es una pieza lisa y apagada, con texto legible. */
-button:disabled:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.account-item):not(.eye):not(.mode):not(.choice):not(.slot-btn):not(.route-row):not(.cover) {
+button:disabled:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.account-item):not(.eye):not(.mode):not(.choice):not(.slot-btn):not(.route-row):not(.cover):not(.seal-add) {
   opacity: 1;
   color: var(--text-muted) !important;
   background: var(--surface-3) !important;
@@ -3241,6 +3241,33 @@ button.seal-card-zoom:focus-visible .seal-card-zoom-hint { opacity: 1; }
 }
 @media (hover: none) { .seal-card-zoom-hint { opacity: .85; } }
 .seal-modal.compact { width: min(460px, 100%); }
+
+/* the seal pop-ups, dressed in the seal: a band in its colour with security print and a stub edge, and a passport page behind the big seal */
+.seal-modal { --band: color-mix(in srgb, var(--accent) 56%, var(--pass-navy)); border: 0; box-shadow: 0 34px 80px -24px color-mix(in srgb, var(--accent) 50%, rgba(0, 0, 0, .6)), var(--shadow-pop); }
+.seal-modal-head { position: relative; isolation: isolate; align-items: center; padding: 1.15rem 1.1rem 1.35rem 1.4rem; color: #fff; background: radial-gradient(120% 160% at 100% 0%, color-mix(in srgb, var(--accent) 55%, transparent), transparent 62%), var(--band); border-bottom: 0; }
+.seal-modal-head::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: repeating-radial-gradient(circle at 105% -30%, rgba(255, 255, 255, .075) 0 1px, transparent 1px 8px); }
+.seal-modal-head::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 9px; pointer-events: none; background: radial-gradient(circle 5px at 9px 9px, var(--surface) 96%, transparent) 0 0 / 18px 9px repeat-x; }
+.seal-modal-eyebrow { display: inline-flex; align-items: center; gap: .45rem; color: rgba(255, 255, 255, .82); }
+.seal-modal-eyebrow::before { content: ''; width: 18px; height: 2px; border-radius: 2px; background: var(--pass-gold); }
+.seal-modal-title h2 { color: #fff; letter-spacing: .01em; }
+.seal-modal-title small { color: rgba(255, 255, 255, .8); }
+.seal-modal .seal-modal-close, .seal-modal .seal-modal-close.danger { width: 42px; height: 42px; color: var(--danger); background: var(--surface); border: 0; box-shadow: 0 4px 14px rgba(0, 0, 0, .25); }
+@media (hover: hover) and (pointer: fine) { .seal-modal .seal-modal-close:hover:not(:disabled) { color: #fff; background: var(--danger); } }
+.seal-modal-body { padding-top: 1.3rem; }
+.seal-modal.compact .seal-modal-body { padding: 0; }
+.seal-modal.compact .seal-zoom { gap: 0; }
+.seal-modal .seal-zoom-art {
+  position: relative; height: 19rem; padding: 1.6rem 0 2rem; color: var(--accent);
+  background:
+    radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 58%),
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--accent) 4.5%, transparent) 0 1px, transparent 1px 18px),
+    color-mix(in srgb, var(--accent) 3%, var(--surface));
+}
+.seal-modal .seal-zoom-art::after { content: ''; position: absolute; inset: 14px; pointer-events: none; border: 1.5px dashed color-mix(in srgb, var(--accent) 38%, transparent); border-radius: 16px; }
+.seal-modal .seal-field { border-color: color-mix(in srgb, var(--accent) 16%, var(--border)); }
+.seal-modal .seal-field h4 { color: color-mix(in srgb, var(--accent) 55%, var(--text)); }
+.seal-modal .seal-save { background: var(--band); border-color: var(--band); color: #fff; }
+@media (hover: hover) and (pointer: fine) { .seal-modal .seal-save:hover:not(:disabled) { background: color-mix(in srgb, var(--band) 85%, #000); } }
 .seal-zoom { display: grid; justify-items: center; gap: .8rem; text-align: center; }
 .seal-zoom-art { display: grid; place-items: center; width: 100%; height: 19rem; padding: 1.4rem 0 1.8rem; overflow: hidden; color: var(--accent); background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 66%); }
 .seal-zoom-art > * { max-width: 100%; max-height: 100%; } /* the window is the same size for every seal: each one fits inside */
@@ -3309,9 +3336,12 @@ button.upload-drop.compact { min-height: 7.5rem; padding: 1rem; }
 .pool-meter i { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--text) 12%, transparent); }
 .pool-meter i.on { background: var(--ok); }
 .pool-stat.short .pool-meter i.on { background: var(--warn); }
-p.warn.pool-missing { display: flex; align-items: flex-start; gap: .55rem; margin: 0 0 .9rem; }
-p.warn.pool-missing svg { flex: none; margin-top: .15rem; }
-button.seal-add:disabled { cursor: not-allowed; opacity: .55; }
+.card.pool-missing { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1rem; margin: 0 0 1rem; padding: .95rem 1.1rem; background: color-mix(in srgb, var(--warn) 7%, var(--surface)); border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--border)); border-left: 4px solid var(--warn); box-shadow: none; }
+.pool-missing-icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, var(--surface)); border-radius: 50%; }
+.pool-missing-text { display: grid; gap: .15rem; flex: 1 1 18rem; min-width: 0; }
+.pool-missing-text small { color: var(--text-muted); text-wrap: pretty; }
+.pool-missing .btn-like { gap: .4rem; font-weight: 700; }
+button.seal-add:disabled { cursor: default; opacity: 1; } /* the card stays as it is when the 15 are there: it just does not open */
 .seal-actions .seal-remove { margin-right: auto; display: inline-flex; align-items: center; gap: .35rem; }
 
 /* Dentro de la carrera, paso Bases: el sello de cada base, elegido entre los de la carrera */

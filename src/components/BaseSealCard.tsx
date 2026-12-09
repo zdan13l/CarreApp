@@ -11,7 +11,7 @@ const CULTURE: Record<string, string> = { egipcia: 'egipcia', nordica: 'nórdica
 export default function BaseSealCard({ id, name }: { id: string; name: string }) {
   const [open, setOpen] = useState(false)
   const seal = sealForSeed(id)
-  const culture = CULTURE[seal.culture] ?? seal.culture
+  const culture = CULTURE[seal.culture] ?? '' // a seal of Mitologías says its mythology; an uploaded one, nothing
   return (
     <section className="top-others" aria-label="El sello de mi base">
       <div className="card base-seal-card">
@@ -59,7 +59,7 @@ function SealDialog({ id, name, culture, onClose }: { id: string; name: string; 
         </button>
         <Stamp seed={id} name={name} round={0} state="stamped" size={250} straight />
         <h2>{seal.name}</h2>
-        <p className="account-role">Mitología {culture}</p>
+        {culture && <p className="account-role">Mitología {culture}</p>}
         <p className="seal-story">{seal.story}</p>
       </section>
     </div>,

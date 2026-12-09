@@ -193,7 +193,7 @@ export function setCustomSeals(rows: CustomSealRow[], urlOf: (path: string) => s
   customSeals = rows.map((r) => ({
     key: r.id,
     name: r.name,
-    story: r.story ?? `Un sello propio de la carrera${r.culture === 'otra' ? '' : `, de la mitología ${r.culture}`}.`,
+    story: r.story ?? 'Un sello propio de la carrera.',
     culture: r.culture,
     frame: 'circle' as const,
     file: urlOf(r.path),

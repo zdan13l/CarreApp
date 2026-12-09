@@ -1,5 +1,6 @@
-import { CircleAlert, CircleCheck, ImageUp, LoaderCircle, MapPin, Plus, Trash2, Upload } from 'lucide-react'
+import { ArrowRight, CircleAlert, CircleCheck, ImageUp, LoaderCircle, MapPin, Plus, Trash2, Upload } from 'lucide-react'
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
+import { Link } from 'react-router-dom'
 import { MythPicture } from './InkSeals'
 import SealCard from './SealCard'
 import SealEditor, { ColorField, type SealImage } from './SealEditor'
@@ -11,7 +12,11 @@ import { imageUrl, removeEventSeal, saveEventSeal, type EventSeal } from '../lib
 import { SEAL_ORDER, sealOf, type CustomSealRow, type FrameKind, type MythSeal } from '../lib/seals'
 import { photoUrl } from '../lib/storage'
 
-const CULTURES: Record<string, string> = { egipcia: 'Egipcia', nordica: 'Nórdica', griega: 'Griega', mexicana: 'Mexicana', china: 'China', otra: 'Otra' }
+/** A subtheme of the carrera an uploaded seal can belong to (0061); «otra» = none. */
+export interface SealSubtheme {
+  key: string
+  name: string
+}
 
 // One seal at its real size, in its own ink.
 export function SealFace({ seal, color }: { seal: MythSeal; color: string }) {
@@ -30,16 +35,31 @@ const faceOf = (id: string, name: string, file: string, color: string, culture =
 /** The most seals of bases a carrera has (0060): one per base, and no Carrera has had more than 15 bases. */
 export const POOL_SIZE = 15
 
-/** What the summary of the seals of a carrera says: how many are loaded out of 15, how many bases print one, and what is missing. */
+/** What the summary of the seals of a carrera says. The 15 are a maximum, not a goal: a carrera of 4 bases is complete with 4 seals. What is
+ * missing is a seal for a base that has none (it prints the generic one); then the advice says whether to choose one of the unused seals (in the
+ * Bases of the carrera) or to upload more. */
 export function poolSummary(loaded: number, used: number, bases: number) {
-  const missing = Math.max(0, POOL_SIZE - loaded)
-  const generic = Math.max(0, bases - used)
+  const room = Math.max(0, POOL_SIZE - loaded) // how many more can be uploaded
+  const generic = Math.max(0, bases - used) // bases without a seal
+  const unused = Math.max(0, loaded - used)
+  const full = room === 0
+  const covered = generic === 0 // every base prints a seal of its own
+  const n = (k: number, one: string, many: string) => `${k} ${k === 1 ? one : many}`
+  let advice = ''
+  if (!covered) {
+    if (unused > 0) advice = `Hay ${n(unused, 'sello', 'sellos')} sin usar: elige ${generic === 1 ? 'uno para esa base' : 'uno para cada una'} en las Bases de la carrera.`
+    else if (!full) advice = `Sube ${n(Math.min(generic, room), 'sello más', 'sellos más')} para que cada base tenga el suyo.`
+    else advice = 'La carrera tiene más bases que los 15 sellos posibles: las que sobran imprimen el genérico.'
+  }
   return {
     loaded: `${loaded} de ${POOL_SIZE}`,
-    missing: missing === 0 ? 'Están los 15: ya no se pueden subir más' : `Faltan ${missing} ${missing === 1 ? 'sello' : 'sellos'}`,
-    used: bases === 0 ? 'Esta carrera no tiene bases todavía' : `${used === 1 ? 'Lo usa' : 'Los usan'} ${used} de ${bases === 1 ? 'su única base' : `sus ${bases} bases`} · ${Math.max(0, loaded - used)} sin usar`,
-    generic: generic === 0 ? '' : `${generic} ${generic === 1 ? 'base imprime' : 'bases imprimen'} el sello genérico con su nombre`,
-    full: missing === 0,
+    room: full ? 'Están los 15: ya no se pueden subir más' : covered && bases > 0 ? `Cada base tiene el suyo · caben ${n(room, 'más', 'más')}` : `Caben ${n(room, 'sello más', 'sellos más')}`,
+    used: bases === 0 ? 'Esta carrera no tiene bases todavía' : `${used === 1 ? 'Lo usa' : 'Los usan'} ${used} de ${bases === 1 ? 'su única base' : `sus ${bases} bases`} · ${unused} sin usar`,
+    generic: generic === 0 ? '' : `${n(generic, 'base imprime', 'bases imprimen')} el sello genérico con su nombre`,
+    title: covered ? '' : `${n(generic, 'base sin sello propio', 'bases sin sello propio')}`,
+    advice,
+    full,
+    covered,
   }
 }
 
@@ -59,13 +79,14 @@ interface PoolEntry {
 // The seals of the bases of ONE carrera, inside the Bases section of the seal workshop. Here they are only LOADED and EDITED: a carrera has up to
 // fifteen (the 15 of the app when its theme is Mitologías, or the ones uploaded for it); the summary says how many there are and how many bases
 // print them. Which base prints which seal is chosen inside the carrera, in its Bases step (0060).
-export default function CustomSealsManager({ eventId, eventName, induction, appSeals, bases, seals, locked = false, onChanged }: {
+export default function CustomSealsManager({ eventId, eventName, induction, appSeals, bases, seals, subthemes = [], locked = false, onChanged }: {
   eventId: string
   eventName: string
   induction: string // «de 2710»: names the drawing the app brings
   appSeals: boolean
   bases: PoolBase[]
   seals: EventSeal[]
+  subthemes?: SealSubtheme[] // the subthemes of the theme of this carrera (Frutería in the test one, Mitologías in 2710…)
   locked?: boolean
   onChanged?: () => Promise<void>
 }) {
@@ -116,18 +137,18 @@ export default function CustomSealsManager({ eventId, eventName, induction, appS
   return (
     <section className="custom-seals base-pool" aria-label={`Sellos de las bases de ${eventName}`}>
       <div className="pool-summary">
-        <div className={`card pool-stat${sum.full ? ' full' : ' short'}`}>
-          <span className="pool-stat-icon" aria-hidden="true">{sum.full ? <CircleCheck size={22} /> : <CircleAlert size={22} />}</span>
+        <div className={`card pool-stat${sum.covered ? ' full' : ' short'}`}>
+          <span className="pool-stat-icon" aria-hidden="true">{sum.covered ? <CircleCheck size={22} /> : <CircleAlert size={22} />}</span>
           <div className="pool-stat-text">
             <strong className="pool-stat-number">{sum.loaded}</strong>
             <span className="pool-stat-label">sellos cargados</span>
-            <small>{sum.missing}</small>
+            <small>{sum.room}</small>
           </div>
           <span className="pool-meter" aria-hidden="true">
             {Array.from({ length: POOL_SIZE }, (_, i) => <i key={i} className={i < pool.length ? 'on' : ''} />)}
           </span>
         </div>
-        <div className={`card pool-stat${bases.length > 0 && used === 0 ? ' short' : ''}`}>
+        <div className={`card pool-stat${sum.covered ? '' : ' short'}`}>
           <span className="pool-stat-icon" aria-hidden="true"><MapPin size={22} /></span>
           <div className="pool-stat-text">
             <strong className="pool-stat-number">{used}</strong>
@@ -137,11 +158,17 @@ export default function CustomSealsManager({ eventId, eventName, induction, appS
           </div>
         </div>
       </div>
-      {!sum.full && !locked && (
-        <p className="warn pool-missing" role="status">
-          <CircleAlert size={18} aria-hidden="true" />
-          <span><strong>{sum.missing} de bases.</strong> Mientras falten, las bases que no tengan uno imprimen un sello genérico con su nombre.</span>
-        </p>
+      {!sum.covered && !locked && (
+        <aside className="card pool-missing" role="status">
+          <span className="pool-missing-icon" aria-hidden="true"><CircleAlert size={22} /></span>
+          <span className="pool-missing-text">
+            <strong>{sum.title}</strong>
+            <small>Mientras tanto imprime{bases.length - used === 1 ? '' : 'n'} un sello genérico con su nombre. {sum.advice}</small>
+          </span>
+          {bases.length - used > 0 && pool.length > used && (
+            <Link to={`/admin/carreras/${eventId}/bases`} className="btn-like">Elegir en Bases <ArrowRight size={16} aria-hidden="true" /></Link>
+          )}
+        </aside>
       )}
       {error && <p className="error" role="alert">{error}</p>}
       {notice && <p className="ok-box">{notice}</p>}
@@ -156,7 +183,7 @@ export default function CustomSealsManager({ eventId, eventName, induction, appS
               title={x.seal.name}
               note={user ? `Lo usa: ${user}` : 'Sin usar'}
               accent={{ ['--accent' as string]: x.color }}
-              action={locked ? undefined : x.edit || x.row ? 'Editar sello' : `Editar el ${induction}`}
+              action={locked ? undefined : 'Editar'}
               disabled={locked}
               popup
               onToggle={() => { setNotice(null); setError(null); setOpen(x.key) }}
@@ -168,7 +195,7 @@ export default function CustomSealsManager({ eventId, eventName, induction, appS
             <button type="button" className="seal-add" aria-haspopup="dialog" disabled={sum.full} onClick={() => { setNotice(null); setOpen('new') }}>
               <span className="seal-add-icon" aria-hidden="true"><Plus size={26} /></span>
               <strong>Subir un sello</strong>
-              <small>{sum.full ? 'Ya están los 15 de esta carrera' : sum.missing}</small>
+              <small>{sum.full ? 'Ya están los 15 de esta carrera' : sum.room}</small>
             </button>
           </li>
         )}
@@ -177,6 +204,7 @@ export default function CustomSealsManager({ eventId, eventName, induction, appS
         <SealModal eyebrow="Sello de las bases" title="Nuevo sello" subtitle={eventName} onClose={close}>
           <CustomSealEditor
             eventId={eventId}
+            subthemes={subthemes}
             onCancel={close}
             onDone={async (name) => {
               close()
@@ -190,6 +218,7 @@ export default function CustomSealsManager({ eventId, eventName, induction, appS
         <SealModal eyebrow="Sello de las bases" title={editing.row.name} subtitle={eventName} accent={editing.color} onClose={close}>
           <CustomSealEditor
             eventId={eventId}
+            subthemes={subthemes}
             row={editing.row}
             onCancel={close}
             onRemove={() => remove(editing.row!)}
@@ -202,7 +231,7 @@ export default function CustomSealsManager({ eventId, eventName, induction, appS
         </SealModal>
       )}
       {editing && !editing.row && (
-        <SealModal eyebrow="Sello de las bases" title={editing.seal.name} subtitle={eventName} accent={editing.edit?.color} onClose={close}>
+        <SealModal eyebrow="Sello de las bases" title={editing.seal.name} subtitle={eventName} accent={editing.color} onClose={close}>
           <SealEditor
             name={editing.seal.name}
             design={editing.edit ? { shape: editing.edit.shape, color: editing.edit.color, imagePath: editing.edit.image_path, imageUrl: imageUrl(editing.edit.image_path) } : null}
@@ -241,7 +270,7 @@ export default function CustomSealsManager({ eventId, eventName, induction, appS
 
 /** Uploading ONE seal of the bases, or changing one already uploaded (`row`): the same studio as the editor of the workshop (the seal big on the
  * left; the picture, its name and its colour). */
-function CustomSealEditor({ eventId, row, onCancel, onDone, onRemove }: { eventId: string; row?: CustomSealRow; onCancel: () => void; onDone: (name: string) => Promise<void>; onRemove?: () => Promise<string | null> }) {
+function CustomSealEditor({ eventId, subthemes, row, onCancel, onDone, onRemove }: { eventId: string; subthemes: SealSubtheme[]; row?: CustomSealRow; onCancel: () => void; onDone: (name: string) => Promise<void>; onRemove?: () => Promise<string | null> }) {
   const [file, setFile] = useState<File | null>(null)
   const [invert, setInvert] = useState(false)
   const [name, setName] = useState(row?.name ?? '')
@@ -342,8 +371,10 @@ function CustomSealEditor({ eventId, row, onCancel, onDone, onRemove }: { eventI
           <section className="seal-field">
             <h4>Nombre</h4>
             <input value={name} maxLength={40} onChange={(e) => setName(e.target.value)} placeholder="Colibrí" aria-label="Nombre del sello" />
-            <select value={culture} onChange={(e) => setCulture(e.target.value)} aria-label="Cultura del sello">
-              {Object.entries(CULTURES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            <select value={culture} onChange={(e) => setCulture(e.target.value)} aria-label="Subtemática del sello">
+              <option value="otra">Sin subtemática</option>
+              {subthemes.map((t) => <option key={t.key} value={t.key}>Subtemática: {t.name}</option>)}
+              {culture !== 'otra' && !subthemes.some((t) => t.key === culture) && <option value={culture}>{culture}</option>}
             </select>
             <input value={story} maxLength={400} onChange={(e) => setStory(e.target.value)} placeholder="Qué es (opcional): una frase para el inductor" aria-label="Qué es el sello (opcional)" />
           </section>

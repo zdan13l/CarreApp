@@ -17,30 +17,36 @@ export interface PickerBase {
 /** How the seals of a carrera stand: loaded out of 15, in use, and the bases left with the generic seal. */
 export function sealStanding(poolSize: number, bases: PickerBase[], poolKeys: Set<string>) {
   const used = bases.filter((b) => b.sealKey && poolKeys.has(b.sealKey)).length
-  return { loaded: poolSize, used, generic: bases.length - used }
+  return { loaded: poolSize, used, generic: bases.length - used, unused: Math.max(0, poolSize - used) }
 }
 
-/** The notice at the top of the Bases step when bases are left without a seal: the seals are loaded in the workshop. */
-export function MissingSealsNotice({ eventId, poolSize, generic }: { eventId: string; poolSize: number; generic: number }) {
+/** The notice at the top of the Bases step, only when bases are left without a seal of their own (a carrera of 4 bases with 4 seals is complete:
+ * the 15 are a maximum). It says what to do: choose one of the unused seals below, or load more in the workshop. */
+export function MissingSealsNotice({ eventId, poolSize, generic, unused = 0 }: { eventId: string; poolSize: number; generic: number; unused?: number }) {
   if (generic === 0) return null
-  const bases = `${generic} ${generic === 1 ? 'base no tiene' : 'bases no tienen'} sello`
-  const full = poolSize >= POOL_SIZE
+  const bases = `${generic} ${generic === 1 ? 'base no tiene' : 'bases no tienen'} sello propio`
+  const canLoad = poolSize < POOL_SIZE
+  const pick = unused > 0
   return (
     <aside className="card seal-more missing-seals" role="status">
       <span className="seal-more-icon" aria-hidden="true"><TriangleAlert size={22} /></span>
       <div className="seal-more-text">
-        <strong>{poolSize === 0 ? 'Esta carrera todavía no tiene sellos de bases' : full ? bases : `Faltan sellos: ${bases}`}</strong>
+        <strong>{poolSize === 0 ? 'Esta carrera todavía no tiene sellos de bases' : bases}</strong>
         <small>
           {poolSize === 0
             ? 'Cárgalos en el taller de sellos (hasta 15). Mientras tanto cada base imprime un sello genérico con su nombre.'
-            : full
-              ? 'Elígele uno abajo entre los 15 de la carrera; mientras tanto imprime un sello genérico con su nombre.'
-              : `Hay ${poolSize} de ${POOL_SIZE} sellos cargados. Mientras tanto imprime${generic === 1 ? '' : 'n'} un sello genérico con su nombre: carga los que faltan o elige uno abajo.`}
+            : `Mientras tanto imprime${generic === 1 ? '' : 'n'} un sello genérico con su nombre. ${
+                pick
+                  ? `Hay ${unused} ${unused === 1 ? 'sello' : 'sellos'} sin usar: elige ${generic === 1 ? 'uno' : 'uno para cada una'} abajo.`
+                  : canLoad
+                    ? 'Todos los sellos cargados ya tienen base: carga más en el taller.'
+                    : 'Los 15 sellos ya tienen base: las que sobran se quedan con el genérico.'
+              }`}
         </small>
       </div>
-      {!full && (
+      {canLoad && !pick && (
         <div className="seal-more-links">
-          <Link to={workshopLink('base', eventId)} className="btn-like">Cargar los sellos <ArrowRight size={16} aria-hidden="true" /></Link>
+          <Link to={workshopLink('base', eventId)} className="btn-like">Cargar más sellos <ArrowRight size={16} aria-hidden="true" /></Link>
         </div>
       )}
     </aside>

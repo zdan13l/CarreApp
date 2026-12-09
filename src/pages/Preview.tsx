@@ -724,7 +724,7 @@ export default function Preview() {
       <div className="admin tower">
         <AdminNav event={null} user={user} onSignOut={noop} />
         <main className="admin-main">
-          <MissingSealsNotice eventId="pe" poolSize={empty ? 0 : 15} generic={empty ? 3 : 1} />
+          <MissingSealsNotice eventId="pe" poolSize={empty ? 0 : 15} generic={empty ? 3 : 1} unused={empty ? 0 : 13} />
           <BaseSealPicker eventId="pe" bases={bases} onChange={() => Promise.resolve()} />
         </main>
       </div>
