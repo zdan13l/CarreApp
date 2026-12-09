@@ -275,9 +275,9 @@ function CommitteeCard({ c, people, history, busy, onSave, onToggle, onDelete }:
                   <span className="induction-count">{h.coordis.length + h.members.length} {h.coordis.length + h.members.length === 1 ? 'persona' : 'personas'}</span>
                 </div>
                 <ul className="history-people" aria-label={`Quiénes estuvieron en ${h.term}`}>
-                  {h.coordis.length === 0 && <li><span className="person-chip none">Sin coordi</span></li>}
-                  {h.coordis.map((p, i) => <li key={`c${i}`}><Link to={inductorLink(p.id)} className="person-chip lead" title={`Coordi · ver a ${p.name} en Inductores`}><Crown size={12} aria-hidden="true" />{p.name}<span className="sr-only"> (coordi)</span></Link></li>)}
-                  {h.members.map((p, i) => <li key={`m${i}`}><Link to={inductorLink(p.id)} className="person-chip" title={`Ver a ${p.name} en Inductores`}>{p.name}</Link></li>)}
+                  {h.coordis.length === 0 && <li><span className="person-chip none"><span className="person-chip-name">Sin coordi</span></span></li>}
+                  {h.coordis.map((p, i) => <li key={`c${i}`}><Link to={inductorLink(p.id)} className="person-chip lead" title={`Coordi · ver a ${p.name} en Inductores`}><Crown size={12} aria-hidden="true" /><span className="person-chip-name">{p.name}</span><span className="sr-only"> (coordi)</span></Link></li>)}
+                  {h.members.map((p, i) => <li key={`m${i}`}><Link to={inductorLink(p.id)} className="person-chip" title={`Ver a ${p.name} en Inductores`}><span className="person-chip-name">{p.name}</span></Link></li>)}
                 </ul>
               </li>
             ))}

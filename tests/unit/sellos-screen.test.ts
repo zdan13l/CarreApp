@@ -85,6 +85,9 @@ describe('the seal workshop', () => {
     expect(page).toContain('aria-label="Ver en grande el sello de Cancha"') // tapping a seal opens it big
     const card = read('src', 'components', 'SealCard.tsx')
     expect(card).not.toContain('seal-zoom-actions') // the big seal has only the X: no buttons, no note under it
+    const styles = read('src', 'index.css')
+    expect(styles).toMatch(/\.seal-zoom-art \{[^}]*height: 19rem/) // one window size for every seal
+    expect(styles).toMatch(/\.history-people \{ display: grid; grid-template-columns: repeat\(3, minmax\(0, 1fr\)\); \}/) // the names of a committee's history: three per row, the same size
     expect(page).toContain('Cada base imprime un sello único, si esta carrera necesita más súbelos aquí')
     const archived = page.slice(page.indexOf('aria-label="Carrera 2630"'))
     expect(archived.match(/<button[^>]*disabled=""[^>]*class="ghost seal-card-action"|class="ghost seal-card-action"[^>]*disabled=""/g)?.length).toBe(2)

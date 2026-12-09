@@ -222,7 +222,7 @@ export function SellosView(p: SellosViewProps) {
         disabled={locked}
         popup
         onToggle={() => p.onOpen(key)}
-        zoom={{ art: <ElementSeal element={e} seal={seal} size={240} induction={event.code} />, eyebrow: `Sello de la ${NAME[e.kind][0]}`, subtitle: eventLabel(event), color: seal?.color }}
+        zoom={{ art: <ElementSeal element={e} seal={seal} size={220} induction={event.code} />, eyebrow: `Sello de la ${NAME[e.kind][0]}`, subtitle: eventLabel(event), color: seal?.color }}
       />
     )
   }
@@ -298,7 +298,7 @@ export function SellosView(p: SellosViewProps) {
                   action={g.shape ? 'Editar sello' : g.kind ? 'Editar el de siempre' : 'Crear sello'}
                   popup
                   onToggle={() => p.onOpen(g.key)}
-                  zoom={{ art: g.shape || g.kind ? <GenerationSeals generation={g.name} size={240} /> : <span className="ink-seal big" aria-hidden="true">{g.name.trim().charAt(0).toUpperCase()}</span>, eyebrow: 'Sello de la generación', color: ink ?? undefined }}
+                  zoom={{ art: g.shape || g.kind ? <GenerationSeals generation={g.name} size={220} /> : <span className="ink-seal big" aria-hidden="true">{g.name.trim().charAt(0).toUpperCase()}</span>, eyebrow: 'Sello de la generación', color: ink ?? undefined }}
                 />
               )
             })}
@@ -333,7 +333,7 @@ export function SellosView(p: SellosViewProps) {
                   action={c.logoPath ? 'Cambiar imagen' : 'Subir imagen'}
                   popup
                   onToggle={() => p.onOpen(c.key)}
-                  zoom={{ art: <CommitteeLogo committee={c.key} size={240} label={`Logo del comité ${c.name}`} />, eyebrow: 'Logo del comité', color: colour }}
+                  zoom={{ art: <CommitteeLogo committee={c.key} size={220} label={`Logo del comité ${c.name}`} />, eyebrow: 'Logo del comité', color: colour }}
                 />
               )
             })}
@@ -353,7 +353,7 @@ export function SellosView(p: SellosViewProps) {
                   title={g.name}
                   note={g.badge ? undefined : 'Su inicial, hasta que tenga insignia'}
                   accent={accentOf(tone)}
-                  zoom={{ art: seal(240), eyebrow: 'Sello del grupo de carreras', color: tone }}
+                  zoom={{ art: seal(220), eyebrow: 'Sello del grupo de carreras', color: tone }}
                 />
               )
             })}

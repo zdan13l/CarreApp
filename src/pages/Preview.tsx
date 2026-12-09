@@ -842,7 +842,7 @@ export default function Preview() {
           <ComitesView
             committees={COMMITTEES.map((c) => (c.key === off.key ? { ...c, active: false } : c))}
             people={{ clausura: 14, meraki: 9, conzumo: 11, carrera: 8, caos: 12 }}
-            history={{ clausura: [{ termId: 't3', term: '2710', theme: 'Mitologías', eventId: 'e3', coordis: [p('Vale'), p('Santi')], members: ['Cami', 'Luchito', 'Anita', 'Dani', 'Pipe', 'Sofi', 'Nico', 'Juanda', 'Mafe', 'Tomás'].map(p) }, { termId: 't2', term: '2630', theme: 'Mitologías', eventId: 'e2', coordis: [p('Sofi')], members: ['Dani', 'Gabo'].map(p) }], meraki: [{ termId: 't3', term: '2710', theme: 'Mitologías', eventId: 'e3', coordis: [p('Diana')], members: ['Camilo'].map(p) }] }}
+            history={{ clausura: [{ termId: 't3', term: '2710', theme: 'Mitologías', eventId: 'e3', coordis: [p('Vale'), p('Santi')], members: ['Cami', 'Luchito', 'Anita la del Mercado', 'Dani', 'Pipe', 'Sofi', 'Nico', 'Juan David Sarmiento', 'Mafe', 'Tomás'].map(p) }, { termId: 't2', term: '2630', theme: 'Mitologías', eventId: 'e2', coordis: [p('Sofi')], members: ['Dani', 'Gabo'].map(p) }], meraki: [{ termId: 't3', term: '2710', theme: 'Mitologías', eventId: 'e3', coordis: [p('Diana')], members: ['Camilo'].map(p) }] }}
             busy={false}
             error={null}
             onAdd={noop}
