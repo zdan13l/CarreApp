@@ -9,6 +9,7 @@ export interface SealElement {
   name: string
   theme?: string // subtheme: the key of the theme it belongs to
   template?: string | null // theme: the template the theme of the carrera was copied from (mitologias…)
+  sealKey?: string | null // base: the seal it prints (0060; undefined before the migration)
 }
 
 export interface SealEvent {
@@ -26,7 +27,7 @@ export const SECTIONS: { kind: SealSection; title: string; one: string; rule: st
   { kind: 'committee', title: 'Comités', one: 'comité', rule: 'El logo de cada comité es permanente: solo se sube la imagen y el círculo y el nombre ya están definidos. De ella se crean solos el logo dorado sobre negro (de quien coordina) y el de color del comité sobre negro y sobre blanco.', perCarrera: false },
   { kind: 'theme', title: 'Temática', one: 'temática', rule: 'Cada carrera tiene su temática y su sello único.', perCarrera: true },
   { kind: 'subtheme', title: 'Subtemáticas', one: 'subtemática', rule: 'Cada subtemática de la carrera tiene su sello, distinto al de las demás.', perCarrera: true },
-  { kind: 'base', title: 'Bases', one: 'base', rule: 'Cada base de la carrera tiene su sello: el de siempre (los 15 de la app) o uno editado solo para esa carrera.', perCarrera: true },
+  { kind: 'base', title: 'Bases', one: 'base', rule: 'Cada carrera tiene hasta 15 sellos de bases: aquí se cargan y se editan; qué base imprime cada uno se elige en las Bases de la carrera.', perCarrera: true },
 ]
 export const sectionOf = (kind: string) => SECTIONS.find((s) => s.kind === kind)
 
@@ -36,8 +37,9 @@ export async function loadSealElements(event: SealEvent): Promise<SealElement[]>
   const [th, ppl, bs] = await Promise.all([
     event.term_id ? supabase.from('themes').select('key, name, template_of').eq('term_id', event.term_id).maybeSingle() : Promise.resolve({ data: null }),
     event.coordinator_id ? supabase.from('passports').select('id, full_name').eq('id', event.coordinator_id).maybeSingle() : Promise.resolve({ data: null }),
-    supabase.from('bases').select('id, name').eq('event_id', eventId).order('sort_order'),
+    supabase.from('bases').select('id, name, seal_key').eq('event_id', eventId).order('sort_order'),
   ])
+  const bases = bs.error ? await supabase.from('bases').select('id, name').eq('event_id', eventId).order('sort_order') : bs // before migration 0060
   const out: SealElement[] = []
   const theme = th.data as { key: string; name: string; template_of: string | null } | null
   if (theme) {
@@ -45,7 +47,7 @@ export async function loadSealElements(event: SealEvent): Promise<SealElement[]>
     const cu = await supabase.from('theme_cultures').select('key, name').eq('theme_key', theme.key).order('sort_order')
     for (const c of cu.data ?? []) out.push({ kind: 'subtheme', ref: c.key as string, name: c.name as string, theme: theme.key })
   }
-  for (const b of bs.data ?? []) out.push({ kind: 'base', ref: b.id as string, name: b.name as string })
+  for (const b of (bases.data ?? []) as { id: string; name: string; seal_key?: string | null }[]) out.push({ kind: 'base', ref: b.id, name: b.name, sealKey: b.seal_key })
   const coordi = ppl.data as { id: string; full_name: string } | null
   if (coordi) out.push({ kind: 'coordinator', ref: coordi.id, name: `Coordi: ${coordi.full_name}` })
   return out

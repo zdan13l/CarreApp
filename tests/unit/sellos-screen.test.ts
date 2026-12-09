@@ -17,7 +17,7 @@ const events = [ev('e3', '2710'), ev('e2', '2630', 'archived')]
 const seal: EventSeal = { id: 's1', event_id: 'e3', kind: 'base', ref: 'b1', shape: 'hexagon', color: '#8948d4', image_path: null }
 const blocks: SealBlock[] = events.map((event, n) => ({
   event,
-  elements: [{ kind: 'theme', ref: `t${n}`, name: 'Mitologías', template: 'mitologias' }, { kind: 'base', ref: `b${n}`, name: 'Biblioteca' }, { kind: 'base', ref: 'b1', name: 'Cancha' }],
+  elements: [{ kind: 'theme', ref: `t${n}`, name: 'Mitologías', template: 'mitologias' }, { kind: 'base', ref: `b${n}`, name: 'Biblioteca' }, { kind: 'base', ref: 'b1', name: 'Cancha', sealKey: 'horus' }],
   seals: n === 0 ? [seal] : [],
 }))
 const gen = (key: string, name: string, over: Partial<GenerationRow> = {}): GenerationRow => ({ key, name, term: '2610', sort_order: 1, kind: 'arch', ink: 2, source_file: null, shape: null, color: null, image_path: null, ...over })
@@ -77,22 +77,20 @@ describe('the seal workshop', () => {
 
   it('a card per seal, the same size, with its button; a finalised carrera cannot be changed', () => {
     const page = render({ eventId: null })
-    expect(page.match(/class="card seal-card"/g)).toHaveLength(4)
-    expect(page).toContain('Editar sello') // Cancha of 2710 has its own
+    expect(page.match(/class="card seal-card"/g)).toHaveLength(30) // the 15 seals of the bases of each carrera (0060)
     expect(page).toContain('Editar el de 2710') // the seal the app brings is named by its induction, not «de siempre»
     expect(page).not.toContain('Editar el de siempre')
     expect(page).toMatch(/Finalizada · solo lectura/)
-    expect(page).toContain('aria-label="Ver en grande el sello de Cancha"') // tapping a seal opens it big
+    expect(page).toContain('aria-label="Ver en grande el sello de El ojo de Horus"') // tapping a seal opens it big
     const card = read('src', 'components', 'SealCard.tsx')
     expect(card).not.toContain('seal-zoom-actions') // the big seal has only the X: no buttons, no note under it
     const styles = read('src', 'index.css')
     expect(styles).toMatch(/\.seal-zoom-art \{[^}]*height: 19rem/) // one window size for every seal
     expect(styles).toMatch(/\.history-people \{ display: grid; grid-template-columns: repeat\(3, minmax\(0, 1fr\)\); \}/) // the names of a committee's history: three per row, the same size
-    expect(page).toContain('Cada base imprime un sello único, si esta carrera necesita más súbelos aquí')
     const archived = page.slice(page.indexOf('aria-label="Carrera 2630"'))
-    expect(archived.match(/<button[^>]*disabled=""[^>]*class="ghost seal-card-action"|class="ghost seal-card-action"[^>]*disabled=""/g)?.length).toBe(2)
-    expect(page).toContain('aria-label="Sellos extra de las bases de Carrera 2710"')
-    expect(page).not.toContain('Sellos extra de las bases de Carrera 2630') // not in a finalised one
+    expect(archived).not.toContain('Editar el de') // a finalised carrera only shows its seals
+    expect(archived).not.toContain('seal-card-add')
+    expect(page).toContain('aria-label="Sellos de las bases de Carrera 2710"')
     expect(page).not.toContain('seal-extra') // not folded away: always in sight
     const css = read('src', 'index.css')
     expect(css).toMatch(/\.seal-grid:not\(:has\(\.seal-card\.open\)\) \{ grid-auto-rows: 1fr/)
@@ -197,14 +195,14 @@ describe('the workshop, reworked', () => {
   })
 
   it('a seal of an inducción and a committee logo open the same way', () => {
-    const base = render({ kind: 'base', eventId: 'e3', open: 'e3:b1' })
-    expect(base).toContain('Sello de la base')
-    expect(base).toContain('<small>Carrera 2710</small>')
+    const theme = render({ kind: 'theme', eventId: 'e3', open: 'e3:t0' })
+    expect(theme).toContain('Sello de la temática')
+    expect(theme).toContain('<small>Carrera 2710</small>')
     const committee = render({ kind: 'committee', open: COMMITTEES[0].key })
     expect(committee).toContain('Logo del comité')
     expect(committee).toContain('Subir la imagen del comité') // a big place to drop the picture
     expect(committee).toContain('>Cancelar<')
-    expect(render({ kind: 'base', open: 'e2:b1' })).not.toContain('seal-modal') // a finalised carrera does not open
+    expect(render({ kind: 'theme', open: 'e2:t1' })).not.toContain('seal-modal') // a finalised carrera does not open
   })
 
   it('ends a section with a card that says where its things are made, with buttons', () => {
@@ -256,20 +254,53 @@ describe('the workshop, cleaner', () => {
     expect(page).toContain('¿De dónde sale este sello?')
   })
 
-  it('the extra seals of the bases: cards like the others, a card to upload one in the pop-up, and how many bases fit', async () => {
+  it('the seals of the bases (0060): first how many are loaded of 15 and how many the bases use, then the seals; at 15 no more are uploaded', async () => {
     const page = render({ kind: 'base', eventId: 'e3' })
-    expect(page).toContain('Sellos extra para las bases')
-    expect(page).toContain('class="card seal-card seal-card-add"')
-    expect(page).toContain('Subir un sello extra')
+    expect(page.indexOf('pool-summary')).toBeLessThan(page.indexOf('class="seal-grid"')) // the summary first
+    expect(page).toContain('15 de 15')
+    expect(page).toContain('sellos cargados')
+    expect(page).toContain('Están los 15: ya no se pueden subir más')
+    expect(page).toMatch(/<strong class="pool-stat-number">1<\/strong><span class="pool-stat-label">sello en uso/) // Cancha prints Horus
+    expect(page).toContain('Lo usa: Cancha')
+    expect(page).toContain('Sin usar')
+    expect(page).toContain('1 base imprime el sello genérico con su nombre') // Biblioteca has none
+    expect(page).toMatch(/<button type="button" class="seal-add" aria-haspopup="dialog" disabled="">/) // the 15 are there: the upload card is off
+    expect(page).toContain('Ya están los 15 de esta carrera')
+    expect(page).toContain('¿Qué base imprime cada sello?') // which base prints which seal is chosen inside the carrera
+    expect(page).toContain('href="/admin/carreras/e3/bases"')
+    const { poolSummary } = await import('../../src/components/CustomSealsManager')
+    expect(poolSummary(0, 0, 3)).toMatchObject({ loaded: '0 de 15', missing: 'Faltan 15 sellos', generic: '3 bases imprimen el sello genérico con su nombre', full: false })
+    expect(poolSummary(14, 11, 11)).toMatchObject({ missing: 'Faltan 1 sello', used: 'Los usan 11 de sus 11 bases · 3 sin usar', generic: '' })
+    expect(poolSummary(15, 1, 1).used).toBe('Lo usa 1 de su única base · 14 sin usar')
     const src = read('src', 'components', 'CustomSealsManager.tsx')
     expect(src).toContain('<SealModal')
     expect(src).toContain('seal-studio') // the same studio as the editor of the workshop
     expect(src).toContain('<ColorField')
     expect(src).not.toMatch(/type="color"/)
-    const { capacityLine } = await import('../../src/components/CustomSealsManager')
-    expect(capacityLine(3, 15)).toEqual({ text: '3 bases y 15 sellos: caben 12 bases más', full: false })
-    expect(capacityLine(1, 2).text).toBe('1 base y 2 sellos: caben 1 base más')
-    expect(capacityLine(15, 15).full).toBe(true)
+    expect(src).toMatch(/updateSeal\(row/) // an uploaded seal is edited, not only deleted
+    expect(src).toMatch(/kind: 'seal', ref: editing\.key/) // one of the 15 of the app is edited for the carrera
+  })
+
+  it('inside the carrera, Bases chooses the seal of each base among the loaded ones and points to the workshop when some are missing', async () => {
+    const { default: BaseSealPicker, MissingSealsNotice, sealStanding } = await import('../../src/components/BaseSealPicker')
+    const html = (el: ReturnType<typeof createElement>) => renderToStaticMarkup(createElement(MemoryRouter, null, el))
+    const none = html(createElement(MissingSealsNotice, { eventId: 'e3', poolSize: 0, generic: 3 }))
+    expect(none).toContain('Esta carrera todavía no tiene sellos de bases')
+    expect(none).toContain('href="/admin/sellos?kind=base&amp;event=e3"')
+    expect(html(createElement(MissingSealsNotice, { eventId: 'e3', poolSize: 9, generic: 2 }))).toContain('Faltan sellos: 2 bases no tienen sello')
+    expect(html(createElement(MissingSealsNotice, { eventId: 'e3', poolSize: 15, generic: 1 }))).not.toContain('Cargar los sellos') // all 15 are loaded: choose one below
+    expect(html(createElement(MissingSealsNotice, { eventId: 'e3', poolSize: 15, generic: 0 }))).toBe('')
+    const bases = [{ id: 'b1', name: 'Faro', sealKey: 'horus' }, { id: 'b2', name: 'Mercado', sealKey: null }]
+    expect(sealStanding(15, bases, new Set(['horus']))).toEqual({ loaded: 15, used: 1, generic: 1 })
+    const picker = html(createElement(BaseSealPicker, { eventId: 'e3', bases, onChange: () => Promise.resolve() }))
+    expect(picker).toContain('aria-label="Sello de Faro"')
+    expect(picker).toContain('Genérico, con su nombre')
+    expect(picker).toContain('lo tiene Faro (se intercambian)') // in the list of Mercado
+    expect(picker).toContain('Sello genérico con su nombre')
+    const bases0 = read('src', 'pages', 'admin', 'Bases.tsx')
+    expect(bases0).toContain('<MissingSealsNotice')
+    expect(bases0).toContain('<BaseSealPicker')
+    expect(read('src', 'lib', 'customSeals.ts')).toMatch(/rpc\('set_base_seal'/)
   })
 
   it('the cancel button and the X of the pop-ups are red', () => {

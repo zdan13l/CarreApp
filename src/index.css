@@ -3252,6 +3252,40 @@ button.upload-drop.compact { min-height: 7.5rem; padding: 1rem; }
 .seal-field input:not([type='checkbox']):not([type='color']):not([type='file']), .seal-field select { width: 100%; }
 @media (max-width: 700px) { .seal-modal .seal-stage-face .seal-face, .seal-modal .seal-stage-empty { width: 96px; height: 96px; } }
 
+/* Los sellos de las bases de una carrera (0060): cuántos hay de 15 y cuántos usan las bases, primero; luego los sellos */
+.custom-seals.base-pool { margin-top: 0; padding-top: 0; border-top: 0; }
+.pool-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: .8rem; margin-bottom: .9rem; }
+.card.pool-stat { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; padding: 1rem 1.15rem; border-left: 4px solid var(--ok); box-shadow: none; }
+.card.pool-stat.short { border-left-color: var(--warn); }
+.pool-stat-icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--surface)); }
+.pool-stat.short .pool-stat-icon { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, var(--surface)); }
+.pool-stat-text { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: .5rem; flex: 1 1 12rem; min-width: 0; }
+.pool-stat-number { font-size: 1.9rem; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--text); }
+.pool-stat-label { font-weight: 700; color: var(--text); }
+.pool-stat-text small { grid-column: 1 / -1; color: var(--text-muted); text-wrap: pretty; }
+.pool-stat-text small.pool-stat-warn { color: var(--warn); font-weight: 600; }
+.pool-meter { display: grid; grid-template-columns: repeat(15, 1fr); gap: 3px; flex: 1 1 100%; }
+.pool-meter i { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--text) 12%, transparent); }
+.pool-meter i.on { background: var(--ok); }
+.pool-stat.short .pool-meter i.on { background: var(--warn); }
+p.warn.pool-missing { display: flex; align-items: flex-start; gap: .55rem; margin: 0 0 .9rem; }
+p.warn.pool-missing svg { flex: none; margin-top: .15rem; }
+button.seal-add:disabled { cursor: not-allowed; opacity: .55; }
+.seal-actions .seal-remove { margin-right: auto; display: inline-flex; align-items: center; gap: .35rem; }
+
+/* Dentro de la carrera, paso Bases: el sello de cada base, elegido entre los de la carrera */
+.base-seals { margin-top: 1.6rem; }
+.base-seal-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: .7rem; margin: 0; padding: 0; list-style: none; }
+.card.base-seal-row { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .4rem .9rem; padding: .8rem 1rem; box-shadow: none; }
+.base-seal-art { grid-row: span 2; display: grid; place-items: center; }
+.base-seal-text { display: grid; gap: .05rem; min-width: 0; }
+.base-seal-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.base-seal-text small { color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.base-seal-row select { width: 100%; min-width: 0; }
+.base-seals-foot { margin: .8rem 0 0; }
+.card.seal-more.missing-seals { margin: 0 0 1rem; background: color-mix(in srgb, var(--warn) 8%, var(--surface)); border-color: color-mix(in srgb, var(--warn) 50%, var(--border-strong)); }
+.missing-seals .seal-more-icon { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, var(--surface)); border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
+
 /* Historial de resultados: una tarjeta por carrera guardada, con su podio, el resto de la tabla y, plegado, cada punto */
 .archive-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); align-items: stretch; gap: 1rem; }
 .archive-grid:not(:has(.archive-points[open])) { grid-auto-rows: 1fr; } /* at rest every card is the same size */

@@ -1,6 +1,8 @@
 import PageTitle from './PageTitle'
+import BaseSealPicker, { MissingSealsNotice, sealStanding } from '../../components/BaseSealPicker'
 import SectionSeals from '../../components/SectionSeals'
 import type { SealKind } from '../../lib/eventSeals'
+import { usesMythology } from '../../lib/eventSealStore'
 import { MapPin, Plus, Trash2, X } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import BaseLocationEditor from '../../components/BaseLocationEditor'
@@ -10,7 +12,8 @@ import PhotoField from '../../components/PhotoField'
 import Stamp from '../../components/Stamp'
 import { airportCode } from '../../lib/flight'
 import { deletePhoto, uploadPhoto } from '../../lib/storage'
-import { registerSealRoster } from '../../lib/seals'
+import { poolOf, registerSealRoster } from '../../lib/seals'
+import { loadBaseSeals, loadCustomSeals } from '../../lib/customSeals'
 import { supabase } from '../../lib/supabase'
 import { infoOf, MAX_QUESTIONS, MIN_QUESTIONS, type BaseRow, type Profile } from '../../types'
 import { errMsg, useAdmin } from './AdminContext'
@@ -21,6 +24,7 @@ export default function Bases() {
   const { event } = useAdmin()
   const [bases, setBases] = useState<BaseRow[]>([])
   const [staff, setStaff] = useState<Profile[]>([])
+  const [sealKeys, setSealKeys] = useState<Map<string, string | null> | null>(null) // null: before migration 0060
   const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -49,6 +53,8 @@ export default function Bases() {
       supabase.from('profiles').select('id, username, full_name, role').eq('role', 'base').eq('event_id', eventId).order('full_name'),
     ])
     const b = first.error && /answer|column|schema cache/i.test(first.error.message) ? await readBases(false) : first // migration 0030 is not applied yet
+    const [keys] = await Promise.all([loadBaseSeals(eventId), loadCustomSeals()]) // the seal each base prints, among the seals of the carrera (0060)
+    setSealKeys(keys)
     registerSealRoster((b.data ?? []).map((x) => x.id), eventId)
     setBases(b.data ?? [])
     setStaff(p.data ?? [])
@@ -70,7 +76,7 @@ export default function Bases() {
       .insert({ event_id: eventId, name: name.trim(), sort_order: bases.length })
     setBusy(false)
     if (err) {
-      setError(err.message.includes('duplicate') ? 'Ya existe una base con ese nombre.' : /sellos/.test(err.message) ? err.message : 'No se pudo crear la base.')
+      setError(err.message.includes('duplicate') ? 'Ya existe una base con ese nombre.' : 'No se pudo crear la base.')
       return
     }
     setName('')
@@ -79,15 +85,19 @@ export default function Bases() {
 
   // An inductor can staff only one base per Carrera: hide those already assigned anywhere.
   const taken = new Set(bases.flatMap((b) => b.base_staff.map((s) => s.user_id)))
+  const pickerBases = sealKeys ? bases.map((b) => ({ id: b.id, name: b.name, sealKey: sealKeys.get(b.id) ?? null })) : []
+  const pool = event ? poolOf(event.id, usesMythology(event.id)) : []
+  const standing = sealStanding(pool.length, pickerBases, new Set(pool.map((x) => x.key)))
 
   return (
     <>
       <PageTitle step={4}>Bases</PageTitle>
       <InfoBox icon={<MapPin size={24} aria-hidden="true" />} title="¿Qué es una base?">
         <p>Una base es un puesto del campus donde dos grupos se enfrentan en tres pruebas: la barra, la pregunta y el minijuego. Cada prueba vale un punto.</p>
-        <p>Cada base tiene su foto del lugar, la información que se da, al menos {MIN_QUESTIONS} preguntas con su respuesta, su ubicación en el mapa y un inductor que la atiende y califica. De la foto sale su sello en el pasaporte.</p>
+        <p>Cada base tiene su foto del lugar, la información que se da, al menos {MIN_QUESTIONS} preguntas con su respuesta, su ubicación en el mapa y un inductor que la atiende y califica. Su sello en el pasaporte se elige abajo, entre los sellos de la carrera.</p>
         <p>Hoy hay {bases.length} en {event.name}, y cada una tiene su código de aeropuerto.</p>
       </InfoBox>
+      {sealKeys && <MissingSealsNotice eventId={event.id} poolSize={pool.length} generic={standing.generic} />}
 
       <form className="card catalog-add base-add" onSubmit={addBase}>
         <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="Una base nueva" aria-label="Nombre de la base nueva" disabled={busy} />
@@ -102,7 +112,7 @@ export default function Bases() {
           <BaseCard key={b.id} base={b} staff={staff} taken={taken} onChange={load} />
         ))}
       </ul>
-      <SectionSeals event={event} kinds={SEAL_KINDS} title="Sellos de las bases" />
+      {sealKeys ? <BaseSealPicker eventId={event.id} bases={pickerBases} onChange={load} /> : <SectionSeals event={event} kinds={SEAL_KINDS} title="Sellos de las bases" />}
     </>
   )
 }

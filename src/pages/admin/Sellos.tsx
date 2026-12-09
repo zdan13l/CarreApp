@@ -87,6 +87,7 @@ export interface SellosViewProps {
   onResetCommittee: (c: Committee) => Saved
   onSaveElement: (event: EventOption, element: SealElement, seal: EventSeal | undefined, shape: SealShape, color: string, image: SealImage) => Saved
   onResetElement: (seal: EventSeal) => Saved
+  onSealsChanged?: () => Promise<void> // the seals of the bases were uploaded, edited or deleted: read everything again
 }
 
 // GLOBAL — the SEAL WORKSHOP: the only place where seals are created and changed. A seal is made FOR something: a generation, a group of careers (its
@@ -169,6 +170,7 @@ export default function Sellos() {
       onResetCommittee={async (c) => finish(await removeCommitteeLogo(c.key, c.logoPath))}
       onSaveElement={async (event, e, seal, shape, color, image) => finish(await saveEventSeal(seal, { event_id: event.id, kind: e.kind, ref: e.ref, shape, color }, image))}
       onResetElement={async (seal) => finish(await removeEventSeal(seal))}
+      onSealsChanged={async () => { await load(); await loadCatalog() }}
     />
   )
 }
@@ -393,16 +395,34 @@ export function SellosView(p: SellosViewProps) {
                   <span className="badge">{plural(kind, elements.length)}</span>
                   {locked && <span className="badge warn-tone">Finalizada · solo lectura</span>}
                 </header>
-                {elements.length === 0 ? (
-                  <p className="muted">Esta carrera no tiene {section.title.toLowerCase()} todavía{kind === 'base' ? ' (créalas en Bases)' : ''}.</p>
+                {kind === 'base' ? (
+                  // the seals of the bases are a set of up to 15 of the carrera: here they are loaded and edited; each base chooses its own inside the carrera
+                  <CustomSealsManager eventId={event.id}
+                    eventName={eventLabel(event)}
+                    induction={`de ${event.code ?? (event.is_test ? 'prueba' : eventLabel(event))}`}
+                    appSeals={usesMythology(event.id)}
+                    bases={elements.map((e) => ({ id: e.ref, name: e.name, sealKey: e.sealKey }))}
+                    seals={seals}
+                    locked={locked}
+                    onChanged={p.onSealsChanged}
+                  />
+                ) : elements.length === 0 ? (
+                  <p className="muted">Esta carrera no tiene {section.title.toLowerCase()} todavía.</p>
                 ) : (
                   <ul className="seal-grid">{elements.map((e, i) => elementCard(event, e, seals, i))}</ul>
                 )}
-                {kind === 'base' && !locked && <CustomSealsManager eventId={event.id} eventName={eventLabel(event)} />}
               </section>
             )
           })
         )
+      )}
+      {kind === 'base' && !p.loading && p.events.length > 0 && (
+        <SealMore
+          icon={MapPin}
+          title="¿Qué base imprime cada sello?"
+          text="Aquí solo se cargan y se editan los sellos. Qué sello usa cada base se elige dentro de la carrera, en su paso Bases."
+          links={shownBlocks.filter((b) => b.event.phase !== 'archived').slice(0, 1).map((b) => [`/admin/carreras/${b.event.id}/bases`, `Ir a las Bases de ${eventLabel(b.event)}`] as [string, string])}
+        />
       )}
       {modal}
     </>

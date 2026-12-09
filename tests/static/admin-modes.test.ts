@@ -105,6 +105,7 @@ describe('the seals of a carrera are used in the passports (0038)', () => {
   })
   it('the stamps of the bases use the edited seal, and every seal belongs to one carrera', () => {
     expect(read('src/lib/seals.ts')).toMatch(/baseOverrides\.get\(seed\)/)
+    expect(read('src/lib/seals.ts')).toMatch(/baseSeals\.get\(seed\)/) // since 0060 the seal the coordi chose for the base
     expect(read('src/lib/seals.ts')).toMatch(/c\.eventId === eventId/)
     expect(read('src/components/CustomSealsManager.tsx')).toMatch(/event_id: eventId/) // an uploaded seal is tied to its carrera
     expect(read('src/pages/admin/Sellos.tsx')).toMatch(/Editar el de siempre/)

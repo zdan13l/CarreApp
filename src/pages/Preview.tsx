@@ -32,13 +32,14 @@ import { RoundCard } from './admin/Cruces'
 import BaseSealCard from '../components/BaseSealCard'
 import { CrucesList, BaseGuide, BaseTicket, BaseWhere, ClosedDesk, MatchCard, NextRound, RotationCard, type BaseMatch, type Team } from './BaseHome'
 import { HistorialView, type Archive } from './admin/Historial'
-import { GENERATIONS, SEAL_ORDER, sealForSeed, sealInkVar } from '../lib/seals'
+import { GENERATIONS, SEAL_ORDER, sealForSeed, sealInkVar, setBaseSeals } from '../lib/seals'
 import { AfterCard, CurrentRound, FinishedCard, ItemResults, StatusBar, TopTab, type RouteMatch } from './RunnerHome'
 import { AlertBanner } from '../components/Alerts'
 import type { LegInfo } from '../lib/delays'
 import PhaseBanner from '../components/PhaseBanner'
 import PhaseControl from './admin/PhaseControl'
 import Sellos, { SellosView, type SealBlock } from './admin/Sellos'
+import BaseSealPicker, { MissingSealsNotice } from '../components/BaseSealPicker'
 import type { SealSection } from '../lib/sealElements'
 import type { EventSeal } from '../lib/eventSeals'
 import { committeeLogoSvg, hexOfColour } from '../lib/committeeLogo'
@@ -710,6 +711,25 @@ export default function Preview() {
     return <SellosPreview user={user} />
   }
   if (screen === 'admin-sellos') return <div className="admin tower"><main className="admin-main"><Sellos /></main></div>
+  if (screen === 'bases-sellos') {
+    // inside a carrera, step Bases: the seal of each base, chosen among the seals of the carrera; ?vacio = a carrera without seals yet
+    const empty = new URLSearchParams(window.location.search).has('vacio')
+    const bases = [
+      { id: 'pb1', name: 'Biblioteca', sealKey: empty ? null : 'horus' },
+      { id: 'pb2', name: 'Plaza de los Fundadores', sealKey: empty ? null : 'zeus' },
+      { id: 'pb3', name: 'Cancha de Fútbol', sealKey: null },
+    ]
+    setBaseSeals(bases.map((b) => ({ id: b.id, event_id: 'pe', name: b.name, seal_key: b.sealKey })))
+    return (
+      <div className="admin tower">
+        <AdminNav event={null} user={user} onSignOut={noop} />
+        <main className="admin-main">
+          <MissingSealsNotice eventId="pe" poolSize={empty ? 0 : 15} generic={empty ? 3 : 1} />
+          <BaseSealPicker eventId="pe" bases={bases} onChange={() => Promise.resolve()} />
+        </main>
+      </div>
+    )
+  }
 
   // the coordinator's control in each of the four states
   if (screen === 'admin-estado') {
@@ -1152,11 +1172,11 @@ function SellosPreview({ user }: { user: Parameters<typeof AdminNav>[0]['user'] 
       { kind: 'theme' as const, ref: `mitologias${n}`, name: 'Mitologías', template: 'mitologias' },
       { kind: 'subtheme' as const, ref: 'nordica', name: 'Nórdica', theme: `mitologias${n}` },
       { kind: 'subtheme' as const, ref: 'griega', name: 'Griega', theme: `mitologias${n}` },
-      { kind: 'base' as const, ref: `b${n}1`, name: 'Biblioteca' },
-      { kind: 'base' as const, ref: `b${n}2`, name: 'Plaza de los Fundadores' },
-      { kind: 'base' as const, ref: `b${n}3`, name: 'Cancha' },
+      { kind: 'base' as const, ref: `b${n}1`, name: 'Biblioteca', sealKey: 'horus' },
+      { kind: 'base' as const, ref: `b${n}2`, name: 'Plaza de los Fundadores', sealKey: 'zeus' },
+      { kind: 'base' as const, ref: `b${n}3`, name: 'Cancha', sealKey: null }, // no seal: it prints the generic one
     ].slice(0, n === 2 ? 4 : 6),
-    seals: [seal(event.id, 'subtheme', 'nordica', 'shield', 'var(--ink-4)'), seal(event.id, 'base', `b${n}1`, 'hexagon', 'var(--ink-2)')],
+    seals: [seal(event.id, 'subtheme', 'nordica', 'shield', 'var(--ink-4)'), seal(event.id, 'seal', 'horus', 'hexagon', 'var(--ink-2)')],
   }))
   // in the order of the catalog (sort_order), not by year: the workshop puts them from the oldest to the newest; the first one has an edited seal
   const rows = [...GENERATIONS].reverse().map((g, i) => ({ key: g.key, name: g.name, term: g.term, sort_order: i, kind: g.kind, ink: g.ink, source_file: null, shape: i === 0 ? ('shield' as const) : null, color: i === 0 ? hslToHex(165, 45, 34) : null, image_path: null }))
