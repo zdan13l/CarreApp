@@ -29,6 +29,7 @@ import PrepSteps, { PrepBoard } from '../components/PrepSteps'
 import { GruposView, TeamCard } from './admin/Grupos'
 import { BaseCard, BasesView } from './admin/Bases'
 import { CrucesView, RoundCard } from './admin/Cruces'
+import { CarreraComitesView } from './admin/CarreraComites'
 import BaseSealCard from '../components/BaseSealCard'
 import { CrucesList, BaseGuide, BaseTicket, BaseWhere, ClosedDesk, MatchCard, NextRound, RotationCard, type BaseMatch, type Team } from './BaseHome'
 import { HistorialView, type Archive } from './admin/Historial'
@@ -71,7 +72,7 @@ import { confirmDialog, promptDialog } from '../lib/dialog'
 import TeamNames from '../components/TeamNames'
 import type { BaseRow, MatchRow, StandingRow, TeamRow } from '../types'
 import CultureEmblem from '../components/CultureEmblem'
-import { COMMITTEES } from '../lib/committees'
+import { COMMITTEES, allCommittees } from '../lib/committees'
 import MemberPage from '../components/MemberPage'
 import type { MemberPassportData } from '../components/MemberPassport'
 import { PersonItem, type PersonRow } from './admin/Inductores'
@@ -730,6 +731,25 @@ export default function Preview() {
         <main className="admin-main">
           <MissingSealsNotice eventId="pe" poolSize={empty ? 0 : 15} generic={empty ? 3 : 1} unused={empty ? 0 : 13} />
           <BaseSealPicker eventId="pe" bases={bases} onChange={() => Promise.resolve()} />
+        </main>
+      </div>
+    )
+  }
+
+  // Coordi y comités (step 6): the summary and one grid, the coordi first (?completo = nothing missing)
+  if (screen === 'carrera-comites') {
+    const done = new URLSearchParams(window.location.search).has('completo')
+    const names = ['Daniel Rodríguez', 'Vanesa Gómez', 'Nicolás Pérez', 'Laura Martínez', 'Santiago Ruiz', 'Camila Torres', 'Andrés Castro', 'María José Díaz']
+    const people = names.map((full_name, i) => ({ id: `p${i}`, full_name, username: full_name.split(' ')[0].toLowerCase() }))
+    const plan: [string | null, boolean][] = [['carrera', true], ['carrera', false], ['meraki', true], ['meraki', false], ['caos', false], ['clausura', done], ['conzumo', done], [null, false]]
+    const records = plan.map(([committee, lead], i) => ({ id: `r${i}`, role: 'runner', committee, committee_lead: lead, extra_committees: i === 0 ? ['bienvenida'] : [], extra_leads: i === 0 && done ? ['bienvenida'] : [], passports: { full_name: people[i].full_name, username: people[i].username } }))
+    const assigned = new Set(done ? ['carrera', 'meraki', 'caos', 'clausura', 'conzumo', 'bienvenida'] : ['carrera', 'meraki', 'caos', 'clausura', 'bienvenida'])
+    if (done) records[4].committee_lead = true
+    return (
+      <div className="admin tower">
+        <AdminNav event={{ id: 'a', name: 'Carrera 2710', code: '2710', phase: 'disabled' }} user={user} onSignOut={noop} />
+        <main className="admin-main">
+          <CarreraComitesView eventName="Carrera 2710" coordinatorId={done ? 'p0' : null} people={people} records={records} committees={allCommittees()} assigned={assigned} busy={false} locked={false} error={null} onCarreraCoordi={noop} onToggle={noop} onCoordi={noop} />
         </main>
       </div>
     )

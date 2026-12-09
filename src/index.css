@@ -839,7 +839,8 @@ button.route-row:hover:not(:disabled) { background: var(--surface-3); }
 .step-hero-stats dd { margin: 0; font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .step-hero-stats dd small { color: var(--text-muted); font-size: 1rem; }
 .step-hero-status { grid-column: 1 / -1; }
-.step-ok { display: flex; align-items: center; gap: .45rem; margin: 0; color: var(--ok); font-weight: 700; }
+.step-ok { display: flex; align-items: flex-start; gap: .45rem; margin: 0; color: var(--ok); font-weight: 700; text-wrap: pretty; }
+.step-ok svg { flex: none; margin-top: .2rem; }
 .step-issues { display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; }
 .step-issues li { display: flex; align-items: flex-start; gap: .45rem; color: var(--text); text-wrap: pretty; }
 .step-issues svg { flex: none; margin-top: .15rem; color: var(--warn); }
@@ -3273,6 +3274,20 @@ button.mini.btn-danger { box-shadow: none; }
 .committee-grid:not(:has(.committee-history[open])) { grid-auto-rows: 1fr; } /* at rest every card is the same size; while a history is open only the cards of its row grow */
 .committee-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: 1rem; align-items: stretch; } /* the cards of a row are the same height, whatever the length of their description */
 .committee-grid > .card { margin-top: 0; }
+.committee-grid.carrera-committees { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.carrera-committees > li { display: grid; }
+@media (max-width: 640px) { .committee-grid.carrera-committees:not(:has(.committee-history[open])) { grid-auto-rows: auto; } } /* one column: each card its own height */
+.carrera-committees > li > .card { margin: 0; }
+.carrera-committees .committee-card { gap: .7rem; }
+.carrera-committees .committee-coordi { margin-top: auto; }
+.committee-card.event-coordi { --accent: var(--gold); background: color-mix(in srgb, var(--gold) 7%, var(--surface)); }
+.committee-card.event-coordi.empty { --accent: var(--warn); }
+.committee-card.event-coordi > select { margin-top: auto; }
+.committee-kicker { display: inline-flex; align-items: center; gap: .3rem; color: var(--gold-ink); font: 800 .75rem/1.2 ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; }
+.committee-missing { display: flex; align-items: center; gap: .35rem; color: var(--warn); font-weight: 700; }
+.committee-leads { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; }
+.committee-leads > svg { color: var(--gold-ink); }
+.committee-card.short { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--warn) 55%, transparent), var(--shadow); }
 .committee-card { --accent: var(--gold); position: relative; display: flex; flex-direction: column; gap: .9rem; padding-top: 1.35rem; overflow: hidden; transition: box-shadow .2s, transform .2s; }
 .committee-card::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--accent); }
 .committee-card > * { margin-top: 0; margin-bottom: 0; }

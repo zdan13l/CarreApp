@@ -11,6 +11,8 @@ import { TematicaView, themeIssues } from '../../src/pages/admin/CarreraTematica
 import { GruposView, teamIssues } from '../../src/pages/admin/Grupos'
 import { BasesView, baseChecks, baseIssues } from '../../src/pages/admin/Bases'
 import { CrucesView, roundCapacity } from '../../src/pages/admin/Cruces'
+import { CarreraComitesView, committeeIssues } from '../../src/pages/admin/CarreraComites'
+import { allCommittees } from '../../src/lib/committees'
 import type { BaseRow, MatchRow } from '../../src/types'
 import type { EventPhase } from '../../src/types'
 import { rootPath } from '../static/helpers'
@@ -307,5 +309,30 @@ describe('Cruces (step 5): the summary on top, every round as a card, a new roun
     expect(blocked).toContain('class="card step-hero short"')
     expect(blocked).not.toContain('round-grid')
     expect(view([])).toContain('Todavía no hay cruces')
+  })
+})
+
+describe('Coordi y comités (step 6): the summary on top, the coordi and the committees in one grid', () => {
+  const committees = allCommittees().slice(0, 3) // clausura, meraki, conzumo
+  const rec = (id: string, name: string, committee: string | null, lead: boolean) => ({ id, role: 'runner', committee, committee_lead: lead, extra_committees: [], extra_leads: [], passports: { full_name: name, username: name.toLowerCase() } })
+  const records = [rec('r1', 'Ana', 'clausura', true), rec('r2', 'Beto', 'meraki', false), rec('r3', 'Caro', null, false)]
+  const people = [{ id: 'p1', full_name: 'Ana', username: 'ana' }]
+  it('says what is worth fixing: no coordi, a committee that takes part without its coordi, nobody in the carrera', () => {
+    expect(committeeIssues(null, committees, new Set(['clausura', 'meraki']), records)).toEqual([
+      'La carrera no tiene coordi: elígelo para que reciba el sello dorado.',
+      '1 comité sin coordi: Meraki.',
+    ])
+    expect(committeeIssues('p1', committees, new Set(['clausura']), records)).toEqual([])
+    expect(committeeIssues('p1', committees, new Set(), [])).toHaveLength(2)
+  })
+  it('draws the coordi first, then the committees that take part, then the others', () => {
+    const html = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(CarreraComitesView, { eventName: 'Carrera 2710', coordinatorId: 'p1', people, records, committees, assigned: new Set(['meraki', 'clausura']), busy: false, locked: false, error: null, onCarreraCoordi: () => {}, onToggle: () => {}, onCoordi: () => {} })))
+    expect(html).toContain('2 comités participan')
+    expect(html).toContain('<dd>1<small>/2</small></dd>') // committees with coordi
+    const at = (name: string) => html.indexOf(`<h2>${name}</h2>`)
+    expect(html.indexOf('Coordi de la carrera</span>')).toBeLessThan(at('Clausura'))
+    expect(at('Meraki')).toBeLessThan(at('Conzumo')) // Conzumo does not take part: it goes last
+    expect(html).toContain('Sin coordi en esta carrera')
+    expect(html).toContain('class="card committee-card short"')
   })
 })

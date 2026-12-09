@@ -1,4 +1,4 @@
-import { Crown, Network } from 'lucide-react'
+import { CircleAlert, CircleCheck, Crown, Network } from 'lucide-react'
 import InfoBox from '../../components/InfoBox'
 import PageTitle from './PageTitle'
 import { useCallback, useEffect, useState } from 'react'
@@ -6,12 +6,12 @@ import CommitteeLogo from '../../components/CommitteeLogo'
 import EventSealView from '../../components/EventSealView'
 import { loadCatalog } from '../../lib/catalog'
 import { useCatalogVersion } from '../../lib/catalogStore'
-import { allCommittees, committeeColour, committeesOfRecord } from '../../lib/committees'
+import { allCommittees, committeeColour, committeesOfRecord, type Committee } from '../../lib/committees'
 import { loadEventSeals, type EventSeal } from '../../lib/eventSeals'
 import { supabase } from '../../lib/supabase'
 import { errMsg, useAdmin } from './AdminContext'
 
-interface Rec {
+export interface Rec {
   id: string
   role: string
   committee: string | null
@@ -20,7 +20,7 @@ interface Rec {
   extra_leads: string[]
   passports: { full_name: string; username: string } | null
 }
-interface Person { id: string; full_name: string; username: string }
+export interface Person { id: string; full_name: string; username: string }
 
 // The coordi and the committees of THIS carrera. The committees themselves are global (Administración global → Comités); what is particular of an
 // edition is which ones take part, who coordinates each one and who the coordi of the carrera is. Nothing is inherited from the previous carrera.
@@ -74,9 +74,8 @@ export default function CarreraComites() {
   if (!event) return null
   if (missing) return <p className="warn">Falta aplicar la migración 0037 (comités y coordi por carrera).</p>
   const locked = event.phase === 'archived'
-  const coordinator = people.find((p) => p.id === event.coordinator_id)
   const goldSeal = seals.find((s) => s.kind === 'coordinator')
-  const coordisOf = (key: string) => records.filter((r) => committeesOfRecord(r).some((c) => c.key === key && c.lead))
+  const coordisOf = (key: string) => coordisIn(records, key)
 
   function setCarreraCoordi(personId: string) {
     if (!supabase || !eventId) return
@@ -121,6 +120,64 @@ export default function CarreraComites() {
 
   const committees = allCommittees().filter((c) => c.active !== false || assigned.has(c.key))
   return (
+    <CarreraComitesView
+      eventName={event.name}
+      coordinatorId={event.coordinator_id ?? null}
+      people={people}
+      records={records}
+      committees={committees}
+      assigned={assigned}
+      goldSeal={goldSeal}
+      busy={busy}
+      locked={locked}
+      error={error}
+      onCarreraCoordi={setCarreraCoordi}
+      onToggle={toggle}
+      onCoordi={setCoordi}
+    />
+  )
+}
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+const coordisIn = (records: Rec[], key: string) => records.filter((r) => committeesOfRecord(r).some((c) => c.key === key && c.lead))
+const membersIn = (records: Rec[], key: string) => records.filter((r) => committeesOfRecord(r).some((c) => c.key === key))
+
+/** What is worth fixing in the coordi and committees of a carrera (none of it blocks enabling it). */
+export function committeeIssues(coordinatorId: string | null, committees: Committee[], assigned: Set<string>, records: Rec[]): string[] {
+  const out: string[] = []
+  if (!coordinatorId) out.push('La carrera no tiene coordi: elígelo para que reciba el sello dorado.')
+  if (records.length === 0) out.push('Ningún inductor participa todavía en esta carrera: súmalos en el paso 7 para elegir los coordis de los comités.')
+  const on = committees.filter((c) => assigned.has(c.key))
+  if (assigned.size === 0) out.push('Ningún comité participa todavía: activa los que tiene esta carrera.')
+  const noLead = on.filter((c) => coordisIn(records, c.key).length === 0)
+  if (records.length > 0 && noLead.length) out.push(`${plural(noLead.length, 'comité', 'comités')} sin coordi: ${noLead.map((c) => c.name).join(', ')}.`)
+  return out
+}
+
+// The coordi and the committees of a carrera, drawn from its data: the summary on top (counts and what is missing), then one grid with the
+// coordi of the carrera first (the golden card) and a card per committee (its logo, whether it takes part, its coordis and its people).
+export function CarreraComitesView({ eventName, coordinatorId, people, records, committees, assigned, goldSeal, busy, locked, error, onCarreraCoordi, onToggle, onCoordi }: {
+  eventName: string
+  coordinatorId: string | null
+  people: Person[]
+  records: Rec[]
+  committees: Committee[]
+  assigned: Set<string>
+  goldSeal?: EventSeal
+  busy: boolean
+  locked: boolean
+  error: string | null
+  onCarreraCoordi: (personId: string) => void
+  onToggle: (key: string, on: boolean) => void
+  onCoordi: (key: string, recordId: string) => void
+}) {
+  const coordinator = people.find((p) => p.id === coordinatorId)
+  const on = committees.filter((c) => assigned.has(c.key))
+  const led = on.filter((c) => coordisIn(records, c.key).length > 0).length
+  const inCommittees = records.filter((r) => committeesOfRecord(r).some((c) => assigned.has(c.key))).length
+  const issues = committeeIssues(coordinatorId, committees, assigned, records)
+  const sorted = [...records].sort((a, b) => (a.passports?.full_name ?? '').localeCompare(b.passports?.full_name ?? '', 'es'))
+  return (
     <>
       <PageTitle step={6}>Coordi y comités</PageTitle>
       <InfoBox icon={<Network size={24} aria-hidden="true" />} title="¿Quién coordina y qué hacen los comités en una carrera?">
@@ -130,56 +187,87 @@ export default function CarreraComites() {
       </InfoBox>
       {error && <p className="error" role="alert">{error}</p>}
 
-      <header className="seal-event-head"><h2><Crown size={18} aria-hidden="true" /> Coordi de la carrera</h2></header>
-      <section className="card committee-card event-coordi">
-        <header className="committee-head">
-          <span className="committee-seal-slot"><EventSealView shape={goldSeal?.shape ?? 'circle'} color={goldSeal?.color ?? 'currentColor'} gold size={64} initial={coordinator?.full_name} label="Sello dorado del coordi" /></span>
-          <div className="committee-title grow">
-            <h2>{coordinator ? coordinator.full_name : 'Sin coordi todavía'}</h2>
-            <small className="muted">{coordinator ? `@${coordinator.username} · recibe el sello dorado` : 'Elige uno para que reciba el sello dorado'}</small>
-          </div>
-        </header>
-        <select value={event.coordinator_id ?? ''} disabled={busy || locked} onChange={(e) => setCarreraCoordi(e.target.value)} aria-label="Coordi de la carrera">
-          <option value="">Sin coordi</option>
-          {people.map((p) => <option key={p.id} value={p.id}>{p.full_name} (@{p.username})</option>)}
-        </select>
+      <section className={`card step-hero ${issues.length ? 'soft' : 'full'}`} aria-label="El coordi y los comités de esta carrera">
+        <div className="step-hero-name">
+          <span className="step-hero-kicker">Coordi y comités de {eventName}</span>
+          <strong className="step-hero-title">{on.length === 0 ? 'Ningún comité participa' : `${plural(on.length, 'comité participa', 'comités participan')}`}</strong>
+        </div>
+        <dl className="step-hero-stats">
+          <div><dt>Comités con coordi</dt><dd>{led}<small>/{on.length}</small></dd></div>
+          <div><dt>Inductores en comités</dt><dd>{inCommittees}<small>/{records.length}</small></dd></div>
+          <div><dt>Coordi de la carrera</dt><dd>{coordinator ? 1 : 0}<small>/1</small></dd></div>
+        </dl>
+        <div className="step-hero-status" role="status">
+          {issues.length === 0 ? (
+            <p className="step-ok"><CircleCheck size={18} aria-hidden="true" /> Completo: la carrera tiene coordi y cada comité que participa tiene el suyo.</p>
+          ) : (
+            <ul className="step-issues">{issues.map((x) => <li key={x}><CircleAlert size={17} aria-hidden="true" /> {x}</li>)}</ul>
+          )}
+        </div>
       </section>
 
-      <header className="seal-event-head"><h2><Network size={18} aria-hidden="true" /> Comités de esta carrera</h2><span className="badge">{assigned.size} de {committees.length}</span></header>
-      <div className="committee-grid">
-        {committees.map((c) => {
-          const on = assigned.has(c.key)
-          const coordis = coordisOf(c.key)
-          return (
-            <section key={c.key} className={`card committee-card${on ? '' : ' off'}`} style={{ ['--accent' as string]: committeeColour(c.key, c.ink, c.color) }}>
+      <section className="config-section" aria-labelledby="cm-grid">
+        <header className="config-section-head">
+          <span className="config-section-icon" aria-hidden="true"><Network size={20} /></span>
+          <h2 id="cm-grid">El coordi y los comités</h2>
+          <span className="badge">{assigned.size} de {committees.length}</span>
+        </header>
+        <ul className="committee-grid carrera-committees">
+          <li>
+            <section className={`card committee-card event-coordi${coordinator ? '' : ' empty'}`}>
               <header className="committee-head">
-                <span className="committee-seal-slot"><CommitteeLogo committee={c.key} gold={on && coordis.length > 0} size={64} label={`Logo del comité ${c.name}`} /></span>
+                <span className="committee-seal-slot"><EventSealView shape={goldSeal?.shape ?? 'circle'} color={goldSeal?.color ?? 'currentColor'} gold size={64} initial={coordinator?.full_name} label="Sello dorado del coordi" /></span>
                 <div className="committee-title grow">
-                  <h2>{c.name}</h2>
-                  <label className="switch-row">
-                    <input type="checkbox" checked={on} disabled={busy || locked} onChange={(e) => toggle(c.key, e.target.checked)} />
-                    <span>Participa en esta carrera</span>
-                  </label>
+                  <span className="committee-kicker"><Crown size={14} aria-hidden="true" /> Coordi de la carrera</span>
+                  <h2>{coordinator ? coordinator.full_name : 'Sin coordi todavía'}</h2>
+                  <small className="muted">{coordinator ? `@${coordinator.username} · recibe el sello dorado` : 'Elige uno para que reciba el sello dorado'}</small>
                 </div>
               </header>
-              {on ? (
-                <div className="committee-coordi">
-                  {coordis.length === 0 ? <p className="warn">Sin coordi en esta carrera: elige uno.</p> : <p><strong>Coordi{coordis.length > 1 ? 's' : ''}:</strong> {coordis.map((r) => r.passports?.full_name).join(', ')}</p>}
-                  <select value="" disabled={busy || locked || records.length === 0} onChange={(e) => e.target.value && setCoordi(c.key, e.target.value)} aria-label={`Coordi de ${c.name}`}>
-                    <option value="">{records.length === 0 ? 'Primero agrega inductores a esta carrera' : coordis.length ? 'Cambiar coordi…' : 'Elegir coordi…'}</option>
-                    {[...records]
-                      .sort((a, b) => (a.passports?.full_name ?? '').localeCompare(b.passports?.full_name ?? '', 'es'))
-                      .filter((r) => !coordis.some((x) => x.id === r.id))
-                      .map((r) => <option key={r.id} value={r.id}>{r.passports?.full_name} (@{r.passports?.username})</option>)}
-                  </select>
-                </div>
-              ) : (
-                <p className="muted">No participa: actívalo para elegirle coordi.</p>
-              )}
+              <select value={coordinatorId ?? ''} disabled={busy || locked} onChange={(e) => onCarreraCoordi(e.target.value)} aria-label="Coordi de la carrera">
+                <option value="">Sin coordi</option>
+                {people.map((p) => <option key={p.id} value={p.id}>{p.full_name} (@{p.username})</option>)}
+              </select>
             </section>
-          )
-        })}
-      </div>
+          </li>
+          {[...on, ...committees.filter((c) => !assigned.has(c.key))].map((c) => { // the ones that take part first
+            const isOn = assigned.has(c.key)
+            const coordis = coordisIn(records, c.key)
+            const members = membersIn(records, c.key)
+            return (
+              <li key={c.key}>
+                <section className={`card committee-card${isOn ? (coordis.length ? '' : ' short') : ' off'}`} style={{ ['--accent' as string]: committeeColour(c.key, c.ink, c.color) }}>
+                  <header className="committee-head">
+                    <span className="committee-seal-slot"><CommitteeLogo committee={c.key} gold={isOn && coordis.length > 0} size={64} label={`Logo del comité ${c.name}`} /></span>
+                    <div className="committee-title grow">
+                      <h2>{c.name}</h2>
+                      <label className="switch-row">
+                        <input type="checkbox" checked={isOn} disabled={busy || locked} onChange={(e) => onToggle(c.key, e.target.checked)} />
+                        <span>Participa en esta carrera</span>
+                      </label>
+                    </div>
+                  </header>
+                  {isOn ? (
+                    <div className="committee-coordi">
+                      {coordis.length === 0 ? (
+                        <p className="committee-missing"><CircleAlert size={15} aria-hidden="true" /> Sin coordi en esta carrera</p>
+                      ) : (
+                        <p className="committee-leads"><Crown size={15} aria-hidden="true" /> {coordis.map((r) => <span key={r.id} className="chip">{r.passports?.full_name}</span>)}</p>
+                      )}
+                      <small className="muted">{members.length === 0 ? 'Nadie de esta carrera está en el comité todavía' : plural(members.length, 'persona en el comité', 'personas en el comité')}</small>
+                      <select value="" disabled={busy || locked || records.length === 0} onChange={(e) => e.target.value && onCoordi(c.key, e.target.value)} aria-label={`Coordi de ${c.name}`}>
+                        <option value="">{records.length === 0 ? 'Primero agrega inductores a esta carrera' : coordis.length ? 'Cambiar coordi…' : 'Elegir coordi…'}</option>
+                        {sorted.filter((r) => !coordis.some((x) => x.id === r.id)).map((r) => <option key={r.id} value={r.id}>{r.passports?.full_name} (@{r.passports?.username})</option>)}
+                      </select>
+                    </div>
+                  ) : (
+                    <p className="muted">No participa: actívalo para elegirle coordi.</p>
+                  )}
+                </section>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
     </>
   )
 }
