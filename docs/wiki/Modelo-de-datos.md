@@ -198,7 +198,7 @@ Se edita desde el panel (Administración global) y lo lee toda la app; solo el c
 | Un comité puede tener **varios coordinadores** (Caos tiene dos), todos con sello dorado | Sin índice único desde 0026 (antes lo había, 0024) |
 | Nadie edita su propio pasaporte (todo lo pone el coordinador; el @ y la contraseña los cambia el servidor) | Sin política de escritura para la persona y disparador `passports_guard` (0025) |
 | Un solo semestre vigente | Índice único parcial en `terms(is_current)` |
-| Una persona tiene **un registro por semestre**; un grupo tiene **dos personas como máximo**, del mismo semestre | `unique (passport_id, term_id)` y trigger `validate_passport_record` |
+| Una persona tiene **un registro por semestre**; un grupo tiene **hasta tres personas** (0063; antes dos), del mismo semestre | `unique (passport_id, term_id)` y trigger `validate_passport_record` |
 | Los sellos del pasaporte se archivan **antes** de reiniciar la Carrera | Trigger `events_archive_stamps` (alfabéticamente antes que `events_reset_on_deactivate`) |
 | Al desactivar, los puntajes se guardan en el historial (`event_archives`, con nombres) antes del reinicio | Trigger `events_archive_scores` (0028, antes de `events_archive_stamps` y `events_reset_on_deactivate`) |
 

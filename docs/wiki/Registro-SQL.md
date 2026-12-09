@@ -75,6 +75,7 @@ Historial de **todos los scripts SQL aplicados** en el proyecto de Supabase. Cad
 | 0060 | [`0060_sellos_de_las_bases.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0060_sellos_de_las_bases.sql) | 2026-12-08 | Los sellos de las bases son un juego de hasta 15 por carrera y el coordi elige cuál imprime cada base (`bases.seal_key`, `set_base_seal`); una base sin sello imprime uno genérico con su nombre |
 | 0061 | [`0061_sellos_subtematica_de_su_carrera.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0061_sellos_subtematica_de_su_carrera.sql) | 2026-12-08 | Un sello subido para las bases lleva una subtemática de SU carrera (o ninguna), no una cultura de Mitologías |
 | 0062 | [`0062_coordi_de_la_carrera_es_el_del_comite.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0062_coordi_de_la_carrera_es_el_del_comite.sql) | 2026-12-09 | El coordi de la carrera es quien coordina el comité Carrera: la columna se mantiene sola |
+| 0063 | [`0063_inductores_grupos_coordi_y_subtematicas.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0063_inductores_grupos_coordi_y_subtematicas.sql) | 2026-12-10 | Grupos de hasta tres, quien deja de ser coordi vuelve a correr y la subtemática de cada inductor sigue a Temática |
 | — | [`push_setup.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/push_setup.sql) | _pendiente_ | Guarda la clave del envío y programa la revisión cada 10 s (se corre una vez, con tu clave) |
 | — | [`seed_admin.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/seed_admin.sql) | 2026-11-15 | Crea el primer administrador y la Carrera inicial (no es una migración; se corre una vez) |
 
@@ -898,6 +899,21 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 **Verificación** `tests/db/coordi-de-la-carrera-0062.test.ts`: nadie coordina Carrera → sin coordi (otro comité no cuenta); marcar «Coordina el comité» lo vuelve coordi con el sello dorado y el papel `coordinator`; también como comité extra; con dos, se queda el primero y al quitarlo pasa al otro, y sin ninguno se vacía junto con el sello; deshabilitar o sacar a la persona lo quita y otra carrera no se toca.
 
 **Cómo revertir** `drop trigger if exists passport_records_sync_coordinator on public.passport_records; drop function if exists public.passport_records_sync_coordinator(); drop function if exists public.sync_event_coordinator(uuid);` (el coordi que ya quedó puesto se queda tal cual).
+
+## 0063 — Grupos de tres, quién corre y la subtemática de cada inductor (2026-12-10)
+
+**Por aplicar** (a mano en el SQL Editor de Supabase). Sin ella la app funciona, pero la base rechaza la tercera persona de un grupo, quien deje de ser coordi de la carrera se queda sin correr y cambiar la subtemática de un grupo de carreras en Temática no actualiza a los inductores.
+
+**Qué cambia**
+- `validate_passport_record`: un grupo admite hasta **tres** personas (antes dos).
+- `sync_event_coordinator`: quien deja de ser el coordi de la carrera vuelve a ser corredor (`role = 'runner'`); también se corrige a quienes ya habían quedado como «coordinator» sin serlo.
+- Nuevas `sync_record_cultures(tema)` y los triggers `group_cultures_sync_records` (al cambiar qué subtemática toca a un grupo de carreras) y `careers_sync_records` (al mover una carrera de grupo): actualizan `passport_records.culture` en las carreras que todavía no terminan. Una carrera sin regla conserva la que tenía. Se ponen al día las carreras en preparación.
+
+**Por qué** Hay grupos de una o de tres personas; la única persona que no corre es el coordi de la carrera; y la subtemática ya no se elige persona por persona en Inductores, así que debe seguir sola a Temática.
+
+**Verificación** `tests/db/inductores-0063.test.ts` (tres sí, cuatro no; quien deja de coordinar Carrera vuelve a correr y coordinar otro comité no lo detiene; la subtemática sigue a Temática) y `tests/db/passports-0023.test.ts`.
+
+**Cómo revertir** `drop trigger if exists group_cultures_sync_records on public.group_cultures; drop trigger if exists careers_sync_records on public.careers; drop function if exists public.group_cultures_sync_records(); drop function if exists public.careers_sync_records(); drop function if exists public.sync_record_cultures(text);` y volver a ejecutar `validate_passport_record` (0023) y `sync_event_coordinator` (0062).
 
 ## Plantilla para nuevos registros
 

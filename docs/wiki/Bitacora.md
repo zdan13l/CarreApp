@@ -2,6 +2,12 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Inductores de la carrera, simplificada, y Pasaporte aparte (2026-12-10)
+- Tarjetas con solo apodo y @: «Corre / En una base», grupo o base (cada opción dice quién está ya), un interruptor por comité con corona para quien lo coordina (varios de cada cosa, al menos un comité) y «Deshabilitar».
+- Fuera: la explicación, el casillero «Coordina el comité», la cultura, la tarjeta «Agregar a esta carrera», «Quitar» y los ancestros. Los inductores activos entran solos al abrir la pantalla (`enroll_active_inductors`); quien no puede entrar sale nombrado en el resumen.
+- Las palabras para los pasaportes pasan a un paso nuevo, **Pasaporte** (8); Usuarios queda de paso 9. Resumen y control avisa si faltan las palabras de los coordis.
+- Migración **0063**: grupos de hasta tres, quien deja de ser coordi de la carrera vuelve a correr y la subtemática de cada inductor sigue a Temática.
+
 ## Coordis y comités: resumen general y coordis arriba (2026-12-10)
 - El resumen es general: solo dos cifras (comités con coordi, inductores en comités); se quitó la del coordi de la carrera (es quien coordina el comité Carrera, y ese comité cuenta como cualquier otro). Completo dice «cada comité tiene al menos un coordi y todos los inductores están asignados al menos a un comité»; con fallas dice cuáles comités no tienen coordi y cuántos inductores faltan por asignar a un comité (`committeeIssues(shown, records)`, `withoutCommittee`; se quitaron `carreraCoordi` y la propiedad `coordinatorId` de la vista).
 - En cada tarjeta el «Coordina» queda arriba; si otra tarjeta de la fila es más alta (varios coordis), el espacio en blanco queda abajo, antes del conteo de personas.
