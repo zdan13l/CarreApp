@@ -2,6 +2,12 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Bases más claras (2026-12-08)
+- **Arriba, las bases y lo que les falta** (el mismo resumen de Temática y Grupos): cuántas hay, tres cifras (completas, con inductor, con sello propio) y lo que falta, en rojo lo que impide habilitar la carrera (sin foto del lugar, sin información, menos de 5 preguntas con su respuesta) y en ámbar lo recomendado (sin ubicación en el mapa, sin inductor, inductores de base sin base).
+- **Cada tarjeta dice qué le falta** («Le falta: foto, preguntas» en vez de «Le falta algo»), su borde de arriba es rojo, ámbar o verde, y las fichas rojas son las que bloquean y las ámbar las recomendadas. Sigue abriéndose en su sitio, a lo ancho de la fila, para editarla.
+- **La base nueva es la última tarjeta** de la grilla, como en Temática y Grupos.
+- «Falta 1 pregunta» en singular (antes «Faltan 1 preguntas»).
+
 ## Grupos participantes más claros (2026-12-08)
 - **Arriba, los grupos y lo que les falta:** cuántos hay, tres cifras (con foto, con corredor, corredores libres) y lo que falta con las mismas palabras que revisa la carrera al habilitarse: en rojo lo que impide habilitarla (menos de 2 grupos, un grupo sin foto o sin corredor) y en ámbar lo recomendado (un grupo sin quién transmita el GPS, corredores que no están en ningún grupo). Cuando no falta nada lo dice en verde.
 - **Los grupos son tarjetas más compactas, tres por fila:** la foto arriba con «Cambiar foto» encima, el nombre, si está listo o qué le falta (con el borde de arriba verde o ámbar), y los corredores con su GPS. El corredor se agrega con un selector y un botón «+».
