@@ -6,6 +6,7 @@ Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 - El grupo o la base se elige en una ventana (`PlacePicker`) con la foto de cada opción y quién está; ya no dice «sin nadie» ni hay texto debajo cuando no hay nadie.
 - Comités: borde y halo del color del comité; quien lo coordina ve toda la casilla en dorado; cualquiera se puede quitar, también el último (la tarjeta avisa «Sin comité»). Se quitó el texto de ayuda.
 - La tarjeta de un deshabilitado: rayada, con el sello «Deshabilitado» al centro y el botón «Habilitar».
+- Ajuste: sin la × en los comités (se quita tocándolo otra vez); al pasar el mouse se tiñen con el color de su comité, no con el dorado de los botones (el coordinado sigue dorado). En casillas angostas el elegido muestra solo el nombre, para que no se corte.
 
 ## Inductores de la carrera, simplificada, y Pasaporte aparte (2026-12-10)
 - Tarjetas con solo apodo y @: «Corre / En una base», grupo o base (cada opción dice quién está ya), un interruptor por comité con corona para quien lo coordina (varios de cada cosa, al menos un comité) y «Deshabilitar».
