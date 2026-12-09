@@ -1,15 +1,16 @@
-import { Check, CircleAlert, CircleCheck, Crown, MapPin, RotateCcw, Search, Users, UserX } from 'lucide-react'
+import { CircleAlert, CircleCheck, Crown, MapPin, RotateCcw, Search, Users, UserX, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import Avatar from '../../components/Avatar'
 import CommitteeLogo from '../../components/CommitteeLogo'
 import FilterBar, { type ChipGroup } from '../../components/FilterBar'
+import PlacePicker from '../../components/PlacePicker'
 import { COMMITTEES, committeeColour, committeesOfRecord } from '../../lib/committees'
 import { careerId, committeePatch, hasFilters, matchesSearch, NO_FILTERS, passesFilters, shortCareer, toggledCommittee, toggledLead, type CommitteePatch, type Filters } from '../../lib/inductors'
 import { PASSPORT_ROLE_LABEL, PASSPORT_ROLES, type PassportRecordRow } from '../../lib/passports'
 import PageTitle from './PageTitle'
 import type { PersonRow } from './Inductores'
 
-export interface Option { id: string; name: string }
+export interface Option { id: string; name: string; photo_path?: string | null }
 
 /** A group takes up to three people (0063); one or three are as good as two. */
 export const TEAM_MAX = 3
@@ -20,6 +21,8 @@ const namesOf = (list: string[], max = 3) => (list.length <= max ? list.join(', 
 const active = (people: PersonRow[]) => people.filter((x) => x.record && !x.record.disabled)
 /** How a person is shown here: by their nickname (the full name only when they have none). */
 const aliasOf = (x: PersonRow) => x.passport.nickname?.trim() || x.passport.full_name
+/** Inside «con …», short: the nickname, or the first name. */
+const shortAliasOf = (x: PersonRow) => x.passport.nickname?.trim() || x.passport.full_name.split(' ')[0]
 
 /** The one person who does not run: the coordi of the carrera, who coordinates the committee Carrera. */
 export const isCarreraCoordi = (r: PassportRecordRow) => r.role === 'coordinator' && committeesOfRecord(r).some((c) => c.key === 'carrera' && c.lead)
@@ -121,7 +124,6 @@ export function CarreraInductoresView({ eventName, people, teams, bases, leftOut
                     <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar inductor, carrera o @" aria-label="Buscar" autoComplete="off" />
                   </label>
                 </FilterBar>
-                <p className="muted committee-hint">Toca un comité para estar en él (al menos uno) y la corona si además lo coordina. Quien coordina el comité Carrera es el coordi de la carrera.</p>
               </>
             )}
             {people.length > 0 && shown.length === 0 && <p className="muted empty-note">Nadie coincide con la búsqueda y los filtros.</p>}
@@ -153,8 +155,7 @@ function InductorCard({ person, everyone, teams, bases, busy, onRole, onLink, on
   const runs = r.role === 'runner'
   const place = r.role === 'base' ? r.base_id : r.team_id
   const options = r.role === 'base' ? bases : teams
-  const others = (id: string) => everyone.filter((x) => x.passport.id !== p.id && (r.role === 'base' ? x.record!.base_id : x.record!.team_id) === id).map(aliasOf)
-  const chosen = place ? options.find((o) => o.id === place) : undefined
+  const others = (id: string) => everyone.filter((x) => x.passport.id !== p.id && (r.role === 'base' ? x.record!.base_id : x.record!.team_id) === id).map(shortAliasOf)
   const missing: string[] = []
   if (!r.disabled) {
     if (!coordi && r.role === 'coordinator') missing.push('elige si corre o está en una base')
@@ -162,7 +163,6 @@ function InductorCard({ person, everyone, teams, bases, busy, onRole, onLink, on
     if (!coordi && r.role === 'base' && !r.base_id) missing.push('sin base')
     if (mine.length === 0) missing.push('sin comité')
   }
-  const what = r.role === 'base' ? 'Base' : 'Grupo'
   return (
     <article className={`card inductor-card${missing.length ? ' short' : ''}${r.disabled ? ' off' : ''}`} aria-label={alias}>
       <header className="inductor-head">
@@ -173,7 +173,10 @@ function InductorCard({ person, everyone, teams, bases, busy, onRole, onLink, on
         </div>
       </header>
       {r.disabled ? (
-        <p className="inductor-status">Deshabilitado en esta carrera: no corre ni atiende bases.</p>
+        <div className="inductor-off">
+          <span className="inductor-off-stamp">Deshabilitado</span>
+          <small>No participa en esta carrera: no corre ni atiende bases.</small>
+        </div>
       ) : (
         <>
           {missing.length > 0 && <p className="inductor-status warn-text"><CircleAlert size={15} aria-hidden="true" /> {missing.join(' · ').replace(/^./, (c) => c.toUpperCase())}</p>}
@@ -186,29 +189,26 @@ function InductorCard({ person, everyone, teams, bases, busy, onRole, onLink, on
                 <button type="button" className={`chip-btn${r.role === 'base' ? ' active' : ''}`} aria-pressed={r.role === 'base'} disabled={busy} onClick={() => r.role !== 'base' && onRole(person, 'base')}><MapPin size={15} aria-hidden="true" /> En una base</button>
               </div>
               {r.role !== 'coordinator' && (
-                <div className="inductor-place">
-                  <select value={place ?? ''} disabled={busy} onChange={(e) => onLink(person, e.target.value || null)} aria-label={`${what} de ${alias}`}>
-                    <option value="">{r.role === 'base' ? 'Elige la base…' : 'Elige el grupo…'}</option>
-                    {options.map((o) => {
-                      const there = others(o.id)
-                      const full = r.role !== 'base' && there.length >= TEAM_MAX && o.id !== place
-                      return <option key={o.id} value={o.id} disabled={full}>{o.name} · {there.length === 0 ? 'sin nadie' : `con ${namesOf(there, 2)}`}{full ? ' (lleno)' : ''}</option>
-                    })}
-                  </select>
-                  {chosen && <small className="muted">{others(chosen.id).length === 0 ? (r.role === 'base' ? 'Por ahora nadie más en esta base.' : 'Por ahora nadie más en este grupo.') : `Con ${namesOf(others(chosen.id))}.`}</small>}
-                </div>
+                <PlacePicker
+                  kind={r.role === 'base' ? 'base' : 'grupo'}
+                  who={alias}
+                  value={place ?? null}
+                  choices={options.map((o) => ({ ...o, there: others(o.id), full: r.role !== 'base' && others(o.id).length >= TEAM_MAX }))}
+                  busy={busy}
+                  onPick={(id) => onLink(person, id)}
+                />
               )}
             </>
           )}
           <ul className="committee-picks" aria-label={`Comités de ${alias}`}>
             {COMMITTEES.map((c) => {
               const m = mine.find((x) => x.key === c.key)
-              const only = Boolean(m) && mine.length === 1
               return (
                 <li key={c.key} className={`committee-pick${m ? ' on' : ''}${m?.lead ? ' lead' : ''}`} style={{ ['--accent' as string]: committeeColour(c.key, c.ink, c.color) }}>
-                  <button type="button" className="committee-pick-in" aria-pressed={Boolean(m)} disabled={busy || only} title={only ? 'Debe estar al menos en un comité' : m ? `Sacar del comité ${c.name}` : `Poner en el comité ${c.name}`} onClick={() => onCommittees(person, committeePatch(r, toggledCommittee(mine, c.key)))}>
-                    {m ? <Check size={14} aria-hidden="true" /> : <CommitteeLogo committee={c.key} size={18} label="" />}
+                  <button type="button" className="committee-pick-in" aria-pressed={Boolean(m)} disabled={busy} title={m ? `Quitar del comité ${c.name}` : `Poner en el comité ${c.name}`} onClick={() => onCommittees(person, committeePatch(r, toggledCommittee(mine, c.key)))}>
+                    {!m && <CommitteeLogo committee={c.key} size={18} label="" />}
                     <span>{c.name}</span>
+                    {m && <X size={14} aria-hidden="true" className="committee-pick-x" />}
                   </button>
                   {m && (
                     <button type="button" className="committee-pick-lead" aria-pressed={m.lead} disabled={busy} aria-label={`${alias} coordina ${c.name}`} title={m.lead ? 'Coordina: toca para quitarlo' : 'Marcar que lo coordina'} onClick={() => onCommittees(person, committeePatch(r, toggledLead(mine, c.key)))}>

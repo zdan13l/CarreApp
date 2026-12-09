@@ -19,6 +19,7 @@ import { UsuariosView, userIssues, type UserBase, type UserTeam } from '../../sr
 import { CarreraInductoresView, inductorIssues } from '../../src/pages/admin/CarreraInductoresView'
 import { CarreraPasaporteView } from '../../src/pages/admin/CarreraPasaporte'
 import { committeePatch, toggledCommittee, toggledLead } from '../../src/lib/inductors'
+import { PlaceOptions, withWho } from '../../src/components/PlacePicker'
 import type { PersonRow } from '../../src/pages/admin/Inductores'
 import { allCommittees } from '../../src/lib/committees'
 import type { BaseRow, MatchRow, Profile } from '../../src/types'
@@ -406,28 +407,33 @@ describe('Inductores (step 6): the summary on top and a compact card per person'
     expect(html).toContain('<dd>1<small>/2</small></dd>') // groups with runners, bases with an inductor
     expect(html).toContain('<h3>Ana</h3>')
     for (const gone of ['Ana Pérez', 'Ingeniería de Sistemas</small>', 'Agregar a esta carrera', 'Quitar a', 'Cultura de', '¿Quiénes son los inductores de una carrera?', 'Palabras para los pasaportes']) expect(html, gone).not.toContain(gone)
-    expect(html).toContain('Deshabilitado en esta carrera')
+    expect(html).toContain('class="inductor-off-stamp">Deshabilitado<')
     expect(html).toContain('Coordi de la carrera: no corre')
     expect(html.match(/class="card inductor-card short"/g)).toHaveLength(1) // Caro
   })
 
-  it('says who is already in each group and base, and a group takes three', () => {
+  it('says who is already in each group and base (and nothing where nobody is), and a group takes three', () => {
     const html = view()
-    expect(html).toContain('Vikingos · con Ana, Beto') // as an option of somebody else
-    expect(view({ people: [...people, person('7', 'Gil', 'base')] })).toContain('Atrio · con Dani')
-    expect(html).toContain('Con Beto.') // under Ana's group
-    expect(html).toContain('Por ahora nadie más en esta base.') // Dani is alone in Atrio
-    const full = view({ people: ['1', '2', '3'].map((id) => person(id, `P${id}`, 'runner', { team_id: 't1' })).concat(person('4', 'Sola', 'runner')) })
-    expect(full).toContain('<option value="t1" disabled="">Vikingos · con P1, P2 y 1 más (lleno)</option>')
+    expect(html).toContain('<strong>Vikingos</strong><small>con Beto</small>') // Ana's group
+    expect(html).toContain('<strong>Atrio</strong></span>') // Dani is alone in Atrio: only the base
+    expect(html).not.toMatch(/sin nadie|Por ahora nadie|<select aria-label="(Grupo|Base)/)
+    expect(html).toContain('Elige el grupo') // Caro
+    expect(withWho(['Cami', 'Lau'])).toBe('con Cami y Lau')
+    expect(withWho(['Cami', 'Lau', 'Pipe', 'Vane'])).toBe('con Cami, Lau y 2 más')
+    const options = renderToStaticMarkup(createElement(PlaceOptions, { value: 't2', choices: [{ id: 't1', name: 'Vikingos', there: ['P1', 'P2', 'P3'], full: true }, { id: 't2', name: 'Aztecas', there: [] }], onPick: noop }))
+    expect(options).toContain('disabled=""')
+    expect(options).toContain('Lleno')
+    expect(options).toContain('<strong>Aztecas</strong></span>')
   })
 
-  it('each committee is a switch with a crown to coordinate it: several of each, and never none', () => {
+  it('each committee is a switch with a crown to coordinate it: several of each, and any can be taken off', () => {
     const mine = [{ key: 'caos', lead: true }]
     expect(committeePatch({ committee: 'caos' }, toggledCommittee(mine, 'meraki'))).toEqual({ committee: 'caos', committee_lead: true, extra_committees: ['meraki'], extra_leads: [] })
     expect(committeePatch({ committee: 'caos' }, toggledLead(toggledCommittee(mine, 'meraki'), 'meraki'))).toEqual({ committee: 'caos', committee_lead: true, extra_committees: ['meraki'], extra_leads: ['meraki'] })
     expect(committeePatch({ committee: 'caos' }, [{ key: 'meraki', lead: true }])).toEqual({ committee: 'meraki', committee_lead: true, extra_committees: [], extra_leads: [] })
     const one = view({ people: [person('1', 'Ana', 'runner', { team_id: 't1' })] })
-    expect(one).toContain('title="Debe estar al menos en un comité"') // the only one cannot be switched off
+    expect(one).toContain('title="Quitar del comité Caos"') // a wrong one can always be taken off (the card then says it has none)
+    expect(one).not.toContain('Toca un comité')
     expect(one).toContain('aria-label="Ana coordina Caos"')
     expect(one).not.toContain('Coordina el comité')
   })

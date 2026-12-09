@@ -2273,7 +2273,8 @@ button:disabled:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.accoun
 .inductor-grid > li { display: grid; }
 .card.inductor-card { --line: var(--ok); display: flex; flex-direction: column; gap: .6rem; margin: 0; }
 .card.inductor-card.short { --line: var(--warn); }
-.card.inductor-card.off { --line: var(--border-strong); opacity: .8; }
+.card.inductor-card.off { --line: var(--border-strong); background: repeating-linear-gradient(135deg, transparent 0 11px, color-mix(in srgb, var(--text-muted) 7%, transparent) 11px 22px), var(--surface-2); }
+.card.inductor-card.off .inductor-head { opacity: .6; filter: grayscale(1); }
 .inductor-head { display: flex; align-items: center; gap: .7rem; min-width: 0; }
 .inductor-name { display: grid; gap: .1rem; min-width: 0; }
 .inductor-name h3 { margin: 0; font-family: inherit; font-size: 1.02rem; font-weight: 800; line-height: 1.2; letter-spacing: 0; text-transform: none; overflow-wrap: anywhere; }
@@ -2284,21 +2285,37 @@ button:disabled:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.accoun
 .role-switch { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; }
 .role-switch .chip-btn { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 38px; }
 .coordi-badge { display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 38px; margin: 0; padding: .3rem .6rem; border-radius: 10px; font-size: .85rem; font-weight: 800; color: var(--on-gold); background: linear-gradient(110deg, var(--foil-a), var(--foil-b) 40%, var(--foil-c) 60%, var(--foil-d)); }
-.inductor-place { display: grid; gap: .2rem; }
-.inductor-place select { min-height: 40px; font-size: .875rem; }
-.inductor-place small { font-size: .78rem; overflow-wrap: anywhere; }
-.committee-hint { margin: 0 0 .75rem; }
+button.ghost.place-trigger, button.ghost.place-option { display: flex; align-items: center; justify-content: flex-start; gap: .65rem; width: 100%; min-width: 0; min-height: 52px; margin: 0; padding: .45rem .7rem; text-align: left; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; }
+button.ghost.place-trigger:hover:not(:disabled), button.ghost.place-option:hover:not(:disabled) { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 9%, var(--surface)); }
+button.ghost.place-trigger.empty { color: var(--text-muted); background: transparent; border: 1.5px dashed color-mix(in srgb, var(--warn) 55%, var(--border)); }
+.place-trigger > svg { flex: none; color: var(--text-muted); }
+.place-blank { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px; background: var(--surface-2); }
+.place-text { display: grid; flex: 1; min-width: 0; line-height: 1.25; }
+.place-text strong { font-size: .9rem; overflow-wrap: anywhere; }
+.place-text small { color: var(--text-muted); font-size: .78rem; font-weight: 600; overflow-wrap: anywhere; }
+.place-body { display: grid; gap: .75rem; padding: 1.1rem 1.2rem 1.4rem; }
+.place-body p { margin: 0; }
+.place-options { display: grid; gap: .45rem; margin: 0; padding: 0; list-style: none; }
+button.ghost.place-option.on { border: 2px solid var(--gold); background: color-mix(in srgb, var(--gold) 16%, var(--surface)); }
+button.ghost.place-option:disabled { opacity: .55; }
+.place-check { flex: none; color: var(--gold-ink); }
+.place-clear { justify-self: center; }
+.inductor-off { display: grid; flex: 1; place-content: center; justify-items: center; gap: .8rem; padding: 1rem .5rem; text-align: center; }
+.inductor-off-stamp { padding: .4rem 1rem; color: var(--danger); border: 3px double currentColor; border-radius: 10px; font: 900 1.05rem/1.2 ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; transform: rotate(-7deg); opacity: .85; }
+.inductor-off small { max-width: 22ch; color: var(--text-muted); font-weight: 600; }
 .committee-picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; margin: 0; padding: 0; list-style: none; }
 .committee-pick { display: flex; align-items: stretch; min-width: 0; border: 1px dashed var(--border-strong); border-radius: 10px; overflow: hidden; }
-.committee-pick.on { border: 1.5px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
-.committee-pick.lead { border-color: var(--gold); }
+.committee-pick.on { border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
 button.committee-pick-in, button.committee-pick-lead { min-height: 38px; margin: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 button.committee-pick-in { flex: 1; min-width: 0; justify-content: flex-start; gap: .35rem; padding: .2rem .45rem; font-size: .8rem; font-weight: 700; color: var(--text-muted); }
 .committee-pick-in span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.committee-pick.on .committee-pick-in { color: var(--text); }
+.committee-pick.on .committee-pick-in { color: color-mix(in srgb, var(--accent) 45%, var(--text)); font-weight: 800; }
+.committee-pick-x { flex: none; margin-left: auto; opacity: .65; }
 button.committee-pick-in:disabled { opacity: 1; cursor: default; }
 button.committee-pick-lead { flex: none; justify-content: center; width: 34px; padding: 0; color: var(--text-muted); border-left: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
-.committee-pick.lead .committee-pick-lead { color: var(--on-gold); background: linear-gradient(110deg, var(--foil-a), var(--foil-b) 40%, var(--foil-c) 60%, var(--foil-d)); }
+.committee-pick.lead { border-color: var(--foil-a); background: linear-gradient(110deg, var(--foil-a), var(--foil-b) 40%, var(--foil-c) 60%, var(--foil-d)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 32%, transparent); }
+.committee-pick.lead .committee-pick-in, .committee-pick.lead .committee-pick-lead { color: var(--on-gold); background: transparent; }
+.committee-pick.lead .committee-pick-lead { border-left-color: color-mix(in srgb, var(--on-gold) 30%, transparent); }
 .inductor-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem; margin-top: auto; padding-top: .55rem; border-top: 1px solid var(--border); }
 .inductor-foot button { flex: 1; justify-content: center; gap: .35rem; min-height: 36px; padding: 0 .7rem; font-size: .8125rem; }
 .card.words-card { margin: 0 0 1.6rem; padding: 0; }

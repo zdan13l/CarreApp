@@ -189,9 +189,9 @@ export default function Inductores({ fixedTermId }: { fixedTermId?: string | nul
   const [termId, setTermId] = useState<string | null>(null)
   const [passports, setPassports] = useState<PassportPerson[]>([])
   const [records, setRecords] = useState<PassportRecordRow[]>([])
-  const [teams, setTeams] = useState<{ id: string; name: string; event: string }[]>([])
+  const [teams, setTeams] = useState<{ id: string; name: string; photo_path: string | null; event: string }[]>([])
   const [notice, setNotice] = useState<string | null>(null)
-  const [bases, setBases] = useState<{ id: string; name: string; event: string }[]>([])
+  const [bases, setBases] = useState<{ id: string; name: string; photo_path: string | null; event: string }[]>([])
   const [usernames, setUsernames] = useState<Set<string>>(new Set())
   const [loading, setLoading] = useState(true)
   const [missingSql, setMissingSql] = useState(false)
@@ -251,7 +251,7 @@ export default function Inductores({ fixedTermId }: { fixedTermId?: string | nul
     setMissing0027(no0027 && !without)
     setMissing0024(without)
     const [ev, pf] = await Promise.all([
-      current ? supabase.from('events').select('id, name, teams(id, name, sort_order), bases(id, name, sort_order)').eq('term_id', current).order('created_at', { ascending: false }) : Promise.resolve({ data: [], error: null }),
+      current ? supabase.from('events').select('id, name, teams(id, name, sort_order, photo_path), bases(id, name, sort_order, location_photo_path)').eq('term_id', current).order('created_at', { ascending: false }) : Promise.resolve({ data: [], error: null }),
       supabase.from('profiles').select('username'),
     ])
     if (p.error || r.error || ev.error) setError('No se pudo cargar la lista.')
@@ -278,10 +278,10 @@ export default function Inductores({ fixedTermId }: { fixedTermId?: string | nul
     const disabledIds = new Set(flagged.error ? [] : ((flagged.data ?? []) as { id: string; disabled: boolean }[]).filter((x) => x.disabled).map((x) => x.id))
     setPassports(((p.data ?? []) as unknown as PassportPerson[]).map((x) => ({ ...x, song: extras.get(x.id)?.song ?? null, career: extras.get(x.id)?.career ?? null, second_career: extras.get(x.id)?.second_career ?? null, prior_inductions: priors.error ? null : priorOfId.get(x.id) ?? 0, birth_date: births.error ? null : birthOfId.get(x.id) ?? null, inductions: counts ? (counts.get(x.id) ?? 0) : null })))
     setRecords(((r.data ?? []) as unknown as PassportRecordRow[]).map((x) => ({ ...x, disabled: disabledIds.has(x.id) })))
-    type Ev = { id: string; name: string; teams: { id: string; name: string; sort_order: number }[]; bases: { id: string; name: string; sort_order: number }[] }
+    type Ev = { id: string; name: string; teams: { id: string; name: string; sort_order: number; photo_path: string | null }[]; bases: { id: string; name: string; sort_order: number; location_photo_path: string | null }[] }
     const events = (ev.data ?? []) as unknown as Ev[]
-    setTeams(events.flatMap((e) => [...e.teams].sort((a, b) => a.sort_order - b.sort_order).map((x) => ({ id: x.id, name: x.name, event: e.name }))))
-    setBases(events.flatMap((e) => [...e.bases].sort((a, b) => a.sort_order - b.sort_order).map((x) => ({ id: x.id, name: x.name, event: e.name }))))
+    setTeams(events.flatMap((e) => [...e.teams].sort((a, b) => a.sort_order - b.sort_order).map((x) => ({ id: x.id, name: x.name, photo_path: x.photo_path, event: e.name }))))
+    setBases(events.flatMap((e) => [...e.bases].sort((a, b) => a.sort_order - b.sort_order).map((x) => ({ id: x.id, name: x.name, photo_path: x.location_photo_path, event: e.name }))))
     const all = await supabase.from('passport_records').select('passport_id, career, created_at').order('created_at')
     setLatest(latestCareers((all.data ?? []) as { passport_id: string; career: string }[]))
     const cn = await supabase.from('careers').select('name').order('name')
@@ -419,8 +419,8 @@ export default function Inductores({ fixedTermId }: { fixedTermId?: string | nul
   }
 
   // the groups and bases of the carreras of this semester (a name repeated in two carreras says which one it is)
-  const teamOptions: Option[] = teams.map((t) => ({ id: t.id, name: `${t.name}${teams.some((o) => o.name === t.name && o.id !== t.id) ? ` · ${t.event}` : ''}` }))
-  const baseOptions: Option[] = bases.map((b) => ({ id: b.id, name: b.name }))
+  const teamOptions: Option[] = teams.map((t) => ({ id: t.id, photo_path: t.photo_path, name: `${t.name}${teams.some((o) => o.name === t.name && o.id !== t.id) ? ` · ${t.event}` : ''}` }))
+  const baseOptions: Option[] = bases.map((b) => ({ id: b.id, name: b.name, photo_path: b.photo_path }))
 
   // the global list: everybody; filters add up inside a group and narrow down between groups
   const scope = people
