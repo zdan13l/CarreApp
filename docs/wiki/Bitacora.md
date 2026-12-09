@@ -2,6 +2,10 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Inductores: cada tarjeta es un pase de abordar (2026-12-10)
+- Listos y pendientes usan el mismo pase que el anulado: cabecera con perforación y talón (sello verde si está listo; el número de lo que falta si está pendiente) y líneas del pasaporte al pie.
+- «Les falta algo» pasa a llamarse «Pendientes»; lo que falta sale como etiquetas punteadas en rojo, igual que el grupo, la base o los comités sin elegir.
+
 ## Inductores: pase anulado y filtro de estado (2026-12-10)
 - El deshabilitado es un pase de abordar anulado (talón, perforación, sello redondo «Deshabilitado», líneas del pasaporte); `VoidStamp`.
 - Filtro «Estado»: Listos, Les falta algo, Deshabilitados (`readinessOf`); lo que falta se marca en rojo, no en ámbar. La caja de búsqueda baja a su propia línea cuando no cabe con los tres menús.
