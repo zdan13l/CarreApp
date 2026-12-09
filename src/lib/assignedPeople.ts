@@ -6,6 +6,7 @@ export interface AssignedPerson {
   alias: string // the nickname (the full name only when they have none)
   username: string
   photo_path: string | null
+  full_name?: string
 }
 export interface PeopleByPlace {
   teams: Map<string, AssignedPerson[]>
@@ -26,7 +27,7 @@ export function groupAssigned(rows: Row[]): PeopleByPlace {
   const out: PeopleByPlace = { teams: new Map(), bases: new Map() }
   for (const r of rows) {
     if (!r.passports) continue
-    const person: AssignedPerson = { id: r.id, alias: r.passports.nickname?.trim() || r.passports.full_name, username: r.passports.username, photo_path: r.passports.photo_path ?? null }
+    const person: AssignedPerson = { id: r.id, alias: r.passports.nickname?.trim() || r.passports.full_name, username: r.passports.username, photo_path: r.passports.photo_path ?? null, full_name: r.passports.full_name }
     for (const [key, map] of [[r.team_id, out.teams], [r.base_id, out.bases]] as const) {
       if (key) map.set(key, [...(map.get(key) ?? []), person])
     }

@@ -2286,6 +2286,31 @@ button:disabled:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.accoun
 .pass-seal { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; font: 900 1.25rem/1 ui-monospace, 'SF Mono', Consolas, monospace; transform: rotate(-10deg); }
 .pass-seal.ok { color: var(--on-hero-ok); border: 4px double currentColor; }
 .pass-seal.open { border: 2px dashed rgba(255, 255, 255, .75); }
+.pass-seal.gold { color: var(--pass-gold); border: 4px double currentColor; }
+/* each user of a carrera is their access pass: navy when it is in its group or base, red while it is not */
+.card.user-card:not(.user-new) { --band: var(--pass-navy); display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; overflow: hidden; }
+.card.user-card.short:not(.user-new) { --band: color-mix(in srgb, var(--danger) 52%, var(--pass-navy)); }
+.user-card.short :is(.pass-kicker, .pass-stub small) { color: #fff; }
+.user-card .user-where { display: flex; align-items: center; gap: .5rem; margin: .9rem .9rem 0; padding: .6rem .7rem; font-size: .88rem; font-weight: 700; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; }
+.user-card .user-where svg { flex: none; }
+.user-card .user-where.missing { color: var(--danger); background: color-mix(in srgb, var(--danger) 7%, transparent); border: 1.5px dashed color-mix(in srgb, var(--danger) 55%, transparent); }
+.user-card:not(.user-new) .user-actions { margin-top: auto; padding: .75rem .9rem .9rem; }
+.user-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 .75rem; }
+.user-tabs small { opacity: .7; font-weight: 800; }
+.creds-pass { border: 2px solid var(--gold); }
+.creds-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: .5rem; margin: .75rem 0; padding: 0; list-style: none; }
+.creds-list li { display: grid; gap: .15rem; min-width: 0; padding: .6rem .75rem; background: var(--surface-2); border: 1px dashed var(--border-strong); border-radius: 12px; overflow-wrap: anywhere; }
+.creds-list small { color: var(--text-muted); }
+.creds-who { font-weight: 800; }
+.card.suggest-card { display: grid; gap: .75rem; margin: 0; }
+.suggest-head { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
+.suggest-head p { flex: 1 1 18rem; margin: 0; color: var(--text-muted); text-wrap: pretty; }
+.suggest-head button { gap: .4rem; }
+.suggest-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.suggest-row { display: flex; align-items: center; gap: .65rem; min-width: 0; padding: .5rem .6rem; border: 1px dashed var(--border-strong); border-radius: 12px; }
+.suggest-text { display: grid; flex: 1; min-width: 0; line-height: 1.3; overflow-wrap: anywhere; }
+.suggest-text small { color: var(--text-muted); }
+.suggest-row button { flex: none; width: auto; min-height: 36px; gap: .25rem; padding: 0 .7rem; font-size: .8125rem; }
 .inductor-card.short :is(.pass-kicker, .pass-stub small) { color: #fff; }
 .inductor-card.off .pass-head .inductor-head > :first-child { filter: grayscale(1); }
 .pass-body { display: flex; flex: 1; flex-direction: column; gap: .6rem; min-width: 0; padding: .95rem .9rem .2rem; }
@@ -2839,7 +2864,6 @@ html:has(.tower), body:has(.tower) { background: #fff url(/login-pattern.svg) 0 
 .tower .card { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
 .tower .card h2 { font-size: 1.3rem; }
 .tower .card.step-hero { border-top: 4px solid var(--tone); } /* the line of the summary of every step: red, amber or green (the border of the tower's cards would hide it) */
-.tower .card.user-card:not(.user-new) { border-top: 4px solid var(--line); } /* the same for a card that says whether something is missing */
 .tower .card.group-sub { border-left: 4px solid var(--ok); }
 .tower .card.group-sub.empty { border-left-color: var(--warn); }
 .tower .card:is(.sub-add, .team-new, .user-new) { border: 1.5px dashed color-mix(in srgb, var(--gold) 45%, var(--border)); } /* the cards to add something keep their dashed edge */

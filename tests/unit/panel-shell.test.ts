@@ -16,6 +16,7 @@ import { CrucesView, roundCapacity } from '../../src/pages/admin/Cruces'
 import { stepOfIssue } from '../../src/components/PrepSteps'
 import { CarreraComitesView, committeeIssues, shownCommittees, withoutCommittee, type Rec } from '../../src/pages/admin/CarreraComites'
 import { UsuariosView, userIssues, type UserBase, type UserTeam } from '../../src/pages/admin/Usuarios'
+import { carreraUsername, suggestUsers } from '../../src/lib/userSuggestions'
 import { CarreraInductoresView, inductorIssues } from '../../src/pages/admin/CarreraInductoresView'
 import { CarreraPasaporteView } from '../../src/pages/admin/CarreraPasaporte'
 import { committeePatch, toggledCommittee, toggledLead } from '../../src/lib/inductors'
@@ -496,6 +497,33 @@ describe('Usuarios (step 9): the summary on top and a card per user, the new one
     const full = view({ users: users.slice(0, 3).concat(users[4]), teams: teams.slice(0, 1), bases: bases.slice(0, 1) })
     expect(full).toContain('class="card step-hero full"')
     expect(full).toContain('Completo: cada grupo tiene sus corredores y su GPS, y cada base su inductor.')
+  })
+  it('suggests the accounts still missing: one per inductor already placed, one of its own for an empty group or base', () => {
+    const person = (id: string, full_name: string, username: string) => ({ id, alias: full_name, full_name, username, photo_path: null })
+    const people = { teams: new Map([['t2', [person('p1', 'Valentina Díaz', 'valentina'), person('p2', 'Pipe Ruiz', 'pipe')]], ['t1', [person('p3', 'Ana', 'ana')]]]), bases: new Map() }
+    const list = suggestUsers(users, teams, bases, people, '2710')
+    expect(list.map((x) => [x.full_name, x.username, x.role, x.placeId, x.gps])).toEqual([
+      ['Valentina Díaz', 'valentina.2710', 'runner', 't2', true], // the first of a group with nobody for the GPS takes it
+      ['Pipe Ruiz', 'pipe.2710', 'runner', 't2', false],
+      ['Base Biblioteca', 'biblioteca.2710', 'base', 'x2', false], // nobody in Inductores: an account for the base
+    ]) // Ana already has one, and Atrio too
+    expect(carreraUsername('Dioses Griegos', '2710', new Set(['dioses.griegos.2710']))).toBe('dioses.griegos2.2710')
+    expect(carreraUsername('un nombre larguísimo de verdad muy largo', '2710', new Set()).length).toBeLessThanOrEqual(30)
+    const html = view({ suggestions: list })
+    expect(html).toContain('Usuarios sugeridos')
+    expect(html).toContain('Crear los 3 usuarios')
+    expect(html).toContain('aria-label="Crear el usuario de Pipe Ruiz"')
+    expect(view()).not.toContain('Usuarios sugeridos')
+  })
+  it('says what a user is in the coordinator words, never creates another coordi, and keeps every new password on screen', () => {
+    const html = view({ creds: { label: '2 usuarios creados', items: [{ full_name: 'Ana', username: 'ana.2710', password: 'x1' }, { full_name: 'Beto', username: 'beto.2710', password: 'x2' }] } })
+    expect(html).toContain('Un usuario es el acceso con el que un inductor entra a la app durante la carrera, ya sea como corredor, o como base.')
+    expect(html).toContain('Las contraseñas solo se muestran una vez al crearlas, así que cópialas.')
+    expect(html).not.toContain('<option value="admin"')
+    expect(html).toContain('ana.2710')
+    expect(html).toContain('beto.2710')
+    expect(html).toContain('Copiar todo')
+    expect(html).toContain('Descargar')
   })
 })
 
