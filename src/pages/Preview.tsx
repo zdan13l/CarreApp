@@ -25,7 +25,7 @@ import RoundPager from '../components/RoundPager'
 import AdminNav, { AdminTopbar } from './admin/AdminNav'
 import CarreraTicket from '../components/CarreraTicket'
 import { INSIGNIA_KEYS, MedallaBadge } from '../components/Insignia'
-import PrepSteps, { PrepReport } from '../components/PrepSteps'
+import PrepSteps, { PrepBoard } from '../components/PrepSteps'
 import { TeamCard } from './admin/Grupos'
 import { BaseCard } from './admin/Bases'
 import { RoundCard } from './admin/Cruces'
@@ -731,6 +731,29 @@ export default function Preview() {
     )
   }
 
+  // Resumen y control of a carrera being prepared: what is missing at hand, then the eight steps (?listo = nothing missing, ?habilitada)
+  if (screen === 'carrera-resumen') {
+    const q = new URLSearchParams(window.location.search)
+    const done = q.has('listo')
+    const phase = q.has('habilitada') ? 'enabled' : 'disabled'
+    const counts = done
+      ? { teams: 8, bases: 12, users: 30, matches: 40, warnings: [], theme: { name: 'Mitologías', subthemes: 5 }, sealed: 12, coordinator: true, committees: 6, inductors: 41 }
+      : { teams: 8, bases: 12, users: 26, matches: 0, warnings: ['El grupo "Samuráis" no tiene corredor designado para el GPS.', 'La base "Cancha de Fútbol" no tiene ubicación en el mapa.', 'La base "Atrio" no tiene inductores asignados.'], theme: { name: 'Mitologías', subthemes: 5 }, sealed: 10, coordinator: false, committees: 6, inductors: 41 }
+    const problems = done ? [] : ['El grupo "Samuráis" no tiene foto.', 'El grupo "Vikingos" no tiene ningún corredor (usuario) asignado.', 'La base "Atrio" tiene 3 de 5 preguntas con su respuesta (mínimo).', 'La base "Biblioteca" no tiene la información que se da.']
+    return (
+      <div className="admin tower">
+        <AdminNav event={{ id: 'e1', name: 'Carrera 2710', code: '2710', phase }} user={user} onSignOut={noop} />
+        <main className="admin-main">
+          <AdminTopbar user={user} onSignOut={noop} />
+          <CarreraTicket name="Carrera 2710" code="2710" isTest={false} phase={phase} line={`Preparación · ${counts.teams} grupos · ${counts.bases} bases`} />
+          <PrepBoard eventId="e1" counts={counts} problems={problems} phase={phase} />
+          <PhaseControl event={{ id: 'e1', name: 'Carrera 2710', is_active: phase !== 'disabled', phase, started_at: null, code: '2710', is_test: false, max_travel_minutes: 10 }} canEnable={problems.length === 0} onChanged={noopAsync} />
+          <PrepSteps eventId="e1" counts={counts} problems={problems} />
+        </main>
+      </div>
+    )
+  }
+
   // the coordinator's control in each of the four states
   if (screen === 'admin-estado') {
     return (
@@ -984,8 +1007,6 @@ export default function Preview() {
                 </header>
                 <div className="live-grid">
                   <div>
-                <PrepSteps eventId="e1" counts={{ teams: 4, bases: 3, users: 11, matches: 6, warnings: [] }} problems={['La base "Atrio" tiene 2 de 3 preguntas.']} phase="disabled" />
-                <PrepReport phase="disabled" problems={['La base "Atrio" tiene 2 de 3 preguntas.']} warnings={['La base "Atrio" no tiene ubicación en el mapa.']} />
                 <section className="card">
                   <h2>Carrera 2027-1</h2>
                   <p>

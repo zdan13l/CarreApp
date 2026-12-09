@@ -1077,13 +1077,48 @@ button.icon-btn { padding: 0; }
 .running-note .ghost { min-height: 36px; }
 
 /* Pasos para crear la Carrera */
-.prep-steps ol { list-style: none; display: grid; gap: .4rem; margin: .75rem 0 0; padding: 0; }
-.prep-step { display: flex; align-items: center; gap: .85rem; padding: .7rem .8rem; color: inherit; text-decoration: none; background: var(--surface-2); border: 1px solid transparent; border-radius: var(--radius-sm); }
-a.prep-step { transition: border-color .15s, transform .15s; }
-a.prep-step:hover { border-color: var(--border-strong); transform: translateY(-1px); }
-.prep-step .grow { display: grid; }
-.prep-mark { display: grid; color: var(--text-faint); }
-.prep-mark.done { color: var(--ok); }
+/* Resumen y control mientras se prepara: arriba lo que FALTA (un tablero por pasos), abajo los ocho pasos como fichas */
+.prep-board { --tone: var(--danger); padding: 0; overflow: hidden; border-top: 4px solid var(--tone); }
+.prep-board.review { --tone: var(--warn); }
+.prep-board.ready { --tone: var(--ok); }
+.prep-board-head { display: flex; align-items: center; gap: 1.1rem; padding: 1.2rem 1.35rem; background: linear-gradient(100deg, color-mix(in srgb, var(--tone) 9%, var(--surface)), var(--surface) 70%); }
+.prep-gauge { --done: 0; position: relative; display: grid; place-content: center; flex: none; width: 84px; height: 84px; border-radius: 50%; text-align: center; line-height: 1; background: conic-gradient(var(--tone) calc(var(--done) * 1turn), color-mix(in srgb, var(--tone) 16%, var(--surface-2)) 0); }
+.prep-gauge::before { content: ''; position: absolute; inset: 8px; border-radius: 50%; background: var(--surface); }
+.prep-gauge > * { position: relative; }
+.prep-gauge strong { font-size: 1.9rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.prep-gauge small { color: var(--text-muted); font-size: .75rem; font-weight: 700; }
+.prep-board-text { display: grid; gap: .15rem; flex: 1; min-width: 0; }
+.prep-board-kicker { color: var(--tone); font: 800 .75rem/1.2 ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; }
+.prep-board-text h2 { margin: 0; font-size: 1.45rem; text-wrap: balance; }
+.prep-board-text p { margin: 0; color: var(--text-muted); text-wrap: pretty; }
+.prep-board-icon { flex: none; color: var(--tone); }
+@media (max-width: 560px) { .prep-board-head { padding: 1rem; } .prep-lanes { padding: 0 1rem 1rem; } .prep-board-icon { display: none; } .prep-gauge { width: 70px; height: 70px; } .prep-gauge strong { font-size: 1.5rem; } }
+.prep-lanes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: .75rem; margin: 0; padding: 0 1.35rem 1.35rem; list-style: none; }
+.prep-lane { display: flex; flex-direction: column; gap: .55rem; padding: .85rem .95rem; background: var(--surface-2); border: 1px solid var(--border); border-left: 4px solid var(--warn); border-radius: var(--radius-sm); }
+.prep-lane.blocking { border-left-color: var(--danger); }
+.prep-lane-head { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; }
+.prep-lane-head strong { margin-right: auto; }
+.prep-lane-head .step-no { color: var(--text-muted); }
+.prep-lane-go { display: inline-flex; align-items: center; align-self: flex-start; gap: .35rem; margin-top: auto; padding-top: .35rem; font-weight: 700; font-size: .875rem; text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { .prep-lane-go:hover { text-decoration: underline; } }
+.prep-lane-items { display: grid; gap: .3rem; margin: 0; padding: 0; list-style: none; }
+.prep-lane-items li { position: relative; padding-left: 1rem; color: var(--text-muted); font-size: .875rem; text-wrap: pretty; }
+.prep-lane-items li::before { content: ''; position: absolute; left: 0; top: .5em; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
+.prep-lane-items li.blocking { color: var(--text); }
+.prep-lane-items li.blocking::before { background: var(--danger); }
+.prep-steps-title { margin: 1.4rem 0 .7rem; font-size: 1.15rem; }
+.prep-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: .65rem; margin: 0; padding: 0; list-style: none; }
+.prep-tiles > li { display: grid; }
+.card.prep-tile { --tone: var(--ok); position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .3rem .75rem; margin: 0; padding: .9rem 1rem; color: inherit; text-decoration: none; border-left: 4px solid var(--tone); transition: border-color .15s ease, transform .15s ease; }
+.card.prep-tile.review { --tone: var(--warn); }
+.card.prep-tile.blocked { --tone: var(--danger); }
+@media (hover: hover) and (pointer: fine) { .card.prep-tile:hover { border-color: color-mix(in srgb, var(--tone) 45%, var(--border)); border-left-color: var(--tone); transform: translateY(-1px); } }
+.prep-tile .step-no { grid-row: span 2; width: 28px; height: 28px; color: var(--tone); font-size: .875rem; }
+.prep-tile-text { display: grid; min-width: 0; }
+.prep-tile-text small { overflow: hidden; color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap; }
+.prep-tile-go { grid-row: span 2; color: var(--text-faint); }
+.prep-tile-state { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; color: var(--tone); font-size: .8125rem; font-weight: 700; }
+.prep-tile-state em { margin-left: .2rem; padding: .05rem .4rem; color: var(--text-muted); background: var(--surface-2); border-radius: 999px; font-size: .75rem; font-style: normal; font-weight: 600; }
 .page-head .head-meta .ghost { min-height: 38px; }
 
 .admin-brand .event { flex-wrap: wrap; }

@@ -32,10 +32,11 @@ describe('the admin panel has three levels (global, carreras, one carrera)', () 
 describe('creating the carrera and ending it', () => {
   it('the ordered steps to prepare the carrera live in Resumen y control, scoped to the open carrera, and Configuración only holds settings', () => {
     const steps = read('src/components/PrepSteps.tsx')
-    expect(steps).toMatch(/Pasos para preparar la carrera/)
-    expect(steps).toContain('/admin/carreras/${eventId}/${path}')
-    for (const s of ['configuracion', 'tematica', 'grupos', 'bases', 'cruces', 'comites', 'inductores', 'usuarios']) expect(steps).toContain(`to('${s}')`)
+    expect(steps).toMatch(/Pasos de la preparación/)
+    expect(steps).toContain('/admin/carreras/${eventId}/${s.path}')
+    for (const s of ['configuracion', 'tematica', 'grupos', 'bases', 'cruces', 'comites', 'inductores', 'usuarios']) expect(steps).toContain(`path: '${s}'`)
     expect(read('src/pages/admin/EnVivo.tsx')).toMatch(/<PrepSteps /)
+    expect(read('src/pages/admin/EnVivo.tsx')).toMatch(/<PrepBoard /) // what is missing, at hand
     const car = read('src/pages/admin/Carrera.tsx')
     expect(car).not.toMatch(/PrepSteps|event_problems/) // the checklist is not repeated in Configuración
     expect(car).toMatch(/<BulkImport \/>/)

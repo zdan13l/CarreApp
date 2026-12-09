@@ -71,7 +71,8 @@ describe('what each screen holds in each moment', () => {
   it('Resumen y control: while preparing it is the checklist, never the tower; once it runs it is the tower', () => {
     const src = read('src/pages/admin/EnVivo.tsx')
     expect(src).toMatch(/const preparing = event\?\.phase === 'disabled' \|\| event\?\.phase === 'enabled'/)
-    expect(src).toMatch(/\{preparing && event\.phase !== undefined && \(\s*<>\s*<PrepSteps/)
+    // what is missing first (it is what the button waits for), then the phase control, then the eight steps
+    expect(src).toMatch(/\{preparing && <PrepBoard [^]*<PhaseControl [^]*\{preparing && <PrepSteps /)
     expect(src).toMatch(/\{!preparing && \(\s*<>/)
     // the tower modules are all inside the not-preparing branch
     const tower = src.slice(src.indexOf('{!preparing && ('))
@@ -126,5 +127,49 @@ describe('the seal workshop: seals are made in one place, for something, and (ex
     }
     expect(read('src/pages/admin/Generaciones.tsx')).toMatch(/workshopLink\('generation'/)
     expect(read('src/pages/admin/CarreraComites.tsx')).not.toMatch(/SectionSeals/) // the committees show their logo, not a seal made for the carrera
+  })
+})
+
+describe('Resumen y control while the carrera is prepared: what is missing, at hand', () => {
+  it('groups what is missing by the step where it is fixed, with the steps of the menu', async () => {
+    const { PREP_STEPS, stepOfIssue, lanesOf, reviewItems, stepStatus, PrepBoard } = await import('../../src/components/PrepSteps')
+    expect(PREP_STEPS.map((s) => s.path)).toEqual(CARRERA_TABS.filter((t) => t.group === 'prep').map((t) => t.path)) // same order as the menu
+    expect(stepOfIssue('El grupo "Samuráis" no tiene foto.')).toBe('grupos')
+    expect(stepOfIssue('El grupo "Vikingos" no tiene ningún corredor (usuario) asignado.')).toBe('usuarios')
+    expect(stepOfIssue('La base "Atrio" tiene 3 de 5 preguntas con su respuesta (mínimo).')).toBe('bases')
+    expect(stepOfIssue('Ana está asignado a más de una base.')).toBe('usuarios')
+    expect(stepOfIssue('Debe haber al menos 1 base.')).toBe('bases')
+    const counts = { teams: 3, bases: 4, users: 9, matches: 0, warnings: ['La base "Atrio" no tiene inductores asignados.'], theme: null, sealed: 3, coordinator: false, committees: 6, inductors: 0 }
+    const review = reviewItems(counts)
+    expect(review).toEqual([
+      'La base "Atrio" no tiene inductores asignados.',
+      'La carrera no tiene temática propia.',
+      'Todavía no hay cruces: arma el cronograma ronda por ronda.',
+      '1 base imprime el sello genérico: elígele un sello.',
+      'La carrera no tiene coordi asignado.',
+      'Ningún inductor participa todavía en esta carrera.',
+    ])
+    const lanes = lanesOf(['La base "Atrio" no tiene foto del lugar.'], review)
+    expect(lanes.map((l) => [l.step, l.path, l.blocking.length, l.review.length])).toEqual([
+      [2, 'tematica', 0, 1], [4, 'bases', 1, 1], [5, 'cruces', 0, 1], [6, 'comites', 0, 1], [7, 'inductores', 0, 1], [8, 'usuarios', 0, 1],
+    ])
+    const st = stepStatus(counts, ['La base "Atrio" no tiene foto del lugar.'], review)
+    expect(st.find((s) => s.path === 'bases')).toMatchObject({ state: 'blocked', line: '4 bases · 3 con sello propio', required: true })
+    expect(st.find((s) => s.path === 'grupos')).toMatchObject({ state: 'done', line: '3 grupos' })
+    expect(st.find((s) => s.path === 'tematica')?.line).toBe('Sin temática propia')
+    const board = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(PrepBoard, { eventId: 'e1', counts, problems: ['La base "Atrio" no tiene foto del lugar.'], phase: 'disabled' })))
+    expect(board).toContain('1 cosa falta para habilitarla')
+    expect(board).toContain('href="/admin/carreras/e1/bases"')
+    const full = { ...counts, matches: 10, warnings: [], theme: { name: 'Mitologías', subthemes: 5 }, sealed: 4, coordinator: true, inductors: 20 }
+    const ready = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(PrepBoard, { eventId: 'e1', counts: full, problems: [], phase: 'disabled' })))
+    expect(ready).toContain('Lista para habilitar')
+    expect(ready).toContain('8 de 8 pasos listos')
+    expect(ready).not.toContain('prep-lanes')
+  })
+
+  it('the side menu scrolls without a grey scrollbar over the navy desk', () => {
+    const css = read('src/index.css')
+    expect(css).toMatch(/\.nav-desktop \{[^}]*scrollbar-width: none/)
+    expect(css).toMatch(/\.nav-desktop::-webkit-scrollbar \{ display: none; \}/)
   })
 })

@@ -23,7 +23,7 @@ import { registerSealRoster } from '../../lib/seals'
 import { loadBaseSeals } from '../../lib/customSeals'
 import PhaseControl from './PhaseControl'
 import CarreraTicket from '../../components/CarreraTicket'
-import PrepSteps, { PrepReport } from '../../components/PrepSteps'
+import PrepSteps, { PrepBoard } from '../../components/PrepSteps'
 import { usePrepStatus } from '../../lib/prepStatus'
 
 interface Named {
@@ -168,14 +168,12 @@ export default function EnVivo() {
         onExport={!preparing && matches.length > 0 ? () => void exportResults(event.id, event.name) : undefined}
       />
 
+      {/* while it is prepared, what is missing comes first: it is what the button below waits for */}
+      {preparing && <PrepBoard eventId={event.id} counts={prep.counts} problems={prep.problems} phase={event.phase as 'disabled' | 'enabled'} />}
+
       <PhaseControl key={`p-${event.id}`} event={event} canEnable={prep.problems.length === 0} onChanged={async () => { await reload(); await prep.reload() }} />
 
-      {preparing && event.phase !== undefined && (
-        <>
-          <PrepSteps eventId={event.id} counts={prep.counts} problems={prep.problems} phase={event.phase as 'disabled' | 'enabled'} />
-          <PrepReport phase={event.phase as 'disabled' | 'enabled'} problems={prep.problems} warnings={prep.counts.warnings} />
-        </>
-      )}
+      {preparing && <PrepSteps eventId={event.id} counts={prep.counts} problems={prep.problems} />}
       {!preparing && (
         <>
 
