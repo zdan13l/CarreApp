@@ -849,7 +849,7 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 
 ## 0060 — Los sellos de las bases: hasta 15 por carrera, y el coordi elige el de cada base (2026-12-08)
 
-**Pendiente de aplicar** (a mano en el SQL Editor de Supabase, completa). **La app nueva la necesita para elegir el sello de cada base**; sin ella las pantallas siguen repartiendo los sellos como antes y el paso Bases muestra los sellos de solo lectura.
+**Aplicada en producción el 2026-12-08** (a mano en el SQL Editor de Supabase, confirmado por el mantenedor). La app la necesita para elegir el sello de cada base; sin ella las pantallas repartían los sellos como antes y el paso Bases mostraba los sellos de solo lectura.
 
 **Qué cambia**
 - **El juego de sellos de una carrera** (`event_seal_pool(evento)`): los 15 de la app si su temática es Mitologías (`event_uses_app_seals`, como `usesMythology()` del cliente), y los subidos para ella (`custom_seals`). **Nunca más de 15**: con 15, subir otro se rechaza (`custom_seals_cap`), y un sello se sube siempre para una carrera.
