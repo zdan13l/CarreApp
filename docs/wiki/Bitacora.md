@@ -2,6 +2,9 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Coordis y comités: el enlace a Inductores, al final (2026-12-10)
+- El botón «Cambiar en Inductores» ya no flota en el encabezado de los comités: queda al final de la pantalla, en una tarjeta como las de Sellos («¿Algún coordi está mal o alguien no está en su comité?», con el aviso de que eso se decide en Inductores y el botón «Ir a Inductores»). El botón «Arreglarlo en Inductores» del resumen se queda.
+
 ## Lo que se pone en Inductores se ve en Grupos y Bases (2026-12-09)
 - **El problema:** en Inductores se dice quién es de qué base y de qué grupo (el registro del pasaporte), pero Bases y Grupos solo listaban las **cuentas** de Usuarios (`base_staff`, `team_runners`). Eran dos listas distintas y la persona elegida en Inductores nunca aparecía en la base, mientras el menú de asignar salía vacío porque las cuentas se crean al final (paso 8).
 - **Ahora** la tarjeta de cada base y de cada grupo muestra a las personas que Inductores puso ahí (apodo y @, con un botón «Cambiar en Inductores»; la base las nombra también cerrada). Las cuentas quedaron aparte, con el nombre «Usuarios de la base» / «Corredores con cuenta», y cuando no hay ninguna libre el aviso manda a Usuarios (paso 8). Lo de «inductor» de las cuentas de base pasó a «usuario» en Bases (el chip, la cifra y el aviso) para que no se confundan con las personas.
