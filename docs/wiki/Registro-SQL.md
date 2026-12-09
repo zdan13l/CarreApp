@@ -837,7 +837,7 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 
 ## 0059 — Cinco subtemáticas en la temática de prueba (2026-12-08)
 
-**Pendiente de aplicar** (a mano en el SQL Editor de Supabase). Sin ella la app funciona igual; la carrera de prueba sigue con cuatro subtemáticas y un grupo de carreras repite una.
+**Aplicada en producción el 2026-12-08** (a mano en el SQL Editor de Supabase, confirmado por el mantenedor). Antes de aplicarla la app funcionaba igual; solo que la carrera de prueba tenía cuatro subtemáticas y un grupo de carreras repetía una.
 
 **Qué cambia** La temática «Frutería (prueba)» (`carrera-de-prueba`) suma la quinta subtemática, **Andinas** (uchuva, lulo, curuba; tinta 5), con su sello propio en la carrera de prueba (arco verde, `/prueba/sellos/andinas.svg`), y `group_cultures` le da a cada grupo de carreras una subtemática distinta, en el orden de los grupos (Tronicas → Tropicales, Sistemas → Cítricas, Industrial → Frutos rojos, Biomec → Silvestres, Civil → Andinas).
 
