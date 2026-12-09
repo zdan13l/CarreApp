@@ -902,7 +902,7 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 
 ## 0063 — Grupos de tres, quién corre y la subtemática de cada inductor (2026-12-10)
 
-**Por aplicar** (a mano en el SQL Editor de Supabase). Sin ella la app funciona, pero la base rechaza la tercera persona de un grupo, quien deje de ser coordi de la carrera se queda sin correr y cambiar la subtemática de un grupo de carreras en Temática no actualiza a los inductores.
+**Aplicada en producción el 2026-12-10** (a mano en el SQL Editor de Supabase, confirmado por el mantenedor). Sin ella la app funcionaría, pero la base rechazaría la tercera persona de un grupo, quien dejara de ser coordi de la carrera se quedaría sin correr y cambiar la subtemática de un grupo de carreras en Temática no actualizaría a los inductores.
 
 **Qué cambia**
 - `validate_passport_record`: un grupo admite hasta **tres** personas (antes dos).
