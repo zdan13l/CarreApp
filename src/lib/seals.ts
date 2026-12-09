@@ -77,7 +77,27 @@ export interface MythSeal extends InkSource {
   culture: string // the key of the culture in the Mitologías theme
   frame: FrameKind
   wings?: boolean // Pegasus: the wings are drawn over the picture, which has none
+  generic?: boolean // a base without a seal: its frame with the initials of its name (`name` is the base's)
 }
+
+/** The seal of a base that has none (its carrera has no free seal, 0060): a plain ring with the initials of the base. */
+export const genericSeal = (baseName: string): MythSeal => ({
+  key: 'generic',
+  name: baseName,
+  story: 'Esta base todavía no tiene un sello propio: imprime uno genérico con su nombre.',
+  culture: 'otra',
+  frame: 'circle',
+  file: '',
+  generic: true,
+})
+export const initialsOf = (name: string) =>
+  name
+    .trim()
+    .split(/\s+/)
+    .filter((w) => w.length > 2 || /^[A-ZÁÉÍÓÚÑ]/.test(w))
+    .slice(0, 2)
+    .map((w) => w.charAt(0).toUpperCase())
+    .join('') || name.trim().charAt(0).toUpperCase()
 
 export const MYTH_SEALS: MythSeal[] = [
   { key: 'horus', name: 'El ojo de Horus', story: 'El ojo de Horus, el dios halcón del cielo egipcio, protege y sana: es el ojo que todo lo ve y cuida a quien lo lleva.', culture: 'egipcia', frame: 'wide', file: 'ink/horus.png' },
@@ -112,10 +132,10 @@ function hash(text: string): number {
   return h >>> 0
 }
 
-// The seal of each base of the Carrera: no two bases repeat a seal (while there are as many seals as bases) and the cultures alternate. Every
-// screen that loads the bases tells this list which they are (`registerSealRoster`); the i-th base by id takes the i-th seal, so it looks the
-// same on every screen. The seals are the 15 of the app plus the ones the coordinator uploaded (`custom_seals`, 0034). A base that is not in the
-// list (an old stamp in a passport) falls back to a seal drawn from its id.
+// The seal of each base of the Carrera. Since 0060 the coordi chooses it (`bases.seal_key`: one of the 15 of the app, in a carrera of Mitologías,
+// or one of the seals uploaded for the carrera), and the screens that load the bases read it too (`setBaseSeals`); a base without one prints the
+// generic seal with its name. Before 0060 (and for a base the screen did not load: an old stamp in a passport) the old way stays: every screen
+// tells this list which bases there are (`registerSealRoster`), the i-th base by id takes the i-th seal, and an unknown one a seal drawn from its id.
 let customSeals: (MythSeal & { eventId: string | null })[] = []
 let roster = new Map<string, number>()
 let rosterIds: string[] = []
@@ -134,7 +154,34 @@ export function registerSealRoster(ids: string[], eventId: string | null = null)
   const n = allSeals().length
   roster = new Map([...new Set(ids)].sort().map((id, i) => [id, i % n]))
 }
+// the chosen seal of each base (0060), and the edits of the 15 of the app made for one carrera (event_seals of kind 'seal', by `event:key`)
+const baseSeals = new Map<string, { event: string; name: string; key: string | null }>()
+let sealEdits = new Map<string, { shape: FrameKind; color: string; file: string | null }>()
+export const setBaseSeals = (rows: { id: string; event_id: string; name: string; seal_key: string | null }[]) => {
+  for (const r of rows) baseSeals.set(r.id, { event: r.event_id, name: r.name, key: r.seal_key })
+}
+export const setSealEdits = (m: Map<string, { shape: FrameKind; color: string; file: string | null }>) => {
+  sealEdits = m
+}
+export const isAppSeal = (key: string) => (SEAL_ORDER as string[]).includes(key)
+/** One seal of a carrera as it prints: one of the 15 of the app with the edit made for that carrera, or one uploaded for it. */
+export function poolSeal(eventId: string, key: string): MythSeal | null {
+  if (isAppSeal(key)) {
+    const seal = sealOf(key)
+    const edited = sealEdits.get(`${eventId}:${key}`)
+    return edited ? { ...seal, frame: edited.shape, color: edited.color, file: edited.file ?? seal.file } : seal
+  }
+  return customSeals.find((c) => c.key === key) ?? null
+}
+/** The seals a carrera gives its bases, in order: the 15 of the app when it is of Mitologías, then the ones uploaded for it. */
+export const poolOf = (eventId: string, appSeals: boolean): MythSeal[] =>
+  [...(appSeals ? SEAL_ORDER : []), ...customSeals.filter((c) => c.eventId === eventId).map((c) => c.key)].map((k) => poolSeal(eventId, k)!).filter(Boolean)
+/** The key of the seal a base prints (0060), `null` when it has none, `undefined` when it is not known (before 0060). */
+export const sealKeyOfBase = (baseId: string) => baseSeals.get(baseId)?.key
+
 export const sealForSeed = (seed: string): MythSeal => {
+  const chosen = baseSeals.get(seed)
+  if (chosen) return chosen.key ? (poolSeal(chosen.event, chosen.key) ?? genericSeal(chosen.name)) : genericSeal(chosen.name)
   const list = allSeals()
   const seal = list[roster.get(seed) ?? hash(seed || 'base') % SEAL_ORDER.length]
   const edited = baseOverrides.get(seed)
@@ -159,6 +206,7 @@ export const customSealList = (eventId?: string | null) => (eventId === undefine
 
 export const sealInkVar = (seed: string) => {
   const seal = sealForSeed(seed)
+  if (seal.generic) return 'var(--text-muted)'
   return seal.color ?? `var(--seal-${seal.key})`
 }
 

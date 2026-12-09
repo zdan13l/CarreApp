@@ -20,6 +20,7 @@ import { disablePush } from '../lib/push'
 import { clockText, legInfo, legRemainingSec, type LegInfo, type TimedMatch } from '../lib/delays'
 import { airportCode, flightCodes } from '../lib/flight'
 import { registerSealRoster, sealInkVar } from '../lib/seals'
+import { loadBaseSeals } from '../lib/customSeals'
 import { useTravelTimes } from '../lib/travel'
 import { useRealtimeReload } from '../lib/realtime'
 import { photoUrl, uploadPhoto } from '../lib/storage'
@@ -157,6 +158,7 @@ export default function BaseHome() {
       supabase.from('bases').select('id, name').eq('event_id', b.event_id),
       supabase.from('round_rotations').select('id, round_number, created_at').eq('event_id', b.event_id),
       supabase.from('rotation_acks').select('rotation_id').eq('base_id', b.id),
+      loadBaseSeals(b.event_id), // the seal each base prints (0060)
     ])
     if (seq !== loadSeq.current) return
     if (m.error || t.error || all.error) return // keep what is on screen on a failed request

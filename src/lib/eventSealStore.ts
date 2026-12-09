@@ -1,7 +1,7 @@
 import { bumpCatalog } from './catalogStore'
 import type { EventSeal, SealKind } from './eventSeals'
 import { imageUrl } from './eventSeals'
-import { setBaseOverrides } from './seals'
+import { setBaseOverrides, setSealEdits, type FrameKind } from './seals'
 import { supabase } from './supabase'
 import { themeOf } from './themes'
 
@@ -23,6 +23,8 @@ export async function loadAllEventSeals(): Promise<void> {
   seals = (s.data ?? []) as EventSeal[]
   events = (e.data ?? []) as typeof events
   setBaseOverrides(new Map(seals.filter((x) => x.kind === 'base').map((x) => [x.ref, { shape: x.shape, color: x.color, file: imageUrl(x.image_path) }])))
+  // the 15 of the app edited for one carrera (0060)
+  setSealEdits(new Map(seals.filter((x) => x.kind === 'seal').map((x) => [`${x.event_id}:${x.ref}`, { shape: x.shape as FrameKind, color: x.color, file: imageUrl(x.image_path) }])))
   bumpCatalog()
 }
 

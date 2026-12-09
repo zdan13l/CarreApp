@@ -25,6 +25,7 @@ import type { EventPhase } from '../types'
 import { useRealtimeReload } from '../lib/realtime'
 import { photoUrl } from '../lib/storage'
 import { registerSealRoster } from '../lib/seals'
+import { loadBaseSeals } from '../lib/customSeals'
 import { airportCode, flightCodes, stageStates } from '../lib/flight'
 import { stampTime } from '../lib/stamp'
 import { supabase } from '../lib/supabase'
@@ -126,6 +127,7 @@ export default function RunnerHome() {
       supabase.from('teams').select('id, name, photo_path').eq('event_id', t.event_id),
       supabase.from('bases').select('id, name, lat, lng').eq('event_id', t.event_id),
       supabase.rpc('team_contacts'),
+      loadBaseSeals(t.event_id), // the seal each base prints (0060)
     ])
     if (m.error || tm.error || bs.error) return // keep what is on screen: an empty list would look like no rounds
     setMatches((m.data ?? []) as unknown as RouteMatch[])

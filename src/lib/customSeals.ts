@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { setCustomSeals, type CustomSealRow } from './seals'
+import { setBaseSeals, setCustomSeals, type CustomSealRow } from './seals'
 import { photoUrl, deletePhoto } from './storage'
 import { supabase } from './supabase'
 
@@ -12,6 +12,25 @@ export async function loadCustomSeals(): Promise<CustomSealRow[]> {
   const rows = ((full.error ? old?.data : full.data) ?? []) as CustomSealRow[]
   setCustomSeals(rows, (p) => photoUrl(p) ?? '')
   return rows
+}
+
+/** The seal each base of a carrera prints (0060, `bases.seal_key`), read with the bases so the stamps are right from the first drawing. Before
+ * the migration the column is missing: nothing is set and the seals are dealt the old way. */
+export async function loadBaseSeals(eventId: string | null | undefined): Promise<Map<string, string | null> | null> {
+  if (!supabase || !eventId) return null
+  const { data, error } = await supabase.from('bases').select('id, event_id, name, seal_key').eq('event_id', eventId)
+  if (error) return null
+  const rows = (data ?? []) as { id: string; event_id: string; name: string; seal_key: string | null }[]
+  setBaseSeals(rows)
+  return new Map(rows.map((r) => [r.id, r.seal_key]))
+}
+
+/** The coordi chooses the seal a base prints (null: the generic one); if another base of the carrera had it, they swap (0060). */
+export async function setBaseSeal(baseId: string, sealKey: string | null): Promise<string | null> {
+  if (!supabase) return 'Supabase no está configurado.'
+  const { error } = await supabase.rpc('set_base_seal', { p_base: baseId, p_seal: sealKey })
+  if (!error) return null
+  return /function|schema cache/i.test(error.message) ? 'Falta aplicar la migración 0060 (los sellos de las bases).' : /sello/i.test(error.message) ? error.message : 'No se pudo cambiar el sello de la base.'
 }
 
 export function useCustomSeals(signedIn: boolean) {
@@ -63,10 +82,29 @@ export async function uploadSeal(blob: Blob, row: { name: string; culture: strin
   return null
 }
 
+/** Changes an uploaded seal: its name, culture, colour and words, and its picture when a new one is given. */
+export async function updateSeal(row: CustomSealRow, fields: { name: string; culture: string; color: string; story: string }, blob: Blob | null): Promise<string | null> {
+  if (!supabase) return 'Supabase no está configurado.'
+  let path = row.path
+  if (blob) {
+    path = `seals/${crypto.randomUUID()}.png`
+    const up = await supabase.storage.from('photos').upload(path, blob, { contentType: 'image/png', cacheControl: '31536000' })
+    if (up.error) return 'No se pudo subir la imagen (máximo 2 MB).'
+  }
+  const { error } = await supabase.from('custom_seals').update({ name: fields.name.trim(), culture: fields.culture, color: fields.color, story: fields.story.trim() || null, path }).eq('id', row.id)
+  if (error) {
+    if (blob) await deletePhoto(path)
+    return 'No se pudo guardar el sello.'
+  }
+  if (blob && row.path.startsWith('seals/')) await deletePhoto(row.path) // the old picture (the drawings of the test carrera live in /prueba, not in storage)
+  return null
+}
+
 export async function removeSeal(row: CustomSealRow): Promise<string | null> {
   if (!supabase) return 'Supabase no está configurado.'
   const { error } = await supabase.from('custom_seals').delete().eq('id', row.id)
-  if (error) return /No puedes borrar/.test(error.message) ? 'No puedes borrar este sello: hay una carrera con tantas bases como sellos.' : 'No se pudo borrar el sello.'
+  if (error) return /No puedes borrar/.test(error.message) ? error.message : 'No se pudo borrar el sello.'
+  if (!row.path.startsWith('seals/')) return null
   await deletePhoto(row.path)
   return null
 }

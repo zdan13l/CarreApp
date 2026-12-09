@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from 'react'
-import { FRAMES, assetUrl, type InkSource, type MythSeal } from '../lib/seals'
+import { assetUrl, FRAMES, initialsOf, type InkSource, type MythSeal } from '../lib/seals'
 
 // Seals made from a picture turned into one ink, and the seals with a silhouette of their own (a shield, an oval, an arch…).
 // Everything is drawn with the ink of the page (`currentColor` / `--stamp-ink`) and the paper colour for the cut-outs, so it follows the
@@ -49,6 +49,19 @@ function PegasusWings() {
 export function MythPicture({ seal }: { seal: MythSeal }) {
   const uid = useId().replace(/:/g, '')
   const frame = FRAMES[seal.frame]
+  if (seal.generic) {
+    // a base without a seal (0060): its ring, a dotted inner ring and the initials of its name
+    const initials = initialsOf(seal.name)
+    return (
+      <>
+        <path d={frame.outer} fill="none" strokeWidth="3" strokeLinejoin="round" />
+        <path d={frame.inner} fill="none" strokeWidth=".8" strokeDasharray="2 2.4" strokeLinejoin="round" />
+        <text x="50" y="52" textAnchor="middle" dominantBaseline="middle" fontSize={initials.length > 1 ? 30 : 38} fontWeight="800" stroke="none" className="stamp-text">
+          {initials}
+        </text>
+      </>
+    )
+  }
   const picture = <InkPicture source={seal} box={frame.box} />
   return (
     <>

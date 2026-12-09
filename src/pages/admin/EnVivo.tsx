@@ -20,6 +20,7 @@ import { useAdmin } from './AdminContext'
 import { promptDialog } from '../../lib/dialog'
 import { exportResults } from '../../lib/results'
 import { registerSealRoster } from '../../lib/seals'
+import { loadBaseSeals } from '../../lib/customSeals'
 import PhaseControl from './PhaseControl'
 import CarreraTicket from '../../components/CarreraTicket'
 import PrepSteps, { PrepReport } from '../../components/PrepSteps'
@@ -90,6 +91,7 @@ export default function EnVivo() {
     ])
     setAlerts(al.data ?? [])
     setTeams(t.data ?? [])
+    await loadBaseSeals(eventId) // the seal each base prints (0060)
     registerSealRoster((b.data ?? []).map((x) => x.id), eventId)
     setBases(b.data ?? [])
     setMatches((m.data ?? []) as LiveMatch[])

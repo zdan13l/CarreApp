@@ -3,6 +3,7 @@ import LazyMap, { type MapMarker } from '../../components/LazyMap'
 import { lateTeams, type TimedMatch } from '../../lib/delays'
 import { isLocationFresh, timeAgo } from '../../lib/geo'
 import { registerSealRoster } from '../../lib/seals'
+import { loadBaseSeals } from '../../lib/customSeals'
 import { useTravelTimes } from '../../lib/travel'
 import { useRotationTimes } from '../../lib/rotations'
 import { useRealtimeReload } from '../../lib/realtime'
@@ -58,6 +59,7 @@ export default function Mapa() {
         .eq('event_id', eventId),
     ])
     setMatches((m.data ?? []) as TimedMatch[])
+    await loadBaseSeals(eventId) // the seal each base prints (0060)
     registerSealRoster((b.data ?? []).map((x) => x.id), eventId)
     setBases(b.data ?? [])
     setTeams(t.data ?? [])
