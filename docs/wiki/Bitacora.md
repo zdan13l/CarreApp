@@ -2,6 +2,12 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Coordi y comités más claros (2026-12-08)
+- **Arriba, cuántos comités participan y lo que falta** (el mismo resumen de los otros pasos): comités con coordi, inductores en comités y si la carrera tiene coordi; en ámbar lo que conviene arreglar (sin coordi de la carrera, comités que participan sin coordi, ningún inductor en la carrera todavía). Nada de esto impide habilitarla.
+- **Una sola grilla, tres por fila:** el coordi de la carrera es la primera tarjeta (dorada, ámbar si falta), y antes estaba solo en una tarjeta ancha casi vacía. Después vienen los comités que participan y al final los que no.
+- **Cada comité** dice sus coordis como fichas con la corona o «Sin coordi en esta carrera» en ámbar, y cuántas personas de la carrera están en él.
+- En el celular cada tarjeta tiene su propia altura.
+
 ## Cruces más claros (2026-12-08)
 - **Arriba, el cronograma y lo que hay que revisar** (el mismo resumen de los otros pasos): cuántos cruces en cuántas rondas, tres cifras (enfrentamientos posibles programados, grupos que juegan, rondas llenas) y la revisión de antes (quién no tiene cruces, quién descansa, quién repite base) en ámbar; en rojo si faltan grupos o bases para armarlos.
 - **Todas las rondas a la vista**, tres por fila, en vez de una a la vez con el paginador: cada una dice cuántos cruces tiene de los que caben («2/3 cruces», borde verde cuando está llena y ámbar si no) y la que se está jugando lleva «En juego» y un borde dorado. Cada cruce ocupa menos: la etiqueta «Pendiente» ya no sale mientras no pasa nada.
