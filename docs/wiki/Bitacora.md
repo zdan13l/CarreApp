@@ -2,6 +2,12 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Grupos participantes más claros (2026-12-08)
+- **Arriba, los grupos y lo que les falta:** cuántos hay, tres cifras (con foto, con corredor, corredores libres) y lo que falta con las mismas palabras que revisa la carrera al habilitarse: en rojo lo que impide habilitarla (menos de 2 grupos, un grupo sin foto o sin corredor) y en ámbar lo recomendado (un grupo sin quién transmita el GPS, corredores que no están en ningún grupo). Cuando no falta nada lo dice en verde.
+- **Los grupos son tarjetas más compactas, tres por fila:** la foto arriba con «Cambiar foto» encima, el nombre, si está listo o qué le falta (con el borde de arriba verde o ámbar), y los corredores con su GPS. El corredor se agrega con un selector y un botón «+».
+- **El grupo nuevo es la última tarjeta** de la grilla (nombre, foto y «Agregar grupo»), como en Temática.
+- El resumen de arriba es el mismo en Temática y en Grupos (`step-hero`).
+
 ## Temática más clara (2026-12-08)
 - **Arriba, la temática y lo que le falta:** el nombre (se edita ahí mismo), tres cifras (subtemáticas, grupos de carreras, cuántos tienen subtemática) y lo que falta: grupos sin subtemática, dos grupos con la misma, subtemáticas que nadie usa. Cuando no falta nada lo dice en verde.
 - **Las subtemáticas son tarjetas** (tres por fila): su sello, su tinta y su borde con nombre («Tinta azul · borde runas», ya no «Tinta 1» ni «runes»), **los grupos de carreras que la usan** como fichas y los botones Quitar y Guardar. La última tarjeta agrega una nueva.
