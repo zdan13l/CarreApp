@@ -352,7 +352,9 @@ describe('Coordis y comités (step 7): the summary on top, the coordi of the car
     expect(html).toContain('aria-label="Ver en grande el logo del comité Meraki"')
     expect(html).toContain('Sin coordi en esta carrera')
     expect(html).toContain('class="card committee-card short"')
-    expect(html).toContain('Cambiar en Inductores') // the only way to the place where it is changed
+    expect(html).toContain('¿Algún coordi está mal o alguien no está en su comité?') // at the end, the way to the place where it is changed
+    expect(html).toContain('Ir a Inductores')
+    expect(html.lastIndexOf('Ir a Inductores')).toBeGreaterThan(html.lastIndexOf('committee-card')) // after the committees, not floating in their heading
     expect(html).toContain('Arreglarlo en Inductores') // and, when something is missing, a way there from the summary
     expect(html).not.toMatch(/La bata de Homero|La copa de Dionisio|Las olimpiadas/) // only the phrase of the committee, not its tagline
     expect(html).toContain('Conocer la universidad compitiendo')

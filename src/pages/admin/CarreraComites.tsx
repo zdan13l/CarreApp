@@ -1,4 +1,4 @@
-import { ArrowRight, CircleAlert, CircleCheck, Crown, Maximize2, Network, Users } from 'lucide-react'
+import { ArrowRight, CircleAlert, CircleCheck, Contact, Crown, Maximize2, Network, Users } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Avatar from '../../components/Avatar'
@@ -137,7 +137,6 @@ export function CarreraComitesView({ eventName, coordinatorId, records, committe
           <span className="config-section-icon" aria-hidden="true"><Network size={20} /></span>
           <h2 id="cm-grid">Comités</h2>
           <span className="badge">{shown.length}</span>
-          <Link className="btn-like ghost section-action" to="../inductores">Cambiar en Inductores</Link>
         </header>
         {shown.length === 0 ? (
           <p className="muted">Esta carrera todavía no tiene comités.</p>
@@ -147,6 +146,17 @@ export function CarreraComitesView({ eventName, coordinatorId, records, committe
           </ul>
         )}
       </section>
+
+      <aside className="card seal-more">
+        <span className="seal-more-icon" aria-hidden="true"><Contact size={22} /></span>
+        <div className="seal-more-text">
+          <strong>¿Algún coordi está mal o alguien no está en su comité?</strong>
+          <small>Quién coordina cada comité y en qué comité va cada persona se decide en Inductores. Corrígelo allá y vuelve a revisar aquí.</small>
+        </div>
+        <div className="seal-more-links">
+          <Link to="../inductores" className="btn-like">Ir a Inductores <ArrowRight size={16} aria-hidden="true" /></Link>
+        </div>
+      </aside>
     </>
   )
 }

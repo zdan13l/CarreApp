@@ -3355,7 +3355,6 @@ button.mini.btn-danger { box-shadow: none; }
 .zoom-people { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; margin: 0; padding: 0; list-style: none; } /* every nickname in a box of the same size: three to a row, whatever its length */
 .zoom-people li { padding: .35rem .5rem; overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; background: color-mix(in srgb, var(--accent) 9%, var(--surface-2)); border-radius: 999px; font-size: .875rem; }
 .committee-zoom-info > p:not(.muted) { text-align: justify; hyphens: auto; }
-.section-action { margin-left: auto; }
 .assigned-people { display: grid; gap: .6rem; justify-items: start; }
 .assigned-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .55rem .9rem; width: 100%; margin: 0; padding: 0; list-style: none; }
 .assigned-empty { display: flex; align-items: center; gap: .4rem; margin: 0; color: var(--warn); font-weight: 700; }
