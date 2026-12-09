@@ -3350,6 +3350,8 @@ button.mini.btn-danger { box-shadow: none; }
 .committee-count { display: flex; align-items: center; gap: .4rem; margin: 0; padding-top: .7rem; color: var(--text-muted); font-size: .875rem; border-top: 1px dashed var(--border-strong); }
 .committee-zoom-info { display: grid; gap: .6rem; padding: 1.2rem 1.4rem 1.5rem; text-align: left; }
 .committee-zoom-info p { margin: 0; }
+.committee-zoom-info .person-list { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .5rem 1.2rem; } /* the coordis side by side, not one under the other */
+@media (max-width: 420px) { .committee-zoom-info .person-list { grid-auto-flow: row; } }
 .committee-zoom-info h4 { margin: .5rem 0 0; color: color-mix(in srgb, var(--accent) 55%, var(--text)); font: 800 .75rem/1.2 ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; }
 .committee-zoom-phrase { color: color-mix(in srgb, var(--accent) 60%, var(--text)); font-size: 1.1rem; font-weight: 700; text-align: center; }
 .zoom-people { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; margin: 0; padding: 0; list-style: none; } /* every nickname in a box of the same size: three to a row, whatever its length */
