@@ -9,6 +9,8 @@ import { SECTIONS, sectionOf, workshopLink } from '../../src/lib/sealElements'
 import { TravelLegsView } from '../../src/pages/admin/TravelTimes'
 import { TematicaView, themeIssues } from '../../src/pages/admin/CarreraTematica'
 import { GruposView, teamIssues } from '../../src/pages/admin/Grupos'
+import { BasesView, baseChecks, baseIssues } from '../../src/pages/admin/Bases'
+import type { BaseRow } from '../../src/types'
 import type { EventPhase } from '../../src/types'
 import { rootPath } from '../static/helpers'
 
@@ -247,5 +249,33 @@ describe('Grupos (step 3): what is missing on top, the groups as cards, the new 
     expect(html.indexOf('team-new')).toBeGreaterThan(html.lastIndexOf('team-card short'))
     expect(html).toContain('Falta la foto')
     expect(html).toContain('Falta un corredor')
+  })
+})
+
+describe('Bases (step 4): what is missing on top, a card per base saying what it lacks, the new one last', () => {
+  const qs = (id: string, n: number) => Array.from({ length: n }, (_, i) => ({ id: `${id}${i}`, base_id: id, position: i + 1, question: `P${i + 1}`, answer: `R${i + 1}` })) as BaseRow['base_questions']
+  const mk = (id: string, name: string, over: Partial<BaseRow> = {}): BaseRow => ({
+    id, name, location_photo_path: '/campus.jpg', lat: 4.6, lng: -74.06, sort_order: 1, base_details: { info: 'Info' } as BaseRow['base_details'],
+    base_questions: qs(id, 5), base_staff: [{ user_id: `s-${id}` }], ...over,
+  })
+  const bases = [mk('b1', 'Atrio'), mk('b2', 'Capilla', { location_photo_path: null, base_questions: qs('b2', 3) }), mk('b3', 'Cancha', { lat: null, lng: null, base_staff: [] })]
+  const staff = [{ id: 's-b1', username: 'ana', full_name: 'Ana', role: 'base' as const }, { id: 'x', username: 'beto', full_name: 'Beto', role: 'base' as const }]
+  it('says what blocks (the words of event_problems) apart from what is only recommended', () => {
+    expect(baseIssues(bases, staff)).toEqual({
+      blocking: ['1 base sin foto del lugar: «Capilla».', '1 base tiene menos de 5 preguntas con su respuesta: «Capilla» (3).'],
+      recommended: ['1 base sin ubicación en el mapa: «Cancha».', '1 base sin inductor que la atienda: «Cancha».', '1 inductor de base sin base: Beto.'],
+    })
+    expect(baseIssues([], []).blocking).toEqual(['Debe haber al menos 1 base.'])
+    expect(baseChecks(bases[2]).filter((c) => !c.ok).map((c) => [c.label, c.blocking])).toEqual([['Mapa', false], ['Inductor', false]])
+  })
+  it('draws the summary, a card per base with its colour by what it lacks, and the new one last', () => {
+    const html = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(BasesView, { eventName: 'Carrera 2710', bases, staff, sealed: 2, busy: false, error: null, onAdd: async () => false, onChange: async () => {} })))
+    expect(html).toContain('class="card step-hero short"')
+    expect(html).toContain('<dd>2<small>/3</small></dd>') // complete (the map and the inductor do not block)
+    expect(html).toContain('Le falta: foto, preguntas')
+    expect(html).toContain('--accent:var(--danger)')
+    expect(html).toContain('--accent:var(--warn)')
+    expect(html).toContain('--accent:var(--ok)')
+    expect(html.indexOf('base-new')).toBeGreaterThan(html.lastIndexOf('Editar base'))
   })
 })

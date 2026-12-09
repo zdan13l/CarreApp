@@ -350,6 +350,7 @@ legend { padding: 0; margin-bottom: .4rem; color: var(--text-muted); font-size: 
 }
 .badge.ok, .chip.win { color: var(--ok); background: color-mix(in srgb, var(--ok) 15%, transparent); }
 .badge.warn-tone { color: var(--warn); background: color-mix(in srgb, var(--warn) 15%, transparent); }
+.badge.danger-tone { color: var(--danger); background: color-mix(in srgb, var(--danger) 14%, transparent); }
 .chip.lose { color: var(--danger); background: color-mix(in srgb, var(--danger) 15%, transparent); }
 .badge.live::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: pulse 1.6s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: .35; } }
@@ -2578,6 +2579,10 @@ button.map-recenter.ghost.icon { width: 44px; min-width: 44px; padding: 0; justi
 .team-pick button { flex: none; min-width: 44px; padding: 0 .6rem; }
 .card.team-new { align-items: stretch; gap: .55rem; padding-top: 1rem; background: color-mix(in srgb, var(--gold) 5%, var(--surface)); border: 1.5px dashed color-mix(in srgb, var(--gold) 45%, var(--border)); box-shadow: none; }
 .team-new > button { margin-top: auto; }
+.card.seal-card.base-new { align-items: stretch; text-align: left; background: color-mix(in srgb, var(--gold) 5%, var(--surface)); border: 1.5px dashed color-mix(in srgb, var(--gold) 45%, var(--border)); box-shadow: none; }
+.card.seal-card.base-new::before { display: none; }
+.base-new form { display: flex; flex-direction: column; gap: .55rem; height: 100%; }
+.base-new form > button { margin-top: auto; }
 .team-add { align-items: center; }
 .culture-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 1rem; margin: .6rem 0 1.4rem; }
 .culture-grid > .card { margin-top: 0; }

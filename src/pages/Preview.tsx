@@ -27,7 +27,7 @@ import CarreraTicket from '../components/CarreraTicket'
 import { INSIGNIA_KEYS, MedallaBadge } from '../components/Insignia'
 import PrepSteps, { PrepBoard } from '../components/PrepSteps'
 import { GruposView, TeamCard } from './admin/Grupos'
-import { BaseCard } from './admin/Bases'
+import { BaseCard, BasesView } from './admin/Bases'
 import { RoundCard } from './admin/Cruces'
 import BaseSealCard from '../components/BaseSealCard'
 import { CrucesList, BaseGuide, BaseTicket, BaseWhere, ClosedDesk, MatchCard, NextRound, RotationCard, type BaseMatch, type Team } from './BaseHome'
@@ -730,6 +730,32 @@ export default function Preview() {
         <main className="admin-main">
           <MissingSealsNotice eventId="pe" poolSize={empty ? 0 : 15} generic={empty ? 3 : 1} unused={empty ? 0 : 13} />
           <BaseSealPicker eventId="pe" bases={bases} onChange={() => Promise.resolve()} />
+        </main>
+      </div>
+    )
+  }
+
+  // Bases (step 4): the summary, a card per base with what it lacks and the new one last (?listas = nothing missing)
+  if (screen === 'carrera-bases') {
+    const ready = new URLSearchParams(window.location.search).has('listas')
+    const staffPeople = ['Daniel Rodríguez', 'Vanesa Gómez', 'Nicolás Pérez', 'Laura Martínez', 'Santiago Ruiz', 'Camila Torres']
+      .map((full_name, i) => ({ id: `s${i}`, username: full_name.split(' ')[0].toLowerCase(), full_name, role: 'base' as const }))
+    const full = (id: string, name: string, staff: number, over: Partial<BaseRow> = {}): BaseRow => ({
+      ...baseRowA, id, name, base_questions: [1, 2, 3, 4, 5].map((n) => ({ id: `${id}q${n}`, base_id: id, position: n, question: `Pregunta ${n}`, answer: `Respuesta ${n}` })) as BaseRow['base_questions'],
+      base_staff: [{ user_id: `s${staff}` }], ...over,
+    })
+    const bases: BaseRow[] = [
+      full('b1', 'Atrio', 0),
+      full('b2', 'Cancha de Fútbol', 1, ready ? {} : { lat: null, lng: null }),
+      full('b3', 'Biblioteca', 2, ready ? {} : { base_questions: baseRowA.base_questions }),
+      full('b4', 'Capilla', 3, ready ? {} : { location_photo_path: null, base_details: null }),
+      full('b5', 'Plazoleta', 4, ready ? {} : { base_staff: [] }),
+    ]
+    return (
+      <div className="admin tower">
+        <AdminNav event={{ id: 'a', name: 'Carrera 2710', code: '2710', phase: 'disabled' }} user={user} onSignOut={noop} />
+        <main className="admin-main">
+          <BasesView eventName="Carrera 2710" bases={bases} staff={ready ? staffPeople.slice(0, 5) : staffPeople} sealed={ready ? 5 : 3} busy={false} error={null} onAdd={async () => false} onChange={noopAsync} />
         </main>
       </div>
     )

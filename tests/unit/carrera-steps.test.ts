@@ -43,7 +43,7 @@ describe('the eight steps', () => {
 
   it('the lists to add things are the gold bar of the other screens', () => {
     expect(read('src', 'pages', 'admin', 'Grupos.tsx')).toContain('className="card team-card team-new"') // a group is added as the last card of its grid
-    expect(read('src', 'pages', 'admin', 'Bases.tsx')).toContain('card catalog-add base-add')
+    expect(read('src', 'pages', 'admin', 'Bases.tsx')).toContain('className="card seal-card base-new"') // a base is added as the last card of its grid
     expect(read('src', 'pages', 'admin', 'CarreraTematica.tsx')).toContain('className="card sub-card sub-add"') // a subtheme is added as the last card of its grid, like the new carrera
   })
 
@@ -93,8 +93,9 @@ describe('the base card', () => {
 
   it('a base with nothing shows every chip as missing', () => {
     const empty = baseCard(base({ location_photo_path: null, lat: null, lng: null, base_details: null, base_questions: [], base_staff: [] }))
-    expect(empty).toContain('Le falta algo para poder habilitar la carrera')
-    expect(empty.match(/badge warn-tone/g)).toHaveLength(5)
+    expect(empty).toContain('Le falta: foto, información, preguntas, mapa, inductor') // what exactly, not «algo»
+    expect(empty.match(/badge danger-tone/g)).toHaveLength(3) // photo, info and questions block enabling the carrera
+    expect(empty.match(/badge warn-tone/g)).toHaveLength(2) // the map and the inductor are only recommended
     for (const chip of ['Foto', 'Información', 'Preguntas 0/5', 'Mapa', 'Inductor']) expect(empty).toContain(`>${chip}<`)
     expect(baseCard(base({ base_questions: base().base_questions.slice(0, 4) }))).toContain('Preguntas 4/5')
   })

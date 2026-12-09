@@ -3,8 +3,8 @@ import BaseSealPicker, { MissingSealsNotice, sealStanding } from '../../componen
 import SectionSeals from '../../components/SectionSeals'
 import type { SealKind } from '../../lib/eventSeals'
 import { usesMythology } from '../../lib/eventSealStore'
-import { MapPin, Plus, Trash2, X } from 'lucide-react'
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { CircleAlert, CircleCheck, MapPin, Plus, Trash2, X } from 'lucide-react'
+import { useCallback, useEffect, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 import BaseLocationEditor from '../../components/BaseLocationEditor'
 import InfoBox from '../../components/InfoBox'
 import SealCard from '../../components/SealCard'
@@ -25,7 +25,6 @@ export default function Bases() {
   const [bases, setBases] = useState<BaseRow[]>([])
   const [staff, setStaff] = useState<Profile[]>([])
   const [sealKeys, setSealKeys] = useState<Map<string, string | null> | null>(null) // null: before migration 0060
-  const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -66,9 +65,8 @@ export default function Bases() {
 
   if (!event) return <p className="warn">Primero crea una carrera en la pestaña "Carrera".</p>
 
-  async function addBase(e: FormEvent) {
-    e.preventDefault()
-    if (!supabase || !eventId || !name.trim()) return
+  async function addBase(name: string): Promise<boolean> {
+    if (!supabase || !eventId || !name.trim()) return false
     setBusy(true)
     setError(null)
     const { error: err } = await supabase
@@ -77,43 +75,157 @@ export default function Bases() {
     setBusy(false)
     if (err) {
       setError(err.message.includes('duplicate') ? 'Ya existe una base con ese nombre.' : 'No se pudo crear la base.')
-      return
+      return false
     }
-    setName('')
     await load()
+    return true
   }
 
-  // An inductor can staff only one base per Carrera: hide those already assigned anywhere.
-  const taken = new Set(bases.flatMap((b) => b.base_staff.map((s) => s.user_id)))
   const pickerBases = sealKeys ? bases.map((b) => ({ id: b.id, name: b.name, sealKey: sealKeys.get(b.id) ?? null })) : []
-  const pool = event ? poolOf(event.id, usesMythology(event.id)) : []
+  const pool = poolOf(event.id, usesMythology(event.id))
   const standing = sealStanding(pool.length, pickerBases, new Set(pool.map((x) => x.key)))
 
+  return (
+    <BasesView
+      eventName={event.name}
+      bases={bases}
+      staff={staff}
+      sealed={sealKeys ? bases.length - standing.generic : null}
+      notice={sealKeys && <MissingSealsNotice eventId={event.id} poolSize={pool.length} generic={standing.generic} unused={standing.unused} />}
+      busy={busy}
+      error={error}
+      onAdd={addBase}
+      onChange={load}
+    >
+      {sealKeys ? <BaseSealPicker eventId={event.id} bases={pickerBases} onChange={load} /> : <SectionSeals event={event} kinds={SEAL_KINDS} title="Sellos de las bases" />}
+    </BasesView>
+  )
+}
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+const names = (list: { name: string }[]) => list.map((b) => `«${b.name}»`).join(', ')
+const answered = (b: BaseRow) => b.base_questions.filter((q) => q.question.trim() && (q.answer ?? '').trim()).length
+
+/** What one base still lacks: the first three block enabling the carrera (`event_problems`), the map and the inductor are only recommended. */
+export function baseChecks(base: BaseRow): { ok: boolean; label: string; blocking: boolean }[] {
+  const n = answered(base)
+  return [
+    { ok: Boolean(base.location_photo_path), label: 'Foto', blocking: true },
+    { ok: Boolean((infoOf(base.base_details) ?? '').trim()), label: 'Información', blocking: true },
+    { ok: n >= MIN_QUESTIONS, label: `Preguntas ${Math.min(n, MAX_QUESTIONS)}/${MIN_QUESTIONS}`, blocking: true },
+    { ok: base.lat !== null && base.lng !== null, label: 'Mapa', blocking: false },
+    { ok: base.base_staff.length > 0, label: 'Inductor', blocking: false },
+  ]
+}
+
+/** What the bases still lack, in the words of the activation check: blocking first, then what is only recommended. */
+export function baseIssues(bases: BaseRow[], staff: Profile[]): { blocking: string[]; recommended: string[] } {
+  const blocking: string[] = []
+  const recommended: string[] = []
+  if (bases.length < 1) blocking.push('Debe haber al menos 1 base.')
+  const noPhoto = bases.filter((b) => !b.location_photo_path)
+  if (noPhoto.length) blocking.push(`${plural(noPhoto.length, 'base', 'bases')} sin foto del lugar: ${names(noPhoto)}.`)
+  const noInfo = bases.filter((b) => !(infoOf(b.base_details) ?? '').trim())
+  if (noInfo.length) blocking.push(`${plural(noInfo.length, 'base', 'bases')} sin la información que se da: ${names(noInfo)}.`)
+  const few = bases.filter((b) => answered(b) < MIN_QUESTIONS)
+  if (few.length) blocking.push(`${plural(few.length, 'base tiene', 'bases tienen')} menos de ${MIN_QUESTIONS} preguntas con su respuesta: ${few.map((b) => `«${b.name}» (${answered(b)})`).join(', ')}.`)
+  const noMap = bases.filter((b) => b.lat === null || b.lng === null)
+  if (noMap.length) recommended.push(`${plural(noMap.length, 'base', 'bases')} sin ubicación en el mapa: ${names(noMap)}.`)
+  const alone = bases.filter((b) => b.base_staff.length === 0)
+  if (alone.length) recommended.push(`${plural(alone.length, 'base', 'bases')} sin inductor que la atienda: ${names(alone)}.`)
+  const taken = new Set(bases.flatMap((b) => b.base_staff.map((x) => x.user_id)))
+  const free = staff.filter((p) => !taken.has(p.id))
+  if (free.length) recommended.push(`${plural(free.length, 'inductor de base sin base', 'inductores de base sin base')}: ${free.map((p) => p.full_name).join(', ')}.`)
+  return { blocking, recommended }
+}
+
+// The bases of a carrera, drawn from its data: the summary on top (counts and what is missing), the seal notice, a card per base (its seal,
+// its code, the chips of what is done and what is missing; it opens in place to be edited) and the new one last, then the seals of the bases.
+export function BasesView({ eventName, bases, staff, sealed, notice, busy, error, onAdd, onChange, children }: {
+  eventName: string
+  bases: BaseRow[]
+  staff: Profile[]
+  sealed: number | null // bases with a seal of their own; null before migration 0060
+  notice?: ReactNode
+  busy: boolean
+  error: string | null
+  onAdd: (name: string) => Promise<boolean>
+  onChange: () => Promise<void>
+  children?: ReactNode
+}) {
+  // An inductor can staff only one base per Carrera: hide those already assigned anywhere.
+  const taken = new Set(bases.flatMap((b) => b.base_staff.map((s) => s.user_id)))
+  const { blocking, recommended } = baseIssues(bases, staff)
+  const ready = bases.filter((b) => baseChecks(b).every((c) => c.ok || !c.blocking)).length
+  const staffed = bases.filter((b) => b.base_staff.length > 0).length
+  const tone = blocking.length ? 'short' : recommended.length ? 'soft' : 'full'
   return (
     <>
       <PageTitle step={4}>Bases</PageTitle>
       <InfoBox icon={<MapPin size={24} aria-hidden="true" />} title="¿Qué es una base?">
         <p>Una base es un puesto del campus donde dos grupos se enfrentan en tres pruebas: la barra, la pregunta y el minijuego. Cada prueba vale un punto.</p>
         <p>Cada base tiene su foto del lugar, la información que se da, al menos {MIN_QUESTIONS} preguntas con su respuesta, su ubicación en el mapa y un inductor que la atiende y califica. Su sello en el pasaporte se elige abajo, entre los sellos de la carrera.</p>
-        <p>Hoy hay {bases.length} en {event.name}, y cada una tiene su código de aeropuerto.</p>
+        <p>Cada base tiene su código de aeropuerto, que sale de su nombre.</p>
       </InfoBox>
-      {sealKeys && <MissingSealsNotice eventId={event.id} poolSize={pool.length} generic={standing.generic} unused={standing.unused} />}
-
-      <form className="card catalog-add base-add" onSubmit={addBase}>
-        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="Una base nueva" aria-label="Nombre de la base nueva" disabled={busy} />
-        <button type="submit" disabled={busy || !name.trim()}><Plus size={18} aria-hidden="true" /> Agregar base</button>
-        <small className="muted add-hint">Después completa su foto, información, preguntas y ubicación abriendo su tarjeta.</small>
-      </form>
       {error && <p className="error" role="alert">{error}</p>}
 
-      <header className="seal-event-head"><h2><MapPin size={18} aria-hidden="true" /> Las bases</h2><span className="badge">{bases.length}</span></header>
-      <ul className="seal-grid base-grid">
-        {bases.map((b) => (
-          <BaseCard key={b.id} base={b} staff={staff} taken={taken} onChange={load} />
-        ))}
-      </ul>
-      {sealKeys ? <BaseSealPicker eventId={event.id} bases={pickerBases} onChange={load} /> : <SectionSeals event={event} kinds={SEAL_KINDS} title="Sellos de las bases" />}
+      <section className={`card step-hero ${tone}`} aria-label="Las bases de esta carrera">
+        <div className="step-hero-name">
+          <span className="step-hero-kicker">Bases de {eventName}</span>
+          <strong className="step-hero-title">{plural(bases.length, 'base', 'bases')}</strong>
+        </div>
+        <dl className="step-hero-stats">
+          <div><dt>Completas</dt><dd>{ready}<small>/{bases.length}</small></dd></div>
+          <div><dt>Con inductor</dt><dd>{staffed}<small>/{bases.length}</small></dd></div>
+          {sealed !== null && <div><dt>Con sello propio</dt><dd>{sealed}<small>/{bases.length}</small></dd></div>}
+        </dl>
+        <div className="step-hero-status" role="status">
+          {blocking.length + recommended.length === 0 ? (
+            <p className="step-ok"><CircleCheck size={18} aria-hidden="true" /> Listas: cada base tiene su foto, su información, sus preguntas, su mapa y su inductor.</p>
+          ) : (
+            <ul className="step-issues">
+              {blocking.map((x) => <li key={x} className="block"><CircleAlert size={17} aria-hidden="true" /> {x}</li>)}
+              {recommended.map((x) => <li key={x}><CircleAlert size={17} aria-hidden="true" /> {x}</li>)}
+            </ul>
+          )}
+        </div>
+      </section>
+      {notice}
+
+      <section className="config-section" aria-labelledby="bs-bases">
+        <header className="config-section-head">
+          <span className="config-section-icon" aria-hidden="true"><MapPin size={20} /></span>
+          <h2 id="bs-bases">Las bases</h2>
+          <span className="badge">{bases.length}</span>
+        </header>
+        <ul className="seal-grid base-grid">
+          {bases.map((b) => (
+            <BaseCard key={b.id} base={b} staff={staff} taken={taken} onChange={onChange} />
+          ))}
+          <NewBaseCard busy={busy} onAdd={onAdd} />
+        </ul>
+      </section>
+      {children}
     </>
+  )
+}
+
+function NewBaseCard({ busy, onAdd }: { busy: boolean; onAdd: (name: string) => Promise<boolean> }) {
+  const [name, setName] = useState('')
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    if (await onAdd(name)) setName('')
+  }
+  return (
+    <li className="card seal-card base-new">
+      <form onSubmit={(e) => void submit(e)}>
+        <span className="sub-add-icon" aria-hidden="true"><Plus size={22} /></span>
+        <strong>Nueva base</strong>
+        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="Nombre del lugar" aria-label="Nombre de la base nueva" disabled={busy} />
+        <small className="muted">Después le pones foto, información, preguntas, mapa e inductor desde su tarjeta.</small>
+        <button type="submit" disabled={busy || !name.trim()}><Plus size={18} aria-hidden="true" /> Agregar base</button>
+      </form>
+    </li>
   )
 }
 
@@ -213,22 +325,19 @@ export function BaseCard({
 
   const available = staff.filter((p) => !taken.has(p.id))
   // what is done and what is missing, at a glance (the card is closed)
-  const withAnswer = base.base_questions.filter((q) => q.question.trim() && (q.answer ?? '').trim()).length
-  const checks: { ok: boolean; label: string }[] = [
-    { ok: Boolean(base.location_photo_path), label: 'Foto' },
-    { ok: Boolean((infoOf(base.base_details) ?? '').trim()), label: 'Información' },
-    { ok: withAnswer >= MIN_QUESTIONS, label: `Preguntas ${Math.min(withAnswer, MAX_QUESTIONS)}/${MIN_QUESTIONS}` },
-    { ok: base.lat !== null && base.lng !== null, label: 'Mapa' },
-    { ok: base.base_staff.length > 0, label: 'Inductor' },
-  ]
+  const checks = baseChecks(base)
+  const missing = checks.filter((c) => !c.ok)
+  const blocks = missing.some((c) => c.blocking)
+  const note = missing.length === 0 ? 'Lista: no le falta nada' : `Le falta: ${missing.map((c) => c.label.replace(/ \d.*$/, '').toLowerCase()).join(', ')}`
 
   return (
     <SealCard
       art={<Stamp seed={base.id} name={base.name} photoPath={base.location_photo_path} round={0} state="stamped" size={84} straight />}
       eyebrow={`Destino ${airportCode(base.name)}`}
       title={base.name}
-      note={checks.every((c) => c.ok) ? 'Lista: no le falta nada' : 'Le falta algo para poder habilitar la carrera'}
-      extra={<span className="base-checks">{checks.map((c) => <span key={c.label} className={`badge${c.ok ? ' ok' : ' warn-tone'}`}>{c.label}</span>)}</span>}
+      note={note}
+      accent={{ '--accent': missing.length === 0 ? 'var(--ok)' : blocks ? 'var(--danger)' : 'var(--warn)' } as CSSProperties}
+      extra={<span className="base-checks">{checks.map((c) => <span key={c.label} className={`badge${c.ok ? ' ok' : c.blocking ? ' danger-tone' : ' warn-tone'}`}>{c.label}</span>)}</span>}
       action={open ? 'Cerrar' : 'Editar base'}
       open={open}
       onToggle={() => setOpen((v) => !v)}
@@ -280,7 +389,7 @@ export function BaseCard({
             </button>
           )}
           {questions.filter((q) => q.question.trim() && q.answer.trim()).length < MIN_QUESTIONS && (
-            <p className="muted">Faltan {MIN_QUESTIONS - questions.filter((q) => q.question.trim() && q.answer.trim()).length} preguntas con su respuesta para poder activar la carrera.</p>
+            <p className="muted">{(() => { const left = MIN_QUESTIONS - questions.filter((q) => q.question.trim() && q.answer.trim()).length; return left === 1 ? 'Falta 1 pregunta con su respuesta' : `Faltan ${left} preguntas con su respuesta` })()} para poder habilitar la carrera.</p>
           )}
         </fieldset>
       </div>
