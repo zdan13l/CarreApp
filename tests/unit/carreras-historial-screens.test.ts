@@ -112,7 +112,7 @@ describe('Historial de resultados', () => {
     const empty = historial([])
     expect(empty).toContain('class="empty-state history-empty" role="status"')
     expect(empty).toContain('Todavía no hay resultados guardados')
-    expect(empty).toContain('quedan aquí para siempre')
+    expect(empty).not.toContain('quedan aquí para siempre') // just the title: the box above already says what is saved
     expect(historial([], { missing: true })).toContain('0028_event_archives.sql')
     expect(historial([], { error: 'No se pudo borrar.' })).toContain('role="alert"')
   })

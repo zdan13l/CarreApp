@@ -183,8 +183,6 @@ export function HistorialView({ archives, loading, missing, error, onRemove }: {
         <section className="empty-state history-empty" role="status">
           <span className="empty-icon" aria-hidden="true"><Trophy size={34} /></span>
           <h2>Todavía no hay resultados guardados</h2>
-          <p className="muted">Cuando una carrera que ya tuvo puntos se deshabilita, su tabla final y cada punto de sus cruces quedan aquí para siempre.</p>
-          <p className="muted">Mientras tanto, los puntajes de la carrera en curso se ven en su Resumen y control.</p>
         </section>
       ) : (
         <div className="archive-grid">
