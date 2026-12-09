@@ -322,7 +322,7 @@ export function TeamCard({
         <button disabled={busy || !pick} onClick={() => void addRunner()} aria-label={`Agregar el corredor elegido a ${team.name}`}><Plus size={17} aria-hidden="true" /></button>
       </div>
 
-      {free.length === 0 && <p className="muted">Crea las cuentas de corredor en <Link to="../usuarios">Usuarios</Link> (paso 8) y vuelve aquí a asignarlas.</p>}
+      {free.length === 0 && <p className="muted">Crea las cuentas de corredor en <Link to="../usuarios">Usuarios</Link> (paso 9) y vuelve aquí a asignarlas.</p>}
       {error && <p className="error" role="alert">{error}</p>}
     </section>
   )

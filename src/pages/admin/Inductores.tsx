@@ -1,6 +1,6 @@
 import PageTitle from './PageTitle'
 import { Copy, Feather, FileSpreadsheet, GraduationCap, HeartHandshake, Lock, KeyRound, Music, Pencil, RotateCcw, Search, Trash2, UserPlus, UserX } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import Avatar from '../../components/Avatar'
 import FilterBar, { type ChipGroup } from '../../components/FilterBar'
@@ -37,19 +37,16 @@ import {
   RECORD_COLUMNS_BASE,
   type PassportPerson,
   type PassportRecordRow,
-  type PassportRole,
   type TermRow,
 } from '../../lib/passports'
 import { deletePhoto, uploadPhoto } from '../../lib/storage'
 import { supabase } from '../../lib/supabase'
-import { COMMITTEES } from '../../lib/committees'
 import { GENERATIONS, generationsOf } from '../../lib/seals'
 import { useCatalogVersion } from '../../lib/catalogStore'
 import type { PassportSong } from '../../lib/songs'
-import { themeOf } from '../../lib/themes'
 import { deleteUser, renameUser, resetPassword } from '../../lib/usersApi'
 import { errMsg, useAdmin } from './AdminContext'
-import { CarreraInductoresView, type JoinInput, type Joinable, type Option, type Words } from './CarreraInductoresView'
+import { CarreraInductoresView, type Option } from './CarreraInductoresView'
 
 export interface PersonRow {
   passport: PassportPerson
@@ -189,26 +186,21 @@ export function PersonItem({
 // draws it.
 export default function Inductores({ fixedTermId }: { fixedTermId?: string | null } = {}) {
   useCatalogVersion() // the committees and cultures are the ones the coordinator keeps
-  const [terms, setTerms] = useState<TermRow[]>([])
   const [termId, setTermId] = useState<string | null>(null)
   const [passports, setPassports] = useState<PassportPerson[]>([])
   const [records, setRecords] = useState<PassportRecordRow[]>([])
   const [teams, setTeams] = useState<{ id: string; name: string; event: string }[]>([])
-  const [eventId, setEventId] = useState<string | null>(null) // the newest carrera of that semester: where the active inductors are summed
   const [notice, setNotice] = useState<string | null>(null)
   const [bases, setBases] = useState<{ id: string; name: string; event: string }[]>([])
   const [usernames, setUsernames] = useState<Set<string>>(new Set())
   const [loading, setLoading] = useState(true)
   const [missingSql, setMissingSql] = useState(false)
   const [missing0024, setMissing0024] = useState(false) // committee, generation… need migration 0024
-  const [missing0025, setMissing0025] = useState(false) // the words of the induction need migration 0025
   const [missing0027, setMissing0027] = useState(false) // the extra committees need migration 0027
   const [missing0043, setMissing0043] = useState(false) // the career of each person needs migration 0043
   const [missing0045, setMissing0045] = useState(false) // the inductions a person already had and the automatic entry need migration 0045
   const [missing0047, setMissing0047] = useState(false) // the birthday needs migration 0047
   const [missing0044, setMissing0044] = useState(false) // the other career, the count of inductions and the disabled profiles need migration 0044
-  const [welcome, setWelcome] = useState('')
-  const [committeeWords, setCommitteeWords] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [creds, setCreds] = useState<{ username: string; password: string; label: string } | null>(null)
@@ -231,14 +223,9 @@ export default function Inductores({ fixedTermId }: { fixedTermId?: string | nul
     setParams((q) => { const next = new URLSearchParams(q); next.delete('carrera'); next.delete('generacion'); return next }, { replace: true })
   }, [params, isCarrera, setParams])
 
-  const term = terms.find((t) => t.id === termId) ?? null
-
   const load = useCallback(async () => {
     if (!supabase) return
-    type TermsResult = { data: TermRow[] | null; error: { code?: string; message?: string } | null }
-    let t = (await supabase.from('terms').select('id, name, theme, is_current, created_at, welcome').order('created_at', { ascending: false })) as unknown as TermsResult
-    setMissing0025(missingColumn(t.error))
-    if (missingColumn(t.error)) t = (await supabase.from('terms').select('id, name, theme, is_current, created_at').order('created_at', { ascending: false })) as unknown as TermsResult
+    const t = await supabase.from('terms').select('id, name, theme, is_current, created_at').order('created_at', { ascending: false })
     if (t.error) {
       setMissingSql(missingTable(t.error))
       if (!missingTable(t.error)) setError('No se pudo cargar la lista.')
@@ -247,13 +234,9 @@ export default function Inductores({ fixedTermId }: { fixedTermId?: string | nul
     }
     setMissingSql(false)
     const list = (t.data ?? []) as TermRow[]
-    setTerms(list)
     // without a fixed one: the current semester, else the newest real one (a code like 2710; the test carrera's «PRUEBA» never)
     const current = fixedTermId && list.some((x) => x.id === fixedTermId) ? fixedTermId : termId && list.some((x) => x.id === termId) ? termId : (list.find((x) => x.is_current) ?? list.find((x) => /^\d{4}$/.test(x.name)) ?? list[0])?.id ?? null
     setTermId(current)
-    setWelcome(list.find((x) => x.id === current)?.welcome ?? '')
-    const words = current ? await supabase.from('term_committees').select('term_id, committee, message').eq('term_id', current) : { data: [], error: null }
-    setCommitteeWords(Object.fromEntries((words.data ?? []).map((w) => [w.committee, w.message])))
     const sb = supabase
     const read = (level: 0 | 1 | 2) =>
       Promise.all([
@@ -297,7 +280,6 @@ export default function Inductores({ fixedTermId }: { fixedTermId?: string | nul
     setRecords(((r.data ?? []) as unknown as PassportRecordRow[]).map((x) => ({ ...x, disabled: disabledIds.has(x.id) })))
     type Ev = { id: string; name: string; teams: { id: string; name: string; sort_order: number }[]; bases: { id: string; name: string; sort_order: number }[] }
     const events = (ev.data ?? []) as unknown as Ev[]
-    setEventId(events[0]?.id ?? null)
     setTeams(events.flatMap((e) => [...e.teams].sort((a, b) => a.sort_order - b.sort_order).map((x) => ({ id: x.id, name: x.name, event: e.name }))))
     setBases(events.flatMap((e) => [...e.bases].sort((a, b) => a.sort_order - b.sort_order).map((x) => ({ id: x.id, name: x.name, event: e.name }))))
     const all = await supabase.from('passport_records').select('passport_id, career, created_at').order('created_at')
@@ -327,23 +309,6 @@ export default function Inductores({ fixedTermId }: { fixedTermId?: string | nul
     }
   }
 
-  // ---------- semester (inside a carrera) ----------
-  // the words of the coordinators and of each committee for THIS induction (they open its pages in every passport)
-  function onSaveWords(words: Words) {
-    if (!term || !supabase) return
-    void run(async () => {
-      const a = await supabase!.from('terms').update({ welcome: words.welcome || null }).eq('id', term.id)
-      if (a.error) throw new Error(missingColumn(a.error) ? 'Falta aplicar la migración 0025.' : 'No se pudieron guardar las palabras.')
-      for (const c of COMMITTEES) {
-        const message = words.committees[c.key] ?? ''
-        const r = message
-          ? await supabase!.from('term_committees').upsert({ term_id: term.id, committee: c.key, message }, { onConflict: 'term_id,committee' })
-          : await supabase!.from('term_committees').delete().eq('term_id', term.id).eq('committee', c.key)
-        if (r.error) throw new Error('No se pudieron guardar las palabras de un comité.')
-      }
-    })
-  }
-
   // ---------- the list ----------
   const byPassport = useMemo(() => new Map(records.map((r) => [r.passport_id, r])), [records])
   const people: PersonRow[] = passports.map((p) => ({ passport: p, record: byPassport.get(p.id) ?? null }))
@@ -354,7 +319,7 @@ export default function Inductores({ fixedTermId }: { fixedTermId?: string | nul
     if (!supabase || !person.record) return
     void run(async () => {
       const { error: err } = await supabase!.from('passport_records').update(patch).eq('id', person.record!.id)
-      if (err) throw new Error(/dos personas/.test(err.message) ? 'Un grupo tiene como máximo dos personas.' : /otro semestre/.test(err.message) ? err.message : missingColumn(err) ? 'Falta aplicar la migración 0024 (o la 0027 para los comités extra).' : failMessage)
+      if (err) throw new Error(/tres personas|dos personas/.test(err.message) ? (/dos personas/.test(err.message) ? 'Falta aplicar la migración 0063: la base todavía deja solo dos personas por grupo.' : err.message) : /otro semestre/.test(err.message) ? err.message : missingColumn(err) ? 'Falta aplicar la migración 0024 (o la 0027 para los comités extra).' : failMessage)
     })
   }
   // ancestors and the like: a change of status
@@ -391,7 +356,7 @@ export default function Inductores({ fixedTermId }: { fixedTermId?: string | nul
       setBusy(false)
     }
   }
-  const onRole = (p: PersonRow, role: PassportRole) => update(p, { role, team_id: null, base_id: null })
+  const onRole = (p: PersonRow, role: 'runner' | 'base') => update(p, { role, team_id: null, base_id: null })
   // disabled in THIS carrera: it does not count as one of their inductions and they are let go of their group or base
   const onToggleDisabled = (p: PersonRow) => update(p, { disabled: !p.record?.disabled }, 'No se pudo cambiar. ¿Ya aplicaste la migración 0044?')
 
@@ -423,44 +388,22 @@ export default function Inductores({ fixedTermId }: { fixedTermId?: string | nul
     })
   }
 
-  // ---------- inside a carrera: an EXISTING person takes part in this edition ----------
-  const joinable: Joinable[] = passports.filter((x) => !byPassport.has(x.id) && (x.status ?? 'active') !== 'disabled').map((x) => ({ passport: x, career: careerOfPerson(x, latest.get(x.id)) }))
-  async function onJoin({ personId, career, role, committee }: JoinInput): Promise<boolean> {
-    if (!supabase || !term) return false
-    if (!personId || !career) {
-      setError('Elige a la persona y su carrera.')
-      return false
-    }
-    const culture = themeOf(term.theme).cultureOf(career)
-    if (!culture) {
-      setError(`La carrera «${career}» no tiene grupo ni subtemática en la temática de esta carrera. Agrégala en Carreras y temáticas o asígnale una subtemática en Temática.`)
-      return false
-    }
-    return run(async () => {
-      const { error: err } = await supabase!.from('passport_records').insert({ passport_id: personId, term_id: term.id, role, career, culture, ...(committee ? { committee } : {}) })
-      if (err) throw new Error('No se pudo agregar a esta carrera.')
-    })
-  }
-  // every active inductor that is not in this carrera yet (people registered after it was created, or one who was taken out by mistake)
-  const missingActive = passports.filter((x) => !byPassport.has(x.id) && (x.status ?? 'active') === 'active' && Boolean(careerOfPerson(x, latest.get(x.id)))).length
-  async function onSumActive() {
-    if (!supabase || !eventId) return
-    setNotice(null)
-    await run(async () => {
-      const { data, error: err } = await supabase!.rpc('enroll_active_inductors', { p_event: eventId })
+  // ---------- inside a carrera: every active inductor is in it ----------
+  // Whoever was registered after the carrera was created gets in when its Inductores are opened (nobody is added or taken out by hand: who does
+  // not take part is disabled). One who could not get in (no career, or a career with no subtheme here) is named in the summary.
+  const leftOut = passports.filter((x) => !byPassport.has(x.id) && (x.status ?? 'active') === 'active').map((x) => x.nickname?.trim() || x.full_name)
+  const enrolled = useRef(false)
+  const canEnroll = isCarrera && !loading && !missing0045 && Boolean(event) && !event?.is_test && ['disabled', 'enabled', 'started'].includes(event?.phase ?? '') && leftOut.length > 0
+  useEffect(() => {
+    if (!canEnroll || enrolled.current || !supabase || !event) return
+    enrolled.current = true
+    void run(async () => {
+      const { data, error: err } = await supabase!.rpc('enroll_active_inductors', { p_event: event.id })
       if (err) throw new Error(/enroll_active_inductors|function/i.test(err.message) ? 'Falta aplicar la migración 0045.' : err.message || 'No se pudo sumar a los inductores.')
       const added = Number(data) || 0
-      setNotice(added > 0 ? `${plural(added, 'inductor entró', 'inductores entraron')} a esta carrera.` : 'No había inductores activos por sumar (sin carrera o sin subtemática para su carrera quedan fuera: agrégalos a mano).')
+      if (added > 0) setNotice(`${plural(added, 'inductor entró', 'inductores entraron')} a esta carrera.`)
     })
-  }
-  async function onLeave(p: PassportPerson, recordId: string) {
-    if (!supabase) return
-    if (!(await confirmDialog({ title: `¿Quitar a ${p.full_name} de esta carrera?`, message: 'Deja de participar en esta edición (rol, comité, grupo o base). La persona, su pasaporte y su participación en otras carreras no cambian.', confirmLabel: 'Quitar de la carrera', tone: 'danger', icon: 'warning' }))) return
-    void run(async () => {
-      const { error: err } = await supabase!.from('passport_records').delete().eq('id', recordId)
-      if (err) throw new Error('No se pudo quitar de la carrera.')
-    })
-  }
+  }, [canEnroll]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---------- ancestors: they left the induction; their profile stays for a while and then it is disabled ----------
   async function onAncestor(p: PassportPerson) {
@@ -512,7 +455,6 @@ export default function Inductores({ fixedTermId }: { fixedTermId?: string | nul
     <>
       {error && <p className="error" role="alert">{error}</p>}
       {notice && <p className="ok-box" role="status">{notice}</p>}
-      {missing0025 && <p className="warn" role="status">Falta aplicar la migración <span className="mono">0025_passport_pages.sql</span> para las palabras de la inducción y de los comités.</p>}
       {missing0027 && <p className="warn" role="status">Falta aplicar la migración <span className="mono">0027_more_committees.sql</span> para que una persona esté en más de un comité.</p>}
       {missing0024 && <p className="warn" role="status">Falta aplicar la migración <span className="mono">0024_passport_identity.sql</span> para guardar el comité, la generación y el ingreso.</p>}
       {missing0047 && !isCarrera && <p className="warn" role="status">Falta aplicar la migración <span className="mono">0047_cumpleanos_del_pasaporte.sql</span> para guardar el cumpleaños y armar con él el código del pasaporte.</p>}
@@ -527,36 +469,17 @@ export default function Inductores({ fixedTermId }: { fixedTermId?: string | nul
     return (
       <CarreraInductoresView
         eventName={event?.name ?? 'esta carrera'}
-        termName={term?.name ?? 'esta inducción'}
-        themeKey={term?.theme ?? 'mitologias'}
-        people={people.filter((x) => x.record)}
+        people={people.filter((x) => x.record && stateOf(x) === 'active')}
         teams={teamOptions}
         bases={baseOptions}
-        joinable={joinable}
-        careers={careerNames}
-        missingActive={missingActive}
-        canSum={Boolean(eventId) && !missing0045}
-        words={missing0025 ? null : { welcome, committees: committeeWords }}
+        leftOut={leftOut}
         busy={busy}
         loading={loading}
         notices={notices}
-        onJoin={onJoin}
-        onSumActive={() => void onSumActive()}
-        onSaveWords={onSaveWords}
         onRole={onRole}
-        onLink={(x, id) => update(x, x.record?.role === 'runner' ? { team_id: id } : { base_id: id })}
-        onCulture={(x, culture) => update(x, { culture })}
-        onCommittee={(x, committee) => update(x, { committee, committee_lead: false, extra_committees: (x.record?.extra_committees ?? []).filter((k) => k !== committee), extra_leads: (x.record?.extra_leads ?? []).filter((k) => k !== committee) })}
-        onLead={(x, lead) => update(x, { committee_lead: lead })}
-        onExtra={(x, committee, to) => {
-          const members = (x.record?.extra_committees ?? []).filter((k) => k !== committee)
-          const leads = (x.record?.extra_leads ?? []).filter((k) => k !== committee)
-          if (to !== 'off') members.push(committee)
-          if (to === 'lead') leads.push(committee)
-          update(x, { extra_committees: members, extra_leads: leads })
-        }}
+        onLink={(x, id) => update(x, x.record?.role === 'base' ? { base_id: id } : { team_id: id })}
+        onCommittees={(x, patch) => update(x, patch)}
         onToggleDisabled={onToggleDisabled}
-        onRemove={(x) => void onLeave(x.passport, x.record!.id)}
       />
     )
   }

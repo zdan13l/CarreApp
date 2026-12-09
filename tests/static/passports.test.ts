@@ -284,7 +284,7 @@ describe('inductions and double program (0044)', () => {
   })
   it('the coordi disables a person only inside a carrera, and the count is not computed in the browser', () => {
     expect(read('src/pages/admin/Inductores.tsx')).toMatch(/onToggleDisabled=\{onToggleDisabled\}/)
-    expect(read('src/pages/admin/CarreraInductoresView.tsx')).toMatch(/\$\{r\.disabled \? 'Habilitar' : 'Deshabilitar'\} a \$\{name\} en la carrera/)
+    expect(read('src/pages/admin/CarreraInductoresView.tsx')).toMatch(/\$\{r\.disabled \? 'Habilitar' : 'Deshabilitar'\} a \$\{alias\} en la carrera/)
     expect(read('src/lib/inductors.ts')).not.toMatch(/\.filter\([^)]*disabled/)
   })
 })

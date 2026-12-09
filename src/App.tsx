@@ -19,6 +19,7 @@ import Programas from './pages/admin/Programas'
 import Insignias from './pages/admin/Insignias'
 import CarreraTematica from './pages/admin/CarreraTematica'
 import CarreraComites from './pages/admin/CarreraComites'
+import CarreraPasaporte from './pages/admin/CarreraPasaporte'
 import CarreraInductores from './pages/admin/CarreraInductores'
 import Carreras from './pages/admin/Carreras'
 import CarreraShell from './pages/admin/CarreraShell'
@@ -84,6 +85,7 @@ export default function App() {
               <Route path="sellos" element={<SealsRedirect />} />
               <Route path="inductores" element={<CarreraInductores />} />
               <Route path="comites" element={<CarreraComites />} />
+              <Route path="pasaporte" element={<CarreraPasaporte />} />
               <Route path="grupos" element={<Grupos />} />
               <Route path="bases" element={<Bases />} />
               <Route path="cruces" element={<Cruces />} />

@@ -12,6 +12,7 @@ export const PREP_STEPS = [
   { path: 'cruces', title: 'Cruces' },
   { path: 'inductores', title: 'Inductores' },
   { path: 'comites', title: 'Coordis y comités' },
+  { path: 'pasaporte', title: 'Pasaporte' },
   { path: 'usuarios', title: 'Usuarios' },
 ] as const
 export type PrepPath = (typeof PREP_STEPS)[number]['path']
@@ -22,7 +23,8 @@ export function stepOfIssue(text: string): PrepPath {
   if (/^Debe haber al menos 2 grupos|^El grupo /.test(text)) return 'grupos'
   if (/^Debe haber al menos 1 base|^La base |sello genérico/.test(text)) return 'bases'
   if (/cruces|cronograma/i.test(text)) return 'cruces'
-  if (/temática/i.test(text)) return 'tematica'
+  if (/temática/i.test(text) && !/pudieron entrar/.test(text)) return 'tematica'
+  if (/palabras/i.test(text)) return 'pasaporte' // before «coordi»: the words are the coordis'
   if (/comité Carrera/i.test(text)) return 'inductores' // who coordinates the committee Carrera is chosen in Inductores
   if (/coordi/i.test(text)) return 'comites'
   if (/inductor/i.test(text)) return 'inductores'
@@ -38,6 +40,7 @@ export function reviewItems(counts: Counts): string[] {
   if (generic > 0) out.push(`${generic} ${generic === 1 ? 'base imprime' : 'bases imprimen'} el sello genérico: elígele${generic === 1 ? '' : 's'} un sello.`)
   if (counts.coordinator === false) out.push('El comité Carrera no tiene coordi, así que la carrera tampoco: márcalo en Inductores.')
   if (counts.inductors === 0) out.push('Ningún inductor participa todavía en esta carrera.')
+  if (counts.words === false) out.push('Faltan las palabras de los coordis para los pasaportes de esta inducción.')
   return out
 }
 
@@ -131,6 +134,7 @@ export function stepStatus(counts: Counts, problems: string[], review: string[])
     cruces: counts.matches > 0 ? plural(counts.matches, 'cruce armado', 'cruces armados') : 'El cronograma, ronda por ronda',
     comites: counts.coordinator === undefined ? 'Quién coordina la carrera y cada comité' : `${counts.coordinator ? 'Con coordi' : 'Sin coordi'} · ${plural(counts.committees ?? 0, 'comité', 'comités')}`,
     inductores: counts.inductors === undefined ? 'Las personas de esta carrera' : plural(counts.inductors, 'inductor participa', 'inductores participan'),
+    pasaporte: counts.words === undefined ? 'Las palabras de los coordis y de cada comité' : counts.words ? 'Con las palabras de los coordis' : 'Sin las palabras de los coordis',
     usuarios: plural(counts.users, 'usuario', 'usuarios') + ' con su grupo o base',
   }
   const required: PrepPath[] = ['grupos', 'bases', 'usuarios']
@@ -142,7 +146,7 @@ export function stepStatus(counts: Counts, problems: string[], review: string[])
   })
 }
 
-// The eight steps of Preparación as tiles, in the order of the menu: each says what it holds and whether it is ready, and opens its screen.
+// The nine steps of Preparación as tiles, in the order of the menu: each says what it holds and whether it is ready, and opens its screen.
 export default function PrepSteps({ eventId, counts, problems }: { eventId: string; counts: Counts; problems: string[] }) {
   const steps = stepStatus(counts, problems, reviewItems(counts))
   return (

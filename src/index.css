@@ -1158,7 +1158,7 @@ button.icon-btn { padding: 0; }
 .running-note .ghost { min-height: 36px; }
 
 /* Pasos para crear la Carrera */
-/* Resumen y control mientras se prepara: arriba lo que FALTA (un tablero por pasos), abajo los ocho pasos como fichas */
+/* Resumen y control mientras se prepara: arriba lo que FALTA (un tablero por pasos), abajo los nueve pasos como fichas */
 .prep-board { --tone: var(--danger); padding: 0; overflow: hidden; border-top: 4px solid var(--tone); }
 .prep-board.review { --tone: var(--warn); }
 .prep-board.ready { --tone: var(--ok); }
@@ -1229,7 +1229,7 @@ h3, .label, .stat-label, .kpi-label, .eyebrow, .nav-label, .round-tag, .dialog-f
 .admin-topbar::after { opacity: .9; }
 
 /* Botones: el dorado es lámina, con un brillo fino arriba */
-button:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.account-item):not(.eye):not(.mode):not(.choice):not(.slot-btn):not(.route-row):not(.cover):not(.nav-group-head):not(.chip-btn):not(.chip-toggle) {
+button:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.account-item):not(.eye):not(.mode):not(.choice):not(.slot-btn):not(.route-row):not(.cover):not(.nav-group-head):not(.chip-btn):not(.committee-pick-in):not(.committee-pick-lead) {
   background-image: linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 55%);
 }
 button.btn-danger { background-image: none; }
@@ -2203,8 +2203,6 @@ button:disabled:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.accoun
 .symbol-disc { display: grid; place-items: center; flex: none; color: var(--culture-ink, var(--text)); background: var(--surface-2); border: 2px solid var(--culture-ink, var(--border-strong)); border-radius: 50%; }
 .symbol-disc.empty { color: var(--text-faint); border-style: dashed; font-weight: 800; }
 .member-id { align-items: start; }
-.lead-check { display: inline-flex; align-items: center; gap: .35rem; min-height: 36px; font-size: .85rem; font-weight: 700; color: var(--gold-ink); }
-.lead-check input { width: auto; min-height: 0; }
 .identity-edit input { width: 9.5rem; min-height: 36px; padding: .25rem .55rem; font-size: .88rem; }
 .symbol-field { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: .4rem; }
 .symbol-pick { display: grid; place-items: center; min-height: 48px; padding: 0; color: var(--text-muted); background: var(--surface-2); border: 1.5px solid var(--border); border-radius: 12px; }
@@ -2244,12 +2242,6 @@ button:disabled:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.accoun
 .person { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
 .person-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: .2rem; min-width: 0; } /* minmax(0, …): a long song cannot push the card wider than the screen */
 .person-main small { overflow-wrap: anywhere; }
-.culture-pick { border-left: 4px solid var(--culture-ink-pick, var(--border-strong)); }
-.culture-pick.culture-nordica { --culture-ink-pick: var(--ink-4); }
-.culture-pick.culture-griega { --culture-ink-pick: var(--ink-1); }
-.culture-pick.culture-mexicana { --culture-ink-pick: var(--ink-3); }
-.culture-pick.culture-china { --culture-ink-pick: var(--ink-2); }
-.culture-pick.culture-egipcia { --culture-ink-pick: var(--ink-5); }
 .search { display: flex; align-items: center; gap: .5rem; margin-top: .6rem; padding: 0 .75rem; background: var(--inset, var(--surface-2)); border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .search input { border: 0; background: transparent; min-height: 40px; padding-left: 0; }
 .report { margin-top: 1rem; padding: .85rem 1rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); }
@@ -2274,14 +2266,10 @@ button:disabled:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.accoun
 .leaf.blank-page { background: var(--surface); border-style: dashed; box-shadow: none; opacity: .85; }
 .blank-body { display: grid; place-items: center; min-height: 440px; }
 .blank-note { margin: 0; color: var(--text-faint); font: 700 .75rem/1.4 ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .16em; text-align: center; text-transform: uppercase; }
-.extra-committees { display: flex; flex-wrap: wrap; gap: .3rem; flex-basis: 100%; }
-.chip-toggle { min-height: 0; padding: .2rem .6rem; font-size: .75rem; font-weight: 600; border-radius: 999px; background: transparent; color: var(--text-muted); border: 1px dashed var(--border-strong); }
-.chip-toggle.on { color: var(--text); border-style: solid; background: var(--surface-2); }
-.chip-toggle.lead { color: var(--on-gold); border-color: transparent; background: linear-gradient(110deg, var(--foil-a), var(--foil-b) 40%, var(--foil-c) 60%, var(--foil-d)); }
 
 /* Inductores of a carrera (step 6): one card per person and the one to add somebody last; the words of the passports folded above */
 .step-hero-action { margin-top: .75rem; }
-.inductor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.inductor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: .75rem; margin: 0; padding: 0; list-style: none; }
 .inductor-grid > li { display: grid; }
 .card.inductor-card { --line: var(--ok); display: flex; flex-direction: column; gap: .6rem; margin: 0; }
 .card.inductor-card.short { --line: var(--warn); }
@@ -2293,21 +2281,33 @@ button:disabled:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.accoun
 .inductor-status { display: flex; align-items: center; gap: .35rem; margin: 0; color: var(--text-muted); font-size: .85rem; font-weight: 700; }
 .inductor-status.warn-text { color: var(--warn); }
 .inductor-status svg { flex: none; }
-.inductor-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
-.inductor-fields label { display: grid; gap: .15rem; min-width: 0; margin: 0; color: var(--text-muted); font-size: .75rem; font-weight: 700; }
-.inductor-fields select { min-height: 38px; padding: .2rem 1.6rem .2rem .55rem; font-size: .85rem; }
-.inductor-extra { display: grid; gap: .3rem; }
-.inductor-extra > small { font-size: .75rem; font-weight: 700; }
+.role-switch { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; }
+.role-switch .chip-btn { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 38px; }
+.coordi-badge { display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 38px; margin: 0; padding: .3rem .6rem; border-radius: 10px; font-size: .85rem; font-weight: 800; color: var(--on-gold); background: linear-gradient(110deg, var(--foil-a), var(--foil-b) 40%, var(--foil-c) 60%, var(--foil-d)); }
+.inductor-place { display: grid; gap: .2rem; }
+.inductor-place select { min-height: 40px; font-size: .875rem; }
+.inductor-place small { font-size: .78rem; overflow-wrap: anywhere; }
+.committee-hint { margin: 0 0 .75rem; }
+.committee-picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; margin: 0; padding: 0; list-style: none; }
+.committee-pick { display: flex; align-items: stretch; min-width: 0; border: 1px dashed var(--border-strong); border-radius: 10px; overflow: hidden; }
+.committee-pick.on { border: 1.5px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+.committee-pick.lead { border-color: var(--gold); }
+button.committee-pick-in, button.committee-pick-lead { min-height: 38px; margin: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+button.committee-pick-in { flex: 1; min-width: 0; justify-content: flex-start; gap: .35rem; padding: .2rem .45rem; font-size: .8rem; font-weight: 700; color: var(--text-muted); }
+.committee-pick-in span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.committee-pick.on .committee-pick-in { color: var(--text); }
+button.committee-pick-in:disabled { opacity: 1; cursor: default; }
+button.committee-pick-lead { flex: none; justify-content: center; width: 34px; padding: 0; color: var(--text-muted); border-left: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+.committee-pick.lead .committee-pick-lead { color: var(--on-gold); background: linear-gradient(110deg, var(--foil-a), var(--foil-b) 40%, var(--foil-c) 60%, var(--foil-d)); }
 .inductor-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem; margin-top: auto; padding-top: .55rem; border-top: 1px solid var(--border); }
 .inductor-foot button { flex: 1; justify-content: center; gap: .35rem; min-height: 36px; padding: 0 .7rem; font-size: .8125rem; }
-.card.inductor-new { gap: .55rem; background: color-mix(in srgb, var(--gold) 5%, var(--surface)); border: 1.5px dashed color-mix(in srgb, var(--gold) 45%, var(--border)); box-shadow: none; }
-.inductor-new select { min-height: 42px; }
-.inductor-new > button { margin-top: auto; }
 .card.words-card { margin: 0 0 1.6rem; padding: 0; }
 .words-card > summary { display: flex; align-items: center; gap: .75rem; padding: .9rem 1.1rem; cursor: pointer; }
 .words-card > summary .grow { display: grid; gap: .1rem; min-width: 0; }
 .words-card > summary .grow strong { font-size: 1.1rem; }
 .words-form { display: grid; gap: .75rem; padding: 0 1.1rem 1.1rem; }
+.words-card > .words-form { padding-top: 1.1rem; }
+.step-hero + .card.words-card { margin-top: 1.6rem; }
 .words-form > p { margin: 0; }
 .words-form > button { justify-self: start; }
 .words-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr)); gap: .75rem; margin: 0; padding: 0; list-style: none; }
@@ -2789,10 +2789,10 @@ html:has(.tower), body:has(.tower) { background: #fff url(/login-pattern.svg) 0 
 .tower .card { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
 .tower .card h2 { font-size: 1.3rem; }
 .tower .card.step-hero { border-top: 4px solid var(--tone); } /* the line of the summary of every step: red, amber or green (the border of the tower's cards would hide it) */
-.tower .card:is(.user-card, .inductor-card):not(.user-new, .inductor-new) { border-top: 4px solid var(--line); } /* the same for a card that says whether something is missing */
+.tower .card:is(.user-card, .inductor-card):not(.user-new) { border-top: 4px solid var(--line); } /* the same for a card that says whether something is missing */
 .tower .card.group-sub { border-left: 4px solid var(--ok); }
 .tower .card.group-sub.empty { border-left-color: var(--warn); }
-.tower .card:is(.sub-add, .team-new, .inductor-new, .user-new) { border: 1.5px dashed color-mix(in srgb, var(--gold) 45%, var(--border)); } /* the cards to add something keep their dashed edge */
+.tower .card:is(.sub-add, .team-new, .user-new) { border: 1.5px dashed color-mix(in srgb, var(--gold) 45%, var(--border)); } /* the cards to add something keep their dashed edge */
 .tower ::selection { color: var(--on-gold); background: var(--gold); }
 
 /* Cabecera de cada pantalla: el título, la etiqueta del paso y una línea de lámina dorada */

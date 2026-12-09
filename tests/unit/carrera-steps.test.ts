@@ -20,10 +20,10 @@ const STEPS: [string, string, number, string][] = [
   ['Grupos.tsx', 'Grupos participantes', 3, '¿Qué es un grupo participante?'],
   ['Bases.tsx', 'Bases', 4, '¿Qué es una base?'],
   ['Cruces.tsx', 'Cruces', 5, '¿Qué es un cruce?'],
-  ['Usuarios.tsx', 'Usuarios', 8, '¿Qué es un usuario de la carrera?'],
+  ['Usuarios.tsx', 'Usuarios', 9, '¿Qué es un usuario de la carrera?'],
 ]
 
-describe('the eight steps', () => {
+describe('the nine steps', () => {
   it('Coordis y comités (step 7) only shows what Inductores decided: no explanation card, nothing to edit', () => {
     const src = read('src', 'pages', 'admin', 'CarreraComites.tsx')
     expect(src).toContain('<PageTitle step={7}>Coordis y comités</PageTitle>')
@@ -37,11 +37,12 @@ describe('the eight steps', () => {
     expect(src).not.toMatch(/className="page-head"|<StepTag/) // no old header
   })
 
-  it('Inductores explains itself inside a carrera too (step 6), and the global one keeps its own', () => {
+  it('inside a carrera Inductores has no explanation card; the global one keeps its own, and the words are in Pasaporte (step 8)', () => {
     const src = read('src', 'pages', 'admin', 'Inductores.tsx')
     const carrera = read('src', 'pages', 'admin', 'CarreraInductoresView.tsx')
     expect(carrera).toContain('<PageTitle step={6}>Inductores</PageTitle>')
-    expect(carrera).toContain('¿Quiénes son los inductores de una carrera?')
+    expect(carrera).not.toMatch(/<InfoBox|<textarea|type="checkbox"/)
+    expect(read('src', 'pages', 'admin', 'CarreraPasaporte.tsx')).toContain('<PageTitle step={8}>Pasaporte</PageTitle>')
     expect(src).toContain('<CarreraInductoresView')
     expect(src).toContain('¿Qué es un inductor?')
     expect(read('src', 'pages', 'admin', 'CarreraInductores.tsx')).toContain('fixedTermId={event.term_id}')
@@ -52,7 +53,6 @@ describe('the eight steps', () => {
     expect(read('src', 'pages', 'admin', 'Bases.tsx')).toContain('className="card seal-card base-new"') // a base is added as the last card of its grid
     expect(read('src', 'pages', 'admin', 'CarreraTematica.tsx')).toContain('className="card sub-card sub-add"') // a subtheme is added as the last card of its grid, like the new carrera
     expect(read('src', 'pages', 'admin', 'Usuarios.tsx')).toContain('className="card user-card user-new"') // a user is created from the last card of its grid
-    expect(read('src', 'pages', 'admin', 'CarreraInductoresView.tsx')).toContain('className="card inductor-card inductor-new"') // a person joins the carrera from the last card of its grid
   })
 
   it('every list is a grid of cards with a heading and its count, and the cards have the same rules as the other screens', () => {

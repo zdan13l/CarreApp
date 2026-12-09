@@ -34,7 +34,7 @@ describe('creating the carrera and ending it', () => {
     const steps = read('src/components/PrepSteps.tsx')
     expect(steps).toMatch(/Pasos de la preparación/)
     expect(steps).toContain('/admin/carreras/${eventId}/${s.path}')
-    for (const s of ['configuracion', 'tematica', 'grupos', 'bases', 'cruces', 'comites', 'inductores', 'usuarios']) expect(steps).toContain(`path: '${s}'`)
+    for (const s of ['configuracion', 'tematica', 'grupos', 'bases', 'cruces', 'comites', 'inductores', 'pasaporte', 'usuarios']) expect(steps).toContain(`path: '${s}'`)
     expect(read('src/pages/admin/EnVivo.tsx')).toMatch(/<PrepSteps /)
     expect(read('src/pages/admin/EnVivo.tsx')).toMatch(/<PrepBoard /) // what is missing, at hand
     const car = read('src/pages/admin/Carrera.tsx')
@@ -120,12 +120,13 @@ describe('nothing is entered twice in the panel', () => {
   it('the state of a carrera is controlled in ONE place (Resumen y control)', () => {
     expect(using(/<PhaseControl/)).toEqual(['EnVivo'])
   })
-  it('a PERSON is created in ONE place: Administración global → Inductores (inside a carrera people only join it)', () => {
+  it('a PERSON is created in ONE place: Administración global → Inductores (inside a carrera every active one is already there)', () => {
     const src = read('src/pages/admin/Inductores.tsx')
     expect(src).toMatch(/\{panel === 'new' && \(\s*<section className="card panel-card">\s*<h2>Registrar inductor\/a nuevo<\/h2>\s*<NewInductorForm/) // one by one
     expect(src).toMatch(/\{panel === 'bulk' && \(\s*<section className="card panel-card">\s*<h2>Carga masiva con Excel<\/h2>\s*<InductorsBulk/) // many at once
-    expect(src).toMatch(/if \(isCarrera\) \{\s*return \(\s*<CarreraInductoresView/) // inside a carrera they only join (the last card of its grid)
-    expect(src).toMatch(/onJoin=\{onJoin\}/)
+    expect(src).toMatch(/if \(isCarrera\) \{\s*return \(\s*<CarreraInductoresView/) // inside a carrera only the participation
+    expect(src).toMatch(/rpc\('enroll_active_inductors'/) // they get in by themselves: no card to add or remove them
+    expect(read('src/pages/admin/CarreraInductoresView.tsx')).not.toMatch(/onJoin|onRemove|Quitar a/)
     expect(read('src/pages/admin/CarreraInductoresView.tsx')).not.toMatch(/createInductor|NewInductorForm|InductorsBulk/)
     expect(src).not.toMatch(/createPassportUser\(/) // the page never creates a login: the form and the Excel do, through createInductor
     expect(src).toMatch(/\{editing && !locked && \(\s*<div className="person-editor-slot">/) // the profile is edited only in the global list, and not while an ancestor or disabled

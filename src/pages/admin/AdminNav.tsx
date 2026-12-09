@@ -1,4 +1,4 @@
-import { Archive, Baby, ChevronDown, ChevronLeft, Contact, Flag, GraduationCap, History, KeyRound, LayoutGrid, MapPin, Medal, Network, Palette, Radar, Settings2, ShieldCheck, Stamp, Swords, TowerControl, Users, Waypoints } from 'lucide-react'
+import { Archive, Baby, BookUser, ChevronDown, ChevronLeft, Contact, Flag, GraduationCap, History, KeyRound, LayoutGrid, MapPin, Medal, Network, Palette, Radar, Settings2, ShieldCheck, Stamp, Swords, TowerControl, Users, Waypoints } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import AccountMenu from '../../components/AccountMenu'
@@ -33,6 +33,7 @@ export const CARRERA_TABS: { path: string; label: string; icon: ReactNode; group
   { path: 'cruces', label: 'Cruces', icon: <Swords {...ICON} />, group: 'prep' },
   { path: 'inductores', label: 'Inductores', icon: <Contact {...ICON} />, group: 'prep' },
   { path: 'comites', label: 'Coordis y comités', icon: <Network {...ICON} />, group: 'prep' },
+  { path: 'pasaporte', label: 'Pasaporte', icon: <BookUser {...ICON} />, group: 'prep' },
   { path: 'usuarios', label: 'Usuarios', icon: <KeyRound {...ICON} />, group: 'prep' },
   { path: 'puntajes', label: 'Puntajes', icon: <ShieldCheck {...ICON} />, group: 'live' },
   { path: 'mapa', label: 'Radar', icon: <Radar {...ICON} />, group: 'live' },

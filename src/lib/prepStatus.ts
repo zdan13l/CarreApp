@@ -12,6 +12,7 @@ export interface Counts {
   coordinator?: boolean // the carrera has its coordi
   committees?: number
   inductors?: number // people of the carrera's semester who take part (passport_records not disabled)
+  words?: boolean // the coordis wrote to their inductors (the passport of this induction)
 }
 
 const EMPTY: Counts = { teams: 0, bases: 0, users: 0, matches: 0, warnings: [] }
@@ -35,13 +36,14 @@ export function usePrepStatus(eventId: string | undefined, enabled = true) {
       sb.from('event_committees').select('committee_key', { count: 'exact', head: true }).eq('event_id', eventId),
     ])
     const termId = (ev.data as { term_id: string | null } | null)?.term_id ?? null
-    const [theme, inductors, leads] = termId
+    const [theme, inductors, leads, words] = termId
       ? await Promise.all([
           sb.from('themes').select('key, name').eq('term_id', termId).maybeSingle(),
           sb.from('passport_records').select('id', { count: 'exact', head: true }).eq('term_id', termId).eq('disabled', false),
           sb.from('passport_records').select('id', { count: 'exact', head: true }).eq('term_id', termId).eq('disabled', false).or('and(committee.eq.carrera,committee_lead.eq.true),extra_leads.cs.{carrera}'),
+          sb.from('terms').select('welcome').eq('id', termId).maybeSingle(),
         ])
-      : [null, null, null]
+      : [null, null, null, null]
     const themeRow = (theme?.data as { key: string; name: string } | null) ?? null
     const subthemes = themeRow ? (await sb.from('theme_cultures').select('key', { count: 'exact', head: true }).eq('theme_key', themeRow.key)).count ?? 0 : 0
 
@@ -66,6 +68,7 @@ export function usePrepStatus(eventId: string | undefined, enabled = true) {
       coordinator: Boolean((ev.data as { coordinator_id: string | null } | null)?.coordinator_id) || (leads?.count ?? 0) > 0, // whoever coordinates the committee Carrera
       committees: committees.count ?? 0,
       inductors: inductors?.count ?? 0,
+      words: words && !words.error ? Boolean((words.data as { welcome: string | null } | null)?.welcome?.trim()) : undefined,
     })
   }, [eventId, enabled])
 

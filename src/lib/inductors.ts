@@ -336,3 +336,20 @@ export const inductionsLabel = (n: number) => `${n} ${n === 1 ? 'inducción' : '
 export function inductionCounts(rows: { passport_id: string; inductions: number }[]): Map<string, number> {
   return new Map(rows.map((r) => [r.passport_id, r.inductions]))
 }
+
+// ---------- the committees of a person in a carrera ----------
+// A person may be in several committees and coordinate several; the record keeps the first one apart (`committee`, `committee_lead`) and the rest
+// in two lists (0027). Here they are all alike.
+export interface CommitteeChoice { key: string; lead: boolean }
+export interface CommitteePatch { committee: string | null; committee_lead: boolean; extra_committees: string[]; extra_leads: string[] }
+
+export const toggledCommittee = (mine: CommitteeChoice[], key: string): CommitteeChoice[] =>
+  mine.some((c) => c.key === key) ? mine.filter((c) => c.key !== key) : [...mine, { key, lead: false }]
+export const toggledLead = (mine: CommitteeChoice[], key: string): CommitteeChoice[] => mine.map((c) => (c.key === key ? { ...c, lead: !c.lead } : c))
+
+/** What to save for a person's committees: the one that was first stays first while they are still in it. */
+export function committeePatch(record: { committee?: string | null }, chosen: CommitteeChoice[]): CommitteePatch {
+  const first = chosen.find((c) => c.key === record.committee) ?? chosen[0]
+  const rest = chosen.filter((c) => c !== first)
+  return { committee: first?.key ?? null, committee_lead: first?.lead ?? false, extra_committees: rest.map((c) => c.key), extra_leads: rest.filter((c) => c.lead).map((c) => c.key) }
+}

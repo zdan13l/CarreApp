@@ -443,7 +443,7 @@ export function BaseCard({
         </select>
         <button disabled={busy || !pick} onClick={() => void addStaff()}>Asignar</button>
       </div>
-      {available.length === 0 && <p className="muted">Crea las cuentas de base en <Link to="../usuarios">Usuarios</Link> (paso 8) y vuelve aquí a asignarlas.</p>}
+      {available.length === 0 && <p className="muted">Crea las cuentas de base en <Link to="../usuarios">Usuarios</Link> (paso 9) y vuelve aquí a asignarlas.</p>}
       </section>
 
       {error && <p className="error base-error" role="alert">{error}</p>}
