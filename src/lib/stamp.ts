@@ -49,7 +49,7 @@ export interface StampLook {
   layout: StampLayout
   ink: 1 | 2 | 3 | 4 | 5 // --ink-N in index.css
   tilt: number // degrees: a hand-stamped mark is never perfectly straight
-  seed: number // grain of the worn ink
+  seed: number // a number of its own, from the id (the stamps are solid: no worn ink since 2026-12-08)
 }
 
 export function stampLook(seed: string): StampLook {

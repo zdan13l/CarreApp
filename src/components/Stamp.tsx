@@ -1,4 +1,4 @@
-import { useId, type CSSProperties } from 'react'
+import type { CSSProperties } from 'react'
 import { airportCode } from '../lib/flight'
 import { FRAMES, sealForSeed, sealInkVar } from '../lib/seals'
 import { stampLook } from '../lib/stamp'
@@ -38,7 +38,6 @@ export default function Stamp({
   straight?: boolean // ignore the tilt (previews)
   atGate?: boolean // for "current": the base already confirmed the arrival
 }) {
-  const uid = useId().replace(/:/g, '')
   const look = stampLook(seed)
   const seal = sealForSeed(seed)
   const code = airportCode(name)
@@ -57,17 +56,8 @@ export default function Stamp({
   return (
     <span className={`stamp ${state}${pop ? ' pop' : ''}`} style={style} role="img" aria-label={stampLabel(name, round, time, state, atGate)}>
       <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
-        <defs>
-          {/* worn ink: a few pale specks, like a real rubber stamp */}
-          <filter id={`wear${uid}`} x="-2%" y="-2%" width="104%" height="104%">
-            <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed={look.seed} result="noise" />
-            <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  13 0 0 0 -3.6" result="specks" />
-            <feComposite in="SourceGraphic" in2="specks" operator="in" />
-          </filter>
-        </defs>
-
         {filled ? (
-          <g filter={`url(#wear${uid})`} className="stamp-ink">
+          <g className="stamp-ink">
             <MythPicture seal={seal} />
             <rect x="27" y="81" width="46" height="9" rx="1" stroke="none" />
             <text x="50" y="87.6" textAnchor="middle" fontSize={fit} fontWeight="800" letterSpacing=".7" stroke="none" className="stamp-text stamp-onink">

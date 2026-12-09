@@ -7,15 +7,6 @@ import { assetUrl, FRAMES, initialsOf, type InkSource, type MythSeal } from '../
 const PAPER = 'var(--seal-paper, var(--surface))'
 const rad = (d: number) => (d * Math.PI) / 180
 
-function hash(text: string): number {
-  let h = 2166136261
-  for (let i = 0; i < text.length; i++) {
-    h ^= text.charCodeAt(i)
-    h = Math.imul(h, 16777619)
-  }
-  return h >>> 0
-}
-
 /** A picture that is already ink (white where there is ink, transparent elsewhere) inside `box`, printed in `fill` (default the stamp's ink). */
 export function InkPicture({ source, box, fill = 'var(--stamp-ink, currentColor)' }: { source: InkSource; box: [number, number, number, number]; fill?: string }) {
   const uid = useId().replace(/:/g, '')
@@ -259,13 +250,8 @@ export default function ShapeSeal({
             <stop offset=".55" style={{ stopColor: 'var(--ink-1)' }} />
             <stop offset="1" style={{ stopColor: 'var(--ink-3)' }} />
           </linearGradient>
-          <filter id={`sf${uid}`} x="-2%" y="-2%" width="104%" height="104%">
-            <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed={hash(label) % 90} result="n" />
-            <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  13 0 0 0 -3.6" result="s" />
-            <feComposite in="SourceGraphic" in2="s" operator="in" />
-          </filter>
         </defs>
-        <g filter={gold ? undefined : `url(#sf${uid})`} style={{ ['--stamp-ink' as string]: gold ? `url(#sg${uid})` : 'currentColor' }}>
+        <g style={{ ['--stamp-ink' as string]: gold ? `url(#sg${uid})` : 'currentColor' }}>
           {body}
         </g>
       </svg>

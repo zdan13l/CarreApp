@@ -8,31 +8,17 @@ import { CultureIcon } from './CultureEmblem'
 // The round stamps of the personal passport that are not the stamp of a base or of a committee:
 //   CultureSeal  "this is the culture you got" (a drawing of the place of the culture on the rings)
 //   TextSeal     a ring with a word in the middle (the entry to the induction, the generation…)
-// One ink (`color`, the culture's) with the paper colour (--seal-paper) for the cut-outs; worn like a rubber stamp.
-function hash(text: string): number {
-  let h = 2166136261
-  for (let i = 0; i < text.length; i++) {
-    h ^= text.charCodeAt(i)
-    h = Math.imul(h, 16777619)
-  }
-  return h >>> 0
-}
-
+// One ink (`color`, the culture's) with the paper colour (--seal-paper) for the cut-outs; solid, without wear.
 function SealFrame({ top, bottom, size, tilt, className, label, children }: { top: string; bottom: string; size: number; tilt: number; className: string; label: string; children: ReactNode }) {
   const uid = useId().replace(/:/g, '')
   return (
     <span className={`seal ${className}`} style={{ width: size, height: size, transform: `rotate(${tilt}deg)` }} role="img" aria-label={label}>
       <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
         <defs>
-          <filter id={`sw${uid}`} x="-2%" y="-2%" width="104%" height="104%">
-            <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed={hash(top + bottom) % 90} result="n" />
-            <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  13 0 0 0 -3.6" result="s" />
-            <feComposite in="SourceGraphic" in2="s" operator="in" />
-          </filter>
           <path id={`st${uid}`} d="M19 50A31 31 0 0 1 81 50" fill="none" />
           <path id={`sb${uid}`} d="M13 50A37 37 0 0 0 87 50" fill="none" />
         </defs>
-        <g filter={`url(#sw${uid})`} className="seal-ink">
+        <g className="seal-ink">
           <circle cx="50" cy="50" r="47" fill="none" strokeWidth="3" />
           <circle cx="50" cy="50" r="41.4" fill="none" strokeWidth="1" />
           <circle cx="50" cy="50" r="27.4" fill="none" strokeWidth="1" />
