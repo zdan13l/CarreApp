@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Tamaños fijos: el sello en grande y los nombres del historial de un comité (2026-12-08)
+- **El sello en grande** abre siempre la misma ventana (el mismo alto y ancho, con o sin línea bajo el nombre): el sello se dibuja a un tamaño único y cabe en un recuadro fijo.
+- **Historial por inducción de un comité:** las fichas de las personas miden lo mismo, tres por fila, sea cual sea el largo del apodo; un nombre largo se corta con «…» y se lee entero al pasar el mouse.
+- **Historial vacío:** solo el icono y «Todavía no hay resultados guardados» (la explicación de arriba ya dice qué se guarda).
+
 ## Las explicaciones de las pantallas globales, más claras (2026-12-08)
 - **Textos nuevos** (los del coordi, con la redacción pulida) en *¿Qué es una insignia?*, *¿Qué es una generación?*, *¿Qué es un comité?*, *¿Qué es un grupo de carreras?*, *¿Qué es una temática de inducción?* y *¿Qué es el historial de resultados?*: más cortos, sin listas de ejemplos que envejecen (los nombres de los comités, las culturas de Mitologías, los semestres).
 - **Todas las carreras** ya no abre con *¿Qué es una carrera?*: va directo a crear una y a la lista.
