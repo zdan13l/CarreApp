@@ -823,6 +823,46 @@ button.route-row:hover:not(:disabled) { background: var(--surface-3); }
 .bulk-template-icon { display: grid; place-items: center; flex: none; width: 38px; height: 38px; color: var(--gold-ink); background: color-mix(in srgb, var(--gold) 14%, var(--surface)); border-radius: 10px; }
 .bulk-template-go { flex: none; color: var(--text-faint); }
 .bulk-card > p, .bulk-card > .bulk-section { margin-top: 1rem; }
+.config-note { margin: 0; font-size: .875rem; }
+/* Temática (paso 2): el resumen arriba, las subtemáticas como tarjetas y la de cada grupo de carreras en una grilla */
+.theme-hero { --tone: var(--ok); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1rem 1.5rem; border-top: 4px solid var(--tone); }
+.theme-hero.short { --tone: var(--warn); }
+.theme-hero-name { display: grid; gap: .35rem; min-width: 0; }
+.theme-hero-kicker { color: var(--gold-ink); font: 800 .75rem/1.2 ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; }
+.theme-hero-name .inline-edit input { font-size: 1.35rem; font-weight: 800; }
+.theme-hero-stats { display: flex; gap: .5rem; margin: 0; }
+.theme-hero-stats > div { display: grid; justify-items: center; min-width: 6.5rem; padding: .55rem .7rem; text-align: center; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.theme-hero-stats dt { order: 2; color: var(--text-muted); font-size: .75rem; font-weight: 600; }
+.theme-hero-stats dd { margin: 0; font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.theme-hero-stats dd small { color: var(--text-muted); font-size: 1rem; }
+.theme-hero-status { grid-column: 1 / -1; }
+.theme-ok { display: flex; align-items: center; gap: .45rem; margin: 0; color: var(--ok); font-weight: 700; }
+.theme-issues { display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; }
+.theme-issues li { display: flex; align-items: flex-start; gap: .45rem; color: var(--text); text-wrap: pretty; }
+.theme-issues svg { flex: none; margin-top: .15rem; color: var(--warn); }
+@media (max-width: 760px) { .theme-hero { grid-template-columns: minmax(0, 1fr); } .theme-hero-stats > div { flex: 1; min-width: 0; } }
+.sub-grid, .group-sub-grid { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.sub-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr)); }
+.sub-grid > li { display: grid; }
+.card.sub-card { display: flex; flex-direction: column; gap: .55rem; margin: 0; }
+.sub-card-head { display: flex; align-items: center; gap: .8rem; }
+.sub-card-meta { display: grid; gap: .35rem; min-width: 0; }
+.sub-card-meta > small { color: var(--text-muted); }
+.sub-users { display: flex; flex-wrap: wrap; gap: .3rem; }
+.sub-idle { color: var(--warn) !important; font-weight: 600; }
+.sub-card .sub-actions { display: flex; justify-content: flex-end; gap: .4rem; margin-top: auto; padding-top: .2rem; }
+.sub-card .sub-actions button, .sub-add > button { min-height: 38px; padding: 0 .8rem; font-size: .875rem; }
+.sub-card input, .sub-add input, .sub-add select { min-height: 42px; }
+.card.sub-add { align-items: stretch; background: color-mix(in srgb, var(--gold) 5%, var(--surface)); border: 1.5px dashed color-mix(in srgb, var(--gold) 45%, var(--border)); box-shadow: none; }
+.sub-add-icon { display: grid; place-items: center; align-self: flex-start; width: 40px; height: 40px; color: var(--gold-ink); background: color-mix(in srgb, var(--gold) 16%, var(--surface)); border-radius: 50%; }
+.sub-add-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+.sub-add button { margin-top: auto; }
+.group-sub-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+.card.group-sub { display: flex; align-items: center; gap: .75rem; margin: 0; padding: .75rem .9rem; border-left: 4px solid var(--ok); }
+.card.group-sub.empty { border-left-color: var(--warn); }
+.group-sub-seal { display: grid; place-items: center; flex: none; width: 56px; height: 56px; color: var(--text-faint); }
+.group-sub-text { display: grid; gap: .35rem; flex: 1; min-width: 0; }
+.group-sub-text select { width: 100%; }
 .hurry { margin-top: .6rem; }
 
 /* Tablas de datos (carga masiva) */

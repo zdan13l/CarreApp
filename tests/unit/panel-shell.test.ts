@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 import AdminNav, { CARRERA_TABS, GLOBAL_TABS, groupOpenIn, type NavEvent } from '../../src/pages/admin/AdminNav'
 import { SECTIONS, sectionOf, workshopLink } from '../../src/lib/sealElements'
 import { TravelLegsView } from '../../src/pages/admin/TravelTimes'
+import { TematicaView, themeIssues } from '../../src/pages/admin/CarreraTematica'
 import type { EventPhase } from '../../src/types'
 import { rootPath } from '../static/helpers'
 
@@ -187,5 +188,34 @@ describe('Configuración (step 1): no empty column beside a long list', () => {
     const legs = renderToStaticMarkup(createElement(TravelLegsView, { legs: [], values: {}, stored: {}, walking: {}, defaultMinutes: 10, missingCoords: [], busy: false, mapReady: true, message: null, error: null, onChange: () => {}, onFromMap: () => {}, onSave: () => {} }))
     expect(legs).toContain('Cuando armes los cruces')
     expect(legs).not.toContain('Guardar tiempos')
+  })
+})
+
+describe('Temática (step 2): what is missing on top, subthemes as cards, the groups as a grid', () => {
+  const subs = [
+    { key: 'nordica', name: 'Nórdica', myth: null, ink: 1, ornament: 'runes' as const, sort_order: 1 },
+    { key: 'griega', name: 'Griega', myth: null, ink: 2, ornament: 'meander' as const, sort_order: 2 },
+    { key: 'china', name: 'China', myth: null, ink: 4, ornament: 'clouds' as const, sort_order: 3 },
+  ]
+  const groups = [{ id: 'g1', name: 'Sistemas' }, { id: 'g2', name: 'Industrial' }, { id: 'g3', name: 'Civil' }]
+  it('says what is missing: a group without one, two sharing one, one nobody uses', () => {
+    expect(themeIssues(subs, groups, { g1: 'nordica', g2: 'nordica' })).toEqual([
+      '1 grupo de carreras sin subtemática: Civil.',
+      'Comparten subtemática: Nórdica. Cada grupo debería tener la suya.',
+      '2 subtemáticas no las usa ningún grupo: Griega, China.',
+    ])
+    expect(themeIssues([], groups, {})).toEqual(['Todavía no tiene subtemáticas: agrega una por cada grupo de carreras.'])
+    expect(themeIssues(subs, groups, { g1: 'nordica', g2: 'griega', g3: 'china' })).toEqual([])
+  })
+  it('draws the summary, a card per subtheme with the groups it dresses and the add card last', () => {
+    const noop = () => {}
+    const html = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(TematicaView, { theme: { key: 'mitologias', name: 'Mitologías' }, subs, groups, map: { g1: 'nordica', g2: 'griega', g3: 'china' }, busy: false, error: null, onRename: noop, onAdd: noop, onSave: noop, onRemove: noop, onAssign: noop })))
+    expect(html).toContain('Completa: cada grupo de carreras tiene su propia subtemática.')
+    expect(html).toContain('<dd>3<small>/3</small></dd>')
+    expect(html.match(/class="card sub-card"/g)).toHaveLength(3)
+    expect(html.lastIndexOf('sub-card sub-add')).toBeGreaterThan(html.lastIndexOf('class="card sub-card"'))
+    expect(html).toContain('<span class="chip">Sistemas</span>')
+    expect(html).toContain('Tinta azul · borde runas') // the ink and border by name, not «Tinta 1» or «runes»
+    expect(html.match(/class="card group-sub"/g)).toHaveLength(3)
   })
 })

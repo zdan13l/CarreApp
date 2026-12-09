@@ -60,6 +60,7 @@ import { AdminContext } from './admin/AdminContext'
 import BulkImport from './admin/BulkImport'
 import { TravelSetting } from './admin/Carrera'
 import { TravelLegsView } from './admin/TravelTimes'
+import { TematicaView } from './admin/CarreraTematica'
 import type { EventRow } from '../types'
 import Tutorial from '../components/Tutorial'
 import { baseTutorial } from '../lib/tutorials'
@@ -729,6 +730,28 @@ export default function Preview() {
         <main className="admin-main">
           <MissingSealsNotice eventId="pe" poolSize={empty ? 0 : 15} generic={empty ? 3 : 1} unused={empty ? 0 : 13} />
           <BaseSealPicker eventId="pe" bases={bases} onChange={() => Promise.resolve()} />
+        </main>
+      </div>
+    )
+  }
+
+  // Temática (step 2): the summary, the subthemes as cards and the subtheme of each group of careers (?completa = nothing missing)
+  if (screen === 'carrera-tematica') {
+    const full = new URLSearchParams(window.location.search).has('completa')
+    const subs = [
+      { key: 'nordica', name: 'Nórdica', myth: 'Runas, cuervos y el martillo del trueno', ink: 1, ornament: 'runes' as const, sort_order: 1 },
+      { key: 'griega', name: 'Griega', myth: 'El Olimpo, sus dioses y sus héroes', ink: 2, ornament: 'meander' as const, sort_order: 2 },
+      { key: 'mexicana', name: 'Mexicana', myth: 'El jaguar, el águila y el Mictlán', ink: 3, ornament: 'steps' as const, sort_order: 3 },
+      { key: 'china', name: 'China', myth: 'El dragón, la perla y el Rey Mono', ink: 4, ornament: 'clouds' as const, sort_order: 4 },
+      { key: 'egipcia', name: 'Egipcia', myth: 'El ojo de Horus y el escarabajo del sol', ink: 5, ornament: 'lotus' as const, sort_order: 5 },
+    ]
+    const groups = [{ id: 'g1', name: 'Sistemas' }, { id: 'g2', name: 'Mecatrónica, Redes y Electrónica' }, { id: 'g3', name: 'Industrial' }, { id: 'g4', name: 'Bioingeniería y Mecánica' }, { id: 'g5', name: 'Civil' }]
+    const map: Record<string, string> = full ? { g1: 'nordica', g2: 'griega', g3: 'mexicana', g4: 'china', g5: 'egipcia' } : { g1: 'nordica', g2: 'griega', g3: 'griega', g4: 'china' }
+    return (
+      <div className="admin tower">
+        <AdminNav event={{ id: 'a', name: 'Carrera 2710', code: '2710', phase: 'disabled' }} user={user} onSignOut={noop} />
+        <main className="admin-main">
+          <TematicaView theme={{ key: 'mitologias', name: 'Mitologías' }} subs={subs} groups={groups} map={map} busy={false} error={null} onRename={noop} onAdd={noop} onSave={noop} onRemove={noop} onAssign={noop} />
         </main>
       </div>
     )

@@ -44,7 +44,7 @@ describe('the eight steps', () => {
   it('the lists to add things are the gold bar of the other screens', () => {
     expect(read('src', 'pages', 'admin', 'Grupos.tsx')).toContain('card catalog-add team-add')
     expect(read('src', 'pages', 'admin', 'Bases.tsx')).toContain('card catalog-add base-add')
-    expect(read('src', 'pages', 'admin', 'CarreraTematica.tsx')).toContain('culture-add card catalog-add')
+    expect(read('src', 'pages', 'admin', 'CarreraTematica.tsx')).toContain('className="card sub-card sub-add"') // a subtheme is added as the last card of its grid, like the new carrera
   })
 
   it('every list is a grid of cards with a heading and its count, and the cards have the same rules as the other screens', () => {
