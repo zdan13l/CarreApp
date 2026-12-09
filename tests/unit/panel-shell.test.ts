@@ -422,7 +422,8 @@ describe('Inductores (step 6): the summary on top and a compact card per person'
     expect(html).not.toMatch(/sin nadie|Por ahora nadie|<select aria-label="(Grupo|Base)/)
     expect(html).toContain('Elige el grupo') // Caro
     expect(withWho(['Cami', 'Lau'])).toBe('con Cami y Lau')
-    expect(withWho(['Cami', 'Lau', 'Pipe', 'Vane'])).toBe('con Cami, Lau y 2 más')
+    expect(withWho(['Cami', 'Lau', 'Pipe'])).toBe('con Cami, Lau y Pipe') // a full group: the three names
+    expect(withWho(['Cami', 'Lau', 'Pipe', 'Vane'])).toBe('con Cami, Lau, Pipe y Vane')
     const options = renderToStaticMarkup(createElement(PlaceOptions, { value: 't2', choices: [{ id: 't1', name: 'Vikingos', there: ['P1', 'P2', 'P3'], full: true }, { id: 't2', name: 'Aztecas', there: [] }], onPick: noop }))
     expect(options).toContain('disabled=""')
     expect(options).toContain('Lleno')

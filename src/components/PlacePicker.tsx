@@ -11,12 +11,11 @@ export interface PlaceChoice {
   full?: boolean // no room left (a group)
 }
 
-/** «con Cami», «con Cami y Lau», «con Cami, Lau y 2 más»; nothing when nobody is there. */
+/** «con Cami», «con Cami y Lau», «con Cami, Lau y Pipe»: every name, never «y 1 más»; nothing when nobody is there. */
 export function withWho(there: string[]): string {
   if (there.length === 0) return ''
   if (there.length === 1) return `con ${there[0]}`
-  if (there.length === 2) return `con ${there[0]} y ${there[1]}`
-  return `con ${there[0]}, ${there[1]} y ${there.length - 2} más`
+  return `con ${there.slice(0, -1).join(', ')} y ${there[there.length - 1]}`
 }
 
 /** The groups or bases to choose from, each with its picture and who is already in it. */
