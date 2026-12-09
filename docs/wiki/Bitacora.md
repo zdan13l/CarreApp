@@ -2,6 +2,13 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Resumen y control: lo que falta, a la mano (2026-12-08)
+- **Lo que le falta a la carrera va primero:** un anillo con cuántos de los 8 pasos están listos, un titular claro («4 cosas faltan para habilitarla», «Lista para habilitar») y lo que falta agrupado por el paso donde se arregla, con su número del menú, lo que bloquea en rojo, lo recomendado en ámbar y un enlace «Ir a …».
+- **Lo recomendado suma lo que se trabajó:** temática propia, cruces armados, bases que imprimen el sello genérico, coordi de la carrera, inductores que participan, GPS de cada grupo, ubicación e inductores de cada base.
+- **Los 8 pasos son fichas** con lo que tiene cada uno (la temática y sus subtemáticas, cuántas bases tienen sello propio, si hay coordi, cuántos inductores…) y su estado: listo, falta o revisar. El control de estado queda entre el tablero y los pasos.
+- **El menú lateral ya no muestra la barra de desplazamiento gris:** se sigue desplazando, y sus bordes se desvanecen cuando hay más arriba o abajo.
+- **Temática de la Carrera 2710:** ya tiene su propia copia de *Mitologías*. Salía como libre porque en producción falta la migración `0049` (su función `theme_template_user`); hay que volver a correrla.
+
 ## Sellos sólidos, ventanas de sellos con su color y el menú de la cuenta (2026-12-08)
 - **Todos los sellos son sólidos:** se quitó el efecto de tinta desgastada (los filtros de ruido de `Stamp`, `InkSeals` y `Seals`), en todas las pantallas y en el PDF.
 - **Las ventanas de un sello se visten del sello:** la cabecera es una banda del color del sello (con trama fina y borde troquelado), el sello en grande se ve sobre una hoja rayada con un marco punteado de su color, y «Guardar sello» lleva ese color. En *Sellos → Bases*, editar uno de los 15 de la app que no se había tocado también abre con su color (antes salía dorada).
