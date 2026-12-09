@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Configuración sin espacios vacíos (2026-12-08)
+- **Dos secciones a lo ancho** en vez de dos columnas: con muchos tramos, la columna de las alertas se alargaba y la de la carga quedaba con un hueco enorme.
+- **Alertas de demora:** el tiempo general es una sola fila (qué es, los minutos y Guardar). Los tramos son una **grilla de casillas** que llena el ancho (tres por fila en un computador), con un resumen arriba («16 tramos · 6 con tiempo propio · 10 con el general») y los botones *Calcular con el mapa* y *Guardar tiempos* (este solo se enciende si cambiaste algo). Los tramos con tiempo propio llevan el borde dorado.
+- **Cargar desde un archivo:** la explicación junto a «Elegir archivo», y las cuatro plantillas como fichas en una fila, cada una con lo que trae.
+
 ## Resumen y control: lo que falta, a la mano (2026-12-08)
 - **Lo que le falta a la carrera va primero:** un anillo con cuántos de los 8 pasos están listos, un titular claro («4 cosas faltan para habilitarla», «Lista para habilitar») y lo que falta agrupado por el paso donde se arregla, con su número del menú, lo que bloquea en rojo, lo recomendado en ámbar y un enlace «Ir a …».
 - **Lo recomendado suma lo que se trabajó:** temática propia, cruces armados, bases que imprimen el sello genérico, coordi de la carrera, inductores que participan, GPS de cada grupo, ubicación e inductores de cada base.
