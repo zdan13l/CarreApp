@@ -2,6 +2,10 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Usuarios: los sugeridos son por grupo y por base (2026-12-10)
+- Un acceso por grupo y por base, con su mismo nombre; ya no salen de los inductores. No se sugiere el que ya tiene usuario (asignado o creado con su nombre).
+- «Nuevo usuario» pasa arriba (campos en fila) y «Usuarios sugeridos» al final.
+
 ## Usuarios: pases de acceso y usuarios sugeridos (2026-12-10)
 - Cada usuario es su pase (corredor, base o coordi); en rojo si no está en un grupo o base. El filtro pasa a botones.
 - «Usuarios sugeridos»: uno por cada inductor ya puesto en un grupo o base (paso 6) y uno propio para el grupo o la base sin nadie; se crean de a uno o todos, quedan asignados y sus contraseñas se muestran juntas (copiar todo o descargar). El @ lleva el código de la carrera (`nombre.2710`) porque el pasaporte ya usa el @ sencillo. Lógica en `lib/userSuggestions.ts`.
