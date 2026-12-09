@@ -7,7 +7,7 @@ Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 - **Lo recomendado suma lo que se trabajó:** temática propia, cruces armados, bases que imprimen el sello genérico, coordi de la carrera, inductores que participan, GPS de cada grupo, ubicación e inductores de cada base.
 - **Los 8 pasos son fichas** con lo que tiene cada uno (la temática y sus subtemáticas, cuántas bases tienen sello propio, si hay coordi, cuántos inductores…) y su estado: listo, falta o revisar. El control de estado queda entre el tablero y los pasos.
 - **El menú lateral ya no muestra la barra de desplazamiento gris:** se sigue desplazando, y sus bordes se desvanecen cuando hay más arriba o abajo.
-- **Temática de la Carrera 2710:** ya tiene su propia copia de *Mitologías*. Salía como libre porque en producción falta la migración `0049` (su función `theme_template_user`); hay que volver a correrla.
+- **Temática de la Carrera 2710:** ya tiene su propia copia de *Mitologías*. Salía como libre porque en producción faltaba la migración `0049` (su función `theme_template_user`); ya se volvió a correr y Mitologías sale usada por la Carrera 2710.
 
 ## Sellos sólidos, ventanas de sellos con su color y el menú de la cuenta (2026-12-08)
 - **Todos los sellos son sólidos:** se quitó el efecto de tinta desgastada (los filtros de ruido de `Stamp`, `InkSeals` y `Seals`), en todas las pantallas y en el PDF.

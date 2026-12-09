@@ -722,7 +722,7 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 
 ## 0049 — La temática es única por carrera
 
-**Hay que volver a correrla (2026-12-08):** el 2026-12-08 se vio que en producción no existe `theme_template_user`: la 0049 no quedó aplicada (el SQL Editor deshace todo el script si algo falla). Sin ella la app cree que todas las temáticas están libres, y por eso *Mitologías* salía libre aunque la Carrera 2710 ya tiene su propia copia (`c2710`, hecha de la plantilla `mitologias`). Se puede correr igual que está: ninguna migración posterior cambia lo que crea.
+**Vuelta a correr el 2026-12-08** (a mano en el SQL Editor, confirmado por el mantenedor y comprobado: `theme_template_user('mitologias')` devuelve «Carrera 2710»). Ese día se vio que en producción no existía `theme_template_user`: la 0049 no había quedado aplicada (el SQL Editor deshace todo el script si algo falla). Sin ella la app creía que todas las temáticas estaban libres, y por eso *Mitologías* salía libre aunque la Carrera 2710 ya tenía su propia copia (`c2710`, hecha de la plantilla `mitologias`).
 
 **Qué cambia** `themes.term_id` pasa a ser único: una carrera tiene UNA sola temática propia (la copia de la plantilla elegida). `theme_template_user(plantilla)` devuelve qué carrera ya tomó una plantilla (null = libre; la carrera de prueba, que es permanente, no gasta ninguna) y `create_event()` la consulta antes de crear nada: una temática que ya usa una carrera no se puede elegir para otra («La temática X ya la usa la Carrera 2710: cada carrera tiene una temática propia. Agrega una temática nueva…»). Las carreras ya creadas no cambian, y borrar una plantilla no toca la copia de las carreras que ya la tomaron.
 
