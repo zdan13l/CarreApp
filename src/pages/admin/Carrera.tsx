@@ -19,23 +19,28 @@ export default function Carrera() {
         <p>Si un grupo pasa más del tiempo permitido entre que termina una base y llega a la siguiente, suena una alerta a sus corredores y la ves en «En vivo». Hay un tiempo general y cada tramo puede tener el suyo.</p>
         <p>Con una plantilla de Word o Excel puedes cargar de una vez los grupos, las bases, las personas, los cruces y los tiempos; antes de crear nada ves una vista previa con los errores.</p>
       </InfoBox>
-      <div className="live-grid config-grid">
-        <div>
-          <header className="seal-event-head"><h2><Upload size={18} aria-hidden="true" /> Cargar desde un archivo</h2></header>
-          <BulkImport />
-        </div>
-        <div>
-          <header className="seal-event-head"><h2><Clock size={18} aria-hidden="true" /> Alertas de demora</h2></header>
-          {event && <TravelSetting key={event.id} eventId={event.id} minutes={event.max_travel_minutes} onSaved={reload} />}
-          {event && <TravelTimes key={`t-${event.id}`} eventId={event.id} defaultMinutes={event.max_travel_minutes} />}
-        </div>
-      </div>
+      {/* two sections, each the full width: a long list of legs never leaves an empty column beside it */}
+      <section className="config-section" aria-labelledby="cfg-alerts">
+        <header className="config-section-head">
+          <span className="config-section-icon" aria-hidden="true"><Clock size={20} /></span>
+          <h2 id="cfg-alerts">Alertas de demora</h2>
+        </header>
+        {event && <TravelSetting key={event.id} eventId={event.id} minutes={event.max_travel_minutes} onSaved={reload} />}
+        {event && <TravelTimes key={`t-${event.id}`} eventId={event.id} defaultMinutes={event.max_travel_minutes} />}
+      </section>
+      <section className="config-section" aria-labelledby="cfg-file">
+        <header className="config-section-head">
+          <span className="config-section-icon" aria-hidden="true"><Upload size={20} /></span>
+          <h2 id="cfg-file">Cargar desde un archivo</h2>
+        </header>
+        <BulkImport />
+      </section>
     </>
   )
 }
 
-// Maximum time a group may take between two bases before the alerts go off.
-function TravelSetting({ eventId, minutes, onSaved }: { eventId: string; minutes: number; onSaved: () => Promise<void> }) {
+// Maximum time a group may take between two bases before the alerts go off: one compact row (what it is, the minutes and Guardar).
+export function TravelSetting({ eventId, minutes, onSaved }: { eventId: string; minutes: number; onSaved: () => Promise<void> }) {
   const [value, setValue] = useState(String(minutes))
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
@@ -58,17 +63,18 @@ function TravelSetting({ eventId, minutes, onSaved }: { eventId: string; minutes
   }
 
   return (
-    <section className="card">
-      <h2>Tiempo general de traslado</h2>
-      <p className="muted">
-        Si un grupo pasa más de este tiempo entre que termina una base y llega a la siguiente, suena una alerta a sus
-        corredores (sonido cada 30 segundos mientras siga la demora y notificación al teléfono) y la ves en "En vivo".
-        Este tiempo vale para los tramos que no tengan el suyo (abajo).
-      </p>
-      <div className="row">
-        <label className="inline-field grow">
-          Tiempo máximo general (minutos)
-          <input type="number" inputMode="numeric" min={1} max={120} value={value} onChange={(e) => setValue(e.target.value)} />
+    <section className="card travel-general">
+      <div className="travel-general-text">
+        <h3>Tiempo general de traslado</h3>
+        <p className="muted">
+          Si un grupo tarda más que esto entre terminar una base y llegar a la siguiente, a sus corredores les suena una alerta (cada 30 s y al
+          teléfono) y la ves en Resumen y control. Vale para los tramos sin tiempo propio.
+        </p>
+      </div>
+      <div className="travel-general-field">
+        <label className="leg-input big">
+          <input type="number" inputMode="numeric" min={1} max={120} value={value} onChange={(e) => setValue(e.target.value)} aria-label="Tiempo máximo general en minutos" />
+          <span>min</span>
         </label>
         <button disabled={busy || !valid || parsed === minutes} onClick={() => void save()}>Guardar</button>
       </div>

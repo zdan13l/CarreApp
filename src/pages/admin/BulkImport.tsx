@@ -15,6 +15,14 @@ import { createUser } from '../../lib/usersApi'
 import { ROLE_LABEL } from '../../types'
 import { errMsg, useAdmin } from './AdminContext'
 
+/** The templates to download, as tiles under the loader. */
+const TEMPLATES = [
+  { href: '/plantillas/plantilla-carrera.docx', title: 'Plantilla Word', sub: 'Todas las secciones, en tablas', excel: false },
+  { href: '/plantillas/plantilla-carrera.xlsx', title: 'Plantilla Excel', sub: 'Una hoja por sección', excel: true },
+  { href: '/plantillas/plantilla-personas.csv', title: 'Solo personas', sub: 'CSV con nombre, rol y grupo o base', excel: false },
+  { href: '/plantillas/carrera-de-prueba.xlsx', title: 'Carrera de prueba', sub: 'Un ejemplo completo para mirar', excel: true },
+]
+
 interface Target {
   id: string | null // null = a new Carrera will be created
   name: string
@@ -278,29 +286,13 @@ export default function BulkImport() {
   }
 
   return (
-    <section className="card">
-      <p className="muted">
-        Con una plantilla de Word o Excel puedes cargar todo lo necesario para empezar: la carrera, los grupos, las bases
-        (información, preguntas y ubicación), las personas con su usuario, los cruces y los tiempos entre bases. Todas las
-        secciones son opcionales: incluye solo las que necesites. Las fotos se suben después en la app. Antes de crear
-        nada ves una vista previa con los errores.
-      </p>
-      <div className="row">
-        <a className="btn-like" href="/plantillas/plantilla-carrera.docx" download>
-          <FileText size={18} aria-hidden="true" /> Plantilla Word
-        </a>
-        <a className="btn-like" href="/plantillas/plantilla-carrera.xlsx" download>
-          <FileSpreadsheet size={18} aria-hidden="true" /> Plantilla Excel
-        </a>
-        <a className="btn-like" href="/plantillas/plantilla-personas.csv" download>
-          <FileText size={18} aria-hidden="true" /> Solo personas (CSV)
-        </a>
-        <a className="btn-like" href="/plantillas/carrera-de-prueba.xlsx" download>
-          <FileSpreadsheet size={18} aria-hidden="true" /> Carrera de prueba (ejemplo completo)
-        </a>
-      </div>
-
-      <div className="row">
+    <section className="card bulk-card">
+      <div className="bulk-intro">
+        <p className="muted">
+          Grupos, bases (información, preguntas y ubicación), personas con su usuario, cruces y tiempos entre bases, de una vez. Todas las secciones
+          son opcionales y las fotos se suben después en la app. Antes de crear nada ves una vista previa con los errores.
+        </p>
+        <div className="bulk-pick">
         <input
           ref={input}
           type="file"
@@ -317,7 +309,22 @@ export default function BulkImport() {
           Elegir archivo
         </button>
         {fileName && <span className="muted">{fileName}</span>}
+        </div>
       </div>
+      <ul className="bulk-templates" aria-label="Plantillas para descargar">
+        {TEMPLATES.map((t) => (
+          <li key={t.href}>
+            <a className="bulk-template" href={t.href} download>
+              <span className="bulk-template-icon" aria-hidden="true">{t.excel ? <FileSpreadsheet size={20} /> : <FileText size={20} />}</span>
+              <span>
+                <strong>{t.title}</strong>
+                <small>{t.sub}</small>
+              </span>
+              <Download size={16} aria-hidden="true" className="bulk-template-go" />
+            </a>
+          </li>
+        ))}
+      </ul>
       {error && <p className="error">{error}</p>}
 
       {file && !report && target && (

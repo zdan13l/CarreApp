@@ -6,6 +6,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import AdminNav, { CARRERA_TABS, GLOBAL_TABS, groupOpenIn, type NavEvent } from '../../src/pages/admin/AdminNav'
 import { SECTIONS, sectionOf, workshopLink } from '../../src/lib/sealElements'
+import { TravelLegsView } from '../../src/pages/admin/TravelTimes'
 import type { EventPhase } from '../../src/types'
 import { rootPath } from '../static/helpers'
 
@@ -171,5 +172,20 @@ describe('Resumen y control while the carrera is prepared: what is missing, at h
     const css = read('src/index.css')
     expect(css).toMatch(/\.nav-desktop \{[^}]*scrollbar-width: none/)
     expect(css).toMatch(/\.nav-desktop::-webkit-scrollbar \{ display: none; \}/)
+  })
+})
+
+describe('Configuración (step 1): no empty column beside a long list', () => {
+  it('two full-width sections; the legs are a grid that fills the width, the templates tiles', () => {
+    const page = read('src/pages/admin/Carrera.tsx')
+    expect(page).not.toMatch(/live-grid|config-grid/) // no two columns
+    expect(page.indexOf('Alertas de demora')).toBeLessThan(page.indexOf('Cargar desde un archivo'))
+    expect(read('src/pages/admin/TravelTimes.tsx')).toMatch(/<ul className="leg-grid">/)
+    const css = read('src/index.css')
+    expect(css).toMatch(/\.leg-grid \{ display: grid; grid-template-columns: repeat\(auto-fill/)
+    expect(css).toMatch(/\.bulk-templates \{ display: grid; grid-template-columns: repeat\(auto-fit/)
+    const legs = renderToStaticMarkup(createElement(TravelLegsView, { legs: [], values: {}, stored: {}, walking: {}, defaultMinutes: 10, missingCoords: [], busy: false, mapReady: true, message: null, error: null, onChange: () => {}, onFromMap: () => {}, onSave: () => {} }))
+    expect(legs).toContain('Cuando armes los cruces')
+    expect(legs).not.toContain('Guardar tiempos')
   })
 })

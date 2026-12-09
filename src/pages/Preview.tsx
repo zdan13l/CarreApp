@@ -3,7 +3,7 @@
 //   /preview/runner  /preview/runner-ruta  /preview/runner-top  /preview/runner-fin
 //   /preview/base    /preview/base-info    /preview/admin    /preview/admin-forms
 import { useEffect, useState, type CSSProperties } from 'react'
-import { BookMarked, BellRing, HeartHandshake, Camera, ChevronRight, ClipboardCheck, FileSpreadsheet, KeyRound, LocateFixed, Search, Trash2, Flag, MapPin, Stamp as StampIcon, Trophy, UserCog, UserPlus, Users } from 'lucide-react'
+import { Clock, Upload, BookMarked, BellRing, HeartHandshake, Camera, ChevronRight, ClipboardCheck, FileSpreadsheet, KeyRound, LocateFixed, Search, Trash2, Flag, MapPin, Stamp as StampIcon, Trophy, UserCog, UserPlus, Users } from 'lucide-react'
 import { useParams } from 'react-router-dom'
 import AppShell from '../components/AppShell'
 import Avatar from '../components/Avatar'
@@ -57,6 +57,9 @@ import { SHAPES } from '../lib/eventSeals'
 import { hslToHex } from '../lib/color'
 import CarreraShell from './admin/CarreraShell'
 import { AdminContext } from './admin/AdminContext'
+import BulkImport from './admin/BulkImport'
+import { TravelSetting } from './admin/Carrera'
+import { TravelLegsView } from './admin/TravelTimes'
 import type { EventRow } from '../types'
 import Tutorial from '../components/Tutorial'
 import { baseTutorial } from '../lib/tutorials'
@@ -726,6 +729,37 @@ export default function Preview() {
         <main className="admin-main">
           <MissingSealsNotice eventId="pe" poolSize={empty ? 0 : 15} generic={empty ? 3 : 1} unused={empty ? 0 : 13} />
           <BaseSealPicker eventId="pe" bases={bases} onChange={() => Promise.resolve()} />
+        </main>
+      </div>
+    )
+  }
+
+  // Configuración (step 1) of a carrera with its schedule: the general time, the legs as a grid and the loader (?vacio = no cruces yet)
+  if (screen === 'carrera-config') {
+    const empty = new URLSearchParams(window.location.search).has('vacio')
+    const names = ['Atrio', 'Biblioteca', 'Cancha de Fútbol', 'Capilla', 'Cafetería Central', 'Edificio Ático', 'Plazoleta', 'Auditorio Félix Restrepo']
+    const pb = names.map((n, i) => ({ id: `b${i}`, name: n, lat: i === 5 ? null : 4.6, lng: i === 5 ? null : -74.06 }))
+    const legs = empty ? [] : pb.flatMap((a, i) => [pb[(i + 1) % pb.length], pb[(i + 3) % pb.length]].map((b) => ({ key: `${a.id}>${b.id}`, from: a, to: b })))
+    const stored: Record<string, number> = Object.fromEntries(legs.filter((_, i) => i % 3 === 0).map((l, i) => [l.key, 6 + (i % 4)]))
+    const values = Object.fromEntries(legs.map((l) => [l.key, stored[l.key] !== undefined ? String(stored[l.key]) : '']))
+    const events: EventRow[] = [{ id: 'a', name: 'Carrera 2710', code: '2710', is_test: false, phase: 'disabled', is_active: false, started_at: null, max_travel_minutes: 10 }]
+    const ctx = { events, event: events[0], mode: 'live' as const, running: false, setMode: noop, selectEvent: noop, reload: noopAsync }
+    return (
+      <div className="admin tower">
+        <AdminNav event={{ id: 'a', name: 'Carrera 2710', code: '2710', phase: 'disabled' }} user={user} onSignOut={noop} />
+        <main className="admin-main">
+          <AdminContext.Provider value={ctx}>
+            <PageTitle step={1}>Configuración</PageTitle>
+            <section className="config-section">
+              <header className="config-section-head"><span className="config-section-icon" aria-hidden="true"><Clock size={20} /></span><h2>Alertas de demora</h2></header>
+              <TravelSetting eventId="a" minutes={10} onSaved={noopAsync} />
+              <TravelLegsView legs={legs} values={values} stored={stored} walking={{}} defaultMinutes={10} missingCoords={empty ? [] : ['Edificio Ático']} busy={false} mapReady message={null} error={null} onChange={noop} onFromMap={noop} onSave={noop} />
+            </section>
+            <section className="config-section">
+              <header className="config-section-head"><span className="config-section-icon" aria-hidden="true"><Upload size={20} /></span><h2>Cargar desde un archivo</h2></header>
+              <BulkImport />
+            </section>
+          </AdminContext.Provider>
         </main>
       </div>
     )

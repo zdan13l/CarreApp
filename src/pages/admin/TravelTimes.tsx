@@ -12,7 +12,7 @@ interface BaseInfo {
   lng: number | null
 }
 
-interface Leg {
+export interface Leg {
   key: string
   from: BaseInfo
   to: BaseInfo
@@ -141,26 +141,79 @@ export default function TravelTimes({ eventId, defaultMinutes }: { eventId: stri
   }
 
   return (
-    <section className="card">
-      <h2>Tiempo de traslado por tramo</h2>
-      <p className="muted">
-        Ir de una base a otra no toma lo mismo. Aquí pones el tiempo máximo de cada tramo del cronograma; los que
-        dejes vacíos usan el tiempo general de arriba ({defaultMinutes} min).
-      </p>
+    <TravelLegsView
+      legs={legs}
+      values={values}
+      stored={stored}
+      walking={walking}
+      defaultMinutes={defaultMinutes}
+      missingCoords={missingCoords}
+      busy={busy}
+      mapReady={isMapboxConfigured}
+      message={message}
+      error={error}
+      onChange={(key, v) => setValues({ ...values, [key]: v })}
+      onFromMap={() => void fromMap()}
+      onSave={() => void save()}
+    />
+  )
+}
+
+/** The legs of the schedule with their maximum time, as a grid of cells that fills the width (the general time is the placeholder). */
+export function TravelLegsView({ legs, values, stored, walking, defaultMinutes, missingCoords, busy, mapReady, message, error, onChange, onFromMap, onSave }: {
+  legs: Leg[]
+  values: Record<string, string>
+  stored: Record<string, number>
+  walking: Record<string, number>
+  defaultMinutes: number
+  missingCoords: string[]
+  busy: boolean
+  mapReady: boolean
+  message: string | null
+  error: string | null
+  onChange: (key: string, value: string) => void
+  onFromMap: () => void
+  onSave: () => void
+}) {
+  const own = legs.filter((l) => stored[l.key] !== undefined).length
+  const dirty = legs.some((l) => (values[l.key] ?? '') !== (stored[l.key] !== undefined ? String(stored[l.key]) : ''))
+  return (
+    <section className="card travel-legs" aria-label="Tiempo de traslado por tramo">
+      <header className="travel-legs-head">
+        <div>
+          <h3>Tiempo por tramo</h3>
+          <p className="muted">
+            {legs.length === 0
+              ? 'Los tramos salen del cronograma: de cada base a la siguiente de cada grupo.'
+              : `${legs.length} ${legs.length === 1 ? 'tramo' : 'tramos'} · ${own} con tiempo propio · ${legs.length - own} con el general (${defaultMinutes} min)`}
+          </p>
+        </div>
+        {legs.length > 0 && (
+          <div className="travel-legs-actions">
+            <button className="ghost" disabled={busy || !mapReady} onClick={onFromMap}>
+              <Route size={18} aria-hidden="true" />
+              Calcular con el mapa
+            </button>
+            <button disabled={busy || !dirty} onClick={onSave}>
+              <Save size={18} aria-hidden="true" />
+              Guardar tiempos
+            </button>
+          </div>
+        )}
+      </header>
       {legs.length === 0 ? (
-        <p className="warn">Cuando armes los cruces, aquí aparecen los tramos entre bases de cada grupo.</p>
+        <p className="travel-legs-empty">Cuando armes los cruces, aquí aparecen los tramos entre bases de cada grupo.</p>
       ) : (
         <>
-          <ul className="list legs">
+          {missingCoords.length > 0 && <p className="warn">Faltan ubicaciones en el mapa para calcular: {missingCoords.join(', ')}.</p>}
+          <ul className="leg-grid">
             {legs.map((l) => (
-              <li key={l.key}>
-                <span className="grow">
-                  <strong>
-                    {l.from.name} <span className="muted">→</span> {l.to.name}
-                  </strong>
-                  {walking[l.key] !== undefined && (
-                    <small className="muted"> caminando: {Math.max(1, Math.round(walking[l.key] / 60))} min</small>
-                  )}
+              <li key={l.key} className={stored[l.key] !== undefined ? 'own' : undefined}>
+                <span className="leg-route">
+                  <strong>{l.from.name}</strong>
+                  <span className="leg-arrow" aria-hidden="true">→</span>
+                  <strong>{l.to.name}</strong>
+                  {walking[l.key] !== undefined && <small className="muted">caminando: {Math.max(1, Math.round(walking[l.key] / 60))} min</small>}
                 </span>
                 <label className="leg-input">
                   <input
@@ -170,7 +223,7 @@ export default function TravelTimes({ eventId, defaultMinutes }: { eventId: stri
                     max={180}
                     placeholder={String(defaultMinutes)}
                     value={values[l.key] ?? ''}
-                    onChange={(e) => setValues({ ...values, [l.key]: e.target.value })}
+                    onChange={(e) => onChange(l.key, e.target.value)}
                     aria-label={`Minutos de ${l.from.name} a ${l.to.name}`}
                   />
                   <span>min</span>
@@ -178,19 +231,6 @@ export default function TravelTimes({ eventId, defaultMinutes }: { eventId: stri
               </li>
             ))}
           </ul>
-          {missingCoords.length > 0 && (
-            <p className="warn">Faltan ubicaciones en el mapa para calcular: {missingCoords.join(', ')}.</p>
-          )}
-          <div className="row">
-            <button className="ghost" disabled={busy || !isMapboxConfigured} onClick={() => void fromMap()}>
-              <Route size={18} aria-hidden="true" />
-              Calcular con el mapa
-            </button>
-            <button disabled={busy} onClick={() => void save()}>
-              <Save size={18} aria-hidden="true" />
-              Guardar tiempos
-            </button>
-          </div>
         </>
       )}
       {message && <p className="ok-text">{message}</p>}
