@@ -2,6 +2,9 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Coordis y comités: tarjetas con cabecera de pase (2026-12-10)
+- Cada comité lleva la cabecera en su color (logo con aro, nombre, frase y perforación), quien coordina en una casilla dorada, «Sin coordi» como un espacio punteado en rojo y, al pie, las caras de quienes están en el comité.
+
 ## Inductores: cada tarjeta es un pase de abordar (2026-12-10)
 - Listos y pendientes usan el mismo pase que el anulado: cabecera con perforación y talón (sello verde si está listo; el número de lo que falta si está pendiente) y líneas del pasaporte al pie.
 - «Les falta algo» pasa a llamarse «Pendientes»; lo que falta sale como etiquetas punteadas en rojo, igual que el grupo, la base o los comités sin elegir.
