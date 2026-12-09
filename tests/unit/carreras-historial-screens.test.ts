@@ -27,14 +27,24 @@ describe('Todas las carreras', () => {
     expect(page).not.toContain('¿Qué es una carrera?')
   })
 
-  it('creates a new one from the gold bar of the other screens: theme and the next code', () => {
+  it('creates a new one from the first tile of the open carreras: the next code, its theme and the button', () => {
     const page = carreras()
-    expect(page).toContain('card catalog-add carrera-add')
-    expect(page).toContain('Temática: zodiaco')
-    expect(page).toContain('Nueva carrera (2730)')
-    expect(carreras({ free: [] })).toMatch(/<button[^>]*disabled=""[^>]*>[^<]*<svg[^>]*>.*Nueva carrera/s)
-    expect(carreras({ free: [], templates: [] })).toContain('primero agrega una temática')
-    expect(carreras({ free: [] })).toContain('ya las usa una carrera')
+    expect(page).toContain('class="carrera-new"')
+    expect(page.indexOf('class="carrera-new"')).toBeLessThan(page.indexOf('class="tc-wrap"')) // before the tickets, in the same grid
+    expect(page).toContain('<span class="carrera-new-code" title="El código de la próxima carrera">2730</span>')
+    expect(page).toMatch(/<option value="zodiaco"[^>]*>zodiaco<\/option>/)
+    expect(page).toContain('Crear carrera 2730')
+    expect(page).not.toContain('catalog-add') // no wide bar with a lonely button any more
+  })
+
+  it('with no free theme it sends the coordi to create one, instead of a button that does nothing', () => {
+    const none = carreras({ free: [], templates: [] })
+    expect(none).toContain('class="carrera-new blocked"')
+    expect(none).toContain('Todavía no hay temáticas')
+    expect(none).toContain('href="/admin/programas?vista=tematicas"')
+    expect(none).toContain('Crear una temática')
+    expect(none).not.toContain('Crear carrera')
+    expect(carreras({ free: [] })).toContain('Todas las temáticas ya las usa una carrera')
   })
 
   it('two sections with their count: the open ones (the test one first, then the newest) and the finished ones', () => {
@@ -44,10 +54,19 @@ describe('Todas las carreras', () => {
     expect(page).toContain('Finalizadas')
     const codes = [...page.matchAll(/class="tc-code[^"]*">([^<]+)</g)].map((m) => m[1])
     expect(codes).toEqual(['PRUEBA', '2710', '2630', '2610'])
-    expect(page).toContain('8 grupos · 12 bases · 40 cruces')
-    expect(page).toContain('Sin grupos ni bases todavía')
-    expect(carreras({ events: [ev('a', '2710', 'started')] })).toContain('Las carreras finalizadas aparecen aquí')
-    expect(carreras({ events: [] })).toContain('No hay carreras abiertas')
+    expect(page).toContain('<div><dt>grupos</dt><dd>8</dd></div><div><dt>bases</dt><dd>12</dd></div><div><dt>cruces</dt><dd>40</dd></div>') // three figures, not a sentence
+    expect(page).not.toContain('Configuración abierta') // the long notes of each state are gone from the tickets
+    expect(page).toContain('Permanente') // the test carrera says so with a chip
+  })
+
+  it('the finished ones end with a card to the history; with none, a real empty state', () => {
+    const page = carreras()
+    expect(page).toContain('Sus puntajes quedan guardados')
+    expect(page).toContain('href="/admin/historial"')
+    const none = carreras({ events: [ev('a', '2710', 'started')] })
+    expect(none).toContain('class="card seal-more carrera-history empty"')
+    expect(none).toContain('Todavía no hay carreras finalizadas')
+    expect(none).toContain('Ver el historial')
   })
 
   it('the tickets are the same size', () => {
