@@ -2,6 +2,13 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Inductores de la carrera más claros (2026-12-08)
+- **Arriba, quiénes participan y lo que falta** (el mismo resumen de los otros pasos): cuántos inductores participan, tres cifras (corredores con grupo, grupos con sus 2 personas, bases con inductor) y en ámbar lo que conviene arreglar, con los nombres: activos que todavía no están, corredores sin grupo, grupos sin corredores o con una sola persona, bases sin inductor y las palabras de los coordis que faltan. Nada de esto impide habilitar la carrera. El botón «Sumar a los activos que faltan» quedó en el resumen.
+- **Las palabras para los pasaportes van plegadas** bajo el resumen, con cuántas están escritas («1 de 7 escritas»); al abrirlas, una tarjeta por cada una (la de los coordis más ancha y cada comité con su logo y su color), en dos filas de cuatro.
+- **Una tarjeta por persona, tres por fila**, en vez de una lista larga con todos los selectores en una sola línea: nombre, apodo, @ y carrera; qué hace en la carrera («Corredor de Vikingos», «Inductor de Atrio» o, en ámbar, «Corredor sin grupo»); los selectores con su nombre (rol, grupo o base, cultura, comité), los otros comités y abajo «Deshabilitar» y «Quitar». Quien está deshabilitado en la carrera se ve apagado.
+- **«Agregar a esta carrera» es la última tarjeta** de la grilla, como en Grupos, Bases y Temática.
+- La lista global de Inductores no cambió, salvo que su tarjeta de persona ya no carga los controles de una carrera. De paso, la ficha dorada de «coordina» de un comité extra se ve de nuevo dorada (el brillo de los botones la tapaba).
+
 ## Coordi y comités más claros (2026-12-08)
 - **Arriba, cuántos comités participan y lo que falta** (el mismo resumen de los otros pasos): comités con coordi, inductores en comités y si la carrera tiene coordi; en ámbar lo que conviene arreglar (sin coordi de la carrera, comités que participan sin coordi, ningún inductor en la carrera todavía). Nada de esto impide habilitarla.
 - **Una sola grilla, tres por fila:** el coordi de la carrera es la primera tarjeta (dorada, ámbar si falta), y antes estaba solo en una tarjeta ancha casi vacía. Después vienen los comités que participan y al final los que no.
