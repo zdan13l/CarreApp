@@ -16,7 +16,7 @@ import { CrucesView, roundCapacity } from '../../src/pages/admin/Cruces'
 import { stepOfIssue } from '../../src/components/PrepSteps'
 import { CarreraComitesView, committeeIssues, shownCommittees, withoutCommittee, type Rec } from '../../src/pages/admin/CarreraComites'
 import { UsuariosView, userIssues, type UserBase, type UserTeam } from '../../src/pages/admin/Usuarios'
-import { carreraUsername, suggestUsers } from '../../src/lib/userSuggestions'
+import { placeUsername, suggestUsers } from '../../src/lib/userSuggestions'
 import { CarreraInductoresView, inductorIssues } from '../../src/pages/admin/CarreraInductoresView'
 import { CarreraPasaporteView } from '../../src/pages/admin/CarreraPasaporte'
 import { committeePatch, toggledCommittee, toggledLead } from '../../src/lib/inductors'
@@ -467,7 +467,7 @@ describe('Usuarios (step 9): the summary and the new user on top, then a card pe
   ]
   const bases: UserBase[] = [{ id: 'x1', name: 'Atrio', base_staff: [{ user_id: 'b1' }] }, { id: 'x2', name: 'Biblioteca', base_staff: [] }]
   const noop = () => {}
-  const view = (over = {}) => renderToStaticMarkup(createElement(MemoryRouter, null, createElement(UsuariosView, { eventName: 'Carrera 2710', hasEvent: true, users, orphans: [], teams, bases, meId: 'a', photosReady: true, busy: false, error: null, createError: null, creds: null, onCloseCreds: noop, onCreate: () => Promise.resolve(true), onPhoto: noop, onReset: noop, onDelete: noop, onAdopt: noop, ...over })))
+  const view = (over = {}) => renderToStaticMarkup(createElement(MemoryRouter, null, createElement(UsuariosView, { eventName: 'Carrera 2710', hasEvent: true, users, orphans: [], teams, bases, photosReady: true, busy: false, error: null, createError: null, creds: null, onCloseCreds: noop, onCreate: () => Promise.resolve(true), onPhoto: noop, onReset: noop, onDelete: noop, onAdopt: noop, ...over })))
   it('says in red what keeps the carrera from being enabled and in amber what is only recommended', () => {
     expect(userIssues(users, teams, bases, [u('o', 'Otro', 'runner')])).toEqual([
       { text: '1 grupo sin ningún corredor: Aztecas.', blocking: true },
@@ -489,7 +489,7 @@ describe('Usuarios (step 9): the summary and the new user on top, then a card pe
     expect(html).toContain('Sin grupo: asígnalo en Grupos')
     expect(html).toContain('Sin base: asígnalo en Bases')
     expect(html.match(/class="card user-card short"/g)).toHaveLength(2)
-    expect(html).not.toContain('aria-label="Eliminar Coordi"') // nobody deletes themselves
+    expect(html).not.toContain('aria-label="Coordi"') // the users here are runners and bases: the coordi is not one of them
     expect(html.indexOf('class="card user-card user-new"')).toBeLessThan(html.indexOf('<article class="card user-card')) // creating one is on top
   })
   it('keeps the users without a carrera apart, and is complete when nothing is missing', () => {
@@ -500,28 +500,39 @@ describe('Usuarios (step 9): the summary and the new user on top, then a card pe
   })
   it('suggests one access per group and per base with its name, and drops the ones that already have it', () => {
     // Vikingos and Atrio already have an account assigned; Aztecas and Biblioteca do not
-    const list = suggestUsers(users, teams, bases, '2710')
+    const list = suggestUsers(users, teams, bases)
     expect(list.map((x) => [x.full_name, x.username, x.role, x.placeId, x.gps])).toEqual([
-      ['Aztecas', 'aztecas.2710', 'runner', 't2', true], // nobody has its GPS: its access takes it
-      ['Biblioteca', 'biblioteca.2710', 'base', 'x2', false],
+      ['Aztecas', 'aztecas', 'runner', 't2', true], // nobody has its GPS: its access takes it
+      ['Biblioteca', 'biblioteca', 'base', 'x2', false],
     ])
-    const made = [...users, { ...u('n1', 'Aztecas', 'runner'), username: 'aztecas.2710' }, u('n2', 'Base Biblioteca', 'base')]
-    expect(suggestUsers(made, teams, bases, '2710')).toEqual([]) // created with its name: not suggested again, assigned or not
-    expect(carreraUsername('Dioses Griegos', '2710', new Set(['dioses.griegos.2710']))).toBe('dioses.griegos2.2710')
-    expect(carreraUsername('un nombre larguísimo de verdad muy largo', '2710', new Set()).length).toBeLessThanOrEqual(30)
+    expect(suggestUsers(users, teams, bases, ['aztecas']).map((x) => x.username)).toEqual(['aztecas2', 'biblioteca']) // taken in another carrera
+    const made = [...users, u('n1', 'Aztecas', 'runner'), u('n2', 'Base Biblioteca', 'base')]
+    expect(suggestUsers(made, teams, bases)).toEqual([]) // created with its name: not suggested again, assigned or not
+    expect(placeUsername('Dioses Griegos', new Set())).toBe('dioses.griegos')
+    expect(placeUsername('un nombre larguísimo de verdad muy largo', new Set()).length).toBeLessThanOrEqual(30)
     const html = view({ suggestions: list })
     expect(html).toContain('Crear los 2 usuarios')
     expect(html).toContain('aria-label="Crear el usuario de Aztecas"')
+    expect(html).toContain('aria-label="Editar el usuario de Aztecas"')
     expect(html.indexOf('Usuarios sugeridos')).toBeGreaterThan(html.indexOf('Los usuarios')) // at the end of the page
     expect(view()).not.toContain('Usuarios sugeridos')
   })
-  it('says what a user is in the coordinator words, never creates another coordi, and keeps every new password on screen', () => {
+  it('ends with the way to where somebody is moved, and the new user picks runner or base with a photo', () => {
+    const html = view()
+    expect(html).toContain('¿Un usuario quedó en el grupo o la base equivocada?')
+    expect(html).toContain('Ir a Grupos')
+    expect(html).toContain('Ir a Bases')
+    expect(html).toContain('Agregar foto')
+    expect(html).not.toContain('Acceso de coordi')
+  })
+  it('says what a user is in the coordinator words, never creates another coordi, and shows every new password in a window', () => {
     const html = view({ creds: { label: '2 usuarios creados', items: [{ full_name: 'Ana', username: 'ana.2710', password: 'x1' }, { full_name: 'Beto', username: 'beto.2710', password: 'x2' }] } })
     expect(html).toContain('Un usuario es el acceso con el que un inductor entra a la app durante la carrera, ya sea como corredor, o como base.')
     expect(html).toContain('Las contraseñas solo se muestran una vez al crearlas, así que cópialas.')
     expect(html).not.toContain('<option value="admin"')
     expect(html).toContain('ana.2710')
     expect(html).toContain('beto.2710')
+    expect(html).toContain('role="dialog"')
     expect(html).toContain('Copiar todo')
     expect(html).toContain('Descargar')
   })
