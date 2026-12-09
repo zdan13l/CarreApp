@@ -74,7 +74,7 @@ Historial de **todos los scripts SQL aplicados** en el proyecto de Supabase. Cad
 | 0059 | [`0059_prueba_cinco_subtematicas.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0059_prueba_cinco_subtematicas.sql) | 2026-12-08 | La temática de prueba tiene una subtemática por grupo de carreras (5): suma «Andinas» con su sello y reparte una distinta a cada grupo |
 | 0060 | [`0060_sellos_de_las_bases.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0060_sellos_de_las_bases.sql) | 2026-12-08 | Los sellos de las bases son un juego de hasta 15 por carrera y el coordi elige cuál imprime cada base (`bases.seal_key`, `set_base_seal`); una base sin sello imprime uno genérico con su nombre |
 | 0061 | [`0061_sellos_subtematica_de_su_carrera.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0061_sellos_subtematica_de_su_carrera.sql) | 2026-12-08 | Un sello subido para las bases lleva una subtemática de SU carrera (o ninguna), no una cultura de Mitologías |
-| 0062 | [`0062_coordi_de_la_carrera_es_el_del_comite.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0062_coordi_de_la_carrera_es_el_del_comite.sql) | pendiente | El coordi de la carrera es quien coordina el comité Carrera: la columna se mantiene sola |
+| 0062 | [`0062_coordi_de_la_carrera_es_el_del_comite.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0062_coordi_de_la_carrera_es_el_del_comite.sql) | 2026-12-09 | El coordi de la carrera es quien coordina el comité Carrera: la columna se mantiene sola |
 | — | [`push_setup.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/push_setup.sql) | _pendiente_ | Guarda la clave del envío y programa la revisión cada 10 s (se corre una vez, con tu clave) |
 | — | [`seed_admin.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/seed_admin.sql) | 2026-11-15 | Crea el primer administrador y la Carrera inicial (no es una migración; se corre una vez) |
 
@@ -886,7 +886,7 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 
 ## 0062 — El coordi de la carrera es quien coordina el comité Carrera (2026-12-09)
 
-**Pendiente de aplicar** (a mano en el SQL Editor de Supabase). Hasta que se aplique, la pantalla Coordis y comités ya muestra como coordi a quien coordina el comité Carrera, pero el sello dorado y la columna `events.coordinator_id` no se ponen solos.
+**Aplicada en producción el 2026-12-09** (a mano en el SQL Editor de Supabase, confirmado por el mantenedor). Sin ella, la pantalla Coordis y comités mostraría como coordi a quien coordina el comité Carrera, pero el sello dorado y la columna `events.coordinator_id` no se pondrían solos.
 
 **Qué cambia**
 - Nueva función `sync_event_coordinator(term)`: el coordi de la carrera de ese semestre (`events.coordinator_id`) pasa a ser quien coordina el comité `carrera` (como comité principal con `committee_lead`, o dentro de `extra_leads`), sin contar a los deshabilitados. Si coordinan varias personas se queda la que ya era (o, si no, la que entró primero); si nadie, queda vacío. Quien pasa a ser el coordi toma el papel `coordinator` (sin grupo ni base), como antes hacía la pantalla.
