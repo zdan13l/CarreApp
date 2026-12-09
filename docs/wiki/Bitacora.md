@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Inductores: pase anulado y filtro de estado (2026-12-10)
+- El deshabilitado es un pase de abordar anulado (talón, perforación, sello redondo «Deshabilitado», líneas del pasaporte); `VoidStamp`.
+- Filtro «Estado»: Listos, Les falta algo, Deshabilitados (`readinessOf`); lo que falta se marca en rojo, no en ámbar. La caja de búsqueda baja a su propia línea cuando no cabe con los tres menús.
+- El coordi de la carrera dice solo «Coordi de la carrera».
+
 ## Inductores: selector de grupo y base, comités y deshabilitados (2026-12-10)
 - El grupo o la base se elige en una ventana (`PlacePicker`) con la foto de cada opción y quién está; ya no dice «sin nadie» ni hay texto debajo cuando no hay nadie.
 - Comités: borde y halo del color del comité; quien lo coordina ve toda la casilla en dorado; cualquiera se puede quitar, también el último (la tarjeta avisa «Sin comité»). Se quitó el texto de ayuda.
