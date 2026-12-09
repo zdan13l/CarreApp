@@ -3356,6 +3356,12 @@ button.mini.btn-danger { box-shadow: none; }
 .zoom-people li { padding: .35rem .5rem; overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; background: color-mix(in srgb, var(--accent) 9%, var(--surface-2)); border-radius: 999px; font-size: .875rem; }
 .committee-zoom-info > p:not(.muted) { text-align: justify; hyphens: auto; }
 .section-action { margin-left: auto; }
+.assigned-people { display: grid; gap: .6rem; justify-items: start; }
+.assigned-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .55rem .9rem; width: 100%; margin: 0; padding: 0; list-style: none; }
+.assigned-empty { display: flex; align-items: center; gap: .4rem; margin: 0; color: var(--warn); font-weight: 700; }
+.fix-link { text-decoration: none; }
+.assigned-people .fix-link { max-width: 100%; margin-top: 0; padding: .4rem .8rem; font-size: .875rem; }
+.base-people { display: flex; align-items: center; gap: .3rem; margin-top: .35rem; color: var(--text-muted); overflow-wrap: anywhere; }
 .fix-link { display: inline-flex; align-items: center; gap: .4rem; margin-top: .7rem; padding: .5rem .95rem; color: var(--gold-ink); font-weight: 700; text-decoration: none; background: color-mix(in srgb, var(--gold) 14%, var(--surface)); border: 1.5px solid color-mix(in srgb, var(--gold) 55%, var(--border)); border-radius: 999px; transition: background-color .15s ease, gap .15s ease; }
 @media (hover: hover) and (pointer: fine) { .fix-link:hover { gap: .65rem; background: color-mix(in srgb, var(--gold) 24%, var(--surface)); } }
 .fix-link:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }

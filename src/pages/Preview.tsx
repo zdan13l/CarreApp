@@ -841,7 +841,7 @@ export default function Preview() {
       <div className="admin tower">
         <AdminNav event={{ id: 'a', name: 'Carrera 2710', code: '2710', phase: 'disabled' }} user={user} onSignOut={noop} />
         <main className="admin-main">
-          <BasesView eventName="Carrera 2710" bases={bases} staff={ready ? staffPeople.slice(0, 5) : staffPeople} sealed={ready ? 5 : 3} busy={false} error={null} onAdd={async () => false} onChange={noopAsync} />
+          <BasesView eventName="Carrera 2710" bases={bases} staff={ready ? staffPeople.slice(0, 5) : staffPeople} people={new Map([['b1', [{ id: 'i1', alias: 'Dani', username: 'daniel', photo_path: null }, { id: 'i2', alias: 'Vane', username: 'vanesa', photo_path: null }]], ['b2', [{ id: 'i3', alias: 'Nico', username: 'nicolás', photo_path: null }]]])} sealed={ready ? 5 : 3} busy={false} error={null} onAdd={async () => false} onChange={noopAsync} />
         </main>
       </div>
     )
@@ -864,7 +864,7 @@ export default function Preview() {
       <div className="admin tower">
         <AdminNav event={{ id: 'a', name: 'Carrera 2710', code: '2710', phase: 'disabled' }} user={user} onSignOut={noop} />
         <main className="admin-main">
-          <GruposView eventName="Carrera 2710" teams={teams} runners={ready ? people.slice(0, 9) : people} busy={false} error={null} onAdd={async () => false} onChange={noopAsync} />
+          <GruposView eventName="Carrera 2710" teams={teams} runners={ready ? people.slice(0, 9) : people} people={new Map([['t1', [{ id: 'i1', alias: 'Dani', username: 'daniel', photo_path: null }, { id: 'i2', alias: 'Vane', username: 'vanesa', photo_path: null }]], ['t2', [{ id: 'i3', alias: 'Nico', username: 'nicolás', photo_path: null }]]])} busy={false} error={null} onAdd={async () => false} onChange={noopAsync} />
         </main>
       </div>
     )

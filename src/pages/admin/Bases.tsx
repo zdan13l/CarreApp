@@ -3,7 +3,10 @@ import BaseSealPicker, { MissingSealsNotice, sealStanding } from '../../componen
 import SectionSeals from '../../components/SectionSeals'
 import type { SealKind } from '../../lib/eventSeals'
 import { usesMythology } from '../../lib/eventSealStore'
-import { CircleAlert, CircleCheck, MapPin, Plus, Trash2, X } from 'lucide-react'
+import { CircleAlert, CircleCheck, MapPin, Plus, Trash2, UserRound, X } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import AssignedPeople from '../../components/AssignedPeople'
+import { EMPTY_PEOPLE, loadAssignedPeople, type AssignedPerson, type PeopleByPlace } from '../../lib/assignedPeople'
 import { useCallback, useEffect, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 import BaseLocationEditor from '../../components/BaseLocationEditor'
 import InfoBox from '../../components/InfoBox'
@@ -24,11 +27,13 @@ export default function Bases() {
   const { event } = useAdmin()
   const [bases, setBases] = useState<BaseRow[]>([])
   const [staff, setStaff] = useState<Profile[]>([])
+  const [people, setPeople] = useState<PeopleByPlace>(EMPTY_PEOPLE) // who Inductores put in each base
   const [sealKeys, setSealKeys] = useState<Map<string, string | null> | null>(null) // null: before migration 0060
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const eventId = event?.id
+  const termId = event?.term_id
 
   const load = useCallback(async () => {
     if (!supabase || !eventId) return
@@ -57,7 +62,8 @@ export default function Bases() {
     registerSealRoster((b.data ?? []).map((x) => x.id), eventId)
     setBases(b.data ?? [])
     setStaff(p.data ?? [])
-  }, [eventId])
+    setPeople(await loadAssignedPeople(termId))
+  }, [eventId, termId])
 
   useEffect(() => {
     void load()
@@ -90,6 +96,7 @@ export default function Bases() {
       eventName={event.name}
       bases={bases}
       staff={staff}
+      people={people.bases}
       sealed={sealKeys ? bases.length - standing.generic : null}
       notice={sealKeys && <MissingSealsNotice eventId={event.id} poolSize={pool.length} generic={standing.generic} unused={standing.unused} />}
       busy={busy}
@@ -114,7 +121,7 @@ export function baseChecks(base: BaseRow): { ok: boolean; label: string; blockin
     { ok: Boolean((infoOf(base.base_details) ?? '').trim()), label: 'Información', blocking: true },
     { ok: n >= MIN_QUESTIONS, label: `Preguntas ${Math.min(n, MAX_QUESTIONS)}/${MIN_QUESTIONS}`, blocking: true },
     { ok: base.lat !== null && base.lng !== null, label: 'Mapa', blocking: false },
-    { ok: base.base_staff.length > 0, label: 'Inductor', blocking: false },
+    { ok: base.base_staff.length > 0, label: 'Usuario', blocking: false },
   ]
 }
 
@@ -132,19 +139,20 @@ export function baseIssues(bases: BaseRow[], staff: Profile[]): { blocking: stri
   const noMap = bases.filter((b) => b.lat === null || b.lng === null)
   if (noMap.length) recommended.push(`${plural(noMap.length, 'base', 'bases')} sin ubicación en el mapa: ${names(noMap)}.`)
   const alone = bases.filter((b) => b.base_staff.length === 0)
-  if (alone.length) recommended.push(`${plural(alone.length, 'base', 'bases')} sin inductor que la atienda: ${names(alone)}.`)
+  if (alone.length) recommended.push(`${plural(alone.length, 'base', 'bases')} sin usuario de base que la atienda: ${names(alone)}.`)
   const taken = new Set(bases.flatMap((b) => b.base_staff.map((x) => x.user_id)))
   const free = staff.filter((p) => !taken.has(p.id))
-  if (free.length) recommended.push(`${plural(free.length, 'inductor de base sin base', 'inductores de base sin base')}: ${free.map((p) => p.full_name).join(', ')}.`)
+  if (free.length) recommended.push(`${plural(free.length, 'usuario de base sin base', 'usuarios de base sin base')}: ${free.map((p) => p.full_name).join(', ')}.`)
   return { blocking, recommended }
 }
 
 // The bases of a carrera, drawn from its data: the summary on top (counts and what is missing), the seal notice, a card per base (its seal,
 // its code, the chips of what is done and what is missing; it opens in place to be edited) and the new one last, then the seals of the bases.
-export function BasesView({ eventName, bases, staff, sealed, notice, busy, error, onAdd, onChange, children }: {
+export function BasesView({ eventName, bases, staff, people, sealed, notice, busy, error, onAdd, onChange, children }: {
   eventName: string
   bases: BaseRow[]
   staff: Profile[]
+  people?: Map<string, AssignedPerson[]> // who Inductores put in each base
   sealed: number | null // bases with a seal of their own; null before migration 0060
   notice?: ReactNode
   busy: boolean
@@ -176,7 +184,7 @@ export function BasesView({ eventName, bases, staff, sealed, notice, busy, error
         </div>
         <dl className="step-hero-stats">
           <div><dt>Completas</dt><dd>{ready}<small>/{bases.length}</small></dd></div>
-          <div><dt>Con inductor</dt><dd>{staffed}<small>/{bases.length}</small></dd></div>
+          <div><dt>Con usuario</dt><dd>{staffed}<small>/{bases.length}</small></dd></div>
           {sealed !== null && <div><dt>Con sello propio</dt><dd>{sealed}<small>/{bases.length}</small></dd></div>}
         </dl>
         <div className="step-hero-status" role="status">
@@ -200,7 +208,7 @@ export function BasesView({ eventName, bases, staff, sealed, notice, busy, error
         </header>
         <ul className="seal-grid base-grid">
           {bases.map((b) => (
-            <BaseCard key={b.id} base={b} staff={staff} taken={taken} onChange={onChange} />
+            <BaseCard key={b.id} base={b} staff={staff} taken={taken} people={people?.get(b.id)} onChange={onChange} />
           ))}
           <NewBaseCard busy={busy} onAdd={onAdd} />
         </ul>
@@ -233,11 +241,13 @@ export function BaseCard({
   base,
   staff,
   taken,
+  people = [],
   onChange,
 }: {
   base: BaseRow
   staff: Profile[]
   taken: Set<string>
+  people?: AssignedPerson[]
   onChange: () => Promise<void>
 }) {
   const savedQuestions = [...base.base_questions].sort((x, y) => x.position - y.position).map((q) => ({ question: q.question, answer: q.answer ?? '' }))
@@ -337,7 +347,7 @@ export function BaseCard({
       title={base.name}
       note={note}
       accent={{ '--accent': missing.length === 0 ? 'var(--ok)' : blocks ? 'var(--danger)' : 'var(--warn)' } as CSSProperties}
-      extra={<span className="base-checks">{checks.map((c) => <span key={c.label} className={`badge${c.ok ? ' ok' : c.blocking ? ' danger-tone' : ' warn-tone'}`}>{c.label}</span>)}</span>}
+      extra={<><span className="base-checks">{checks.map((c) => <span key={c.label} className={`badge${c.ok ? ' ok' : c.blocking ? ' danger-tone' : ' warn-tone'}`}>{c.label}</span>)}</span>{people.length > 0 && <small className="base-people"><UserRound size={13} aria-hidden="true" /> {people.map((p) => p.alias).join(', ')}</small>}</>}
       action={open ? 'Cerrar' : 'Editar base'}
       open={open}
       onToggle={() => setOpen((v) => !v)}
@@ -407,25 +417,33 @@ export function BaseCard({
 
       <section className="seal-field">
         <h4>Inductores de la base</h4>
-      {base.base_staff.length === 0 && <p className="muted">Sin inductores asignados.</p>}
+        <p className="muted">Las personas que puso Inductores en esta base.</p>
+        <AssignedPeople people={people} what="base" />
+      </section>
+
+      <section className="seal-field">
+        <h4>Usuarios de la base</h4>
+        <p className="muted">Las cuentas con las que se entra al celular de la base el día de la carrera (se crean en Usuarios).</p>
+      {base.base_staff.length === 0 && <p className="muted">Sin usuarios de base asignados.</p>}
       <ul className="list">
         {base.base_staff.map((s) => {
           const p = staff.find((x) => x.id === s.user_id)
           return (
             <li key={s.user_id}>
               <span className="grow">{p ? p.full_name : 'Usuario'}</span>
-              <button className="ghost icon-btn" disabled={busy} onClick={() => void removeStaff(s.user_id)} aria-label="Quitar inductor" title="Quitar inductor"><X size={18} /></button>
+              <button className="ghost icon-btn" disabled={busy} onClick={() => void removeStaff(s.user_id)} aria-label="Quitar usuario de base" title="Quitar usuario"><X size={18} /></button>
             </li>
           )
         })}
       </ul>
       <div className="row">
-        <select className="grow" value={pick} onChange={(e) => setPick(e.target.value)} aria-label="Asignar inductor">
-          <option value="">{available.length ? 'Asignar inductor…' : 'No hay inductores de base libres'}</option>
+        <select className="grow" value={pick} onChange={(e) => setPick(e.target.value)} aria-label="Asignar usuario de base">
+          <option value="">{available.length ? 'Asignar usuario…' : 'No hay usuarios de base libres'}</option>
           {available.map((p) => <option key={p.id} value={p.id}>{p.full_name} (@{p.username})</option>)}
         </select>
         <button disabled={busy || !pick} onClick={() => void addStaff()}>Asignar</button>
       </div>
+      {available.length === 0 && <p className="muted">Crea las cuentas de base en <Link to="../usuarios">Usuarios</Link> (paso 8) y vuelve aquí a asignarlas.</p>}
       </section>
 
       {error && <p className="error base-error" role="alert">{error}</p>}

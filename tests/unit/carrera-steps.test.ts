@@ -101,10 +101,10 @@ describe('the base card', () => {
 
   it('a base with nothing shows every chip as missing', () => {
     const empty = baseCard(base({ location_photo_path: null, lat: null, lng: null, base_details: null, base_questions: [], base_staff: [] }))
-    expect(empty).toContain('Le falta: foto, información, preguntas, mapa, inductor') // what exactly, not «algo»
+    expect(empty).toContain('Le falta: foto, información, preguntas, mapa, usuario') // what exactly, not «algo»
     expect(empty.match(/badge danger-tone/g)).toHaveLength(3) // photo, info and questions block enabling the carrera
-    expect(empty.match(/badge warn-tone/g)).toHaveLength(2) // the map and the inductor are only recommended
-    for (const chip of ['Foto', 'Información', 'Preguntas 0/5', 'Mapa', 'Inductor']) expect(empty).toContain(`>${chip}<`)
+    expect(empty.match(/badge warn-tone/g)).toHaveLength(2) // the map and the user of the base are only recommended
+    for (const chip of ['Foto', 'Información', 'Preguntas 0/5', 'Mapa', 'Usuario']) expect(empty).toContain(`>${chip}<`)
     expect(baseCard(base({ base_questions: base().base_questions.slice(0, 4) }))).toContain('Preguntas 4/5')
   })
 

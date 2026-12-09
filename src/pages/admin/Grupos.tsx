@@ -1,5 +1,8 @@
 import PageTitle from './PageTitle'
 import { Check, CircleAlert, CircleCheck, ImagePlus, Plus, Radio, Trash2, Users, X } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import AssignedPeople from '../../components/AssignedPeople'
+import { EMPTY_PEOPLE, loadAssignedPeople, type AssignedPerson, type PeopleByPlace } from '../../lib/assignedPeople'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import InfoBox from '../../components/InfoBox'
 import PhotoField from '../../components/PhotoField'
@@ -13,10 +16,12 @@ export default function Grupos() {
   const { event } = useAdmin()
   const [teams, setTeams] = useState<TeamRow[]>([])
   const [runners, setRunners] = useState<Profile[]>([])
+  const [people, setPeople] = useState<PeopleByPlace>(EMPTY_PEOPLE) // who Inductores put in each group
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const eventId = event?.id
+  const termId = event?.term_id
 
   const load = useCallback(async () => {
     if (!supabase || !eventId) return
@@ -31,7 +36,8 @@ export default function Grupos() {
     ])
     setTeams(t.data ?? [])
     setRunners(p.data ?? [])
-  }, [eventId])
+    setPeople(await loadAssignedPeople(termId))
+  }, [eventId, termId])
 
   useEffect(() => {
     void load()
@@ -62,7 +68,7 @@ export default function Grupos() {
     }
   }
 
-  return <GruposView eventName={event.name} teams={teams} runners={runners} busy={busy} error={error} onAdd={addTeam} onChange={load} />
+  return <GruposView eventName={event.name} teams={teams} runners={runners} people={people.teams} busy={busy} error={error} onAdd={addTeam} onChange={load} />
 }
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
@@ -87,10 +93,11 @@ export function teamIssues(teams: TeamRow[], runners: Profile[]): { blocking: st
 
 // The groups of a carrera, drawn from its data: the summary on top (counts and what is missing), then one card per group in a grid that
 // fills the width, the last card adding a new one.
-export function GruposView({ eventName, teams, runners, busy, error, onAdd, onChange }: {
+export function GruposView({ eventName, teams, runners, people, busy, error, onAdd, onChange }: {
   eventName: string
   teams: TeamRow[]
   runners: Profile[]
+  people?: Map<string, AssignedPerson[]> // who Inductores put in each group
   busy: boolean
   error: string | null
   onAdd: (name: string, file: File | null) => Promise<boolean>
@@ -142,7 +149,7 @@ export function GruposView({ eventName, teams, runners, busy, error, onAdd, onCh
         </header>
         <ul className="team-grid">
           {teams.map((t) => (
-            <li key={t.id}><TeamCard team={t} runners={runners} free={free} onChange={onChange} /></li>
+            <li key={t.id}><TeamCard team={t} runners={runners} free={free} people={people?.get(t.id)} onChange={onChange} /></li>
           ))}
           <li><NewTeamCard busy={busy} onAdd={onAdd} /></li>
         </ul>
@@ -179,11 +186,13 @@ export function TeamCard({
   team,
   runners,
   free,
+  people = [],
   onChange,
 }: {
   team: TeamRow
   runners: Profile[]
   free: Profile[]
+  people?: AssignedPerson[]
   onChange: () => Promise<void>
 }) {
   const [name, setName] = useState(team.name)
@@ -281,7 +290,10 @@ export function TeamCard({
         </div>
       </header>
 
-      <h3>Corredores <span className="badge">{count}</span></h3>
+      <h3>Personas del grupo <span className="badge">{people.length}</span></h3>
+      <AssignedPeople people={people} what="grupo" />
+
+      <h3>Corredores con cuenta <span className="badge">{count}</span></h3>
       {count === 0 ? (
         <p className="team-empty">Sin corredores: agrega al menos uno.</p>
       ) : (
@@ -310,6 +322,7 @@ export function TeamCard({
         <button disabled={busy || !pick} onClick={() => void addRunner()} aria-label={`Agregar el corredor elegido a ${team.name}`}><Plus size={17} aria-hidden="true" /></button>
       </div>
 
+      {free.length === 0 && <p className="muted">Crea las cuentas de corredor en <Link to="../usuarios">Usuarios</Link> (paso 8) y vuelve aquí a asignarlas.</p>}
       {error && <p className="error" role="alert">{error}</p>}
     </section>
   )

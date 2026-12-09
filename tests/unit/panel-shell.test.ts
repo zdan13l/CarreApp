@@ -9,7 +9,9 @@ import { SECTIONS, sectionOf, workshopLink } from '../../src/lib/sealElements'
 import { TravelLegsView } from '../../src/pages/admin/TravelTimes'
 import { TematicaView, themeIssues } from '../../src/pages/admin/CarreraTematica'
 import { GruposView, teamIssues } from '../../src/pages/admin/Grupos'
-import { BasesView, baseChecks, baseIssues } from '../../src/pages/admin/Bases'
+import AssignedPeople from '../../src/components/AssignedPeople'
+import { groupAssigned } from '../../src/lib/assignedPeople'
+import { BaseCard, BasesView, baseChecks, baseIssues } from '../../src/pages/admin/Bases'
 import { CrucesView, roundCapacity } from '../../src/pages/admin/Cruces'
 import { stepOfIssue } from '../../src/components/PrepSteps'
 import { CarreraComitesView, carreraCoordi, committeeIssues, shownCommittees, type Rec } from '../../src/pages/admin/CarreraComites'
@@ -270,10 +272,10 @@ describe('Bases (step 4): what is missing on top, a card per base saying what it
   it('says what blocks (the words of event_problems) apart from what is only recommended', () => {
     expect(baseIssues(bases, staff)).toEqual({
       blocking: ['1 base sin foto del lugar: «Capilla».', '1 base tiene menos de 5 preguntas con su respuesta: «Capilla» (3).'],
-      recommended: ['1 base sin ubicación en el mapa: «Cancha».', '1 base sin inductor que la atienda: «Cancha».', '1 inductor de base sin base: Beto.'],
+      recommended: ['1 base sin ubicación en el mapa: «Cancha».', '1 base sin usuario de base que la atienda: «Cancha».', '1 usuario de base sin base: Beto.'],
     })
     expect(baseIssues([], []).blocking).toEqual(['Debe haber al menos 1 base.'])
-    expect(baseChecks(bases[2]).filter((c) => !c.ok).map((c) => [c.label, c.blocking])).toEqual([['Mapa', false], ['Inductor', false]])
+    expect(baseChecks(bases[2]).filter((c) => !c.ok).map((c) => [c.label, c.blocking])).toEqual([['Mapa', false], ['Usuario', false]])
   })
   it('draws the summary, a card per base with its colour by what it lacks, and the new one last', () => {
     const html = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(BasesView, { eventName: 'Carrera 2710', bases, staff, sealed: 2, busy: false, error: null, onAdd: async () => false, onChange: async () => {} })))
@@ -449,5 +451,29 @@ describe('Usuarios (step 8): the summary on top and a card per user, the new one
     const full = view({ users: users.slice(0, 3).concat(users[4]), teams: teams.slice(0, 1), bases: bases.slice(0, 1) })
     expect(full).toContain('class="card step-hero full"')
     expect(full).toContain('Completo: cada grupo tiene sus corredores y su GPS, y cada base su inductor.')
+  })
+})
+
+describe('the people Inductores puts in a group or a base are seen in Grupos and Bases', () => {
+  const row = (id: string, name: string, nickname: string | null, team: string | null, base: string | null) => ({ id, team_id: team, base_id: base, passports: { full_name: name, username: name.toLowerCase(), nickname, photo_path: null } })
+  it('groups the records by group and by base, by nickname (the name when there is none)', () => {
+    const { teams, bases } = groupAssigned([row('1', 'Vanesa', 'Vane', 't1', null), row('2', 'Daniel', 'Dani', 't1', null), row('3', 'Nicolás', null, null, 'b1')])
+    expect(teams.get('t1')?.map((p) => p.alias)).toEqual(['Dani', 'Vane'])
+    expect(bases.get('b1')?.map((p) => p.alias)).toEqual(['Nicolás'])
+    expect(teams.get('t2')).toBeUndefined()
+  })
+  it('a closed base card names them, and the open one lists them apart from the accounts of Usuarios, saying where to create those', () => {
+    const base = { id: 'b1', name: 'Atrio', location_photo_path: null, lat: null, lng: null, sort_order: 0, base_details: null, base_questions: [], base_staff: [] } as unknown as BaseRow
+    const card = (people?: { id: string; alias: string; username: string; photo_path: null }[]) => renderToStaticMarkup(createElement(MemoryRouter, null, createElement(BaseCard, { base, staff: [], taken: new Set<string>(), people, onChange: async () => {} })))
+    expect(card([{ id: '1', alias: 'Dani', username: 'daniel', photo_path: null }])).toContain('<small class="base-people">')
+    expect(card()).not.toContain('base-people')
+    const list = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(AssignedPeople, { people: [{ id: '1', alias: 'Dani', username: 'daniel', photo_path: null }], what: 'base' })))
+    expect(list).toContain('<strong>Dani</strong><small class="muted">@daniel</small>')
+    expect(list).toContain('Cambiar en Inductores')
+    expect(renderToStaticMarkup(createElement(MemoryRouter, null, createElement(AssignedPeople, { people: [], what: 'grupo' })))).toContain('Nadie de Inductores en este grupo todavía.')
+    const bases = read('src/pages/admin/Bases.tsx')
+    expect(bases).toContain('Usuarios de la base')
+    expect(bases).toContain('<Link to="../usuarios">Usuarios</Link>') // where the accounts of the bases are created
+    expect(read('src/pages/admin/Grupos.tsx')).toContain('<AssignedPeople people={people} what="grupo" />')
   })
 })
