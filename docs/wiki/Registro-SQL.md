@@ -73,6 +73,7 @@ Historial de **todos los scripts SQL aplicados** en el proyecto de Supabase. Cad
 | 0058 | [`0058_carrera_de_prueba_propia.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0058_carrera_de_prueba_propia.sql) | 2026-12-08 | La carrera de prueba sale del semestre 2710: su propio semestre «PRUEBA», la temática inventada «Frutería (prueba)», sellos y fotos propios en `public/prueba/` y ningún inductor real |
 | 0059 | [`0059_prueba_cinco_subtematicas.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0059_prueba_cinco_subtematicas.sql) | 2026-12-08 | La temática de prueba tiene una subtemática por grupo de carreras (5): suma «Andinas» con su sello y reparte una distinta a cada grupo |
 | 0060 | [`0060_sellos_de_las_bases.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0060_sellos_de_las_bases.sql) | 2026-12-08 | Los sellos de las bases son un juego de hasta 15 por carrera y el coordi elige cuál imprime cada base (`bases.seal_key`, `set_base_seal`); una base sin sello imprime uno genérico con su nombre |
+| 0061 | [`0061_sellos_subtematica_de_su_carrera.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0061_sellos_subtematica_de_su_carrera.sql) | 2026-12-08 | Un sello subido para las bases lleva una subtemática de SU carrera (o ninguna), no una cultura de Mitologías |
 | — | [`push_setup.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/push_setup.sql) | _pendiente_ | Guarda la clave del envío y programa la revisión cada 10 s (se corre una vez, con tu clave) |
 | — | [`seed_admin.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/seed_admin.sql) | 2026-11-15 | Crea el primer administrador y la Carrera inicial (no es una migración; se corre una vez) |
 
@@ -864,6 +865,21 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 **Verificación** `tests/db/sellos-bases-0060.test.ts`: en una carrera de Mitologías cada base nueva toma el siguiente de los 15 y la 16.ª queda con el genérico; no se sube un 16.º sello; en otra temática las bases esperan sin sello y cada sello subido va a una; `set_base_seal` cambia e intercambia y rechaza un sello ajeno o a un inductor; un sello en uso no se borra; los 15 de la app se editan una vez por carrera y solo en Mitologías; correrla sobre los datos viejos deja cada base con su sello y las ediciones donde corresponden. `custom-seals-0034`, `sellos-induccion-0038` y `carrera-de-prueba` cambian a las reglas nuevas.
 
 **Cómo revertir** `drop trigger if exists bases_seal on public.bases; drop trigger if exists custom_seals_cap on public.custom_seals; drop trigger if exists custom_seals_give on public.custom_seals; drop function if exists public.set_base_seal(uuid, text); drop index if exists public.bases_seal_unique; alter table public.bases drop column if exists seal_key;` y volver a crear `bases_seal_limit` de la 0034 (las ediciones de tipo `seal` se pueden borrar con `delete from public.event_seals where kind = 'seal'`).
+
+## 0061 — Un sello subido lleva una subtemática de su carrera (2026-12-08)
+
+**Pendiente de aplicar** (a mano en el SQL Editor de Supabase). Sin ella, subir un sello con una subtemática que no sea de Mitologías (por ejemplo *Tropicales* en la carrera de prueba) falla con el check viejo.
+
+**Qué cambia**
+- Se quita el check `custom_seals_culture_check` de la 0034 (solo egipcia, nórdica, griega, mexicana, china u otra).
+- Nuevo trigger `custom_seals_culture` (antes de insertar o cambiar `culture` o `event_id`): la `culture` de un sello subido es la clave de una subtemática de la temática de SU carrera (`theme_cultures` de `themes.term_id = events.term_id`) u `otra` (ninguna; vacío pasa a `otra`). Cualquier otra se rechaza con «La subtemática de un sello tiene que ser una de la temática de su carrera (o ninguna).».
+- Los sellos que ya existen no se tocan.
+
+**Por qué** Al subir un sello en la carrera de prueba (temática Frutería) el formulario ofrecía las culturas de Mitologías. Ahora ofrece las subtemáticas de la carrera, y la base de datos lo exige.
+
+**Verificación** `tests/db/sellos-subtematica-0061.test.ts`: en la carrera de prueba un sello toma una de sus subtemáticas, `otra` o nada; una cultura de Mitologías (`nordica`) o una inventada se rechazan, también al cambiarla después.
+
+**Cómo revertir** `drop trigger if exists custom_seals_culture on public.custom_seals; drop function if exists public.custom_seals_culture();` y, si todos los sellos tienen una cultura de las seis viejas, `alter table public.custom_seals add constraint custom_seals_culture_check check (culture in ('egipcia', 'nordica', 'griega', 'mexicana', 'china', 'otra'));`.
 
 ## Plantilla para nuevos registros
 

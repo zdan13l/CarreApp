@@ -2,6 +2,15 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Sellos sólidos, ventanas de sellos con su color y el menú de la cuenta (2026-12-08)
+- **Todos los sellos son sólidos:** se quitó el efecto de tinta desgastada (los filtros de ruido de `Stamp`, `InkSeals` y `Seals`), en todas las pantallas y en el PDF.
+- **Las ventanas de un sello se visten del sello:** la cabecera es una banda del color del sello (con trama fina y borde troquelado), el sello en grande se ve sobre una hoja rayada con un marco punteado de su color, y «Guardar sello» lleva ese color. En *Sellos → Bases*, editar uno de los 15 de la app que no se había tocado también abre con su color (antes salía dorada).
+- **«Faltan sellos» ya no es un problema por sí solo:** los 15 son un máximo, no una meta (una carrera de 4 bases con 4 sellos está completa). El aviso sale solo cuando hay **bases sin sello propio**, y dice qué hacer: elegir uno de los que están sin usar (en las Bases de la carrera) o subir más. La tarjeta de cargados queda en verde cuando cada base tiene el suyo y dice cuántos caben. Lo mismo en el aviso del paso Bases.
+- **La tarjeta de subir sello** se ve igual con los 15 cargados; solo deja de abrirse.
+- **Un sello subido lleva una subtemática de SU carrera:** en la carrera de prueba salen las de Frutería, no las de Mitologías (migración `0061`, pendiente de aplicar).
+- **Los botones dicen «Editar»** (ya no «Editar el de 2710» ni «Editar el de siempre»).
+- **El menú de la cuenta del coordi** es una tarjeta: cabecera azul de pase con la foto, el nombre, el @ y el rol, un selector *Claro / Oscuro* con las dos opciones a la vista y «Cerrar sesión» aparte.
+
 ## Todas las carreras, más limpia (2026-12-08)
 - **La nueva carrera es la primera ficha de la grilla** (ya no una barra ancha con un botón solo): el código que tendrá, la temática libre y «Crear carrera 2730». Si no queda ninguna temática libre, la ficha lo explica y lleva a **crear una temática**.
 - **Pases con menos texto:** el nombre, el estado (la de prueba con su chip «Permanente») y tres cifras, grupos, bases y cruces; sin las frases de qué permite cada estado (esas siguen en Resumen y control).
