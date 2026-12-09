@@ -2283,6 +2283,7 @@ button:disabled:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.accoun
 .inductor-status.warn-text { color: var(--warn); }
 .inductor-status svg { flex: none; }
 .role-switch { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; }
+.role-switch button.chip-btn { padding-inline: .45rem; white-space: nowrap; }
 .role-switch .chip-btn { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 38px; }
 .coordi-badge { display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 38px; margin: 0; padding: .3rem .6rem; border-radius: 10px; font-size: .85rem; font-weight: 800; color: var(--on-gold); background: linear-gradient(110deg, var(--foil-a), var(--foil-b) 40%, var(--foil-c) 60%, var(--foil-d)); }
 button.ghost.place-trigger, button.ghost.place-option { display: flex; align-items: center; justify-content: flex-start; gap: .65rem; width: 100%; min-width: 0; min-height: 52px; margin: 0; padding: .45rem .7rem; text-align: left; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; }
@@ -2304,18 +2305,27 @@ button.ghost.place-option:disabled { opacity: .55; }
 .inductor-off-stamp { padding: .4rem 1rem; color: var(--danger); border: 3px double currentColor; border-radius: 10px; font: 900 1.05rem/1.2 ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; transform: rotate(-7deg); opacity: .85; }
 .inductor-off small { max-width: 22ch; color: var(--text-muted); font-weight: 600; }
 .committee-picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; margin: 0; padding: 0; list-style: none; }
-.committee-pick { display: flex; align-items: stretch; min-width: 0; border: 1px dashed var(--border-strong); border-radius: 10px; overflow: hidden; }
+.committee-pick { container-type: inline-size; display: flex; align-items: stretch; min-width: 0; border: 1px dashed var(--border-strong); border-radius: 10px; overflow: hidden; }
 .committee-pick.on { border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
 button.committee-pick-in, button.committee-pick-lead { min-height: 38px; margin: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 button.committee-pick-in { flex: 1; min-width: 0; justify-content: flex-start; gap: .35rem; padding: .2rem .45rem; font-size: .8rem; font-weight: 700; color: var(--text-muted); }
 .committee-pick-in span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .committee-pick.on .committee-pick-in { color: color-mix(in srgb, var(--accent) 45%, var(--text)); font-weight: 800; }
-.committee-pick-x { flex: none; margin-left: auto; opacity: .65; }
 button.committee-pick-in:disabled { opacity: 1; cursor: default; }
+/* a chip too narrow for logo, name and crown keeps the name whole: the border already says which committee it is */
+@container (max-width: 9.5rem) { .committee-pick.on .committee-pick-in > :first-child { display: none; } }
 button.committee-pick-lead { flex: none; justify-content: center; width: 34px; padding: 0; color: var(--text-muted); border-left: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
 .committee-pick.lead { border-color: var(--foil-a); background: linear-gradient(110deg, var(--foil-a), var(--foil-b) 40%, var(--foil-c) 60%, var(--foil-d)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 32%, transparent); }
 .committee-pick.lead .committee-pick-in, .committee-pick.lead .committee-pick-lead { color: var(--on-gold); background: transparent; }
 .committee-pick.lead .committee-pick-lead { border-left-color: color-mix(in srgb, var(--on-gold) 30%, transparent); }
+/* under the mouse a chip takes the colour of ITS committee (not the gold of the buttons); one that is coordinated stays gold, only brighter */
+button.committee-pick-in:hover:not(:disabled), button.committee-pick-lead:hover:not(:disabled) { background: transparent; transform: none; }
+@media (hover: hover) {
+  .committee-pick:hover { border-color: var(--accent); }
+  button.committee-pick-in:hover:not(:disabled), button.committee-pick-lead:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+  .committee-pick.lead:hover { border-color: var(--foil-a); }
+  .committee-pick.lead button.committee-pick-in:hover:not(:disabled), .committee-pick.lead button.committee-pick-lead:hover:not(:disabled) { background: color-mix(in srgb, #fff 28%, transparent); }
+}
 .inductor-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem; margin-top: auto; padding-top: .55rem; border-top: 1px solid var(--border); }
 .inductor-foot button { flex: 1; justify-content: center; gap: .35rem; min-height: 36px; padding: 0 .7rem; font-size: .8125rem; }
 .card.words-card { margin: 0 0 1.6rem; padding: 0; }

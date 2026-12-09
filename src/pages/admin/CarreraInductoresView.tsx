@@ -1,4 +1,4 @@
-import { CircleAlert, CircleCheck, Crown, MapPin, RotateCcw, Search, Users, UserX, X } from 'lucide-react'
+import { CircleAlert, CircleCheck, Crown, MapPin, RotateCcw, Search, Users, UserX } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import Avatar from '../../components/Avatar'
 import CommitteeLogo from '../../components/CommitteeLogo'
@@ -206,9 +206,8 @@ function InductorCard({ person, everyone, teams, bases, busy, onRole, onLink, on
               return (
                 <li key={c.key} className={`committee-pick${m ? ' on' : ''}${m?.lead ? ' lead' : ''}`} style={{ ['--accent' as string]: committeeColour(c.key, c.ink, c.color) }}>
                   <button type="button" className="committee-pick-in" aria-pressed={Boolean(m)} disabled={busy} title={m ? `Quitar del comité ${c.name}` : `Poner en el comité ${c.name}`} onClick={() => onCommittees(person, committeePatch(r, toggledCommittee(mine, c.key)))}>
-                    {!m && <CommitteeLogo committee={c.key} size={18} label="" />}
+                    <CommitteeLogo committee={c.key} size={18} label="" />
                     <span>{c.name}</span>
-                    {m && <X size={14} aria-hidden="true" className="committee-pick-x" />}
                   </button>
                   {m && (
                     <button type="button" className="committee-pick-lead" aria-pressed={m.lead} disabled={busy} aria-label={`${alias} coordina ${c.name}`} title={m.lead ? 'Coordina: toca para quitarlo' : 'Marcar que lo coordina'} onClick={() => onCommittees(person, committeePatch(r, toggledLead(mine, c.key)))}>
