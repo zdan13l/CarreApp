@@ -1,4 +1,4 @@
-import { CircleAlert, CircleCheck, Crown, MapPin, RotateCcw, Search, TicketSlash, Users, UserX } from 'lucide-react'
+import { Check, CircleAlert, CircleCheck, Crown, MapPin, RotateCcw, Search, TicketSlash, Users, UserX } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import Avatar from '../../components/Avatar'
 import CommitteeLogo from '../../components/CommitteeLogo'
@@ -45,7 +45,7 @@ export type Readiness = 'ready' | 'short' | 'off'
 export const readinessOf = (r: PassportRecordRow): Readiness => (r.disabled ? 'off' : missingOf(r).length ? 'short' : 'ready')
 const READINESS: { value: Readiness; label: string; tone: 'ok' | 'danger' | 'off' }[] = [
   { value: 'ready', label: 'Listos', tone: 'ok' },
-  { value: 'short', label: 'Les falta algo', tone: 'danger' },
+  { value: 'short', label: 'Pendientes', tone: 'danger' },
   { value: 'off', label: 'Deshabilitados', tone: 'off' },
 ]
 
@@ -185,92 +185,88 @@ function InductorCard({ person, eventName, everyone, teams, bases, busy, onRole,
   const options = r.role === 'base' ? bases : teams
   const others = (id: string) => everyone.filter((x) => x.passport.id !== p.id && (r.role === 'base' ? x.record!.base_id : x.record!.team_id) === id).map(shortAliasOf)
   const missing = missingOf(r)
-  const toggle = (
-    <footer className="inductor-foot">
-      <button type="button" className="ghost" disabled={busy} onClick={() => onToggleDisabled(person)} aria-label={`${r.disabled ? 'Habilitar' : 'Deshabilitar'} a ${alias} en la carrera`} title={r.disabled ? 'Volver a contarlo en esta carrera' : 'No participa en esta carrera: no cuenta como una de sus inducciones'}>
-        {r.disabled ? <RotateCcw size={16} aria-hidden="true" /> : <UserX size={16} aria-hidden="true" />} {r.disabled ? 'Habilitar' : 'Deshabilitar'}
-      </button>
-    </footer>
-  )
-  // disabled: their boarding pass, voided
-  if (r.disabled) {
-    const code = eventName.replace(/^carrera\s+/i, '')
-    return (
-      <article className="card inductor-card off" aria-label={alias}>
-        <header className="off-pass">
-          <div className="off-pass-main">
-            <span className="off-pass-kicker">Pase anulado</span>
-            <div className="inductor-head">
-              <Avatar name={alias} photoPath={p.photo_path} size={44} />
-              <div className="inductor-name">
-                <h3>{alias}</h3>
-                <small>@{p.username}</small>
-              </div>
+  const state = readinessOf(r)
+  const code = eventName.replace(/^carrera\s+/i, '')
+  // the card is their boarding pass: the head says in which state it is, and the stub carries the stamp (or the room still waiting for it)
+  return (
+    <article className={`card inductor-card ${state}`} aria-label={alias}>
+      <header className="pass-head">
+        <div className="pass-head-main">
+          <span className="pass-kicker">{state === 'ready' ? 'Pase listo' : state === 'short' ? 'Pase pendiente' : 'Pase anulado'}</span>
+          <div className="inductor-head">
+            <Avatar name={alias} photoPath={p.photo_path} size={44} />
+            <div className="inductor-name">
+              <h3>{alias}</h3>
+              <small>@{p.username}</small>
             </div>
           </div>
-          <div className="off-pass-stub" aria-hidden="true">
-            <TicketSlash size={24} />
-            <small>{code}</small>
-          </div>
-        </header>
-        <div className="off-body">
-          <VoidStamp eventName={eventName} />
-          <p>No corre ni atiende bases en esta carrera.</p>
-          <Mrz lines={[mrzLine('P', 'PUJ', alias, ''), mrzLine('ANULADO', code)]} />
         </div>
-        {toggle}
-      </article>
-    )
-  }
-  return (
-    <article className={`card inductor-card${missing.length ? ' short' : ''}`} aria-label={alias}>
-      <header className="inductor-head">
-        <Avatar name={alias} photoPath={p.photo_path} size={44} />
-        <div className="inductor-name">
-          <h3>{alias}</h3>
-          <small className="muted">@{p.username}</small>
+        <div className="pass-stub" aria-hidden="true">
+          {state === 'ready' && <><span className="pass-seal ok"><Check size={24} strokeWidth={3} /></span><small>{code}</small></>}
+          {state === 'short' && <><span className="pass-seal open">{missing.length}</span><small>{missing.length === 1 ? 'Falta' : 'Faltan'}</small></>}
+          {state === 'off' && <><TicketSlash size={24} /><small>{code}</small></>}
         </div>
       </header>
-      {missing.length > 0 && <p className="inductor-status warn-text"><CircleAlert size={15} aria-hidden="true" /> {missing.join(' · ').replace(/^./, (c) => c.toUpperCase())}</p>}
-      {coordi ? (
-        <p className="coordi-badge"><Crown size={16} aria-hidden="true" /> Coordi de la carrera</p>
+      {state === 'off' ? (
+        <div className="pass-body off-body">
+          <VoidStamp eventName={eventName} />
+          <p>No corre ni atiende bases en esta carrera.</p>
+        </div>
       ) : (
-        <>
-          <div className="role-switch" role="group" aria-label={`Papel de ${alias}`}>
-            <button type="button" className={`chip-btn${runs ? ' active' : ''}`} aria-pressed={runs} disabled={busy} onClick={() => !runs && onRole(person, 'runner')}><Users size={15} aria-hidden="true" /> Corre</button>
-            <button type="button" className={`chip-btn${r.role === 'base' ? ' active' : ''}`} aria-pressed={r.role === 'base'} disabled={busy} onClick={() => r.role !== 'base' && onRole(person, 'base')}><MapPin size={15} aria-hidden="true" /> En una base</button>
-          </div>
-          {r.role !== 'coordinator' && (
-            <PlacePicker
-              kind={r.role === 'base' ? 'base' : 'grupo'}
-              who={alias}
-              value={place ?? null}
-              choices={options.map((o) => ({ ...o, there: others(o.id), full: r.role !== 'base' && others(o.id).length >= TEAM_MAX }))}
-              busy={busy}
-              onPick={(id) => onLink(person, id)}
-            />
+        <div className="pass-body">
+          {missing.length > 0 && (
+            <ul className="pass-missing" aria-label={`Pendiente de ${alias}`}>
+              {missing.map((m) => <li key={m}><CircleAlert size={13} aria-hidden="true" /> {m.replace(/^./, (c) => c.toUpperCase())}</li>)}
+            </ul>
           )}
-        </>
-      )}
-      <ul className="committee-picks" aria-label={`Comités de ${alias}`}>
-        {COMMITTEES.map((c) => {
-          const m = mine.find((x) => x.key === c.key)
-          return (
-            <li key={c.key} className={`committee-pick${m ? ' on' : ''}${m?.lead ? ' lead' : ''}`} style={{ ['--accent' as string]: committeeColour(c.key, c.ink, c.color) }}>
-              <button type="button" className="committee-pick-in" aria-pressed={Boolean(m)} disabled={busy} title={m ? `Quitar del comité ${c.name}` : `Poner en el comité ${c.name}`} onClick={() => onCommittees(person, committeePatch(r, toggledCommittee(mine, c.key)))}>
-                <CommitteeLogo committee={c.key} size={18} label="" />
-                <span>{c.name}</span>
-              </button>
-              {m && (
-                <button type="button" className="committee-pick-lead" aria-pressed={m.lead} disabled={busy} aria-label={`${alias} coordina ${c.name}`} title={m.lead ? 'Coordina: toca para quitarlo' : 'Marcar que lo coordina'} onClick={() => onCommittees(person, committeePatch(r, toggledLead(mine, c.key)))}>
-                  <Crown size={15} aria-hidden="true" />
+        {coordi ? (
+          <p className="coordi-badge"><Crown size={16} aria-hidden="true" /> Coordi de la carrera</p>
+        ) : (
+          <>
+            <div className="role-switch" role="group" aria-label={`Papel de ${alias}`}>
+              <button type="button" className={`chip-btn${runs ? ' active' : ''}`} aria-pressed={runs} disabled={busy} onClick={() => !runs && onRole(person, 'runner')}><Users size={15} aria-hidden="true" /> Corre</button>
+              <button type="button" className={`chip-btn${r.role === 'base' ? ' active' : ''}`} aria-pressed={r.role === 'base'} disabled={busy} onClick={() => r.role !== 'base' && onRole(person, 'base')}><MapPin size={15} aria-hidden="true" /> En una base</button>
+            </div>
+            {r.role !== 'coordinator' && (
+              <PlacePicker
+                kind={r.role === 'base' ? 'base' : 'grupo'}
+                who={alias}
+                value={place ?? null}
+                choices={options.map((o) => ({ ...o, there: others(o.id), full: r.role !== 'base' && others(o.id).length >= TEAM_MAX }))}
+                busy={busy}
+                onPick={(id) => onLink(person, id)}
+              />
+            )}
+          </>
+        )}
+        <ul className={`committee-picks${mine.length ? '' : ' none'}`} aria-label={`Comités de ${alias}`}>
+          {COMMITTEES.map((c) => {
+            const m = mine.find((x) => x.key === c.key)
+            return (
+              <li key={c.key} className={`committee-pick${m ? ' on' : ''}${m?.lead ? ' lead' : ''}`} style={{ ['--accent' as string]: committeeColour(c.key, c.ink, c.color) }}>
+                <button type="button" className="committee-pick-in" aria-pressed={Boolean(m)} disabled={busy} title={m ? `Quitar del comité ${c.name}` : `Poner en el comité ${c.name}`} onClick={() => onCommittees(person, committeePatch(r, toggledCommittee(mine, c.key)))}>
+                  <CommitteeLogo committee={c.key} size={18} label="" />
+                  <span>{c.name}</span>
                 </button>
-              )}
-            </li>
-          )
-        })}
-      </ul>
-      {toggle}
+                {m && (
+                  <button type="button" className="committee-pick-lead" aria-pressed={m.lead} disabled={busy} aria-label={`${alias} coordina ${c.name}`} title={m.lead ? 'Coordina: toca para quitarlo' : 'Marcar que lo coordina'} onClick={() => onCommittees(person, committeePatch(r, toggledLead(mine, c.key)))}>
+                    <Crown size={15} aria-hidden="true" />
+                  </button>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+        </div>
+      )}
+      <div className="pass-foot">
+        <Mrz lines={[mrzLine('P', 'PUJ', alias, ''), mrzLine(state === 'ready' ? 'LISTO' : state === 'short' ? 'PENDIENTE' : 'ANULADO', code)]} />
+        <footer className="inductor-foot">
+          <button type="button" className="ghost" disabled={busy} onClick={() => onToggleDisabled(person)} aria-label={`${r.disabled ? 'Habilitar' : 'Deshabilitar'} a ${alias} en la carrera`} title={r.disabled ? 'Volver a contarlo en esta carrera' : 'No participa en esta carrera: no cuenta como una de sus inducciones'}>
+            {r.disabled ? <RotateCcw size={16} aria-hidden="true" /> : <UserX size={16} aria-hidden="true" />} {r.disabled ? 'Habilitar' : 'Deshabilitar'}
+          </button>
+        </footer>
+      </div>
     </article>
   )
 }

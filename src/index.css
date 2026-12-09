@@ -2271,24 +2271,46 @@ button:disabled:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.accoun
 .step-hero-action { margin-top: .75rem; }
 .inductor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: .75rem; margin: 0; padding: 0; list-style: none; }
 .inductor-grid > li { display: grid; }
-.card.inductor-card { --line: var(--ok); display: flex; flex-direction: column; gap: .6rem; margin: 0; }
-.card.inductor-card.short { --line: var(--danger); }
-.card.inductor-card.off { --off-band: color-mix(in srgb, var(--pass-navy) 84%, white); gap: 0; padding: 0; overflow: hidden; }
-.tower .card.inductor-card.off:not(.user-new) { border-top: 0; }
+/* each inductor of a carrera is their boarding pass: navy when ready, red while something is pending, faded and stamped when disabled */
+.card.inductor-card { --band: var(--pass-navy); display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; overflow: hidden; }
+.card.inductor-card.short { --band: color-mix(in srgb, var(--danger) 52%, var(--pass-navy)); }
+.card.inductor-card.off { --band: color-mix(in srgb, var(--pass-navy) 84%, white); }
+.pass-head { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 4.6rem; color: #fff; background: repeating-radial-gradient(circle at 100% -30%, rgba(255, 255, 255, .07) 0 1px, transparent 1px 9px), var(--band); }
+.pass-head::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 9px; background: radial-gradient(circle 5px at 9px 9px, var(--surface) 96%, transparent) 0 0 / 18px 9px repeat-x; }
+.pass-head-main { display: grid; align-content: start; gap: .55rem; min-width: 0; padding: .85rem .8rem 1.15rem 1rem; }
+.pass-kicker { color: var(--pass-gold); font: 700 .75rem/1.2 ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; }
+.pass-head .inductor-name h3 { color: #fff; text-transform: uppercase; }
+.pass-head .inductor-name small { color: rgba(255, 255, 255, .82); }
+.pass-stub { display: grid; align-content: center; justify-items: center; gap: .35rem; margin-block: .8rem 1rem; border-left: 2px dashed rgba(255, 255, 255, .34); color: #fff; }
+.pass-stub small { color: var(--pass-gold); font: 800 .75rem/1 ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; }
+.pass-seal { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; font: 900 1.25rem/1 ui-monospace, 'SF Mono', Consolas, monospace; transform: rotate(-10deg); }
+.pass-seal.ok { color: var(--on-hero-ok); border: 4px double currentColor; }
+.pass-seal.open { border: 2px dashed rgba(255, 255, 255, .75); }
+.inductor-card.short :is(.pass-kicker, .pass-stub small) { color: #fff; }
+.inductor-card.off .pass-head .inductor-head > :first-child { filter: grayscale(1); }
+.pass-body { display: flex; flex: 1; flex-direction: column; gap: .6rem; min-width: 0; padding: .95rem .9rem .2rem; }
+.pass-missing { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0; padding: 0; list-style: none; }
+.pass-missing li { display: inline-flex; align-items: center; gap: .3rem; padding: .25rem .6rem; color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, transparent); border: 1.5px dashed color-mix(in srgb, var(--danger) 60%, transparent); border-radius: 999px; font-size: .78rem; font-weight: 800; }
+.committee-picks.none .committee-pick { border-color: color-mix(in srgb, var(--danger) 55%, var(--border)); }
+.pass-body.off-body { display: grid; align-content: center; justify-items: center; gap: .7rem; padding: 1.1rem .9rem .5rem; text-align: center; background: repeating-radial-gradient(circle at 50% -20%, color-mix(in srgb, var(--text-muted) 9%, transparent) 0 1px, transparent 1px 9px); }
+.off-body p { max-width: 24ch; margin: 0; color: var(--text-muted); font-size: .85rem; font-weight: 700; text-wrap: balance; }
+.pass-foot { display: grid; min-width: 0; margin-top: auto; padding: 0 .9rem .9rem; }
+.pass-foot .mrz { min-width: 0; margin: .8rem 0 .6rem; }
+.void-stamp { width: min(11rem, 70%); height: auto; color: var(--ink-2); transform: rotate(-11deg); }
+.void-stamp-ring { font: 800 11px ui-monospace, 'SF Mono', Consolas, monospace; }
+.void-stamp-word { font: 900 19px ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .04em; }
+.void-stamp-band { fill: var(--surface); }
 .inductor-head { display: flex; align-items: center; gap: .7rem; min-width: 0; }
 .inductor-name { display: grid; gap: .1rem; min-width: 0; }
 .inductor-name h3 { margin: 0; font-family: inherit; font-size: 1.02rem; font-weight: 800; line-height: 1.2; letter-spacing: 0; text-transform: none; overflow-wrap: anywhere; }
 .inductor-name small { overflow-wrap: anywhere; }
-.inductor-status { display: flex; align-items: center; gap: .35rem; margin: 0; color: var(--text-muted); font-size: .85rem; font-weight: 700; }
-.inductor-status.warn-text { color: var(--danger); }
-.inductor-status svg { flex: none; }
 .role-switch { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; }
 .role-switch button.chip-btn { padding-inline: .45rem; white-space: nowrap; }
 .role-switch .chip-btn { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 38px; }
 .coordi-badge { display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 38px; margin: 0; padding: .3rem .6rem; border-radius: 10px; font-size: .85rem; font-weight: 800; color: var(--on-gold); background: linear-gradient(110deg, var(--foil-a), var(--foil-b) 40%, var(--foil-c) 60%, var(--foil-d)); }
 button.ghost.place-trigger, button.ghost.place-option { display: flex; align-items: center; justify-content: flex-start; gap: .65rem; width: 100%; min-width: 0; min-height: 52px; margin: 0; padding: .45rem .7rem; text-align: left; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; }
 button.ghost.place-trigger:hover:not(:disabled), button.ghost.place-option:hover:not(:disabled) { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 9%, var(--surface)); }
-button.ghost.place-trigger.empty { color: var(--text-muted); background: transparent; border: 1.5px dashed color-mix(in srgb, var(--warn) 55%, var(--border)); }
+button.ghost.place-trigger.empty { color: var(--text-muted); background: transparent; border: 1.5px dashed color-mix(in srgb, var(--danger) 55%, var(--border)); }
 .place-trigger > svg { flex: none; color: var(--text-muted); }
 .place-blank { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px; background: var(--surface-2); }
 .place-text { display: grid; flex: 1; min-width: 0; line-height: 1.25; }
@@ -2323,26 +2345,9 @@ button.committee-pick-in:hover:not(:disabled), button.committee-pick-lead:hover:
   .committee-pick.lead:hover { border-color: var(--foil-a); }
   .committee-pick.lead button.committee-pick-in:hover:not(:disabled), .committee-pick.lead button.committee-pick-lead:hover:not(:disabled) { background: color-mix(in srgb, #fff 28%, transparent); }
 }
-.inductor-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem; margin-top: auto; padding-top: .55rem; border-top: 1px solid var(--border); }
+.inductor-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem; }
 .inductor-foot button { flex: 1; justify-content: center; gap: .35rem; min-height: 36px; padding: 0 .7rem; font-size: .8125rem; }
 /* a disabled inductor: their boarding pass, voided — the stub, the perforation, the stamp and the lines of the passport */
-.off-pass { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 4.6rem; color: #fff; background: var(--off-band); }
-.off-pass::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 9px; background: radial-gradient(circle 5px at 9px 9px, var(--surface) 96%, transparent) 0 0 / 18px 9px repeat-x; }
-.off-pass-main { display: grid; gap: .55rem; min-width: 0; padding: .85rem .9rem 1.15rem 1rem; }
-.off-pass-kicker { color: var(--pass-gold); font: 700 .75rem/1.2 ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; }
-.off-pass .inductor-head > :first-child { filter: grayscale(1); }
-.off-pass .inductor-name h3 { color: #fff; text-transform: uppercase; }
-.off-pass .inductor-name small { color: rgba(255, 255, 255, .82); }
-.off-pass-stub { display: grid; align-content: center; justify-items: center; gap: .35rem; margin-block: .8rem 1rem; border-left: 2px dashed rgba(255, 255, 255, .34); color: #fff; }
-.off-pass-stub small { color: var(--pass-gold); font: 800 .85rem/1 ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .08em; }
-.off-body { display: grid; flex: 1; align-content: center; justify-items: center; gap: .7rem; min-width: 0; padding: 1.1rem .9rem .8rem; text-align: center; background: repeating-radial-gradient(circle at 50% -20%, color-mix(in srgb, var(--text-muted) 9%, transparent) 0 1px, transparent 1px 9px); }
-.off-body p:not(.mrz) { max-width: 24ch; margin: 0; color: var(--text-muted); font-size: .85rem; font-weight: 700; text-wrap: balance; }
-.off-body .mrz { justify-self: stretch; min-width: 0; margin: .3rem 0 0; text-align: left; }
-.void-stamp { width: min(11rem, 70%); height: auto; color: var(--ink-2); transform: rotate(-11deg); }
-.void-stamp-ring { font: 800 11px ui-monospace, 'SF Mono', Consolas, monospace; }
-.void-stamp-word { font: 900 19px ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .04em; }
-.void-stamp-band { fill: var(--surface); }
-.card.inductor-card.off .inductor-foot { margin: 0; padding: .55rem .9rem .9rem; }
 .filter-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--border-strong); }
 .filter-dot.ok { background: var(--ok); }
 .filter-dot.danger { background: var(--danger); }
@@ -2834,7 +2839,7 @@ html:has(.tower), body:has(.tower) { background: #fff url(/login-pattern.svg) 0 
 .tower .card { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
 .tower .card h2 { font-size: 1.3rem; }
 .tower .card.step-hero { border-top: 4px solid var(--tone); } /* the line of the summary of every step: red, amber or green (the border of the tower's cards would hide it) */
-.tower .card:is(.user-card, .inductor-card):not(.user-new) { border-top: 4px solid var(--line); } /* the same for a card that says whether something is missing */
+.tower .card.user-card:not(.user-new) { border-top: 4px solid var(--line); } /* the same for a card that says whether something is missing */
 .tower .card.group-sub { border-left: 4px solid var(--ok); }
 .tower .card.group-sub.empty { border-left-color: var(--warn); }
 .tower .card:is(.sub-add, .team-new, .user-new) { border: 1.5px dashed color-mix(in srgb, var(--gold) 45%, var(--border)); } /* the cards to add something keep their dashed edge */
