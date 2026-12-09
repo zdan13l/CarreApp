@@ -458,7 +458,7 @@ describe('Pasaporte (step 8): the words of the passports of the carrera', () => 
   })
 })
 
-describe('Usuarios (step 9): the summary on top and a card per user, the new one last', () => {
+describe('Usuarios (step 9): the summary and the new user on top, then a card per user', () => {
   const u = (id: string, full_name: string, role: 'admin' | 'runner' | 'base'): Profile => ({ id, full_name, username: full_name.toLowerCase(), role, event_id: role === 'admin' ? null : 'e1' })
   const users = [u('a', 'Coordi', 'admin'), u('r1', 'Ana', 'runner'), u('r2', 'Beto', 'runner'), u('r3', 'Caro', 'runner'), u('b1', 'Dani', 'base'), u('b2', 'Eva', 'base')]
   const teams: UserTeam[] = [
@@ -479,7 +479,7 @@ describe('Usuarios (step 9): the summary on top and a card per user, the new one
     const twice: UserTeam[] = [{ id: 't1', name: 'A', team_runners: [{ user_id: 'r1', is_gps_tracker: false }] }, { id: 't2', name: 'B', team_runners: [{ user_id: 'r1', is_gps_tracker: true }] }]
     expect(userIssues(users, twice, []).map((x) => x.text)).toEqual(['Ana está en más de un grupo.', '1 grupo sin corredor designado para el GPS: A.', '2 corredores sin grupo: asígnalos en Grupos participantes.', '2 inductores de base sin base: asígnalos en Bases.'])
   })
-  it('draws the summary in red, where each user is, and the card to create one last', () => {
+  it('draws the summary in red, the form to create one on top and where each user is', () => {
     const html = view()
     expect(html).toContain('class="card step-hero short"')
     expect(html).toContain('3 corredores · 2 inductores')
@@ -490,7 +490,7 @@ describe('Usuarios (step 9): the summary on top and a card per user, the new one
     expect(html).toContain('Sin base: asígnalo en Bases')
     expect(html.match(/class="card user-card short"/g)).toHaveLength(2)
     expect(html).not.toContain('aria-label="Eliminar Coordi"') // nobody deletes themselves
-    expect(html.lastIndexOf('<article class="card user-card')).toBeLessThan(html.indexOf('class="card user-card user-new"'))
+    expect(html.indexOf('class="card user-card user-new"')).toBeLessThan(html.indexOf('<article class="card user-card')) // creating one is on top
   })
   it('keeps the users without a carrera apart, and is complete when nothing is missing', () => {
     expect(view({ orphans: [u('o', 'Otro', 'runner')] })).toContain('Sin carrera asignada')
@@ -498,21 +498,21 @@ describe('Usuarios (step 9): the summary on top and a card per user, the new one
     expect(full).toContain('class="card step-hero full"')
     expect(full).toContain('Completo: cada grupo tiene sus corredores y su GPS, y cada base su inductor.')
   })
-  it('suggests the accounts still missing: one per inductor already placed, one of its own for an empty group or base', () => {
-    const person = (id: string, full_name: string, username: string) => ({ id, alias: full_name, full_name, username, photo_path: null })
-    const people = { teams: new Map([['t2', [person('p1', 'Valentina Díaz', 'valentina'), person('p2', 'Pipe Ruiz', 'pipe')]], ['t1', [person('p3', 'Ana', 'ana')]]]), bases: new Map() }
-    const list = suggestUsers(users, teams, bases, people, '2710')
+  it('suggests one access per group and per base with its name, and drops the ones that already have it', () => {
+    // Vikingos and Atrio already have an account assigned; Aztecas and Biblioteca do not
+    const list = suggestUsers(users, teams, bases, '2710')
     expect(list.map((x) => [x.full_name, x.username, x.role, x.placeId, x.gps])).toEqual([
-      ['Valentina Díaz', 'valentina.2710', 'runner', 't2', true], // the first of a group with nobody for the GPS takes it
-      ['Pipe Ruiz', 'pipe.2710', 'runner', 't2', false],
-      ['Base Biblioteca', 'biblioteca.2710', 'base', 'x2', false], // nobody in Inductores: an account for the base
-    ]) // Ana already has one, and Atrio too
+      ['Aztecas', 'aztecas.2710', 'runner', 't2', true], // nobody has its GPS: its access takes it
+      ['Biblioteca', 'biblioteca.2710', 'base', 'x2', false],
+    ])
+    const made = [...users, { ...u('n1', 'Aztecas', 'runner'), username: 'aztecas.2710' }, u('n2', 'Base Biblioteca', 'base')]
+    expect(suggestUsers(made, teams, bases, '2710')).toEqual([]) // created with its name: not suggested again, assigned or not
     expect(carreraUsername('Dioses Griegos', '2710', new Set(['dioses.griegos.2710']))).toBe('dioses.griegos2.2710')
     expect(carreraUsername('un nombre larguísimo de verdad muy largo', '2710', new Set()).length).toBeLessThanOrEqual(30)
     const html = view({ suggestions: list })
-    expect(html).toContain('Usuarios sugeridos')
-    expect(html).toContain('Crear los 3 usuarios')
-    expect(html).toContain('aria-label="Crear el usuario de Pipe Ruiz"')
+    expect(html).toContain('Crear los 2 usuarios')
+    expect(html).toContain('aria-label="Crear el usuario de Aztecas"')
+    expect(html.indexOf('Usuarios sugeridos')).toBeGreaterThan(html.indexOf('Los usuarios')) // at the end of the page
     expect(view()).not.toContain('Usuarios sugeridos')
   })
   it('says what a user is in the coordinator words, never creates another coordi, and keeps every new password on screen', () => {

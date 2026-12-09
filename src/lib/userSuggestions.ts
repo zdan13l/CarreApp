@@ -1,31 +1,28 @@
-import type { PeopleByPlace } from './assignedPeople'
 import { nameKey } from './passports'
 
 /**
- * The accounts a carrera still needs, worked out from what is already decided: who Inductores put in each group and each base. A place with nobody
- * there gets one account of its own, so every group and every base can get in on the day.
+ * The accounts a carrera still needs: an access belongs to a group or to a base, so there is one for each of them, with its own name. A place that
+ * already has an account (any one assigned to it, or one created with its name) is not suggested again.
  */
 export interface Suggestion {
   key: string
-  full_name: string
+  full_name: string // the name of the group or the base
   username: string
   role: 'runner' | 'base'
   placeId: string
-  placeName: string
-  gps: boolean // the group has nobody for the GPS yet: this runner takes it
-  forPlace: boolean // an account for the place, because Inductores has nobody there
+  gps: boolean // a group with nobody for the GPS: its account takes it
 }
 
-interface Account { id: string; full_name: string; username: string }
+interface Account { full_name: string; username: string; role: string }
 interface Team { id: string; name: string; team_runners: { user_id: string; is_gps_tracker: boolean }[] }
 interface Base { id: string; name: string; base_staff: { user_id: string }[] }
 
 const MAX = 30 // the longest @ the users API takes
 
 /** «Dioses Griegos» → «dioses.griegos». */
-const slug = (text: string) => text.toLowerCase().replace(/ñ/g, '\u0001').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\u0001/g, 'ñ').replace(/[^a-z0-9ñ]+/g, '.').replace(/^\.+|\.+$/g, '')
+const slug = (text: string) => text.toLowerCase().replace(/ñ/g, '\u0001').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u0001/g, 'ñ').replace(/[^a-z0-9ñ]+/g, '.').replace(/^\.+|\.+$/g, '')
 
-/** The @ of an account of this carrera: who it is plus the code of the carrera (each carrera has its own, and the personal passport keeps the plain @). */
+/** The @ of an account of this carrera: the name plus the code of the carrera (an @ is unique across every carrera, and the next one has the same bases). */
 export function carreraUsername(who: string, code: string, taken: Set<string>): string {
   const suffix = code ? `.${slug(code)}` : ''
   const stem = (slug(who) || 'usuario').slice(0, MAX - suffix.length - 2).replace(/\.+$/, '')
@@ -34,33 +31,21 @@ export function carreraUsername(who: string, code: string, taken: Set<string>): 
   return out
 }
 
-export function suggestUsers(accounts: Account[], teams: Team[], bases: Base[], people: PeopleByPlace, code: string): Suggestion[] {
+export function suggestUsers(accounts: Account[], teams: Team[], bases: Base[], code: string): Suggestion[] {
   const out: Suggestion[] = []
-  const names = new Set(accounts.map((a) => nameKey(a.full_name)))
   const taken = new Set(accounts.map((a) => a.username))
-  const add = (s: Omit<Suggestion, 'username' | 'key'>, who: string, key: string) => {
-    const username = carreraUsername(who, code, taken)
-    taken.add(username)
-    out.push({ ...s, username, key })
-  }
   const places = [
-    ...teams.map((t) => ({ role: 'runner' as const, id: t.id, name: t.name, there: people.teams.get(t.id) ?? [], accounts: t.team_runners.length, gps: !t.team_runners.some((r) => r.is_gps_tracker) })),
-    ...bases.map((b) => ({ role: 'base' as const, id: b.id, name: b.name, there: people.bases.get(b.id) ?? [], accounts: b.base_staff.length, gps: false })),
+    ...teams.map((t) => ({ role: 'runner' as const, what: 'Grupo', id: t.id, name: t.name, has: t.team_runners.length > 0, gps: !t.team_runners.some((r) => r.is_gps_tracker) })),
+    ...bases.map((b) => ({ role: 'base' as const, what: 'Base', id: b.id, name: b.name, has: b.base_staff.length > 0, gps: false })),
   ]
   for (const place of places) {
-    let gps = place.gps
-    const common = { role: place.role, placeId: place.id, placeName: place.name }
-    for (const person of place.there) {
-      const full_name = person.full_name?.trim() || person.alias
-      // already has an account: by name, or by the @ this suggestion would give
-      if (names.has(nameKey(full_name)) || taken.has(carreraUsername(person.username, code, new Set()))) continue
-      add({ ...common, full_name, gps, forPlace: false }, person.username, `${place.id}-${person.id}`)
-      gps = false
-    }
-    if (place.there.length === 0 && place.accounts === 0) {
-      const full_name = `${place.role === 'runner' ? 'Grupo' : 'Base'} ${place.name}`
-      if (!names.has(nameKey(full_name))) add({ ...common, full_name, gps, forPlace: true }, place.name, place.id)
-    }
+    const names = new Set([nameKey(place.name), nameKey(`${place.what} ${place.name}`)])
+    const usual = carreraUsername(place.name, code, new Set())
+    const created = accounts.some((a) => a.role === place.role && (names.has(nameKey(a.full_name)) || a.username === usual))
+    if (place.has || created) continue
+    const username = carreraUsername(place.name, code, taken)
+    taken.add(username)
+    out.push({ key: place.id, full_name: place.name, username, role: place.role, placeId: place.id, gps: place.gps })
   }
   return out
 }

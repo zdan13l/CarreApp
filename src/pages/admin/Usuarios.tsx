@@ -1,10 +1,9 @@
 import PageTitle from './PageTitle'
 import { Camera, Check, CircleAlert, CircleCheck, Copy, Crown, Download, KeyRound, MapPin, Plus, Satellite, Sparkles, Trash2, UserCog, UserPlus, UserRoundX, Users } from 'lucide-react'
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import Avatar from '../../components/Avatar'
 import Crest from '../../components/Crest'
 import InfoBox from '../../components/InfoBox'
-import { EMPTY_PEOPLE, loadAssignedPeople, type PeopleByPlace } from '../../lib/assignedPeople'
 import { useAuth } from '../../lib/auth'
 import { generatePassword } from '../../lib/password'
 import { deletePhoto, uploadPhoto } from '../../lib/storage'
@@ -30,7 +29,6 @@ export default function Usuarios() {
   const { profile: me } = useAuth()
   const { event } = useAdmin()
   const eventId = event?.id ?? null
-  const termId = event?.term_id
   const [users, setUsers] = useState<Profile[]>([])
   const [teams, setTeams] = useState<UserTeam[]>([])
   const [bases, setBases] = useState<UserBase[]>([])
@@ -39,7 +37,6 @@ export default function Usuarios() {
   const [error, setError] = useState<string | null>(null)
   const [createError, setCreateError] = useState<string | null>(null)
   const [photosReady, setPhotosReady] = useState(true)
-  const [people, setPeople] = useState<PeopleByPlace>(EMPTY_PEOPLE)
   const [progress, setProgress] = useState<string | null>(null)
 
   const load = useCallback(async () => {
@@ -59,8 +56,7 @@ export default function Usuarios() {
     ])
     setTeams((t.data ?? []) as UserTeam[])
     setBases((b.data ?? []) as UserBase[])
-    setPeople(await loadAssignedPeople(termId)) // who Inductores put in each group and base: the accounts to suggest
-  }, [eventId, termId])
+  }, [eventId])
 
   useEffect(() => {
     void load()
@@ -160,7 +156,7 @@ export default function Usuarios() {
         const link = s.role === 'runner'
           ? await supabase.from('team_runners').insert({ team_id: s.placeId, user_id: created.id, is_gps_tracker: s.gps })
           : await supabase.from('base_staff').insert({ base_id: s.placeId, user_id: created.id })
-        if (link.error) failed.push(`${s.full_name}: se creó, pero no quedó en ${s.placeName}.`)
+        if (link.error) failed.push(`${s.full_name}: se creó, pero no quedó asignado a su ${s.role === 'runner' ? 'grupo' : 'base'}.`)
       } catch (e) {
         failed.push(`${s.full_name}: ${errMsg(e)}`)
       }
@@ -196,7 +192,7 @@ export default function Usuarios() {
       error={error}
       createError={createError}
       creds={creds}
-      suggestions={eventId ? suggestUsers(users, teams, bases, people, event?.is_test ? 'prueba' : (event?.code ?? '')) : []}
+      suggestions={eventId ? suggestUsers(users, teams, bases, event?.is_test ? 'prueba' : (event?.code ?? '')) : []}
       progress={progress}
       onCreateSuggested={(list) => void onCreateSuggested(list)}
       onCloseCreds={() => void onCloseCreds()}
@@ -249,9 +245,9 @@ function download(items: Credentials['items']) {
   URL.revokeObjectURL(a.href)
 }
 
-// The users of a carrera, drawn from its data: the summary on top (counts and what is missing), the passwords just made, the accounts that are
-// suggested from what Grupos, Bases and Inductores already say, then each user as their boarding pass with the card to create one last, and the
-// users without a carrera apart.
+// The users of a carrera, drawn from its data: the summary on top (counts and what is missing), the form to create one and the passwords just
+// made, then each user as their boarding pass, the users without a carrera apart and, at the end, the accounts suggested for the groups and the
+// bases that have none.
 export function UsuariosView({ eventName, hasEvent, users, orphans, teams, bases, meId, photosReady, busy, error, createError, creds, suggestions = [], progress = null, onCreateSuggested, onCloseCreds, onCreate, onPhoto, onReset, onDelete, onAdopt }: {
   eventName: string
   hasEvent: boolean
@@ -284,6 +280,10 @@ export function UsuariosView({ eventName, hasEvent, users, orphans, teams, bases
   const teamOf = (id: string) => teams.find((t) => t.team_runners.some((r) => r.user_id === id))
   const baseOf = (id: string) => bases.find((b) => b.base_staff.some((s) => s.user_id === id))
   const code = eventName.replace(/^carrera\s+/i, '')
+  const made = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (creds) made.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) // the passwords are shown once: never out of sight
+  }, [creds])
   return (
     <>
       <PageTitle step={9}>Usuarios</PageTitle>
@@ -312,8 +312,16 @@ export function UsuariosView({ eventName, hasEvent, users, orphans, teams, bases
         </div>
       </section>
 
+      <section className="config-section" aria-labelledby="us-new">
+        <header className="config-section-head">
+          <span className="config-section-icon" aria-hidden="true"><UserPlus size={20} /></span>
+          <h2 id="us-new">Nuevo usuario</h2>
+        </header>
+        <NewUserCard hasEvent={hasEvent} busy={busy} error={createError} onCreate={onCreate} />
+      </section>
+
       {creds && (
-        <section className="card creds creds-pass" aria-label={creds.label}>
+        <section ref={made} className="card creds creds-pass" aria-label={creds.label}>
           <h2>{creds.label}</h2>
           <ul className="creds-list">
             {creds.items.map((x) => (
@@ -328,36 +336,6 @@ export function UsuariosView({ eventName, hasEvent, users, orphans, teams, bases
             <button onClick={() => copy(creds.items)}><Copy size={18} aria-hidden="true" /> {creds.items.length > 1 ? 'Copiar todo' : 'Copiar'}</button>
             {creds.items.length > 1 && <button className="ghost" onClick={() => download(creds.items)}><Download size={18} aria-hidden="true" /> Descargar</button>}
             <button className="ghost" onClick={onCloseCreds}>Cerrar</button>
-          </div>
-        </section>
-      )}
-
-      {suggestions.length > 0 && (
-        <section className="config-section" aria-labelledby="us-suggest">
-          <header className="config-section-head">
-            <span className="config-section-icon" aria-hidden="true"><Sparkles size={20} /></span>
-            <h2 id="us-suggest">Usuarios sugeridos</h2>
-            <span className="badge">{suggestions.length}</span>
-          </header>
-          <div className="card suggest-card">
-            <div className="suggest-head">
-              <p>Salen de tus grupos y tus bases: uno por cada inductor que ya pusiste en ellos, y uno propio para el grupo o la base que no tiene a nadie.</p>
-              <button type="button" disabled={busy} onClick={() => onCreateSuggested?.(suggestions)}>
-                <UserPlus size={18} aria-hidden="true" /> {progress ?? (suggestions.length === 1 ? 'Crear el usuario' : `Crear los ${suggestions.length} usuarios`)}
-              </button>
-            </div>
-            <ul className="suggest-list">
-              {suggestions.map((s) => (
-                <li key={s.key} className="suggest-row">
-                  <Crest name={s.placeName} />
-                  <span className="suggest-text">
-                    <strong>{s.full_name}</strong>
-                    <small><span className="mono">@{s.username}</span> · {s.role === 'runner' ? 'Grupo' : 'Base'} {s.placeName}{s.gps ? ' · lleva el GPS' : ''}</small>
-                  </span>
-                  <button type="button" className="ghost" disabled={busy} onClick={() => onCreateSuggested?.([s])} aria-label={`Crear el usuario de ${s.full_name}`}><Plus size={16} aria-hidden="true" /> Crear</button>
-                </li>
-              ))}
-            </ul>
           </div>
         </section>
       )}
@@ -434,7 +412,6 @@ export function UsuariosView({ eventName, hasEvent, users, orphans, teams, bases
               </li>
             )
           })}
-          <li><NewUserCard hasEvent={hasEvent} busy={busy} error={createError} onCreate={onCreate} /></li>
         </ul>
       </section>
 
@@ -473,11 +450,40 @@ export function UsuariosView({ eventName, hasEvent, users, orphans, teams, bases
           </ul>
         </section>
       )}
+      {suggestions.length > 0 && (
+        <section className="config-section" aria-labelledby="us-suggest">
+          <header className="config-section-head">
+            <span className="config-section-icon" aria-hidden="true"><Sparkles size={20} /></span>
+            <h2 id="us-suggest">Usuarios sugeridos</h2>
+            <span className="badge">{suggestions.length}</span>
+          </header>
+          <div className="card suggest-card">
+            <div className="suggest-head">
+              <p>Un acceso para cada grupo y cada base que todavía no tiene uno, con su mismo nombre.</p>
+              <button type="button" disabled={busy} onClick={() => onCreateSuggested?.(suggestions)}>
+                <UserPlus size={18} aria-hidden="true" /> {progress ?? (suggestions.length === 1 ? 'Crear el usuario' : `Crear los ${suggestions.length} usuarios`)}
+              </button>
+            </div>
+            <ul className="suggest-list">
+              {suggestions.map((s) => (
+                <li key={s.key} className="suggest-row">
+                  <Crest name={s.full_name} />
+                  <span className="suggest-text">
+                    <strong>{s.full_name}</strong>
+                    <small><span className="mono">@{s.username}</span> · {s.role === 'runner' ? 'Grupo' : 'Base'}{s.gps ? ' · lleva el GPS' : ''}</small>
+                  </span>
+                  <button type="button" className="ghost" disabled={busy} onClick={() => onCreateSuggested?.([s])} aria-label={`Crear el usuario de ${s.full_name}`}><Plus size={16} aria-hidden="true" /> Crear</button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
     </>
   )
 }
 
-/** The last card of the grid: a new user, with the @ suggested from the name and a password to copy. */
+/** A new user made by hand, on top of the page: the @ suggested from the name and a password to copy. */
 function NewUserCard({ hasEvent, busy, error, onCreate }: { hasEvent: boolean; busy: boolean; error: string | null; onCreate: (user: NewUser) => Promise<boolean> }) {
   const [fullName, setFullName] = useState('')
   const [username, setUsername] = useState('')
@@ -495,8 +501,6 @@ function NewUserCard({ hasEvent, busy, error, onCreate }: { hasEvent: boolean; b
   }
   return (
     <form className="card user-card user-new" onSubmit={(e) => void submit(e)}>
-      <span className="sub-add-icon" aria-hidden="true"><Plus size={22} /></span>
-      <strong>Nuevo usuario</strong>
       <input
         value={fullName}
         maxLength={80}

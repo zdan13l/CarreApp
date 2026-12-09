@@ -2678,6 +2678,9 @@ button.map-recenter.ghost.icon { width: 44px; min-width: 44px; padding: 0; justi
 .user-actions > .btn-like, .user-actions > button:not(.icon-btn) { gap: .35rem; min-height: 36px; padding: 0 .7rem; font-size: .8125rem; }
 .user-actions > .icon-btn { width: 36px; min-width: 36px; min-height: 36px; margin-left: auto; }
 .card.user-new { gap: .55rem; background: color-mix(in srgb, var(--gold) 5%, var(--surface)); border: 1.5px dashed color-mix(in srgb, var(--gold) 45%, var(--border)); box-shadow: none; }
+.card.user-new { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); display: grid; align-items: center; margin: 0; } /* on top of the page: the fields side by side */
+.user-new .error, .user-new > button[type='submit'] { grid-column: 1 / -1; }
+.user-new > button[type='submit'] { justify-self: start; min-width: 13rem; }
 .user-new input, .user-new select { min-height: 42px; }
 .user-new-password { display: flex; gap: .4rem; }
 .user-new-password input { flex: 1; min-width: 0; }
