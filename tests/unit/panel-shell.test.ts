@@ -326,10 +326,16 @@ describe('Coordis y comités (step 7): the summary on top, the coordi of the car
     expect(carreraCoordi([rec('r4', 'Dani', 'caos', true, ['carrera'], ['carrera'])], null)?.id).toBe('r4') // also as one of the other committees
     expect(carreraCoordi([rec('r2', 'Beto', 'carrera', false)], null)).toBeUndefined()
     expect(carreraCoordi([rec('r2', 'Beto', 'carrera', false)], 'p-r2')?.id).toBe('r2') // before the database catches up
-    const html = view()
-    expect(html).toContain('<h3>Ana</h3>')
-    expect(html).toContain('Coordina el comité Carrera')
-    expect(html).not.toContain('Sin coordi todavía')
+    expect(view()).toContain('<dd>1<small>/1</small></dd>') // the stat of the coordi of the carrera
+    expect(view({ records: [rec('r2', 'Beto', 'carrera', false)] })).toContain('<dd>0<small>/1</small></dd>')
+  })
+  it('shows people by their nickname in bold with only the @ under it (the full name only when they have no nickname), and no card for the coordi of the carrera', () => {
+    const named = [{ ...rec('r1', 'Ana María Gómez', 'carrera', true), passports: { full_name: 'Ana María Gómez', username: 'ana', nickname: 'Anita', photo_path: null } }, rec('r2', 'Beto Ruiz', 'carrera', false)]
+    const html = view({ records: named })
+    expect(html).toContain('<strong>Anita</strong><small class="muted">@ana</small>')
+    expect(html).not.toContain('Ana María Gómez')
+    expect(html).not.toContain('Coordi de la carrera</h2>') // no section of its own
+    expect(html).not.toContain('Coordina el comité Carrera')
   })
   it('says what is worth fixing, and points to Inductores, where it is chosen', () => {
     expect(committeeIssues(true, shownCommittees(committees, new Set(['carrera', 'meraki', 'clausura']), records), records)).toEqual(['2 comités sin coordi: Clausura, Meraki.'])
@@ -344,7 +350,10 @@ describe('Coordis y comités (step 7): the summary on top, the coordi of the car
     expect(html).toContain('aria-label="Ver en grande el logo del comité Meraki"')
     expect(html).toContain('Sin coordi en esta carrera')
     expect(html).toContain('class="card committee-card short"')
-    expect(html).toContain('Cambiar en Inductores')
+    expect(html).toContain('Cambiar en Inductores') // the only way to the place where it is changed
+    expect(html).toContain('Arreglarlo en Inductores') // and, when something is missing, a way there from the summary
+    expect(html).not.toMatch(/La bata de Homero|La copa de Dionisio|Las olimpiadas/) // only the phrase of the committee, not its tagline
+    expect(html).toContain('Conocer la universidad compitiendo')
     expect(html).not.toMatch(/<select|type="checkbox"|Participa en esta carrera/)
     expect(html).not.toContain('¿Quién coordina y qué hacen los comités') // no explanation card
     expect(html).toContain('<h1') // (the title)

@@ -3334,14 +3334,6 @@ button.mini.btn-danger { box-shadow: none; }
 .carrera-committees .committee-coordi { margin-top: auto; }
 /* Coordis y comités (step 7): the coordi of the carrera (the golden card) and a card per committee whose logo opens big; everything here is only shown */
 .step-hero + .config-section { margin-top: 1.6rem; }
-.config-section.coordis-section { margin-bottom: 1.4rem; }
-.card.coordi-card { --accent: var(--gold); display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 1.2rem; padding: 1.1rem 1.3rem; background: color-mix(in srgb, var(--gold) 8%, var(--surface)); border-top: 4px solid var(--gold); }
-.card.coordi-card.empty { --accent: var(--warn); border-top-color: var(--warn); }
-.coordi-seal { flex: none; display: grid; place-items: center; width: 76px; height: 76px; color: var(--gold-ink); }
-.coordi-info { flex: 1 1 14rem; display: grid; gap: .15rem; min-width: 0; }
-.coordi-info h3 { margin: 0; font-family: inherit; font-size: 1.3rem; font-weight: 800; line-height: 1.2; letter-spacing: 0; text-transform: none; overflow-wrap: anywhere; }
-.coordi-info p { margin: .25rem 0 0; color: var(--text-muted); }
-.coordi-link { flex: none; margin-left: auto; }
 .committee-logo-btn { position: relative; flex: none; display: grid; place-items: center; width: 84px; height: 84px; margin: 0; padding: 0; color: var(--accent); background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%); border: 0; border-radius: 50%; box-shadow: none; cursor: zoom-in; }
 .committee-logo-btn:hover:not(:disabled) { transform: none; }
 .committee-logo-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -3360,9 +3352,13 @@ button.mini.btn-danger { box-shadow: none; }
 .committee-zoom-info p { margin: 0; }
 .committee-zoom-info h4 { margin: .5rem 0 0; color: color-mix(in srgb, var(--accent) 55%, var(--text)); font: 800 .75rem/1.2 ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; }
 .committee-zoom-phrase { color: color-mix(in srgb, var(--accent) 60%, var(--text)); font-size: 1.1rem; font-weight: 700; text-align: center; }
-.zoom-people { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; padding: 0; list-style: none; }
-.zoom-people li { padding: .25rem .65rem; background: color-mix(in srgb, var(--accent) 9%, var(--surface-2)); border-radius: 999px; font-size: .875rem; }
-.zoom-people li.lead { font-weight: 700; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--gold) 70%, transparent); }
+.zoom-people { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; margin: 0; padding: 0; list-style: none; } /* every nickname in a box of the same size: three to a row, whatever its length */
+.zoom-people li { padding: .35rem .5rem; overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; background: color-mix(in srgb, var(--accent) 9%, var(--surface-2)); border-radius: 999px; font-size: .875rem; }
+.committee-zoom-info > p:not(.muted) { text-align: justify; hyphens: auto; }
+.section-action { margin-left: auto; }
+.fix-link { display: inline-flex; align-items: center; gap: .4rem; margin-top: .7rem; padding: .5rem .95rem; color: var(--gold-ink); font-weight: 700; text-decoration: none; background: color-mix(in srgb, var(--gold) 14%, var(--surface)); border: 1.5px solid color-mix(in srgb, var(--gold) 55%, var(--border)); border-radius: 999px; transition: background-color .15s ease, gap .15s ease; }
+@media (hover: hover) and (pointer: fine) { .fix-link:hover { gap: .65rem; background: color-mix(in srgb, var(--gold) 24%, var(--surface)); } }
+.fix-link:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .committee-kicker { display: inline-flex; align-items: center; gap: .3rem; color: var(--gold-ink); font: 800 .75rem/1.2 ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; }
 .committee-missing { display: flex; align-items: center; gap: .35rem; color: var(--warn); font-weight: 700; }
 .committee-leads { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; }
