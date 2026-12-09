@@ -47,12 +47,13 @@ describe('the eight steps', () => {
     expect(read('src', 'pages', 'admin', 'Grupos.tsx')).toContain('className="card team-card team-new"') // a group is added as the last card of its grid
     expect(read('src', 'pages', 'admin', 'Bases.tsx')).toContain('className="card seal-card base-new"') // a base is added as the last card of its grid
     expect(read('src', 'pages', 'admin', 'CarreraTematica.tsx')).toContain('className="card sub-card sub-add"') // a subtheme is added as the last card of its grid, like the new carrera
+    expect(read('src', 'pages', 'admin', 'Usuarios.tsx')).toContain('className="card user-card user-new"') // a user is created from the last card of its grid
     expect(read('src', 'pages', 'admin', 'CarreraInductoresView.tsx')).toContain('className="card inductor-card inductor-new"') // a person joins the carrera from the last card of its grid
   })
 
   it('every list is a grid of cards with a heading and its count, and the cards have the same rules as the other screens', () => {
     const css = read('src', 'index.css')
-    for (const rule of ['.team-grid {', '.round-grid {', '.base-editor {', '.user-grid {', '.user-add {', '.culture-grid {']) expect(css, rule).toContain(rule)
+    for (const rule of ['.team-grid {', '.round-grid {', '.base-editor {', '.user-grid {', '.user-new {', '.culture-grid {']) expect(css, rule).toContain(rule)
     expect(read('src', 'pages', 'admin', 'Grupos.tsx')).toContain('Los grupos')
     expect(read('src', 'pages', 'admin', 'Bases.tsx')).toContain('seal-grid base-grid')
     expect(read('src', 'pages', 'admin', 'Usuarios.tsx')).toContain('className="user-grid"')

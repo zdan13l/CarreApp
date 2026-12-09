@@ -1,5 +1,5 @@
 import PageTitle from './PageTitle'
-import { Camera, Copy, KeyRound, Trash2, UserCog, UserPlus } from 'lucide-react'
+import { Camera, CircleAlert, CircleCheck, Copy, KeyRound, Plus, Trash2, UserCog, UserPlus, UserRoundX } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import Avatar from '../../components/Avatar'
 import InfoBox from '../../components/InfoBox'
@@ -13,26 +13,27 @@ import { ROLE_LABEL, type Profile, type UserRole } from '../../types'
 import { errMsg, useAdmin } from './AdminContext'
 import { confirmDialog } from '../../lib/dialog'
 
-interface Credentials {
+export interface Credentials {
   username: string
   password: string
   label: string
 }
+export interface UserTeam { id: string; name: string; team_runners: { user_id: string; is_gps_tracker: boolean }[] }
+export interface UserBase { id: string; name: string; base_staff: { user_id: string }[] }
+export interface NewUser { full_name: string; username: string; role: UserRole; password: string }
+export interface Issue { text: string; blocking: boolean }
 
 export default function Usuarios() {
   const { profile: me } = useAuth()
   const { event } = useAdmin()
   const eventId = event?.id ?? null
   const [users, setUsers] = useState<Profile[]>([])
-  const [fullName, setFullName] = useState('')
-  const [username, setUsername] = useState('')
-  const [usernameEdited, setUsernameEdited] = useState(false)
-  const [role, setRole] = useState<UserRole>('runner')
-  const [password, setPassword] = useState(() => generatePassword())
+  const [teams, setTeams] = useState<UserTeam[]>([])
+  const [bases, setBases] = useState<UserBase[]>([])
   const [creds, setCreds] = useState<Credentials | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [filter, setFilter] = useState<UserRole | 'all'>('all')
+  const [createError, setCreateError] = useState<string | null>(null)
   const [photosReady, setPhotosReady] = useState(true)
 
   const load = useCallback(async () => {
@@ -44,7 +45,15 @@ export default function Usuarios() {
       ;({ data } = await read('id, username, full_name, role, event_id'))
     } else setPhotosReady(true)
     setUsers((data ?? []) as unknown as Profile[])
-  }, [])
+    if (!eventId) return
+    // where each one is: the group of a runner and the base of an inductor (they are assigned in Grupos and Bases)
+    const [t, b] = await Promise.all([
+      supabase.from('teams').select('id, name, team_runners(user_id, is_gps_tracker)').eq('event_id', eventId).order('sort_order').order('name'),
+      supabase.from('bases').select('id, name, base_staff(user_id)').eq('event_id', eventId).order('sort_order').order('name'),
+    ])
+    setTeams((t.data ?? []) as UserTeam[])
+    setBases((b.data ?? []) as UserBase[])
+  }, [eventId])
 
   useEffect(() => {
     void load()
@@ -63,25 +72,29 @@ export default function Usuarios() {
     }
   }
 
-  function onCreate(e: FormEvent) {
-    e.preventDefault()
+  async function onCreate({ full_name, username, role, password }: NewUser): Promise<boolean> {
+    setCreateError(null)
     const u = normalizeUsername(username)
     if (!USERNAME_PATTERN.test(u)) {
-      setError('El usuario debe tener 3-30 caracteres: letras minúsculas, números, punto, guion o guion bajo.')
-      return
+      setCreateError('El usuario debe tener 3-30 caracteres: letras minúsculas, números, punto, guion o guion bajo.')
+      return false
     }
     if (role !== 'admin' && !eventId) {
-      setError('Primero crea o elige una carrera: los corredores e inductores pertenecen a una.')
-      return
+      setCreateError('Primero crea o elige una carrera: los corredores e inductores pertenecen a una.')
+      return false
     }
-    void run(async () => {
-      await createUser({ username: u, password, full_name: fullName.trim(), role, event_id: role === 'admin' ? null : eventId })
-      setCreds({ username: u, password, label: `Usuario creado: ${fullName.trim()}` })
-      setFullName('')
-      setUsername('')
-      setUsernameEdited(false)
-      setPassword(generatePassword())
-    })
+    setBusy(true)
+    try {
+      await createUser({ username: u, password, full_name: full_name.trim(), role, event_id: role === 'admin' ? null : eventId })
+      setCreds({ username: u, password, label: `Usuario creado: ${full_name.trim()}` })
+      await load()
+      return true
+    } catch (e) {
+      setCreateError(errMsg(e))
+      return false
+    } finally {
+      setBusy(false)
+    }
   }
 
   // The coordinator gives each person a picture; it replaces their initials in their top bar and in this list.
@@ -114,12 +127,6 @@ export default function Usuarios() {
     })
   }
 
-  // Runners and inductors belong to one Carrera; the coordinator belongs to none. Users from before
-  // this rule (no Carrera) are listed apart so they can be adopted by this Carrera or deleted.
-  const mine = users.filter((u) => u.role === 'admin' || u.event_id === eventId)
-  const orphans = users.filter((u) => u.role !== 'admin' && !u.event_id)
-  const shown = mine.filter((u) => filter === 'all' || u.role === filter)
-
   function onAdopt(u: Profile) {
     if (!supabase || !eventId) return
     void run(async () => {
@@ -128,14 +135,120 @@ export default function Usuarios() {
     })
   }
 
+  // Runners and inductors belong to one Carrera; the coordinator belongs to none. Users from before
+  // this rule (no Carrera) are listed apart so they can be adopted by this Carrera or deleted.
+  const mine = users.filter((u) => u.role === 'admin' || u.event_id === eventId)
+  const orphans = users.filter((u) => u.role !== 'admin' && !u.event_id)
+
+  return (
+    <UsuariosView
+      eventName={event?.name ?? 'esta carrera'}
+      hasEvent={Boolean(eventId)}
+      users={mine}
+      orphans={orphans}
+      teams={teams}
+      bases={bases}
+      meId={me?.id ?? null}
+      photosReady={photosReady}
+      busy={busy}
+      error={error}
+      createError={createError}
+      creds={creds}
+      onCloseCreds={() => setCreds(null)}
+      onCreate={onCreate}
+      onPhoto={onPhoto}
+      onReset={(u) => void onReset(u)}
+      onDelete={(u) => void onDelete(u)}
+      onAdopt={onAdopt}
+    />
+  )
+}
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+/** «Atrio, Biblioteca y 3 más»: the names of what is missing, without a list that never ends. */
+const namesOf = (list: string[], max = 3) => (list.length <= max ? list.join(', ') : `${list.slice(0, max).join(', ')} y ${list.length - max} más`)
+
+/** What is missing in the users of a carrera: in red what keeps it from being enabled (the words of `event_problems`), in amber what is only recommended. */
+export function userIssues(users: Profile[], teams: UserTeam[], bases: UserBase[], orphans: Profile[] = []): Issue[] {
+  const out: Issue[] = []
+  const nameOf = new Map(users.map((u) => [u.id, u.full_name]))
+  const empty = teams.filter((t) => t.team_runners.length === 0).map((t) => t.name)
+  if (empty.length) out.push({ text: `${plural(empty.length, 'grupo sin ningún corredor', 'grupos sin ningún corredor')}: ${namesOf(empty)}.`, blocking: true })
+  const twice = (ids: string[]) => [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))].map((id) => nameOf.get(id) ?? 'Alguien')
+  for (const name of twice(teams.flatMap((t) => t.team_runners.map((r) => r.user_id)))) out.push({ text: `${name} está en más de un grupo.`, blocking: true })
+  for (const name of twice(bases.flatMap((b) => b.base_staff.map((s) => s.user_id)))) out.push({ text: `${name} está asignado a más de una base.`, blocking: true })
+  const noGps = teams.filter((t) => t.team_runners.length > 0 && !t.team_runners.some((r) => r.is_gps_tracker)).map((t) => t.name)
+  if (noGps.length) out.push({ text: `${plural(noGps.length, 'grupo sin corredor designado', 'grupos sin corredor designado')} para el GPS: ${namesOf(noGps)}.`, blocking: false })
+  const unstaffed = bases.filter((b) => b.base_staff.length === 0).map((b) => b.name)
+  if (unstaffed.length) out.push({ text: `${plural(unstaffed.length, 'base sin inductor', 'bases sin inductor')}: ${namesOf(unstaffed)}.`, blocking: false })
+  const loose = users.filter((u) => u.role === 'runner' && !teams.some((t) => t.team_runners.some((r) => r.user_id === u.id))).length
+  if (loose) out.push({ text: `${plural(loose, 'corredor sin grupo', 'corredores sin grupo')}: asígnalos en Grupos participantes.`, blocking: false })
+  const idle = users.filter((u) => u.role === 'base' && !bases.some((b) => b.base_staff.some((s) => s.user_id === u.id))).length
+  if (idle) out.push({ text: `${plural(idle, 'inductor de base sin base', 'inductores de base sin base')}: asígnalos en Bases.`, blocking: false })
+  if (orphans.length) out.push({ text: `${plural(orphans.length, 'usuario sin carrera asignada', 'usuarios sin carrera asignada')}: asígnalos aquí o elimínalos.`, blocking: false })
+  return out
+}
+
+type Filter = UserRole | 'all'
+
+// The users of a carrera, drawn from its data: the summary on top (counts and what is missing), the password just made, then one card per user
+// (who they are, where they are in the carrera and their buttons) with the card to create one last, and the users without a carrera apart.
+export function UsuariosView({ eventName, hasEvent, users, orphans, teams, bases, meId, photosReady, busy, error, createError, creds, onCloseCreds, onCreate, onPhoto, onReset, onDelete, onAdopt }: {
+  eventName: string
+  hasEvent: boolean
+  users: Profile[]
+  orphans: Profile[]
+  teams: UserTeam[]
+  bases: UserBase[]
+  meId: string | null
+  photosReady: boolean
+  busy: boolean
+  error: string | null
+  createError: string | null
+  creds: Credentials | null
+  onCloseCreds: () => void
+  onCreate: (user: NewUser) => Promise<boolean>
+  onPhoto: (u: Profile, file: File) => void
+  onReset: (u: Profile) => void
+  onDelete: (u: Profile) => void
+  onAdopt: (u: Profile) => void
+}) {
+  const [filter, setFilter] = useState<Filter>('all')
+  const shown = users.filter((u) => filter === 'all' || u.role === filter)
+  const issues = userIssues(users, teams, bases, orphans)
+  const blocking = issues.some((x) => x.blocking)
+  const runners = users.filter((u) => u.role === 'runner').length
+  const inductors = users.filter((u) => u.role === 'base').length
+  const teamOf = (id: string) => teams.find((t) => t.team_runners.some((r) => r.user_id === id))
+  const baseOf = (id: string) => bases.find((b) => b.base_staff.some((s) => s.user_id === id))
   return (
     <>
       <PageTitle step={8}>Usuarios</PageTitle>
       <InfoBox icon={<UserCog size={24} aria-hidden="true" />} title="¿Qué es un usuario de la carrera?">
         <p>Un usuario es el acceso con el que alguien entra a la app durante la carrera: un corredor que camina con un grupo, o un inductor que atiende una base y califica.</p>
         <p>Cada carrera tiene los suyos (no se comparten con otras) y se asignan a su grupo o a su base en los pasos de Grupos y Bases. El pasaporte personal de cada inductor es aparte: se registra en Administración global → Inductores.</p>
-        <p>Las contraseñas no se pueden consultar después: se muestran una sola vez al crearlas, así que cópialas. Hoy hay {mine.length} en {event?.name ?? 'esta carrera'}.</p>
+        <p>Las contraseñas no se pueden consultar después: se muestran una sola vez al crearlas, así que cópialas.</p>
       </InfoBox>
+      {error && <p className="error" role="alert">{error}</p>}
+
+      <section className={`card step-hero ${blocking ? 'short' : issues.length ? 'soft' : 'full'}`} aria-label="Los usuarios de esta carrera">
+        <div className="step-hero-name">
+          <span className="step-hero-kicker">Usuarios de {eventName}</span>
+          <strong className="step-hero-title">{users.length === 0 ? 'Ningún usuario todavía' : `${plural(runners, 'corredor', 'corredores')} · ${plural(inductors, 'inductor', 'inductores')}`}</strong>
+        </div>
+        <dl className="step-hero-stats">
+          <div><dt>Grupos con corredor</dt><dd>{teams.filter((t) => t.team_runners.length > 0).length}<small>/{teams.length}</small></dd></div>
+          <div><dt>Grupos con GPS</dt><dd>{teams.filter((t) => t.team_runners.some((r) => r.is_gps_tracker)).length}<small>/{teams.length}</small></dd></div>
+          <div><dt>Bases con inductor</dt><dd>{bases.filter((b) => b.base_staff.length > 0).length}<small>/{bases.length}</small></dd></div>
+        </dl>
+        <div className="step-hero-status" role="status">
+          {issues.length === 0 ? (
+            <p className="step-ok"><CircleCheck size={18} aria-hidden="true" /> Completo: cada grupo tiene sus corredores y su GPS, y cada base su inductor.</p>
+          ) : (
+            <ul className="step-issues">{issues.map((x) => <li key={x.text} className={x.blocking ? 'block' : undefined}><CircleAlert size={17} aria-hidden="true" /> {x.text}</li>)}</ul>
+          )}
+        </div>
+      </section>
 
       {creds && (
         <section className="card creds">
@@ -147,125 +260,164 @@ export default function Usuarios() {
               <Copy size={18} aria-hidden="true" />
               Copiar
             </button>
-            <button className="ghost" onClick={() => setCreds(null)}>Cerrar</button>
+            <button className="ghost" onClick={onCloseCreds}>Cerrar</button>
           </div>
         </section>
       )}
 
-      <header className="seal-event-head"><h2><UserPlus size={18} aria-hidden="true" /> Crear un usuario</h2></header>
-      <form className="card user-add" onSubmit={onCreate}>
-          <label>
-            Nombre completo
-            <input
-              value={fullName}
-              maxLength={80}
-              onChange={(e) => {
-                setFullName(e.target.value)
-                if (!usernameEdited) setUsername(suggestUsername(e.target.value))
-              }}
-            />
-          </label>
-          <label>
-            Usuario (para entrar)
-            <input
-              value={username}
-              maxLength={30}
-              autoCapitalize="none"
-              autoCorrect="off"
-              onChange={(e) => {
-                setUsername(e.target.value)
-                setUsernameEdited(true)
-              }}
-            />
-          </label>
-          <label>
-            Rol
-            <select value={role} onChange={(e) => setRole(e.target.value as UserRole)}>
-              <option value="runner">Corredor</option>
-              <option value="base">Inductor de base</option>
-              <option value="admin">Coordi (admin)</option>
-            </select>
-          </label>
-          <label>
-            Contraseña sugerida
-            <div className="row">
-              <input className="grow mono" value={password} onChange={(e) => setPassword(e.target.value)} />
-              <button type="button" className="ghost" onClick={() => setPassword(generatePassword())}>Otra</button>
-            </div>
-          </label>
-          {error && <p className="error user-add-error" role="alert">{error}</p>}
-          <button type="submit" className="user-add-submit" disabled={busy || !fullName.trim() || !username.trim() || password.length < 6 || (role !== 'admin' && !eventId)}>
-            <UserPlus size={18} aria-hidden="true" /> {busy ? 'Creando…' : 'Crear usuario'}
-          </button>
-      </form>
-
-      <header className="seal-event-head">
-        <h2><UserCog size={18} aria-hidden="true" /> Los usuarios</h2>
-        <span className="badge">{shown.length === mine.length ? mine.length : `${shown.length} de ${mine.length}`}</span>
-        <select className="user-filter" value={filter} onChange={(e) => setFilter(e.target.value as UserRole | 'all')} aria-label="Filtrar por rol">
-          <option value="all">Todos</option>
-          <option value="runner">Corredores</option>
-          <option value="base">Inductores de base</option>
-          <option value="admin">Coordi</option>
-        </select>
-      </header>
-      {shown.length === 0 && <p className="muted">No hay usuarios para mostrar.</p>}
+      <section className="config-section" aria-labelledby="us-grid">
+        <header className="config-section-head">
+          <span className="config-section-icon" aria-hidden="true"><UserCog size={20} /></span>
+          <h2 id="us-grid">Los usuarios</h2>
+          <span className="badge">{shown.length === users.length ? users.length : `${shown.length} de ${users.length}`}</span>
+          <select className="user-filter" value={filter} onChange={(e) => setFilter(e.target.value as Filter)} aria-label="Filtrar por rol">
+            <option value="all">Todos</option>
+            <option value="runner">Corredores</option>
+            <option value="base">Inductores de base</option>
+            <option value="admin">Coordi</option>
+          </select>
+        </header>
         <ul className="user-grid">
-          {shown.map((u) => (
-            <li key={u.id} className="card user-card">
-              <Avatar name={u.full_name} photoPath={u.photo_path} size={52} />
-              <span className="user-info">
-                <strong>{u.full_name}</strong>
-                <small className="muted">@{u.username}</small>
-                <span className={`badge${u.role === 'admin' ? ' warn-tone' : u.role === 'base' ? ' ok' : ''}`}>{ROLE_LABEL[u.role]}</span>
-              </span>
-              <span className="row-actions user-actions">
-              {photosReady && (
-                <label className={`btn-like icon-only${busy ? ' disabled' : ''}`} title={u.photo_path ? 'Cambiar foto' : 'Agregar foto'}>
-                  <Camera size={18} aria-hidden="true" />
-                  <span className="sr-only">{u.photo_path ? `Cambiar la foto de ${u.full_name}` : `Agregar foto a ${u.full_name}`}</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    hidden
-                    disabled={busy}
-                    onChange={(e) => {
-                      const file = e.target.files?.[0]
-                      e.target.value = ''
-                      if (file) onPhoto(u, file)
-                    }}
-                  />
-                </label>
-              )}
-              <button className="ghost icon-btn" disabled={busy} onClick={() => onReset(u)} aria-label={`Generar una contraseña nueva para ${u.full_name}`} title="Generar una contraseña nueva">
-                <KeyRound size={18} aria-hidden="true" />
-              </button>
-              {u.id !== me?.id && (
-                <button className="ghost danger icon-btn" disabled={busy} onClick={() => onDelete(u)} aria-label={`Eliminar ${u.full_name}`} title="Eliminar usuario"><Trash2 size={18} /></button>
-              )}
-              </span>
-            </li>
-          ))}
+          {shown.map((u) => {
+            const team = u.role === 'runner' ? teamOf(u.id) : undefined
+            const base = u.role === 'base' ? baseOf(u.id) : undefined
+            const gps = team?.team_runners.some((r) => r.user_id === u.id && r.is_gps_tracker)
+            const missing = (u.role === 'runner' && !team) || (u.role === 'base' && !base)
+            const where = u.role === 'runner' ? (team ? `Grupo ${team.name}${gps ? ' · lleva el GPS' : ''}` : 'Sin grupo: asígnalo en Grupos') : u.role === 'base' ? (base ? `Base ${base.name}` : 'Sin base: asígnalo en Bases') : 'Ve y controla todas las carreras'
+            return (
+              <li key={u.id}>
+                <article className={`card user-card${missing ? ' short' : ''}`} aria-label={u.full_name}>
+                  <header className="user-head">
+                    <Avatar name={u.full_name} photoPath={u.photo_path} size={48} />
+                    <span className="user-info">
+                      <strong>{u.full_name}</strong>
+                      <small className="muted mono">@{u.username}</small>
+                      <span className={`badge${u.role === 'admin' ? ' warn-tone' : u.role === 'base' ? ' ok' : ''}`}>{ROLE_LABEL[u.role]}</span>
+                    </span>
+                  </header>
+                  <p className={`user-where${missing ? ' warn-text' : ''}`}>{missing && <CircleAlert size={15} aria-hidden="true" />} {where}</p>
+                  <footer className="user-actions">
+                    {photosReady && (
+                      <label className={`btn-like ghost${busy ? ' disabled' : ''}`}>
+                        <Camera size={16} aria-hidden="true" /> {u.photo_path ? 'Cambiar foto' : 'Foto'}
+                        <span className="sr-only">{u.photo_path ? ` de ${u.full_name}` : ` para ${u.full_name}`}</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          hidden
+                          disabled={busy}
+                          onChange={(e) => {
+                            const file = e.target.files?.[0]
+                            e.target.value = ''
+                            if (file) onPhoto(u, file)
+                          }}
+                        />
+                      </label>
+                    )}
+                    <button className="ghost" disabled={busy} onClick={() => onReset(u)} aria-label={`Generar una contraseña nueva para ${u.full_name}`} title="Generar una contraseña nueva">
+                      <KeyRound size={16} aria-hidden="true" /> Contraseña
+                    </button>
+                    {u.id !== meId && (
+                      <button className="ghost danger icon-btn" disabled={busy} onClick={() => onDelete(u)} aria-label={`Eliminar ${u.full_name}`} title="Eliminar usuario"><Trash2 size={18} /></button>
+                    )}
+                  </footer>
+                </article>
+              </li>
+            )
+          })}
+          <li><NewUserCard hasEvent={hasEvent} busy={busy} error={createError} onCreate={onCreate} /></li>
         </ul>
+      </section>
 
       {orphans.length > 0 && (
-        <section className="card orphans-card">
-          <h2>Sin Carrera asignada</h2>
-          <p className="muted">Usuarios creados antes de que cada carrera tuviera los suyos. Asígnalos a {event?.name ?? 'esta carrera'} o elimínalos.</p>
-          <ul className="list">
+        <section className="config-section" aria-labelledby="us-orphans">
+          <header className="config-section-head">
+            <span className="config-section-icon" aria-hidden="true"><UserRoundX size={20} /></span>
+            <h2 id="us-orphans">Sin carrera asignada</h2>
+            <span className="badge warn-tone">{orphans.length}</span>
+          </header>
+          <p className="config-note muted">Usuarios creados antes de que cada carrera tuviera los suyos. Asígnalos a {eventName} o elimínalos.</p>
+          <ul className="user-grid">
             {orphans.map((o) => (
               <li key={o.id}>
-                <span className="grow">
-                  {o.full_name}
-                  <small className="muted"> @{o.username} · {ROLE_LABEL[o.role]}</small>
-                </span>
-                {eventId && <button className="ghost" disabled={busy} onClick={() => onAdopt(o)}>Asignar aquí</button>}
-                <button className="ghost danger icon-btn" disabled={busy} onClick={() => onDelete(o)} aria-label={`Eliminar ${o.full_name}`} title="Eliminar usuario"><Trash2 size={18} /></button>
+                <article className="card user-card short" aria-label={o.full_name}>
+                  <header className="user-head">
+                    <Avatar name={o.full_name} photoPath={o.photo_path} size={48} />
+                    <span className="user-info">
+                      <strong>{o.full_name}</strong>
+                      <small className="muted mono">@{o.username}</small>
+                      <span className="badge">{ROLE_LABEL[o.role]}</span>
+                    </span>
+                  </header>
+                  <footer className="user-actions">
+                    {hasEvent && <button className="ghost" disabled={busy} onClick={() => onAdopt(o)}>Asignar aquí</button>}
+                    <button className="ghost danger icon-btn" disabled={busy} onClick={() => onDelete(o)} aria-label={`Eliminar ${o.full_name}`} title="Eliminar usuario"><Trash2 size={18} /></button>
+                  </footer>
+                </article>
               </li>
             ))}
           </ul>
         </section>
       )}
     </>
+  )
+}
+
+/** The last card of the grid: a new user, with the @ suggested from the name and a password to copy. */
+function NewUserCard({ hasEvent, busy, error, onCreate }: { hasEvent: boolean; busy: boolean; error: string | null; onCreate: (user: NewUser) => Promise<boolean> }) {
+  const [fullName, setFullName] = useState('')
+  const [username, setUsername] = useState('')
+  const [edited, setEdited] = useState(false)
+  const [role, setRole] = useState<UserRole>('runner')
+  const [password, setPassword] = useState(() => generatePassword())
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    if (await onCreate({ full_name: fullName, username, role, password })) {
+      setFullName('')
+      setUsername('')
+      setEdited(false)
+      setPassword(generatePassword())
+    }
+  }
+  return (
+    <form className="card user-card user-new" onSubmit={(e) => void submit(e)}>
+      <span className="sub-add-icon" aria-hidden="true"><Plus size={22} /></span>
+      <strong>Nuevo usuario</strong>
+      <input
+        value={fullName}
+        maxLength={80}
+        placeholder="Nombre completo"
+        aria-label="Nombre completo"
+        onChange={(e) => {
+          setFullName(e.target.value)
+          if (!edited) setUsername(suggestUsername(e.target.value))
+        }}
+      />
+      <input
+        value={username}
+        maxLength={30}
+        placeholder="Usuario (para entrar)"
+        aria-label="Usuario (para entrar)"
+        autoCapitalize="none"
+        autoCorrect="off"
+        onChange={(e) => {
+          setUsername(e.target.value)
+          setEdited(true)
+        }}
+      />
+      <select value={role} onChange={(e) => setRole(e.target.value as UserRole)} aria-label="Rol">
+        <option value="runner">Corredor</option>
+        <option value="base">Inductor de base</option>
+        <option value="admin">Coordi (admin)</option>
+      </select>
+      <span className="user-new-password">
+        <input className="mono" value={password} onChange={(e) => setPassword(e.target.value)} aria-label="Contraseña sugerida" />
+        <button type="button" className="ghost" onClick={() => setPassword(generatePassword())}>Otra</button>
+      </span>
+      {error && <p className="error" role="alert">{error}</p>}
+      <button type="submit" disabled={busy || !fullName.trim() || !username.trim() || password.length < 6 || (role !== 'admin' && !hasEvent)}>
+        <UserPlus size={18} aria-hidden="true" /> {busy ? 'Creando…' : 'Crear usuario'}
+      </button>
+    </form>
   )
 }

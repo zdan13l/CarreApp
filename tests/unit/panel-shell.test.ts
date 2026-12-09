@@ -12,10 +12,11 @@ import { GruposView, teamIssues } from '../../src/pages/admin/Grupos'
 import { BasesView, baseChecks, baseIssues } from '../../src/pages/admin/Bases'
 import { CrucesView, roundCapacity } from '../../src/pages/admin/Cruces'
 import { CarreraComitesView, committeeIssues } from '../../src/pages/admin/CarreraComites'
+import { UsuariosView, userIssues, type UserBase, type UserTeam } from '../../src/pages/admin/Usuarios'
 import { CarreraInductoresView, inductorIssues } from '../../src/pages/admin/CarreraInductoresView'
 import type { PersonRow } from '../../src/pages/admin/Inductores'
 import { allCommittees } from '../../src/lib/committees'
-import type { BaseRow, MatchRow } from '../../src/types'
+import type { BaseRow, MatchRow, Profile } from '../../src/types'
 import type { EventPhase } from '../../src/types'
 import { rootPath } from '../static/helpers'
 
@@ -381,5 +382,47 @@ describe('Inductores (step 7): the summary on top, the words folded and a card p
     expect(html).toContain('class="card step-hero full"')
     expect(html).toContain('Completo: cada grupo tiene sus dos corredores y cada base su inductor.')
     expect(html).not.toContain('step-hero-action')
+  })
+})
+
+describe('Usuarios (step 8): the summary on top and a card per user, the new one last', () => {
+  const u = (id: string, full_name: string, role: 'admin' | 'runner' | 'base'): Profile => ({ id, full_name, username: full_name.toLowerCase(), role, event_id: role === 'admin' ? null : 'e1' })
+  const users = [u('a', 'Coordi', 'admin'), u('r1', 'Ana', 'runner'), u('r2', 'Beto', 'runner'), u('r3', 'Caro', 'runner'), u('b1', 'Dani', 'base'), u('b2', 'Eva', 'base')]
+  const teams: UserTeam[] = [
+    { id: 't1', name: 'Vikingos', team_runners: [{ user_id: 'r1', is_gps_tracker: true }, { user_id: 'r2', is_gps_tracker: false }] },
+    { id: 't2', name: 'Aztecas', team_runners: [] },
+  ]
+  const bases: UserBase[] = [{ id: 'x1', name: 'Atrio', base_staff: [{ user_id: 'b1' }] }, { id: 'x2', name: 'Biblioteca', base_staff: [] }]
+  const noop = () => {}
+  const view = (over = {}) => renderToStaticMarkup(createElement(MemoryRouter, null, createElement(UsuariosView, { eventName: 'Carrera 2710', hasEvent: true, users, orphans: [], teams, bases, meId: 'a', photosReady: true, busy: false, error: null, createError: null, creds: null, onCloseCreds: noop, onCreate: () => Promise.resolve(true), onPhoto: noop, onReset: noop, onDelete: noop, onAdopt: noop, ...over })))
+  it('says in red what keeps the carrera from being enabled and in amber what is only recommended', () => {
+    expect(userIssues(users, teams, bases, [u('o', 'Otro', 'runner')])).toEqual([
+      { text: '1 grupo sin ningún corredor: Aztecas.', blocking: true },
+      { text: '1 base sin inductor: Biblioteca.', blocking: false },
+      { text: '1 corredor sin grupo: asígnalos en Grupos participantes.', blocking: false },
+      { text: '1 inductor de base sin base: asígnalos en Bases.', blocking: false },
+      { text: '1 usuario sin carrera asignada: asígnalos aquí o elimínalos.', blocking: false },
+    ])
+    const twice: UserTeam[] = [{ id: 't1', name: 'A', team_runners: [{ user_id: 'r1', is_gps_tracker: false }] }, { id: 't2', name: 'B', team_runners: [{ user_id: 'r1', is_gps_tracker: true }] }]
+    expect(userIssues(users, twice, []).map((x) => x.text)).toEqual(['Ana está en más de un grupo.', '1 grupo sin corredor designado para el GPS: A.', '2 corredores sin grupo: asígnalos en Grupos participantes.', '2 inductores de base sin base: asígnalos en Bases.'])
+  })
+  it('draws the summary in red, where each user is, and the card to create one last', () => {
+    const html = view()
+    expect(html).toContain('class="card step-hero short"')
+    expect(html).toContain('3 corredores · 2 inductores')
+    expect(html).toContain('<dd>1<small>/2</small></dd>') // groups with a runner, with GPS, bases with an inductor
+    expect(html).toContain('<li class="block">')
+    expect(html).toContain('Grupo Vikingos · lleva el GPS')
+    expect(html).toContain('Sin grupo: asígnalo en Grupos')
+    expect(html).toContain('Sin base: asígnalo en Bases')
+    expect(html.match(/class="card user-card short"/g)).toHaveLength(2)
+    expect(html).not.toContain('aria-label="Eliminar Coordi"') // nobody deletes themselves
+    expect(html.lastIndexOf('<article class="card user-card')).toBeLessThan(html.indexOf('class="card user-card user-new"'))
+  })
+  it('keeps the users without a carrera apart, and is complete when nothing is missing', () => {
+    expect(view({ orphans: [u('o', 'Otro', 'runner')] })).toContain('Sin carrera asignada')
+    const full = view({ users: users.slice(0, 3).concat(users[4]), teams: teams.slice(0, 1), bases: bases.slice(0, 1) })
+    expect(full).toContain('class="card step-hero full"')
+    expect(full).toContain('Completo: cada grupo tiene sus corredores y su GPS, y cada base su inductor.')
   })
 })

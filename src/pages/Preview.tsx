@@ -3,11 +3,9 @@
 //   /preview/runner  /preview/runner-ruta  /preview/runner-top  /preview/runner-fin
 //   /preview/base    /preview/base-info    /preview/admin    /preview/admin-forms
 import { useEffect, useState, type CSSProperties } from 'react'
-import { Clock, Upload, BookMarked, BellRing, HeartHandshake, Camera, ChevronRight, ClipboardCheck, FileSpreadsheet, KeyRound, LocateFixed, Search, Trash2, Flag, MapPin, Stamp as StampIcon, Trophy, UserCog, UserPlus, Users } from 'lucide-react'
+import { Clock, Upload, BookMarked, BellRing, HeartHandshake, ChevronRight, ClipboardCheck, FileSpreadsheet, LocateFixed, Search, Flag, MapPin, Stamp as StampIcon, Trophy, UserPlus, Users } from 'lucide-react'
 import { useParams } from 'react-router-dom'
 import AppShell from '../components/AppShell'
-import Avatar from '../components/Avatar'
-import InfoBox from '../components/InfoBox'
 import PageTitle from './admin/PageTitle'
 import BottomNav from '../components/BottomNav'
 import Crest from '../components/Crest'
@@ -70,13 +68,14 @@ import TeamDialog from '../components/TeamDialog'
 import NoActiveCarrera from '../components/NoActiveCarrera'
 import { confirmDialog, promptDialog } from '../lib/dialog'
 import TeamNames from '../components/TeamNames'
-import type { BaseRow, MatchRow, StandingRow, TeamRow } from '../types'
+import type { BaseRow, MatchRow, Profile, StandingRow, TeamRow, UserRole } from '../types'
 import CultureEmblem from '../components/CultureEmblem'
 import { COMMITTEES, allCommittees } from '../lib/committees'
 import MemberPage from '../components/MemberPage'
 import type { MemberPassportData } from '../components/MemberPassport'
 import { PersonItem, type PersonRow } from './admin/Inductores'
 import { CarreraInductoresView } from './admin/CarreraInductoresView'
+import { UsuariosView } from './admin/Usuarios'
 import FilterBar from '../components/FilterBar'
 import InductorsBulk from '../components/InductorsBulk'
 import NewInductorForm from '../components/NewInductorForm'
@@ -737,6 +736,16 @@ export default function Preview() {
     )
   }
 
+  // Usuarios (step 8): the summary, a card per user and the new one last (?listos = nothing missing)
+  if (screen === 'carrera-usuarios') {
+    return (
+      <div className="admin tower">
+        <AdminNav event={{ id: 'a', name: 'Carrera 2710', code: '2710', phase: 'disabled' }} user={user} onSignOut={noop} />
+        <main className="admin-main"><SampleUsuarios ready={new URLSearchParams(window.location.search).has('listos')} /></main>
+      </div>
+    )
+  }
+
   // Inductores (step 7): the summary, the words folded and a card per person, the one to add somebody last (?vacio = nobody yet, ?listos = nothing missing)
   if (screen === 'carrera-inductores') {
     const q = new URLSearchParams(window.location.search)
@@ -1268,39 +1277,7 @@ export default function Preview() {
             )
           ) : (
             <>
-              <PageTitle step={8}>Usuarios</PageTitle>
-              <InfoBox icon={<UserCog size={24} aria-hidden="true" />} title="¿Qué es un usuario de la carrera?">
-                <p>Un usuario es el acceso con el que alguien entra a la app durante la carrera: un corredor que camina con un grupo, o un inductor que atiende una base y califica.</p>
-              </InfoBox>
-              <section className="card creds">
-                <h2>Usuario creado: Nicolás Pérez</h2>
-                <p>Usuario: <strong>nico</strong></p>
-                <p>Contraseña: <strong className="mono">k7Pq3mXz</strong></p>
-                <div className="row"><button>Copiar</button><button className="ghost">Cerrar</button></div>
-              </section>
-              <header className="seal-event-head"><h2><UserPlus size={18} aria-hidden="true" /> Crear un usuario</h2></header>
-              <form className="card user-add" onSubmit={(e) => e.preventDefault()}>
-                <label>Nombre completo<input defaultValue="María José Pérez" /></label>
-                <label>Usuario (para entrar)<input defaultValue="maria.perez" /></label>
-                <label>Rol<select defaultValue="runner"><option value="runner">Corredor</option><option>Inductor de base</option></select></label>
-                <label>Contraseña sugerida<div className="row"><input className="grow mono" defaultValue="Hs82WnQa" /><button type="button" className="ghost">Otra</button></div></label>
-                <p className="error user-add-error">Ese usuario ya existe.</p>
-                <button type="submit" className="user-add-submit"><UserPlus size={18} aria-hidden="true" /> Crear usuario</button>
-              </form>
-              <header className="seal-event-head"><h2><UserCog size={18} aria-hidden="true" /> Los usuarios</h2><span className="badge">3</span></header>
-              <ul className="user-grid">
-                {[['Daniel Rodríguez', 'daniel', 'Corredor'], ['Vanesa Gómez', 'vanesa', 'Inductor de base'], ['María José Pérez Villamizar', 'maria.perez', 'Corredor']].map(([n, u, r]) => (
-                  <li key={u} className="card user-card">
-                    <Avatar name={n} size={52} />
-                    <span className="user-info"><strong>{n}</strong><small className="muted">@{u}</small><span className={`badge${r === 'Corredor' ? '' : ' ok'}`}>{r}</span></span>
-                    <span className="row-actions user-actions">
-                      <label className="btn-like icon-only" title="Agregar foto"><Camera size={18} aria-hidden="true" /><span className="sr-only">Agregar foto a {n}</span></label>
-                      <button className="ghost icon-btn" aria-label={`Generar una contraseña nueva para ${n}`}><KeyRound size={18} aria-hidden="true" /></button>
-                      <button className="ghost danger icon-btn" aria-label={`Eliminar ${n}`}><Trash2 size={18} /></button>
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              <SampleUsuarios ready={false} />
               <section className="card">
                 <h2>Cargar desde un archivo</h2>
                 <p className="muted">Crea muchos usuarios de una vez con una plantilla de Word, Excel o CSV.</p>
@@ -1415,4 +1392,20 @@ function SellosPreview({ user }: { user: Parameters<typeof AdminNav>[0]['user'] 
       </main>
     </div>
   )
+}
+
+// Usuarios (step 8) with sample data: the summary, a card per user and the new one last, the users without a carrera apart
+function SampleUsuarios({ ready }: { ready: boolean }) {
+  const users: Profile[] = [
+    ['u1', 'Daniel Rodríguez', 'daniel', 'admin'], ['u2', 'Vanesa Gómez', 'vanesa', 'runner'], ['u3', 'Nicolás Pérez', 'nico', 'runner'], ['u4', 'Laura Martínez', 'laura', 'runner'],
+    ['u5', 'María José Pérez Villamizar', 'maria.perez', 'runner'], ['u6', 'Camila Torres', 'camila', 'base'], ['u7', 'Santiago Ruiz', 'santi', 'base'],
+  ].map(([id, full_name, username, role]) => ({ id, full_name, username, role: role as UserRole, event_id: role === 'admin' ? null : 'a' }))
+  const teams = [
+    { id: 't1', name: 'Vikingos', team_runners: [{ user_id: 'u2', is_gps_tracker: true }, { user_id: 'u3', is_gps_tracker: false }] },
+    { id: 't2', name: 'Aztecas', team_runners: [{ user_id: 'u4', is_gps_tracker: ready }, ...(ready ? [{ user_id: 'u5', is_gps_tracker: false }] : [])] },
+    { id: 't3', name: 'Samuráis', team_runners: [] as { user_id: string; is_gps_tracker: boolean }[] },
+  ].slice(0, ready ? 2 : 3)
+  const bases = [{ id: 'b1', name: 'Atrio', base_staff: [{ user_id: 'u6' }] }, { id: 'b2', name: 'Biblioteca', base_staff: ready ? [{ user_id: 'u7' }] : [] }]
+  const orphans: Profile[] = ready ? [] : [{ id: 'o1', full_name: 'Andrés Castro', username: 'andres', role: 'runner', event_id: null }]
+  return <UsuariosView eventName="Carrera 2710" hasEvent users={users} orphans={orphans} teams={teams} bases={bases} meId="u1" photosReady busy={false} error={null} createError={ready ? null : 'Ese usuario ya existe.'} creds={ready ? null : { username: 'nico', password: 'k7Pq3mXz-4821', label: 'Usuario creado: Nicolás Pérez' }} onCloseCreds={noop} onCreate={() => Promise.resolve(true)} onPhoto={noop} onReset={noop} onDelete={noop} onAdopt={noop} />
 }

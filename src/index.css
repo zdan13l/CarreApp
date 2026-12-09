@@ -2283,9 +2283,9 @@ button:disabled:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.accoun
 .step-hero-action { margin-top: .75rem; }
 .inductor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: .75rem; margin: 0; padding: 0; list-style: none; }
 .inductor-grid > li { display: grid; }
-.card.inductor-card { display: flex; flex-direction: column; gap: .6rem; margin: 0; border-top: 4px solid var(--ok); }
-.card.inductor-card.short { border-top-color: var(--warn); }
-.card.inductor-card.off { border-top-color: var(--border-strong); opacity: .8; }
+.card.inductor-card { --line: var(--ok); display: flex; flex-direction: column; gap: .6rem; margin: 0; }
+.card.inductor-card.short { --line: var(--warn); }
+.card.inductor-card.off { --line: var(--border-strong); opacity: .8; }
 .inductor-head { display: flex; align-items: center; gap: .7rem; min-width: 0; }
 .inductor-name { display: grid; gap: .1rem; min-width: 0; }
 .inductor-name h3 { margin: 0; font-family: inherit; font-size: 1.02rem; font-weight: 800; line-height: 1.2; letter-spacing: 0; text-transform: none; overflow-wrap: anywhere; }
@@ -2587,17 +2587,28 @@ button.map-recenter.ghost.icon { width: 44px; min-width: 44px; padding: 0; justi
 .config-head-action { margin-left: auto; min-height: 38px; padding: 0 .8rem; font-size: .875rem; }
 .schedule-review > .seal-event-head { margin-bottom: .6rem; }
 /* Usuarios: crear uno en una barra de campos y cada usuario como una tarjeta */
-.user-add { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); align-items: end; gap: .8rem 1rem; margin-bottom: 1.4rem; }
-.user-add label { display: grid; gap: .3rem; margin: 0; font-weight: 600; font-size: .875rem; }
-.user-add .row { flex-wrap: nowrap; }
-.user-add-error, .user-add-submit { grid-column: 1 / -1; }
-.user-add-submit { justify-self: start; }
 .user-filter { margin-left: auto; width: auto; min-width: 11rem; }
-.user-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: .8rem; margin: 0 0 1.4rem; padding: 0; list-style: none; }
-.user-card { display: flex; align-items: center; gap: .8rem; margin-top: 0; padding: .8rem .9rem; }
-.user-card .user-info { display: grid; justify-items: start; gap: .1rem; min-width: 0; flex: 1; }
-.user-card .user-info strong { overflow-wrap: anywhere; }
-.user-actions { flex: none; }
+.user-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); align-items: start; gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.user-grid > li { display: grid; }
+.card.user-card { --line: var(--ok); display: flex; flex-direction: column; gap: .6rem; margin: 0; padding: .9rem 1rem; }
+.card.user-card.short { --line: var(--warn); }
+.user-head { display: flex; align-items: center; gap: .7rem; min-width: 0; }
+.user-card .user-info { display: grid; justify-items: start; gap: .15rem; min-width: 0; flex: 1; }
+.user-card .user-info strong { overflow-wrap: anywhere; line-height: 1.2; }
+.user-card .user-info small { overflow-wrap: anywhere; }
+.user-where { display: flex; align-items: center; gap: .35rem; margin: 0; color: var(--text-muted); font-size: .85rem; font-weight: 700; }
+.user-where.warn-text { color: var(--warn); }
+.user-where svg { flex: none; }
+.user-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-top: auto; padding-top: .55rem; border-top: 1px solid var(--border); }
+.user-actions > .btn-like, .user-actions > button:not(.icon-btn) { gap: .35rem; min-height: 36px; padding: 0 .7rem; font-size: .8125rem; }
+.user-actions > .icon-btn { width: 36px; min-width: 36px; min-height: 36px; margin-left: auto; }
+.card.user-new { gap: .55rem; background: color-mix(in srgb, var(--gold) 5%, var(--surface)); border: 1.5px dashed color-mix(in srgb, var(--gold) 45%, var(--border)); box-shadow: none; }
+.user-new input, .user-new select { min-height: 42px; }
+.user-new-password { display: flex; gap: .4rem; }
+.user-new-password input { flex: 1; min-width: 0; }
+.user-new-password button { min-height: 42px; padding: 0 .8rem; }
+.user-new .error { margin: 0; }
+.user-new > button[type='submit'] { margin-top: auto; }
 /* Grupos participantes: una tarjeta por grupo, del mismo tamaño en su fila */
 .team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr)); align-items: stretch; gap: .75rem; margin: 0; padding: 0; list-style: none; }
 .team-grid > li { display: grid; }
@@ -2777,6 +2788,11 @@ html:has(.tower), body:has(.tower) { background: #fff url(/login-pattern.svg) 0 
 .tower h1 { font-size: 2.1rem; letter-spacing: .02em; }
 .tower .card { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
 .tower .card h2 { font-size: 1.3rem; }
+.tower .card.step-hero { border-top: 4px solid var(--tone); } /* the line of the summary of every step: red, amber or green (the border of the tower's cards would hide it) */
+.tower .card:is(.user-card, .inductor-card):not(.user-new, .inductor-new) { border-top: 4px solid var(--line); } /* the same for a card that says whether something is missing */
+.tower .card.group-sub { border-left: 4px solid var(--ok); }
+.tower .card.group-sub.empty { border-left-color: var(--warn); }
+.tower .card:is(.sub-add, .team-new, .inductor-new, .user-new) { border: 1.5px dashed color-mix(in srgb, var(--gold) 45%, var(--border)); } /* the cards to add something keep their dashed edge */
 .tower ::selection { color: var(--on-gold); background: var(--gold); }
 
 /* Cabecera de cada pantalla: el título, la etiqueta del paso y una línea de lámina dorada */
