@@ -2525,13 +2525,27 @@ button.map-recenter.ghost.icon { width: 44px; min-width: 44px; padding: 0; justi
 .base-editor fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: .5rem; }
 .base-editor legend { padding: 0; font-size: .875rem; font-weight: 600; margin-bottom: .4rem; }
 @media (max-width: 760px) { .base-editor { grid-template-columns: minmax(0, 1fr); } }
-.round-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); align-items: stretch; gap: 1rem; margin: .6rem 0 1rem; }
+.round-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); align-items: start; gap: .75rem; margin: .6rem 0 1rem; padding: 0; list-style: none; }
+.round-grid > li { display: grid; }
 .round-card { position: relative; display: flex; flex-direction: column; gap: .7rem; margin-top: 0; padding-top: 1.35rem; overflow: hidden; }
 .round-card::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--gold); }
 .round-card > * { margin-top: 0; margin-bottom: 0; }
 .round-card .seal-event-head { margin: 0; }
 .round-card .list li { padding: .5rem .65rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .round-card .add-match { margin-top: auto; }
+.round-card.full::before { background: var(--ok); }
+.round-card.short::before { background: var(--warn); }
+.round-card.live { box-shadow: 0 0 0 2px var(--gold), var(--shadow); }
+.round-card .seal-event-head { flex-wrap: nowrap; }
+.round-card .list { gap: .35rem; }
+.round-card .list li { gap: .3rem; padding: .4rem .3rem .4rem .6rem; }
+.round-card .list li .grow { display: grid; gap: .1rem; min-width: 0; }
+.round-card .list li .icon-btn { width: 36px; min-width: 36px; height: 36px; min-height: 36px; }
+.round-card .add-match { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+.round-card .add-match select:first-child, .round-card .add-match button { grid-column: 1 / -1; }
+.card.round-new { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: .45rem; min-height: 10rem; margin: 0; padding: 1.2rem; text-align: left; color: var(--text); font: inherit; cursor: pointer; background: color-mix(in srgb, var(--gold) 5%, var(--surface)); border: 1.5px dashed color-mix(in srgb, var(--gold) 45%, var(--border)); box-shadow: none; }
+@media (hover: hover) and (pointer: fine) { .card.round-new:hover { border-color: var(--gold); } }
+.config-head-action { margin-left: auto; min-height: 38px; padding: 0 .8rem; font-size: .875rem; }
 .schedule-review > .seal-event-head { margin-bottom: .6rem; }
 /* Usuarios: crear uno en una barra de campos y cada usuario como una tarjeta */
 .user-add { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); align-items: end; gap: .8rem 1rem; margin-bottom: 1.4rem; }

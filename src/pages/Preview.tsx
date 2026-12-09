@@ -28,7 +28,7 @@ import { INSIGNIA_KEYS, MedallaBadge } from '../components/Insignia'
 import PrepSteps, { PrepBoard } from '../components/PrepSteps'
 import { GruposView, TeamCard } from './admin/Grupos'
 import { BaseCard, BasesView } from './admin/Bases'
-import { RoundCard } from './admin/Cruces'
+import { CrucesView, RoundCard } from './admin/Cruces'
 import BaseSealCard from '../components/BaseSealCard'
 import { CrucesList, BaseGuide, BaseTicket, BaseWhere, ClosedDesk, MatchCard, NextRound, RotationCard, type BaseMatch, type Team } from './BaseHome'
 import { HistorialView, type Archive } from './admin/Historial'
@@ -730,6 +730,28 @@ export default function Preview() {
         <main className="admin-main">
           <MissingSealsNotice eventId="pe" poolSize={empty ? 0 : 15} generic={empty ? 3 : 1} unused={empty ? 0 : 13} />
           <BaseSealPicker eventId="pe" bases={bases} onChange={() => Promise.resolve()} />
+        </main>
+      </div>
+    )
+  }
+
+  // Cruces (step 5): the summary and every round as a card (?vacio = no cruces yet, ?jugando = the carrera is running)
+  if (screen === 'carrera-cruces') {
+    const q = new URLSearchParams(window.location.search)
+    const teams = ['Dioses Griegos', 'Vikingos', 'Aztecas', 'Faraones', 'Dragones de Jade', 'Samuráis'].map((name, i) => ({ id: `t${i}`, name }))
+    const bases = ['Atrio', 'Cancha de Fútbol', 'Biblioteca'].map((name, i) => ({ id: `b${i}`, name }))
+    const plan: [number, number, number, number][] = [[1, 0, 0, 1], [1, 1, 2, 3], [1, 2, 4, 5], [2, 1, 0, 2], [2, 2, 1, 4], [2, 0, 3, 5], [3, 2, 0, 3], [3, 0, 1, 5]]
+    const playing = q.has('jugando')
+    const matches: MatchRow[] = q.has('vacio') ? [] : plan.map(([round, base, a, b], i) => ({
+      id: `m${i}`, round_number: round, base_id: `b${base}`, team_a: `t${a}`, team_b: `t${b}`,
+      status: playing ? (round === 1 ? 'finished' : round === 2 && base === 1 ? 'in_progress' : 'pending') : 'pending',
+      arrived_at: playing && round <= 2 && (round === 1 || base === 1) ? '2026-01-20T10:05:00Z' : null, finished_at: null,
+    }))
+    return (
+      <div className="admin tower">
+        <AdminNav event={{ id: 'a', name: 'Carrera 2710', code: '2710', phase: playing ? 'started' : 'disabled' }} user={user} onSignOut={noop} />
+        <main className="admin-main">
+          <CrucesView eventId="a" eventName="Carrera 2710" teams={teams} bases={bases} matches={matches} busy={false} error={null} onChange={noopAsync} onClearAll={noop} />
         </main>
       </div>
     )

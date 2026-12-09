@@ -10,7 +10,8 @@ import { TravelLegsView } from '../../src/pages/admin/TravelTimes'
 import { TematicaView, themeIssues } from '../../src/pages/admin/CarreraTematica'
 import { GruposView, teamIssues } from '../../src/pages/admin/Grupos'
 import { BasesView, baseChecks, baseIssues } from '../../src/pages/admin/Bases'
-import type { BaseRow } from '../../src/types'
+import { CrucesView, roundCapacity } from '../../src/pages/admin/Cruces'
+import type { BaseRow, MatchRow } from '../../src/types'
 import type { EventPhase } from '../../src/types'
 import { rootPath } from '../static/helpers'
 
@@ -277,5 +278,34 @@ describe('Bases (step 4): what is missing on top, a card per base saying what it
     expect(html).toContain('--accent:var(--warn)')
     expect(html).toContain('--accent:var(--ok)')
     expect(html.indexOf('base-new')).toBeGreaterThan(html.lastIndexOf('Editar base'))
+  })
+})
+
+describe('Cruces (step 5): the summary on top, every round as a card, a new round last', () => {
+  const teams = ['A', 'B', 'C', 'D'].map((name) => ({ id: name, name }))
+  const bases = [{ id: 'x', name: 'Atrio' }, { id: 'y', name: 'Capilla' }]
+  const m = (id: string, round: number, base: string, a: string, b: string, status: MatchRow['status'] = 'pending'): MatchRow => ({ id, round_number: round, base_id: base, team_a: a, team_b: b, status, arrived_at: null, finished_at: null })
+  const view = (matches: MatchRow[], t = teams) => renderToStaticMarkup(createElement(MemoryRouter, null, createElement(CrucesView, { eventId: 'e', eventName: 'Carrera 2710', teams: t, bases, matches, busy: false, error: null, onChange: async () => {}, onClearAll: () => {} })))
+  it('a round holds as many cruces as groups in pairs and bases allow', () => {
+    expect(roundCapacity(4, 2)).toBe(2)
+    expect(roundCapacity(7, 5)).toBe(3)
+    expect(roundCapacity(10, 3)).toBe(3)
+  })
+  it('shows every round at once (no pager), the full ones in green and the others in amber, the add card last', () => {
+    const html = view([m('1', 1, 'x', 'A', 'B', 'finished'), m('2', 1, 'y', 'C', 'D', 'in_progress'), m('3', 2, 'x', 'A', 'C')])
+    expect(read('src/pages/admin/Cruces.tsx')).not.toContain('RoundPager')
+    expect(html).toContain('3 cruces en 2 rondas')
+    expect(html).toContain('class="card round-card full live"') // round 1 is full and being played
+    expect(html).toContain('class="card round-card short"')
+    expect(html).toContain('1/2 cruces')
+    expect(html).toContain('En juego')
+    expect(html.indexOf('Agregar la ronda 3')).toBeGreaterThan(html.lastIndexOf('round-card'))
+    expect(html.match(/>Pendiente</g)).toBeNull() // a cruce that has not started carries no badge
+  })
+  it('without 2 groups and a base it says so in red and shows no rounds; with nothing planned it asks for the first', () => {
+    const blocked = view([], teams.slice(0, 1))
+    expect(blocked).toContain('class="card step-hero short"')
+    expect(blocked).not.toContain('round-grid')
+    expect(view([])).toContain('Todavía no hay cruces')
   })
 })
