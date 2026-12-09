@@ -14,7 +14,7 @@ import { groupAssigned } from '../../src/lib/assignedPeople'
 import { BaseCard, BasesView, baseChecks, baseIssues } from '../../src/pages/admin/Bases'
 import { CrucesView, roundCapacity } from '../../src/pages/admin/Cruces'
 import { stepOfIssue } from '../../src/components/PrepSteps'
-import { CarreraComitesView, carreraCoordi, committeeIssues, shownCommittees, type Rec } from '../../src/pages/admin/CarreraComites'
+import { CarreraComitesView, committeeIssues, shownCommittees, withoutCommittee, type Rec } from '../../src/pages/admin/CarreraComites'
 import { UsuariosView, userIssues, type UserBase, type UserTeam } from '../../src/pages/admin/Usuarios'
 import { CarreraInductoresView, inductorIssues } from '../../src/pages/admin/CarreraInductoresView'
 import type { PersonRow } from '../../src/pages/admin/Inductores'
@@ -322,14 +322,12 @@ describe('Coordis y comités (step 7): the summary on top, the coordi of the car
   const committees = allCommittees().slice(0, 4) // clausura, meraki, conzumo, carrera
   const rec = (id: string, name: string, committee: string | null, lead: boolean, extra: string[] = [], leads: string[] = []): Rec => ({ id, passport_id: `p-${id}`, role: 'runner', committee, committee_lead: lead, extra_committees: extra, extra_leads: leads, passports: { full_name: name, username: name.toLowerCase(), nickname: null, photo_path: null } })
   const records = [rec('r1', 'Ana', 'carrera', true), rec('r2', 'Beto', 'meraki', false), rec('r3', 'Caro', null, false)]
-  const view = (over: Partial<Parameters<typeof CarreraComitesView>[0]> = {}) => renderToStaticMarkup(createElement(MemoryRouter, null, createElement(CarreraComitesView, { eventName: 'Carrera 2710', coordinatorId: null, records, committees, assigned: new Set(['carrera', 'meraki', 'clausura']), ...over })))
-  it('the coordi of the carrera is whoever coordinates the committee Carrera (even if the column of the carrera is still empty)', () => {
-    expect(carreraCoordi(records, null)?.id).toBe('r1')
-    expect(carreraCoordi([rec('r4', 'Dani', 'caos', true, ['carrera'], ['carrera'])], null)?.id).toBe('r4') // also as one of the other committees
-    expect(carreraCoordi([rec('r2', 'Beto', 'carrera', false)], null)).toBeUndefined()
-    expect(carreraCoordi([rec('r2', 'Beto', 'carrera', false)], 'p-r2')?.id).toBe('r2') // before the database catches up
-    expect(view()).toContain('<dd>1<small>/1</small></dd>') // the stat of the coordi of the carrera
-    expect(view({ records: [rec('r2', 'Beto', 'carrera', false)] })).toContain('<dd>0<small>/1</small></dd>')
+  const view = (over: Partial<Parameters<typeof CarreraComitesView>[0]> = {}) => renderToStaticMarkup(createElement(MemoryRouter, null, createElement(CarreraComitesView, { eventName: 'Carrera 2710', records, committees, assigned: new Set(['carrera', 'meraki', 'clausura']), ...over })))
+  it('the summary has two stats (committees with coordi, inductors in committees) and none for the coordi of the carrera', () => {
+    const html = view()
+    expect(html).toContain('Comités con coordi')
+    expect(html).toContain('Inductores en comités')
+    expect(html).not.toContain('Coordi de la carrera')
   })
   it('shows people by their nickname in bold with only the @ under it (the full name only when they have no nickname), and no card for the coordi of the carrera', () => {
     const named = [{ ...rec('r1', 'Ana María Gómez', 'carrera', true), passports: { full_name: 'Ana María Gómez', username: 'ana', nickname: 'Anita', photo_path: null } }, rec('r2', 'Beto Ruiz', 'carrera', false)]
@@ -340,9 +338,13 @@ describe('Coordis y comités (step 7): the summary on top, the coordi of the car
     expect(html).not.toContain('Coordina el comité Carrera')
   })
   it('says what is worth fixing, and points to Inductores, where it is chosen', () => {
-    expect(committeeIssues(true, shownCommittees(committees, new Set(['carrera', 'meraki', 'clausura']), records), records)).toEqual(['2 comités sin coordi: Clausura, Meraki.'])
-    expect(committeeIssues(false, [], records)).toEqual(['El comité Carrera no tiene coordi, así que la carrera tampoco: márcalo en Inductores (paso 6).'])
-    expect(committeeIssues(false, [], [])).toEqual(['Ningún inductor participa todavía en esta carrera: súmalos en Inductores (paso 6).'])
+    const shown = shownCommittees(committees, new Set(['carrera', 'meraki', 'clausura']), records)
+    expect(withoutCommittee(shown, records).map((r) => r.id)).toEqual(['r3'])
+    expect(committeeIssues(shown, records)).toEqual(['2 comités sin coordi: Clausura, Meraki.', 'Falta asignar 1 inductor a un comité.'])
+    expect(committeeIssues(shown, [rec('r1', 'Ana', 'carrera', true), rec('r2', 'Beto', 'meraki', true), rec('r3', 'Caro', null, false), rec('r4', 'Dani', null, false), rec('r5', 'Eli', 'clausura', true)])).toEqual(['Faltan 2 inductores por asignar a un comité.'])
+    expect(committeeIssues(shown, [rec('r2', 'Beto', 'carrera', false)])).toEqual(['3 comités sin coordi: Clausura, Meraki, Carrera.']) // the carrera counts like any other committee
+    expect(committeeIssues([], [])).toEqual(['Ningún inductor participa todavía en esta carrera.'])
+    expect(view({ records: [rec('r1', 'Ana', 'carrera', true), rec('r2', 'Beto', 'meraki', true), rec('r5', 'Eli', 'clausura', true)] })).toContain('Completo: cada comité tiene al menos un coordi y todos los inductores están asignados al menos a un comité.')
     expect(stepOfIssue('El comité Carrera no tiene coordi, así que la carrera tampoco: márcalo en Inductores.')).toBe('inductores')
   })
   it('draws a card per committee with its logo that opens big, and nothing to edit', () => {

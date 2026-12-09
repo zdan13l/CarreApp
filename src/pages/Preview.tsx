@@ -785,15 +785,15 @@ export default function Preview() {
     const done = q.has('completo')
     const names = ['Daniel Rodríguez', 'Vanesa Gómez', 'Nicolás Pérez', 'Laura Martínez', 'Santiago Ruiz', 'Camila Torres', 'Andrés Castro', 'María José Pérez Villamizar']
     const people = names.map((full_name, i) => ({ id: `p${i}`, full_name, username: full_name.split(' ')[0].toLowerCase(), nickname: i === 7 ? null : ['Dani', 'Vane', 'Nico', 'Lau', 'Santi', 'Cami', 'Andresito'][i] }))
-    const plan: [string | null, boolean][] = [['carrera', !q.has('sincoordi')], ['carrera', false], ['meraki', true], ['meraki', false], ['caos', false], ['clausura', done], ['conzumo', done], [null, false]]
+    const plan: [string | null, boolean][] = [['carrera', !q.has('sincoordi')], ['carrera', false], ['meraki', true], ['meraki', false], ['caos', false], ['clausura', done], ['conzumo', done], [done ? 'caos' : null, false]]
     const records = plan.map(([committee, lead], i) => ({ id: `r${i}`, passport_id: `p${i}`, role: 'runner', committee, committee_lead: lead, extra_committees: i === 0 ? ['bienvenida'] : [], extra_leads: i === 0 && done ? ['bienvenida'] : [], passports: { full_name: people[i].full_name, username: people[i].username, nickname: people[i].nickname } }))
     const assigned = new Set(done ? ['carrera', 'meraki', 'caos', 'clausura', 'conzumo', 'bienvenida'] : ['carrera', 'meraki', 'caos', 'clausura', 'bienvenida'])
-    if (done) records[4].committee_lead = true
+    if (done) { records[4].committee_lead = true; records[3].committee_lead = true } // Meraki with two coordis
     return (
       <div className="admin tower">
         <AdminNav event={{ id: 'a', name: 'Carrera 2710', code: '2710', phase: 'disabled' }} user={user} onSignOut={noop} />
         <main className="admin-main">
-          <CarreraComitesView eventName="Carrera 2710" coordinatorId={null} records={records} committees={allCommittees()} assigned={assigned} />
+          <CarreraComitesView eventName="Carrera 2710" records={records} committees={allCommittees()} assigned={assigned} />
         </main>
       </div>
     )

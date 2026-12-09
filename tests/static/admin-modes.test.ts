@@ -91,7 +91,7 @@ describe('what is particular of each carrera (phase B, 0037)', () => {
   })
   it('the coordi and the committees of a carrera are chosen inside it; the global committees page only keeps the catalog', () => {
     expect(read('src/pages/admin/CarreraComites.tsx')).toMatch(/from\('event_committees'\)/)
-    expect(read('src/pages/admin/CarreraComites.tsx')).toMatch(/coordinator_id/)
+    expect(read('src/pages/admin/CarreraComites.tsx')).toMatch(/committee_lead/) // who coordinates is read from the records (Inductores), not a column of its own
     expect(read('src/pages/admin/Comites.tsx')).not.toMatch(/setCoordi/)
   })
   it('the inductores of a carrera are the records of ITS semester (the picker is fixed)', () => {

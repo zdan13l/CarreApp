@@ -3331,7 +3331,7 @@ button.mini.btn-danger { box-shadow: none; }
 @media (max-width: 640px) { .committee-grid.carrera-committees:not(:has(.committee-history[open])) { grid-auto-rows: auto; } } /* one column: each card its own height */
 .carrera-committees > li > .card { margin: 0; }
 .carrera-committees .committee-card { gap: .7rem; }
-.carrera-committees .committee-coordi { margin-top: auto; }
+.carrera-committees .committee-count { margin-top: auto; } /* the coordis stay on top; if a card is taller (several coordis in the next one) the blank space is before the count */
 /* Coordis y comités (step 7): the coordi of the carrera (the golden card) and a card per committee whose logo opens big; everything here is only shown */
 .step-hero + .config-section { margin-top: 1.6rem; }
 .committee-logo-btn { position: relative; flex: none; display: grid; place-items: center; width: 84px; height: 84px; margin: 0; padding: 0; color: var(--accent); background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%); border: 0; border-radius: 50%; box-shadow: none; cursor: zoom-in; }

@@ -54,7 +54,6 @@ export default function CarreraComites() {
   return (
     <CarreraComitesView
       eventName={event.name}
-      coordinatorId={event.coordinator_id ?? null}
       records={records}
       committees={allCommittees().filter((c) => c.active !== false || assigned.has(c.key))}
       assigned={assigned}
@@ -75,37 +74,34 @@ export function shownCommittees(committees: Committee[], assigned: Set<string>, 
   return committees.filter((c) => assigned.has(c.key) || membersIn(records, c.key).length > 0)
 }
 
-/** The coordi of the carrera: whoever coordinates the committee Carrera (the column of the carrera only helps while the database has not caught up). */
-export function carreraCoordi(records: Rec[], coordinatorId: string | null): Rec | undefined {
-  return coordisIn(records, 'carrera')[0] ?? records.find((r) => coordinatorId && r.passport_id === coordinatorId)
+/** The people who are in no committee of the ones shown (every inductor should belong to at least one). */
+export function withoutCommittee(shown: Committee[], records: Rec[]): Rec[] {
+  return records.filter((r) => !committeesOfRecord(r).some((c) => shown.some((s) => s.key === c.key)))
 }
 
-/** What is worth fixing in the coordis and committees of a carrera (none of it blocks enabling it). */
-export function committeeIssues(hasCoordi: boolean, shown: Committee[], records: Rec[]): string[] {
+/** What is worth fixing in the coordis and committees of a carrera (none of it blocks enabling it): committees with nobody coordinating them and inductors in no committee. */
+export function committeeIssues(shown: Committee[], records: Rec[]): string[] {
   const out: string[] = []
-  if (records.length === 0) out.push('Ningún inductor participa todavía en esta carrera: súmalos en Inductores (paso 6).')
-  else {
-    if (!hasCoordi) out.push('El comité Carrera no tiene coordi, así que la carrera tampoco: márcalo en Inductores (paso 6).')
-    const noLead = shown.filter((c) => c.key !== 'carrera' && coordisIn(records, c.key).length === 0)
-    if (noLead.length) out.push(`${plural(noLead.length, 'comité', 'comités')} sin coordi: ${noLead.map((c) => c.name).join(', ')}.`)
-  }
+  if (records.length === 0) return ['Ningún inductor participa todavía en esta carrera.']
+  const noLead = shown.filter((c) => coordisIn(records, c.key).length === 0)
+  if (noLead.length) out.push(`${plural(noLead.length, 'comité', 'comités')} sin coordi: ${noLead.map((c) => c.name).join(', ')}.`)
+  const loose = withoutCommittee(shown, records).length
+  if (loose) out.push(loose === 1 ? 'Falta asignar 1 inductor a un comité.' : `Faltan ${loose} inductores por asignar a un comité.`)
   return out
 }
 
-// The coordis and the committees of a carrera, drawn from its data: the summary on top (counts and what is missing), the coordi of the carrera
-// (the golden card) and a card per committee (its logo, which opens big, its coordis and how many people it has).
-export function CarreraComitesView({ eventName, coordinatorId, records, committees, assigned }: {
+// The coordis and the committees of a carrera, drawn from its data: the summary on top (counts and what is missing) and a card per committee
+// (its logo, which opens big, its coordis and how many people it has). The coordi of the carrera is just the one of the committee Carrera.
+export function CarreraComitesView({ eventName, records, committees, assigned }: {
   eventName: string
-  coordinatorId: string | null
   records: Rec[]
   committees: Committee[]
   assigned: Set<string>
 }) {
-  const coordi = carreraCoordi(records, coordinatorId)
   const shown = shownCommittees(committees, assigned, records)
   const led = shown.filter((c) => coordisIn(records, c.key).length > 0).length
-  const inCommittees = records.filter((r) => committeesOfRecord(r).some((c) => shown.some((s) => s.key === c.key))).length
-  const issues = committeeIssues(Boolean(coordi), shown, records)
+  const inCommittees = records.length - withoutCommittee(shown, records).length
+  const issues = committeeIssues(shown, records)
   return (
     <>
       <PageTitle step={7}>Coordis y comités</PageTitle>
@@ -118,11 +114,10 @@ export function CarreraComitesView({ eventName, coordinatorId, records, committe
         <dl className="step-hero-stats">
           <div><dt>Comités con coordi</dt><dd>{led}<small>/{shown.length}</small></dd></div>
           <div><dt>Inductores en comités</dt><dd>{inCommittees}<small>/{records.length}</small></dd></div>
-          <div><dt>Coordi de la carrera</dt><dd>{coordi ? 1 : 0}<small>/1</small></dd></div>
         </dl>
         <div className="step-hero-status" role="status">
           {issues.length === 0 ? (
-            <p className="step-ok"><CircleCheck size={18} aria-hidden="true" /> Completo: la carrera tiene coordi y cada comité tiene el suyo.</p>
+            <p className="step-ok"><CircleCheck size={18} aria-hidden="true" /> Completo: cada comité tiene al menos un coordi y todos los inductores están asignados al menos a un comité.</p>
           ) : (
             <>
               <ul className="step-issues">{issues.map((x) => <li key={x}><CircleAlert size={17} aria-hidden="true" /> {x}</li>)}</ul>
@@ -151,7 +146,7 @@ export function CarreraComitesView({ eventName, coordinatorId, records, committe
         <span className="seal-more-icon" aria-hidden="true"><Contact size={22} /></span>
         <div className="seal-more-text">
           <strong>¿Algún coordi está mal o alguien no está en su comité?</strong>
-          <small>Quién coordina cada comité y en qué comité va cada persona se decide en Inductores. Corrígelo allá y vuelve a revisar aquí.</small>
+          <small>En la pantalla de Inductores decides quién coordina cada comité y en qué comité va cada persona, corrígelo allá y vuelve a revisar aquí.</small>
         </div>
         <div className="seal-more-links">
           <Link to="../inductores" className="btn-like">Ir a Inductores <ArrowRight size={16} aria-hidden="true" /></Link>
