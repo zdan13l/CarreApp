@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Coordis y comités, afinado (2026-12-09)
+- **Apodo, no nombre completo:** las personas salen con el apodo en negrilla y el @ debajo (el nombre completo solo si no tienen apodo). En la ventana del comité los integrantes van por apodo, en cajas del mismo tamaño, tres por fila sin importar lo largo que sea el apodo, y sin repetir a los coordis (ya salen arriba).
+- **Solo la frase del comité:** se quitaron los textos «La bata de Homero», «La copa de Dionisio»… de las tarjetas y de la ventana; queda la frase de cada comité. La descripción de la ventana va justificada.
+- **Sin apartado del coordi de la carrera:** solo queda el botón «Cambiar en Inductores» (en el encabezado de los comités). Si algo está mal (un comité sin coordi, el comité Carrera sin coordi o nadie en la carrera), el resumen trae un botón «Arreglarlo en Inductores».
+
 ## Coordis y comités: solo muestra, y el coordi de la carrera es el del comité Carrera (2026-12-09)
 - **El coordi de la carrera ya no sale vacío.** Era un dato aparte, sin relación con el comité Carrera: aunque ese comité ya tuviera coordi, la tarjeta decía «Sin coordi». Ahora el coordi de la carrera es quien coordina el comité Carrera. La pantalla lo deriva de los registros, y la migración **0062** (pendiente de aplicar) mantiene sola la columna `events.coordinator_id`, el sello dorado y el papel `coordinator` del registro.
 - **Quién coordina se dice en un solo lugar:** Inductores (comité de cada persona y «Coordina el comité»). La pantalla Coordis y comités ya no cambia nada: se quitaron los selectores de coordi, el del coordi de la carrera y el interruptor «Participa» (todos los comités participan; uno que no sea de la carrera solo aparece si ya tiene gente).
