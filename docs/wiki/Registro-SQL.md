@@ -74,6 +74,7 @@ Historial de **todos los scripts SQL aplicados** en el proyecto de Supabase. Cad
 | 0059 | [`0059_prueba_cinco_subtematicas.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0059_prueba_cinco_subtematicas.sql) | 2026-12-08 | La temática de prueba tiene una subtemática por grupo de carreras (5): suma «Andinas» con su sello y reparte una distinta a cada grupo |
 | 0060 | [`0060_sellos_de_las_bases.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0060_sellos_de_las_bases.sql) | 2026-12-08 | Los sellos de las bases son un juego de hasta 15 por carrera y el coordi elige cuál imprime cada base (`bases.seal_key`, `set_base_seal`); una base sin sello imprime uno genérico con su nombre |
 | 0061 | [`0061_sellos_subtematica_de_su_carrera.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0061_sellos_subtematica_de_su_carrera.sql) | 2026-12-08 | Un sello subido para las bases lleva una subtemática de SU carrera (o ninguna), no una cultura de Mitologías |
+| 0062 | [`0062_coordi_de_la_carrera_es_el_del_comite.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0062_coordi_de_la_carrera_es_el_del_comite.sql) | pendiente | El coordi de la carrera es quien coordina el comité Carrera: la columna se mantiene sola |
 | — | [`push_setup.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/push_setup.sql) | _pendiente_ | Guarda la clave del envío y programa la revisión cada 10 s (se corre una vez, con tu clave) |
 | — | [`seed_admin.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/seed_admin.sql) | 2026-11-15 | Crea el primer administrador y la Carrera inicial (no es una migración; se corre una vez) |
 
@@ -882,6 +883,21 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 **Verificación** `tests/db/sellos-subtematica-0061.test.ts`: en la carrera de prueba un sello toma una de sus subtemáticas, `otra` o nada; una cultura de Mitologías (`nordica`) o una inventada se rechazan, también al cambiarla después.
 
 **Cómo revertir** `drop trigger if exists custom_seals_culture on public.custom_seals; drop function if exists public.custom_seals_culture();` y, si todos los sellos tienen una cultura de las seis viejas, `alter table public.custom_seals add constraint custom_seals_culture_check check (culture in ('egipcia', 'nordica', 'griega', 'mexicana', 'china', 'otra'));`.
+
+## 0062 — El coordi de la carrera es quien coordina el comité Carrera (2026-12-09)
+
+**Pendiente de aplicar** (a mano en el SQL Editor de Supabase). Hasta que se aplique, la pantalla Coordis y comités ya muestra como coordi a quien coordina el comité Carrera, pero el sello dorado y la columna `events.coordinator_id` no se ponen solos.
+
+**Qué cambia**
+- Nueva función `sync_event_coordinator(term)`: el coordi de la carrera de ese semestre (`events.coordinator_id`) pasa a ser quien coordina el comité `carrera` (como comité principal con `committee_lead`, o dentro de `extra_leads`), sin contar a los deshabilitados. Si coordinan varias personas se queda la que ya era (o, si no, la que entró primero); si nadie, queda vacío. Quien pasa a ser el coordi toma el papel `coordinator` (sin grupo ni base), como antes hacía la pantalla.
+- Nuevo trigger `passport_records_sync_coordinator` (después de insertar, borrar o cambiar `term_id`, `committee`, `committee_lead`, `extra_committees`, `extra_leads` o `disabled` de un registro): llama a la función. El sello dorado sigue saliendo del trigger de la 0037 al cambiar la columna.
+- Se ponen al día las carreras que ya existen, solo donde el comité Carrera ya tiene coordi (no se borra ningún coordi elegido a mano).
+
+**Por qué** El coordi de la carrera se elegía aparte y no tenía relación con el comité Carrera: la pantalla lo mostraba vacío aunque el comité ya tuviera su coordi. Ahora quien coordina se dice en un solo lugar (Inductores de la carrera) y todo lo demás se deriva.
+
+**Verificación** `tests/db/coordi-de-la-carrera-0062.test.ts`: nadie coordina Carrera → sin coordi (otro comité no cuenta); marcar «Coordina el comité» lo vuelve coordi con el sello dorado y el papel `coordinator`; también como comité extra; con dos, se queda el primero y al quitarlo pasa al otro, y sin ninguno se vacía junto con el sello; deshabilitar o sacar a la persona lo quita y otra carrera no se toca.
+
+**Cómo revertir** `drop trigger if exists passport_records_sync_coordinator on public.passport_records; drop function if exists public.passport_records_sync_coordinator(); drop function if exists public.sync_event_coordinator(uuid);` (el coordi que ya quedó puesto se queda tal cual).
 
 ## Plantilla para nuevos registros
 

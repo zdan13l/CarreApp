@@ -2,6 +2,13 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Coordis y comités: solo muestra, y el coordi de la carrera es el del comité Carrera (2026-12-09)
+- **El coordi de la carrera ya no sale vacío.** Era un dato aparte, sin relación con el comité Carrera: aunque ese comité ya tuviera coordi, la tarjeta decía «Sin coordi». Ahora el coordi de la carrera es quien coordina el comité Carrera. La pantalla lo deriva de los registros, y la migración **0062** (pendiente de aplicar) mantiene sola la columna `events.coordinator_id`, el sello dorado y el papel `coordinator` del registro.
+- **Quién coordina se dice en un solo lugar:** Inductores (comité de cada persona y «Coordina el comité»). La pantalla Coordis y comités ya no cambia nada: se quitaron los selectores de coordi, el del coordi de la carrera y el interruptor «Participa» (todos los comités participan; uno que no sea de la carrera solo aparece si ya tiene gente).
+- **Los pasos 6 y 7 cambiaron de lugar:** primero Inductores (6) y después Coordis y comités (7), en el menú, en el tablero de Preparación y en los números de cada pantalla. Lo que falte del coordi de la carrera se manda al paso de Inductores.
+- **Más claro y más bonito:** el nombre cambió a «Coordis y comités»; se quitó la tarjeta explicativa; hay espacio entre el resumen y los títulos; el coordi de la carrera va en su propia tarjeta dorada con un botón a Inductores; cada comité muestra a sus coordis con foto y nombre completo (antes eran fichas apretadas) y cuántas personas tiene.
+- **El logo abre grande** en la misma ventana de los sellos: el logo del comité (dorado si tiene coordi), su frase, su descripción, quién lo coordina y la gente que tiene en la carrera.
+
 ## Usuarios más claros (2026-12-08)
 - **Arriba, los usuarios y lo que falta** (el mismo resumen de los otros pasos): cuántos corredores e inductores de base hay, tres cifras (grupos con corredor, grupos con GPS, bases con inductor) y lo que falta, en rojo lo que impide habilitar la carrera (un grupo sin ningún corredor, alguien en dos grupos o en dos bases) y en ámbar lo recomendado (grupos sin corredor para el GPS, bases sin inductor, corredores sin grupo, inductores sin base, usuarios sin carrera).
 - **Cada tarjeta dice dónde está esa persona** en la carrera: «Grupo Vikingos · lleva el GPS», «Base Atrio», o en ámbar «Sin grupo: asígnalo en Grupos». Sus botones dicen lo que hacen («Foto», «Contraseña») y la caneca para eliminar queda aparte.
