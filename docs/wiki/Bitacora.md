@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Usuarios: pases de acceso y usuarios sugeridos (2026-12-10)
+- Cada usuario es su pase (corredor, base o coordi); en rojo si no está en un grupo o base. El filtro pasa a botones.
+- «Usuarios sugeridos»: uno por cada inductor ya puesto en un grupo o base (paso 6) y uno propio para el grupo o la base sin nadie; se crean de a uno o todos, quedan asignados y sus contraseñas se muestran juntas (copiar todo o descargar). El @ lleva el código de la carrera (`nombre.2710`) porque el pasaporte ya usa el @ sencillo. Lógica en `lib/userSuggestions.ts`.
+- Ya no se puede crear otro coordi desde aquí. Texto de la explicación, el que escribió el coordi.
+
 ## Coordis y comités: tarjetas con cabecera de pase (2026-12-10)
 - Cada comité lleva la cabecera en su color (logo con aro, nombre, frase y perforación), quien coordina en una casilla dorada, «Sin coordi» como un espacio punteado en rojo y, al pie, las caras de quienes están en el comité.
 
