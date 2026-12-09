@@ -407,8 +407,11 @@ describe('Inductores (step 6): the summary on top and a compact card per person'
     expect(html).toContain('<dd>1<small>/2</small></dd>') // groups with runners, bases with an inductor
     expect(html).toContain('<h3>Ana</h3>')
     for (const gone of ['Ana Pérez', 'Ingeniería de Sistemas</small>', 'Agregar a esta carrera', 'Quitar a', 'Cultura de', '¿Quiénes son los inductores de una carrera?', 'Palabras para los pasaportes']) expect(html, gone).not.toContain(gone)
-    expect(html).toContain('class="inductor-off-stamp">Deshabilitado<')
-    expect(html).toContain('Coordi de la carrera: no corre')
+    expect(html).toContain('Pase anulado') // the disabled one: a voided boarding pass with its stamp
+    expect(html).toContain('aria-label="Deshabilitado"')
+    expect(html).toContain('Coordi de la carrera</p>')
+    expect(html).not.toContain('no corre</p>')
+    expect(html).toContain('<span>Estado</span>') // the filter of who is ready and who lacks something
     expect(html.match(/class="card inductor-card short"/g)).toHaveLength(1) // Caro
   })
 

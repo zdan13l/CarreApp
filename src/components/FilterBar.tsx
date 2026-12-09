@@ -8,6 +8,7 @@ export interface ChipOption {
   value: string
   label: string
   count: number
+  tone?: 'ok' | 'danger' | 'off' // a dot of colour before the label (a state)
 }
 export interface ChipGroup {
   id: string
@@ -55,7 +56,7 @@ export default function FilterBar({ groups, onClear, children }: { groups: ChipG
                       <label key={o.value} className={`filter-option${on ? ' on' : ''}`}>
                         <input type="checkbox" checked={on} onChange={() => g.onChange(on ? g.selected.filter((x) => x !== o.value) : [...g.selected, o.value])} />
                         <span className="tick" aria-hidden="true">{on && <Check size={13} strokeWidth={3} />}</span>
-                        <span className="grow">{o.label}</span>
+                        {o.tone && <i className={`filter-dot ${o.tone}`} aria-hidden="true" />}<span className="grow">{o.label}</span>
                         <small>{o.count}</small>
                       </label>
                     )
