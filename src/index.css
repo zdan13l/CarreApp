@@ -2286,6 +2286,7 @@ button:disabled:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.accoun
 .pass-seal { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; font: 900 1.25rem/1 ui-monospace, 'SF Mono', Consolas, monospace; transform: rotate(-10deg); }
 .pass-seal.ok { color: var(--on-hero-ok); border: 4px double currentColor; }
 .pass-seal.open { border: 2px dashed rgba(255, 255, 255, .75); }
+.pass-seal.gold { color: var(--pass-gold); border: 4px double currentColor; }
 /* each user of a carrera is their access pass: navy when it is in its group or base, red while it is not */
 .card.user-card:not(.user-new) { --band: var(--pass-navy); display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; overflow: hidden; }
 .card.user-card.short:not(.user-new) { --band: color-mix(in srgb, var(--danger) 52%, var(--pass-navy)); }

@@ -1,5 +1,5 @@
 import PageTitle from './PageTitle'
-import { ArrowRight, Camera, Check, CircleAlert, CircleCheck, KeyRound, MapPin, Pencil, Plus, Route, Satellite, Sparkles, Trash2, UserCog, UserPlus, UserRoundX, Users } from 'lucide-react'
+import { ArrowRight, Camera, Check, CircleAlert, CircleCheck, Crown, KeyRound, MapPin, Pencil, Plus, Route, Satellite, Sparkles, Trash2, UserCog, UserPlus, UserRoundX, Users } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import Avatar from '../../components/Avatar'
@@ -7,12 +7,13 @@ import CredsDialog, { type Credentials } from '../../components/CredsDialog'
 import Crest from '../../components/Crest'
 import InfoBox from '../../components/InfoBox'
 import PhotoCropDialog from '../../components/PhotoCropDialog'
+import { useAuth } from '../../lib/auth'
 import { generatePassword } from '../../lib/password'
 import { deletePhoto, uploadPhoto } from '../../lib/storage'
 import { supabase } from '../../lib/supabase'
 import { createUser, deleteUser, resetPassword } from '../../lib/usersApi'
 import { normalizeUsername, suggestUsername, USERNAME_PATTERN } from '../../lib/username'
-import { ROLE_LABEL, type Profile, type UserRole } from '../../types'
+import type { Profile, UserRole } from '../../types'
 import { errMsg, useAdmin } from './AdminContext'
 import { confirmDialog } from '../../lib/dialog'
 import { placeUsername, suggestUsers, type Suggestion } from '../../lib/userSuggestions'
@@ -24,6 +25,7 @@ export interface NewUser { full_name: string; username: string; role: UserRole; 
 export interface Issue { text: string; blocking: boolean }
 
 export default function Usuarios() {
+  const { profile: me } = useAuth()
   const { event } = useAdmin()
   const eventId = event?.id ?? null
   const [users, setUsers] = useState<Profile[]>([])
@@ -199,6 +201,7 @@ export default function Usuarios() {
       orphans={orphans}
       teams={teams}
       bases={bases}
+      meId={me?.id ?? null}
       photosReady={photosReady}
       busy={busy}
       error={error}
@@ -237,24 +240,25 @@ export function userIssues(users: Profile[], teams: UserTeam[], bases: UserBase[
   const loose = users.filter((u) => u.role === 'runner' && !teams.some((t) => t.team_runners.some((r) => r.user_id === u.id))).length
   if (loose) out.push({ text: `${plural(loose, 'corredor sin grupo', 'corredores sin grupo')}: asígnalos en Grupos participantes.`, blocking: false })
   const idle = users.filter((u) => u.role === 'base' && !bases.some((b) => b.base_staff.some((s) => s.user_id === u.id))).length
-  if (idle) out.push({ text: `${plural(idle, 'inductor de base sin base', 'inductores de base sin base')}: asígnalos en Bases.`, blocking: false })
+  if (idle) out.push({ text: `${plural(idle, 'usuario de base sin base', 'usuarios de base sin base')}: asígnalos en Bases.`, blocking: false })
   if (orphans.length) out.push({ text: `${plural(orphans.length, 'usuario sin carrera asignada', 'usuarios sin carrera asignada')}: asígnalos aquí o elimínalos.`, blocking: false })
   return out
 }
 
-type Filter = 'all' | 'runner' | 'base'
-const FILTERS: [Filter, string][] = [['all', 'Todos'], ['runner', 'Corredores'], ['base', 'Bases']]
+type Filter = 'all' | 'runner' | 'base' | 'admin'
+const FILTERS: [Filter, string][] = [['all', 'Todos'], ['runner', 'Corredores'], ['base', 'Bases'], ['admin', 'Coordi']]
 
-// The users of a carrera (runners and bases: the coordi is not one of them), drawn from its data: the summary on top (counts and what is missing),
+// The users of a carrera (runners and bases, plus the coordi's own account), drawn from its data: the summary on top (counts and what is missing),
 // the form to create one, each user as their boarding pass, the users without a carrera apart, the accounts suggested for the groups and bases that
 // have none and, last, where to go to move somebody. The passwords just made come up in a window of their own.
-export function UsuariosView({ eventName, hasEvent, users: all, orphans, teams, bases, photosReady, busy, error, createError, creds, suggestions = [], progress = null, onCreateSuggested, onCloseCreds, onCreate, onPhoto, onReset, onDelete, onAdopt }: {
+export function UsuariosView({ eventName, hasEvent, users: all, orphans, teams, bases, meId, photosReady, busy, error, createError, creds, suggestions = [], progress = null, onCreateSuggested, onCloseCreds, onCreate, onPhoto, onReset, onDelete, onAdopt }: {
   eventName: string
   hasEvent: boolean
   users: Profile[]
   orphans: Profile[]
   teams: UserTeam[]
   bases: UserBase[]
+  meId: string | null
   photosReady: boolean
   busy: boolean
   error: string | null
@@ -274,7 +278,7 @@ export function UsuariosView({ eventName, hasEvent, users: all, orphans, teams, 
   const [cropping, setCropping] = useState<{ user: Profile; file: File } | null>(null)
   const [edits, setEdits] = useState<Record<string, { full_name: string; username: string }>>({})
   const [editing, setEditing] = useState<string | null>(null)
-  const users = all.filter((u) => u.role === 'runner' || u.role === 'base')
+  const users = all.filter((u) => u.role !== 'member') // a passport is not a user of the carrera
   const shown = users.filter((u) => filter === 'all' || u.role === filter)
   const suggested = suggestions.map((s) => ({ ...s, ...edits[s.key] }))
   const valid = (s: Suggestion) => Boolean(s.full_name.trim()) && USERNAME_PATTERN.test(normalizeUsername(s.username))
@@ -282,7 +286,7 @@ export function UsuariosView({ eventName, hasEvent, users: all, orphans, teams, 
   const issues = userIssues(users, teams, bases, orphans)
   const blocking = issues.some((x) => x.blocking)
   const runners = users.filter((u) => u.role === 'runner').length
-  const inductors = users.filter((u) => u.role === 'base').length
+  const atBase = users.filter((u) => u.role === 'base').length
   const teamOf = (id: string) => teams.find((t) => t.team_runners.some((r) => r.user_id === id))
   const baseOf = (id: string) => bases.find((b) => b.base_staff.some((s) => s.user_id === id))
   const code = eventName.replace(/^carrera\s+/i, '')
@@ -298,7 +302,7 @@ export function UsuariosView({ eventName, hasEvent, users: all, orphans, teams, 
       <section className={`card step-hero ${blocking ? 'short' : issues.length ? 'soft' : 'full'}`} aria-label="Los usuarios de esta carrera">
         <div className="step-hero-name">
           <span className="step-hero-kicker">Usuarios de {eventName}</span>
-          <strong className="step-hero-title">{users.length === 0 ? 'Ningún usuario todavía' : `${plural(runners, 'corredor', 'corredores')} · ${plural(inductors, 'inductor', 'inductores')}`}</strong>
+          <strong className="step-hero-title">{users.length === 0 ? 'Ningún usuario todavía' : `${plural(runners, 'corredor', 'corredores')} · ${atBase} de base`}</strong>
         </div>
         <dl className="step-hero-stats">
           <div><dt>Grupos con corredor</dt><dd>{teams.filter((t) => t.team_runners.length > 0).length}<small>/{teams.length}</small></dd></div>
@@ -340,14 +344,14 @@ export function UsuariosView({ eventName, hasEvent, users: all, orphans, teams, 
             const team = u.role === 'runner' ? teamOf(u.id) : undefined
             const base = u.role === 'base' ? baseOf(u.id) : undefined
             const gps = team?.team_runners.some((r) => r.user_id === u.id && r.is_gps_tracker)
-            const missing = u.role === 'runner' ? !team : !base
-            const where = u.role === 'runner' ? (team ? `Grupo ${team.name}${gps ? ' · lleva el GPS' : ''}` : 'Sin grupo: asígnalo en Grupos') : base ? `Base ${base.name}` : 'Sin base: asígnalo en Bases'
+            const missing = (u.role === 'runner' && !team) || (u.role === 'base' && !base)
+            const where = u.role === 'runner' ? (team ? `Grupo ${team.name}${gps ? ' · lleva el GPS' : ''}` : 'Sin grupo: asígnalo en Grupos') : u.role === 'base' ? (base ? `Base ${base.name}` : 'Sin base: asígnalo en Bases') : 'Ve y controla todas las carreras'
             return (
               <li key={u.id}>
                 <article className={`card user-card${missing ? ' short' : ''}`} aria-label={u.full_name}>
                   <header className="pass-head">
                     <div className="pass-head-main">
-                      <span className="pass-kicker">{u.role === 'runner' ? 'Acceso de corredor' : 'Acceso de base'}</span>
+                      <span className="pass-kicker">{u.role === 'runner' ? 'Acceso de corredor' : u.role === 'base' ? 'Acceso de base' : 'Acceso de coordi'}</span>
                       <div className="inductor-head">
                         <Avatar name={u.full_name} photoPath={u.photo_path} size={44} />
                         <div className="inductor-name">
@@ -358,11 +362,12 @@ export function UsuariosView({ eventName, hasEvent, users: all, orphans, teams, 
                     </div>
                     <div className="pass-stub" aria-hidden="true">
                       {missing ? <><span className="pass-seal open">?</span><small>Falta</small></>
-                        : <><span className="pass-seal ok">{gps ? <Satellite size={21} /> : <Check size={23} strokeWidth={3} />}</span><small>{gps ? 'GPS' : code}</small></>}
+                        : u.role === 'admin' ? <><span className="pass-seal gold"><Crown size={22} /></span><small>Todas</small></>
+                          : <><span className="pass-seal ok">{gps ? <Satellite size={21} /> : <Check size={23} strokeWidth={3} />}</span><small>{gps ? 'GPS' : code}</small></>}
                     </div>
                   </header>
                   <p className={`user-where${missing ? ' missing' : ''}`}>
-                    {missing ? <CircleAlert size={16} aria-hidden="true" /> : u.role === 'base' ? <MapPin size={16} aria-hidden="true" /> : <Users size={16} aria-hidden="true" />} {where}
+                    {missing ? <CircleAlert size={16} aria-hidden="true" /> : u.role === 'base' ? <MapPin size={16} aria-hidden="true" /> : u.role === 'admin' ? <Crown size={16} aria-hidden="true" /> : <Users size={16} aria-hidden="true" />} {where}
                   </p>
                   <footer className="user-actions">
                     {photosReady && (
@@ -385,7 +390,9 @@ export function UsuariosView({ eventName, hasEvent, users: all, orphans, teams, 
                     <button className="ghost" disabled={busy} onClick={() => onReset(u)} aria-label={`Generar una contraseña nueva para ${u.full_name}`} title="Generar una contraseña nueva">
                       <KeyRound size={16} aria-hidden="true" /> Contraseña
                     </button>
-                    <button className="ghost danger icon-btn" disabled={busy} onClick={() => onDelete(u)} aria-label={`Eliminar ${u.full_name}`} title="Eliminar usuario"><Trash2 size={18} /></button>
+                    {u.id !== meId && (
+                      <button className="ghost danger icon-btn" disabled={busy} onClick={() => onDelete(u)} aria-label={`Eliminar ${u.full_name}`} title="Eliminar usuario"><Trash2 size={18} /></button>
+                    )}
                   </footer>
                 </article>
               </li>
@@ -417,7 +424,7 @@ export function UsuariosView({ eventName, hasEvent, users: all, orphans, teams, 
                         </div>
                       </div>
                     </div>
-                    <div className="pass-stub" aria-hidden="true"><span className="pass-seal open">?</span><small>{ROLE_LABEL[o.role]}</small></div>
+                    <div className="pass-stub" aria-hidden="true"><span className="pass-seal open">?</span><small>{o.role === 'base' ? 'Base' : 'Corredor'}</small></div>
                   </header>
                   <footer className="user-actions">
                     {hasEvent && <button className="ghost" disabled={busy} onClick={() => onAdopt(o)}>Asignar aquí</button>}

@@ -467,29 +467,30 @@ describe('Usuarios (step 9): the summary and the new user on top, then a card pe
   ]
   const bases: UserBase[] = [{ id: 'x1', name: 'Atrio', base_staff: [{ user_id: 'b1' }] }, { id: 'x2', name: 'Biblioteca', base_staff: [] }]
   const noop = () => {}
-  const view = (over = {}) => renderToStaticMarkup(createElement(MemoryRouter, null, createElement(UsuariosView, { eventName: 'Carrera 2710', hasEvent: true, users, orphans: [], teams, bases, photosReady: true, busy: false, error: null, createError: null, creds: null, onCloseCreds: noop, onCreate: () => Promise.resolve(true), onPhoto: noop, onReset: noop, onDelete: noop, onAdopt: noop, ...over })))
+  const view = (over = {}) => renderToStaticMarkup(createElement(MemoryRouter, null, createElement(UsuariosView, { eventName: 'Carrera 2710', hasEvent: true, users, orphans: [], teams, bases, meId: 'a', photosReady: true, busy: false, error: null, createError: null, creds: null, onCloseCreds: noop, onCreate: () => Promise.resolve(true), onPhoto: noop, onReset: noop, onDelete: noop, onAdopt: noop, ...over })))
   it('says in red what keeps the carrera from being enabled and in amber what is only recommended', () => {
     expect(userIssues(users, teams, bases, [u('o', 'Otro', 'runner')])).toEqual([
       { text: '1 grupo sin ningún corredor: Aztecas.', blocking: true },
       { text: '1 base sin inductor: Biblioteca.', blocking: false },
       { text: '1 corredor sin grupo: asígnalos en Grupos participantes.', blocking: false },
-      { text: '1 inductor de base sin base: asígnalos en Bases.', blocking: false },
+      { text: '1 usuario de base sin base: asígnalos en Bases.', blocking: false },
       { text: '1 usuario sin carrera asignada: asígnalos aquí o elimínalos.', blocking: false },
     ])
     const twice: UserTeam[] = [{ id: 't1', name: 'A', team_runners: [{ user_id: 'r1', is_gps_tracker: false }] }, { id: 't2', name: 'B', team_runners: [{ user_id: 'r1', is_gps_tracker: true }] }]
-    expect(userIssues(users, twice, []).map((x) => x.text)).toEqual(['Ana está en más de un grupo.', '1 grupo sin corredor designado para el GPS: A.', '2 corredores sin grupo: asígnalos en Grupos participantes.', '2 inductores de base sin base: asígnalos en Bases.'])
+    expect(userIssues(users, twice, []).map((x) => x.text)).toEqual(['Ana está en más de un grupo.', '1 grupo sin corredor designado para el GPS: A.', '2 corredores sin grupo: asígnalos en Grupos participantes.', '2 usuarios de base sin base: asígnalos en Bases.'])
   })
   it('draws the summary in red, the form to create one on top and where each user is', () => {
     const html = view()
     expect(html).toContain('class="card step-hero short"')
-    expect(html).toContain('3 corredores · 2 inductores')
+    expect(html).toContain('3 corredores · 2 de base')
     expect(html).toContain('<dd>1<small>/2</small></dd>') // groups with a runner, with GPS, bases with an inductor
     expect(html).toContain('<li class="block">')
     expect(html).toContain('Grupo Vikingos · lleva el GPS')
     expect(html).toContain('Sin grupo: asígnalo en Grupos')
     expect(html).toContain('Sin base: asígnalo en Bases')
     expect(html.match(/class="card user-card short"/g)).toHaveLength(2)
-    expect(html).not.toContain('aria-label="Coordi"') // the users here are runners and bases: the coordi is not one of them
+    expect(html).toContain('Acceso de coordi') // the coordi keeps their own pass: photo and password
+    expect(html).not.toContain('aria-label="Eliminar Coordi"') // nobody deletes themselves
     expect(html.indexOf('class="card user-card user-new"')).toBeLessThan(html.indexOf('<article class="card user-card')) // creating one is on top
   })
   it('keeps the users without a carrera apart, and is complete when nothing is missing', () => {
@@ -523,7 +524,7 @@ describe('Usuarios (step 9): the summary and the new user on top, then a card pe
     expect(html).toContain('Ir a Grupos')
     expect(html).toContain('Ir a Bases')
     expect(html).toContain('Agregar foto')
-    expect(html).not.toContain('Acceso de coordi')
+    expect(html).not.toContain('Inductor de base') // the role is called «base»
   })
   it('says what a user is in the coordinator words, never creates another coordi, and shows every new password in a window', () => {
     const html = view({ creds: { label: '2 usuarios creados', items: [{ full_name: 'Ana', username: 'ana.2710', password: 'x1' }, { full_name: 'Beto', username: 'beto.2710', password: 'x2' }] } })
