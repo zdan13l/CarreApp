@@ -2,6 +2,13 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Usuarios más claros (2026-12-08)
+- **Arriba, los usuarios y lo que falta** (el mismo resumen de los otros pasos): cuántos corredores e inductores de base hay, tres cifras (grupos con corredor, grupos con GPS, bases con inductor) y lo que falta, en rojo lo que impide habilitar la carrera (un grupo sin ningún corredor, alguien en dos grupos o en dos bases) y en ámbar lo recomendado (grupos sin corredor para el GPS, bases sin inductor, corredores sin grupo, inductores sin base, usuarios sin carrera).
+- **Cada tarjeta dice dónde está esa persona** en la carrera: «Grupo Vikingos · lleva el GPS», «Base Atrio», o en ámbar «Sin grupo: asígnalo en Grupos». Sus botones dicen lo que hacen («Foto», «Contraseña») y la caneca para eliminar queda aparte.
+- **«Nuevo usuario» es la última tarjeta** de la grilla (antes un formulario ancho arriba), con el @ sugerido desde el nombre y la contraseña para copiar; si algo falla, el error sale en la misma tarjeta.
+- Los usuarios sin carrera asignada siguen aparte, ahora como tarjetas con «Asignar aquí».
+- **De paso, en todos los pasos:** la línea de color de arriba del resumen (roja, ámbar o verde) no se veía porque el borde de las tarjetas del panel la tapaba; ahora se ve, igual que la de las tarjetas de inductores y usuarios y el borde punteado de las tarjetas para agregar.
+
 ## Inductores de la carrera más claros (2026-12-08)
 - **Arriba, quiénes participan y lo que falta** (el mismo resumen de los otros pasos): cuántos inductores participan, tres cifras (corredores con grupo, grupos con sus 2 personas, bases con inductor) y en ámbar lo que conviene arreglar, con los nombres: activos que todavía no están, corredores sin grupo, grupos sin corredores o con una sola persona, bases sin inductor y las palabras de los coordis que faltan. Nada de esto impide habilitar la carrera. El botón «Sumar a los activos que faltan» quedó en el resumen.
 - **Las palabras para los pasaportes van plegadas** bajo el resumen, con cuántas están escritas («1 de 7 escritas»); al abrirlas, una tarjeta por cada una (la de los coordis más ancha y cada comité con su logo y su color), en dos filas de cuatro.
