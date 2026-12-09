@@ -5,6 +5,7 @@ Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 ## Coordis y comités: resumen general y coordis arriba (2026-12-10)
 - El resumen es general: solo dos cifras (comités con coordi, inductores en comités); se quitó la del coordi de la carrera (es quien coordina el comité Carrera, y ese comité cuenta como cualquier otro). Completo dice «cada comité tiene al menos un coordi y todos los inductores están asignados al menos a un comité»; con fallas dice cuáles comités no tienen coordi y cuántos inductores faltan por asignar a un comité (`committeeIssues(shown, records)`, `withoutCommittee`; se quitaron `carreraCoordi` y la propiedad `coordinatorId` de la vista).
 - En cada tarjeta el «Coordina» queda arriba; si otra tarjeta de la fila es más alta (varios coordis), el espacio en blanco queda abajo, antes del conteo de personas.
+- En la ventana del logo, si un comité tiene dos coordis (o más) van uno al lado del otro, no uno debajo del otro (en pantallas muy angostas, menos de 420 px, vuelven a ir en fila).
 - El texto de la tarjeta final: «En la pantalla de Inductores decides quién coordina cada comité y en qué comité va cada persona, corrígelo allá y vuelve a revisar aquí.»
 
 ## Coordis y comités: el enlace a Inductores, al final (2026-12-10)
