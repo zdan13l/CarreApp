@@ -2491,7 +2491,17 @@ button.map-recenter.ghost.icon { width: 44px; min-width: 44px; padding: 0; justi
 /* el menú se desplaza solo: la marca y la cuenta quedan fijas y nada se aplasta */
 @media (min-width: 900px) {
   .admin-brand, .admin-user { flex: none; }
-  .nav-desktop { flex: 1 1 auto; min-height: 0; overflow-y: auto; align-content: start; margin-bottom: .5rem; scrollbar-width: thin; }
+  .nav-desktop { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; align-content: start; margin-bottom: .5rem; scrollbar-width: none; }
+  .nav-desktop::-webkit-scrollbar { display: none; } /* it still scrolls (wheel, touch, keyboard), without a grey bar over the navy desk */
+  /* when the menu is longer than the window, its edges fade: there is more above or below */
+  @supports (animation-timeline: scroll()) {
+    .nav-desktop { animation: nav-edges linear both; animation-timeline: scroll(self); }
+    @keyframes nav-edges {
+      from { -webkit-mask-image: linear-gradient(black calc(100% - 2.5rem), transparent); mask-image: linear-gradient(black calc(100% - 2.5rem), transparent); }
+      50% { -webkit-mask-image: linear-gradient(transparent, black 2.5rem, black calc(100% - 2.5rem), transparent); mask-image: linear-gradient(transparent, black 2.5rem, black calc(100% - 2.5rem), transparent); }
+      to { -webkit-mask-image: linear-gradient(transparent, black 2.5rem); mask-image: linear-gradient(transparent, black 2.5rem); }
+    }
+  }
   .nav-desktop .tab { min-height: 40px; }
   .admin-user { margin-top: 0; }
 }
