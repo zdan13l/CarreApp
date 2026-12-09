@@ -68,7 +68,8 @@ async function main() {
   )
   const teamId = new Map(teams.map((t) => [t.name, t.id]))
   const baseId = new Map(bases.map((b) => [b.name, b.id]))
-  must(await db.from('event_seals').insert(TEST_BASES.map((b, i) => ({ event_id: event.id, kind: 'base', ref: baseId.get(b.name)!, ...testBaseSeal(b.name, i) }))), 'sellos de las bases')
+  // the seals of its bases: uploaded for the carrera in the order of the bases, each goes to the next base without one (0060)
+  for (const [i, b] of TEST_BASES.entries()) must(await db.from('custom_seals').insert({ event_id: event.id, ...testBaseSeal(b.name, i) }), 'sellos de las bases')
   must(await db.from('base_details').insert(TEST_BASES.map((b) => ({ base_id: baseId.get(b.name)!, info: b.info }))), 'información de las bases')
   must(await db.from('base_questions').insert(TEST_BASES.flatMap((b) => b.questions.map(([question, answer], k) => ({ base_id: baseId.get(b.name)!, position: k + 1, question, answer })))), 'preguntas de las bases')
   must(await db.from('matches').insert(matches.map((m) => ({ event_id: event.id, round_number: m.round, base_id: baseId.get(m.base)!, team_a: teamId.get(m.teamA)!, team_b: teamId.get(m.teamB)! }))), 'crear los cruces')
@@ -111,6 +112,7 @@ async function emptyTestCarrera(db: SupabaseClient, eventId: string) {
   must(await db.from('matches').delete().eq('event_id', eventId), 'vaciar los cruces')
   must(await db.from('teams').delete().eq('event_id', eventId), 'vaciar los grupos')
   must(await db.from('bases').delete().eq('event_id', eventId), 'vaciar las bases')
+  must(await db.from('custom_seals').delete().eq('event_id', eventId), 'vaciar los sellos de las bases') // its own drawings: they are loaded again
   console.log(`Se vació la carrera de prueba (${people.length} usuarios de prueba).`)
 }
 

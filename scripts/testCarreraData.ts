@@ -17,9 +17,9 @@ export const testKey = (name: string) => name.toLowerCase().normalize('NFD').rep
 export const testGroupPhoto = (name: string) => `/prueba/grupos/${testKey(name)}.svg`
 export const testBasePhoto = (name: string) => `/prueba/bases/${testKey(name)}.svg`
 /** The seal of every base of the test carrera: its own drawing (public/prueba/sellos) in its own shape and colour, none repeated. */
-const SEAL_SHAPES = ['tablet', 'roundsq', 'pentagon', 'oval'] as const
 const SEAL_COLOURS = ['#0077b6', '#e76f51', '#5a189a', '#2d6a4f']
-export const testBaseSeal = (name: string, i: number) => ({ shape: SEAL_SHAPES[i % SEAL_SHAPES.length], color: SEAL_COLOURS[i % SEAL_COLOURS.length], image_path: `/prueba/sellos/${testKey(name)}.svg` })
+/** The seal of a base of the test carrera: one of the seals of the carrera (custom_seals, 0060) with its own drawing, which that base prints. */
+export const testBaseSeal = (name: string, i: number) => ({ name, culture: 'otra', color: SEAL_COLOURS[i % SEAL_COLOURS.length], path: `/prueba/sellos/${testKey(name)}.svg` })
 /** Every login of the test carrera starts like this, so they can be told apart (and cleaned) from the real ones. */
 export const TEST_USER_PREFIX = 'prueba.'
 

@@ -32,10 +32,12 @@ describe('the test carrera comes ready', () => {
     for (const [i, name] of TEST_GROUPS.entries()) await db.sql(`insert into public.teams (event_id, name, photo_path, sort_order) values ($1, $2, $3, $4)`, [eventId, name, testGroupPhoto(name), i + 1])
     for (const [i, b] of TEST_BASES.entries()) {
       const [row] = await db.sql<{ id: string }>(`insert into public.bases (event_id, name, location_photo_path, lat, lng, sort_order) values ($1, $2, $3, $4, $5, $6) returning id`, [eventId, b.name, testBasePhoto(b.name), b.lat, b.lng, i + 1])
-      const seal = testBaseSeal(b.name, i)
-      await db.sql(`insert into public.event_seals (event_id, kind, ref, shape, color, image_path) values ($1, 'base', $2, $3, $4, $5)`, [eventId, row.id, seal.shape, seal.color, seal.image_path])
       await db.sql(`insert into public.base_details (base_id, info) values ($1, $2)`, [row.id, b.info])
       for (const [k, [question, answer]] of b.questions.entries()) await db.sql(`insert into public.base_questions (base_id, position, question, answer) values ($1, $2, $3, $4)`, [row.id, k + 1, question, answer])
+    }
+    for (const [i, b] of TEST_BASES.entries()) {
+      const s = testBaseSeal(b.name, i)
+      await db.sql(`insert into public.custom_seals (event_id, name, culture, color, path) values ($1, $2, $3, $4, $5)`, [eventId, s.name, s.culture, s.color, s.path])
     }
     const teams = await ids('teams')
     const bases = await ids('bases')
@@ -131,7 +133,8 @@ describe('the test carrera has its own things (0058): nothing a real carrera wil
   })
 
   it('its seals and pictures are its own drawings in public/prueba, and they exist', async () => {
-    const seals = await db.sql<{ kind: string; image_path: string | null }>(`select kind, image_path from public.event_seals where event_id = $1 and kind in ('theme', 'subtheme', 'base')`, [eventId])
+    const seals = await db.sql<{ kind: string; image_path: string | null }>(`select kind, image_path from public.event_seals where event_id = $1 and kind in ('theme', 'subtheme') union all select 'base', c.path from public.bases b join public.custom_seals c on c.id::text = b.seal_key where b.event_id = $1`, [eventId])
+    expect(seals.filter((x) => x.kind === 'base')).toHaveLength(TEST_BASES.length) // every base prints one of the carrera's own seals (0060)
     expect(seals.filter((x) => x.kind === 'theme')).toHaveLength(1)
     expect(seals.filter((x) => x.kind === 'subtheme')).toHaveLength(TEST_THEME.subthemes.length)
     for (const x of seals) {

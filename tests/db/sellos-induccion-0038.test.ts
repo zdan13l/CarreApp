@@ -2,7 +2,7 @@
 import fs from 'node:fs'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createDb, type TestDb } from './harness'
-import { getAdmin, seedCarrera } from './seed'
+import { getAdmin, newTemplate, seedCarrera } from './seed'
 
 let db: TestDb
 beforeAll(async () => {
@@ -13,18 +13,18 @@ afterAll(async () => {
 })
 
 describe('seals per inducción (0038)', () => {
-  it('the capacity of a carrera counts only the seals uploaded FOR it', async () => {
+  it('the seals of a carrera are only the ones uploaded FOR it (0060: they are its pool)', async () => {
     const admin = await getAdmin(db)
-    const a = await seedCarrera(db, { teams: 2, bases: 1 })
-    const b = await seedCarrera(db, { teams: 2, bases: 1 })
-    for (let i = 2; i <= 15; i++) await db.sql(`insert into public.bases (event_id, name, sort_order) values ($1, $2, $3)`, [a.eventId, `Extra ${i}`, i])
-    await expect(db.sql(`insert into public.bases (event_id, name, sort_order) values ($1, 'Una más', 16)`, [a.eventId])).rejects.toThrow(/Hay 15 sellos en esta carrera/)
-    // a seal uploaded for ANOTHER carrera does not make room here
-    await db.asUser(admin).sql(`insert into public.custom_seals (name, color, path, event_id) values ('De la otra', '#112233', 'seals/o.png', $1)`, [b.eventId])
-    await expect(db.sql(`insert into public.bases (event_id, name, sort_order) values ($1, 'Una más', 16)`, [a.eventId])).rejects.toThrow(/Hay 15 sellos/)
-    const [s] = await db.asUser(admin).sql<{ id: string }>(`insert into public.custom_seals (name, color, path, event_id) values ('De esta', '#112244', 'seals/e.png', $1) returning id`, [a.eventId])
-    await db.sql(`insert into public.bases (event_id, name, sort_order) values ($1, 'Una más', 16)`, [a.eventId])
-    await expect(db.asUser(admin).sql(`delete from public.custom_seals where id = $1`, [s.id])).rejects.toThrow(/No puedes borrar este sello/)
+    const create = async () => (await db.asUser(admin).sql<{ create_event: string }>(`select public.create_event($1)`, [await newTemplate(db)]))[0].create_event
+    const a = await create()
+    const b = await create()
+    await db.sql(`insert into public.bases (event_id, name, sort_order) values ($1, 'Faro', 1)`, [a])
+    // a seal uploaded for ANOTHER carrera does not reach this one
+    await db.asUser(admin).sql(`insert into public.custom_seals (name, color, path, event_id) values ('De la otra', '#112233', 'seals/o.png', $1)`, [b])
+    expect((await db.sql<{ seal_key: string | null }>(`select seal_key from public.bases where event_id = $1`, [a]))[0].seal_key).toBeNull()
+    const [s] = await db.asUser(admin).sql<{ id: string }>(`insert into public.custom_seals (name, color, path, event_id) values ('De esta', '#112244', 'seals/e.png', $1) returning id`, [a])
+    expect((await db.sql<{ seal_key: string | null }>(`select seal_key from public.bases where event_id = $1`, [a]))[0].seal_key).toBe(s.id) // the base that had none takes it
+    await expect(db.asUser(admin).sql(`delete from public.custom_seals where id = $1`, [s.id])).rejects.toThrow(/No puedes borrar este sello: lo usa la base Faro/)
   })
 
   it('the seals that already existed are the 2710 ones', async () => {
