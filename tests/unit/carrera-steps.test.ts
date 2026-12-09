@@ -35,8 +35,10 @@ describe('the eight steps', () => {
 
   it('Inductores explains itself inside a carrera too (step 7), and the global one keeps its own', () => {
     const src = read('src', 'pages', 'admin', 'Inductores.tsx')
-    expect(src).toContain('step={fixedTermId ? 7 : undefined}')
-    expect(src).toContain('¿Quiénes son los inductores de una carrera?')
+    const carrera = read('src', 'pages', 'admin', 'CarreraInductoresView.tsx')
+    expect(carrera).toContain('<PageTitle step={7}>Inductores</PageTitle>')
+    expect(carrera).toContain('¿Quiénes son los inductores de una carrera?')
+    expect(src).toContain('<CarreraInductoresView')
     expect(src).toContain('¿Qué es un inductor?')
     expect(read('src', 'pages', 'admin', 'CarreraInductores.tsx')).toContain('fixedTermId={event.term_id}')
   })
@@ -45,6 +47,7 @@ describe('the eight steps', () => {
     expect(read('src', 'pages', 'admin', 'Grupos.tsx')).toContain('className="card team-card team-new"') // a group is added as the last card of its grid
     expect(read('src', 'pages', 'admin', 'Bases.tsx')).toContain('className="card seal-card base-new"') // a base is added as the last card of its grid
     expect(read('src', 'pages', 'admin', 'CarreraTematica.tsx')).toContain('className="card sub-card sub-add"') // a subtheme is added as the last card of its grid, like the new carrera
+    expect(read('src', 'pages', 'admin', 'CarreraInductoresView.tsx')).toContain('className="card inductor-card inductor-new"') // a person joins the carrera from the last card of its grid
   })
 
   it('every list is a grid of cards with a heading and its count, and the cards have the same rules as the other screens', () => {

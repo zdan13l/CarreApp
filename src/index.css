@@ -1229,7 +1229,7 @@ h3, .label, .stat-label, .kpi-label, .eyebrow, .nav-label, .round-tag, .dialog-f
 .admin-topbar::after { opacity: .9; }
 
 /* Botones: el dorado es lámina, con un brillo fino arriba */
-button:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.account-item):not(.eye):not(.mode):not(.choice):not(.slot-btn):not(.route-row):not(.cover):not(.nav-group-head):not(.chip-btn) {
+button:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.account-item):not(.eye):not(.mode):not(.choice):not(.slot-btn):not(.route-row):not(.cover):not(.nav-group-head):not(.chip-btn):not(.chip-toggle) {
   background-image: linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 55%);
 }
 button.btn-danger { background-image: none; }
@@ -2203,7 +2203,6 @@ button:disabled:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.accoun
 .symbol-disc { display: grid; place-items: center; flex: none; color: var(--culture-ink, var(--text)); background: var(--surface-2); border: 2px solid var(--culture-ink, var(--border-strong)); border-radius: 50%; }
 .symbol-disc.empty { color: var(--text-faint); border-style: dashed; font-weight: 800; }
 .member-id { align-items: start; }
-.words-form textarea { width: 100%; min-height: 4.5rem; }
 .lead-check { display: inline-flex; align-items: center; gap: .35rem; min-height: 36px; font-size: .85rem; font-weight: 700; color: var(--gold-ink); }
 .lead-check input { width: auto; min-height: 0; }
 .identity-edit input { width: 9.5rem; min-height: 36px; padding: .25rem .55rem; font-size: .88rem; }
@@ -2245,8 +2244,6 @@ button:disabled:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.accoun
 .person { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
 .person-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: .2rem; min-width: 0; } /* minmax(0, …): a long song cannot push the card wider than the screen */
 .person-main small { overflow-wrap: anywhere; }
-.person-edit { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .3rem; }
-.person-edit select { width: auto; min-height: 36px; padding: .25rem .55rem; font-size: .88rem; }
 .culture-pick { border-left: 4px solid var(--culture-ink-pick, var(--border-strong)); }
 .culture-pick.culture-nordica { --culture-ink-pick: var(--ink-4); }
 .culture-pick.culture-griega { --culture-ink-pick: var(--ink-1); }
@@ -2255,13 +2252,9 @@ button:disabled:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.accoun
 .culture-pick.culture-egipcia { --culture-ink-pick: var(--ink-5); }
 .search { display: flex; align-items: center; gap: .5rem; margin-top: .6rem; padding: 0 .75rem; background: var(--inset, var(--surface-2)); border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .search input { border: 0; background: transparent; min-height: 40px; padding-left: 0; }
-.new-term { margin-top: 1rem; }
-.new-term summary { cursor: pointer; font-weight: 700; }
-.new-term .row select, .new-term .row input { min-width: 9rem; }
 .report { margin-top: 1rem; padding: .85rem 1rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .report p { margin: 0 0 .5rem; }
 .data-table select { min-height: 34px; padding: .2rem 1.6rem .2rem .55rem; font-size: .85rem; width: auto; min-width: 6.6rem; }
-.person-edit select { padding-right: 1.8rem; }
 
 .member { --culture-ink: var(--ink-1); }
 /* Las páginas del pasaporte por inducción: palabras, sello del comité y sellos dorados con foto; las páginas en blanco esperan */
@@ -2285,6 +2278,51 @@ button:disabled:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.accoun
 .chip-toggle { min-height: 0; padding: .2rem .6rem; font-size: .75rem; font-weight: 600; border-radius: 999px; background: transparent; color: var(--text-muted); border: 1px dashed var(--border-strong); }
 .chip-toggle.on { color: var(--text); border-style: solid; background: var(--surface-2); }
 .chip-toggle.lead { color: var(--on-gold); border-color: transparent; background: linear-gradient(110deg, var(--foil-a), var(--foil-b) 40%, var(--foil-c) 60%, var(--foil-d)); }
+
+/* Inductores of a carrera (step 7): one card per person and the one to add somebody last; the words of the passports folded above */
+.step-hero-action { margin-top: .75rem; }
+.inductor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.inductor-grid > li { display: grid; }
+.card.inductor-card { display: flex; flex-direction: column; gap: .6rem; margin: 0; border-top: 4px solid var(--ok); }
+.card.inductor-card.short { border-top-color: var(--warn); }
+.card.inductor-card.off { border-top-color: var(--border-strong); opacity: .8; }
+.inductor-head { display: flex; align-items: center; gap: .7rem; min-width: 0; }
+.inductor-name { display: grid; gap: .1rem; min-width: 0; }
+.inductor-name h3 { margin: 0; font-family: inherit; font-size: 1.02rem; font-weight: 800; line-height: 1.2; letter-spacing: 0; text-transform: none; overflow-wrap: anywhere; }
+.inductor-name small { overflow-wrap: anywhere; }
+.inductor-status { display: flex; align-items: center; gap: .35rem; margin: 0; color: var(--text-muted); font-size: .85rem; font-weight: 700; }
+.inductor-status.warn-text { color: var(--warn); }
+.inductor-status svg { flex: none; }
+.inductor-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
+.inductor-fields label { display: grid; gap: .15rem; min-width: 0; margin: 0; color: var(--text-muted); font-size: .75rem; font-weight: 700; }
+.inductor-fields select { min-height: 38px; padding: .2rem 1.6rem .2rem .55rem; font-size: .85rem; }
+.inductor-extra { display: grid; gap: .3rem; }
+.inductor-extra > small { font-size: .75rem; font-weight: 700; }
+.inductor-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem; margin-top: auto; padding-top: .55rem; border-top: 1px solid var(--border); }
+.inductor-foot button { flex: 1; justify-content: center; gap: .35rem; min-height: 36px; padding: 0 .7rem; font-size: .8125rem; }
+.card.inductor-new { gap: .55rem; background: color-mix(in srgb, var(--gold) 5%, var(--surface)); border: 1.5px dashed color-mix(in srgb, var(--gold) 45%, var(--border)); box-shadow: none; }
+.inductor-new select { min-height: 42px; }
+.inductor-new > button { margin-top: auto; }
+.card.words-card { margin: 0 0 1.6rem; padding: 0; }
+.words-card > summary { display: flex; align-items: center; gap: .75rem; padding: .9rem 1.1rem; cursor: pointer; }
+.words-card > summary .grow { display: grid; gap: .1rem; min-width: 0; }
+.words-card > summary .grow strong { font-size: 1.1rem; }
+.words-form { display: grid; gap: .75rem; padding: 0 1.1rem 1.1rem; }
+.words-form > p { margin: 0; }
+.words-form > button { justify-self: start; }
+.words-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr)); gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.words-item { display: grid; }
+.words-item.coordis { grid-column: span 2; } /* the coordis' words are the longest: with the six committees they fill two rows of four */
+.words-item label { display: grid; grid-template-rows: auto 1fr; gap: .45rem; margin: 0; padding: .75rem; background: var(--surface-2); border: 1px solid var(--border); border-left: 4px solid var(--accent, var(--gold)); border-radius: var(--radius-sm); }
+.words-head { display: flex; align-items: center; gap: .5rem; color: var(--text); font-weight: 700; }
+.words-item.coordis .words-head svg { color: var(--gold-ink); }
+.words-item textarea { width: 100%; min-height: 6rem; }
+@media (max-width: 640px) {
+  .words-card > summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; }
+  .words-card > summary .badge { grid-column: 2; grid-row: 2; justify-self: start; }
+  .words-card > summary::after { grid-column: 3; grid-row: 1; }
+  .words-item.coordis { grid-column: auto; }
+}
 .history-card { display: grid; gap: .8rem; }
 .history-head { display: flex; align-items: flex-start; gap: .6rem; }
 .history-head h2 { margin: 0; }
@@ -2613,8 +2651,6 @@ button.map-recenter.ghost.icon { width: 44px; min-width: 44px; padding: 0; justi
 /* Inductores: ancestors and new people. */
 .badge.ancestor { background: color-mix(in srgb, var(--warn) 20%, transparent); color: var(--warn); }
 .badge.off { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger); }
-.add-person { display: grid; gap: .6rem; }
-.add-person .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .6rem; }
 
 /* Admin: carreras overview and the space of one carrera. */
 .carrera-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 1.1rem; margin: 1rem 0 1.5rem; }

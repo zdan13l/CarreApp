@@ -76,6 +76,7 @@ import { COMMITTEES, allCommittees } from '../lib/committees'
 import MemberPage from '../components/MemberPage'
 import type { MemberPassportData } from '../components/MemberPassport'
 import { PersonItem, type PersonRow } from './admin/Inductores'
+import { CarreraInductoresView } from './admin/CarreraInductoresView'
 import FilterBar from '../components/FilterBar'
 import InductorsBulk from '../components/InductorsBulk'
 import NewInductorForm from '../components/NewInductorForm'
@@ -398,7 +399,7 @@ export default function Preview() {
             </FilterBar>
             <ul className="list people">
               {samplePeople.map((p, i) => (
-                <PersonItem key={p.passport.id} person={p} themeKey="mitologias" career={p.passport.career} careers={['Bioingeniería', 'Ingeniería Civil', 'Ingeniería de Sistemas', 'Mecatrónica']} usernames={new Set(['camila.rojas'])} startEditing={query.has('editar') && i === 0} teams={[{ id: 'g1', label: 'Dioses Nórdicos (1/2)' }]} bases={[{ id: 'b1', label: 'Atrio' }]} busy={false} onRole={noop} onLink={noop} onCulture={noop} onCommittee={noop} onLead={noop} onExtra={noop} onIdentity={noop} onPhoto={noop} onReset={noop} onDelete={noop} onAncestor={noop} onReactivate={noop} onDisable={noop} />
+                <PersonItem key={p.passport.id} person={p} career={p.passport.career} careers={['Bioingeniería', 'Ingeniería Civil', 'Ingeniería de Sistemas', 'Mecatrónica']} usernames={new Set(['camila.rojas'])} startEditing={query.has('editar') && i === 0} busy={false} onIdentity={noop} onPhoto={noop} onReset={noop} onDelete={noop} onAncestor={noop} onReactivate={noop} onDisable={noop} />
               ))}
             </ul>
           </section>
@@ -731,6 +732,39 @@ export default function Preview() {
         <main className="admin-main">
           <MissingSealsNotice eventId="pe" poolSize={empty ? 0 : 15} generic={empty ? 3 : 1} unused={empty ? 0 : 13} />
           <BaseSealPicker eventId="pe" bases={bases} onChange={() => Promise.resolve()} />
+        </main>
+      </div>
+    )
+  }
+
+  // Inductores (step 7): the summary, the words folded and a card per person, the one to add somebody last (?vacio = nobody yet, ?listos = nothing missing)
+  if (screen === 'carrera-inductores') {
+    const q = new URLSearchParams(window.location.search)
+    const ready = q.has('listos')
+    const teams = ['Dioses Griegos', 'Vikingos', 'Aztecas'].map((name, i) => ({ id: `t${i}`, name }))
+    const bases = ['Atrio', 'Biblioteca'].map((name, i) => ({ id: `b${i}`, name }))
+    const plan: [string, string, string, PassportRole, string | null, string | null, string | null][] = [
+      ['Daniel Rodríguez', 'Dani', 'Ingeniería de Sistemas', 'coordinator', null, null, 'carrera'],
+      ['Vanesa Gómez', 'Vane', 'Mecatrónica', 'runner', 't0', null, 'meraki'],
+      ['Nicolás Pérez', '', 'Ingeniería Industrial', 'runner', 't0', null, null],
+      ['Laura Martínez', 'Lau', 'Bioingeniería', 'runner', 't1', null, 'caos'],
+      ['Santiago Ruiz', 'Santi', 'Ingeniería Civil', 'runner', ready ? 't1' : null, null, null],
+      ['Camila Torres', '', 'Ingeniería de Sistemas', 'base', null, 'b0', 'clausura'],
+      ['Andrés Castro', 'Andy', 'Ingeniería Electrónica', 'runner', ready ? 't2' : null, null, null],
+      ['María José Díaz', 'Majo', 'Ingeniería Industrial', 'runner', ready ? 't2' : null, null, 'conzumo'],
+      ...(ready ? [['Felipe Suárez', 'Pipe', 'Mecatrónica', 'base', null, 'b1', null] as [string, string, string, PassportRole, string | null, string | null, string | null]] : []),
+    ]
+    const people: PersonRow[] = q.has('vacio') ? [] : plan.map(([full_name, nickname, career, role, team_id, base_id, committee], i) => ({
+      passport: { id: `p${i}`, username: full_name.split(' ')[0].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''), full_name, photo_path: null, nickname: nickname || null },
+      record: { id: `r${i}`, passport_id: `p${i}`, term_id: 't', role, career, culture: ['nordica', 'griega', 'mexicana', 'china', 'egipcia'][i % 5], team_id, base_id, committee, committee_lead: i === 1, extra_committees: i === 0 ? ['bienvenida'] : [], extra_leads: i === 0 ? ['bienvenida'] : [], disabled: !ready && i === 2 },
+    }))
+    const joinable = [{ passport: { id: 'j1', username: 'lucia.ortega', full_name: 'Lucía Marcela Ortega', photo_path: null }, career: 'Ingeniería Civil' }]
+    const words = { welcome: ready ? 'Gracias por darle vida a la inducción.' : '', committees: (ready ? { carrera: 'Somos quienes arman la carrera.' } : {}) as Record<string, string> }
+    return (
+      <div className="admin tower">
+        <AdminNav event={{ id: 'a', name: 'Carrera 2710', code: '2710', phase: 'disabled' }} user={user} onSignOut={noop} />
+        <main className="admin-main">
+          <CarreraInductoresView eventName="Carrera 2710" termName="2710" themeKey="mitologias" people={people} teams={teams} bases={bases} joinable={joinable} careers={['Ingeniería Civil', 'Ingeniería de Sistemas', 'Mecatrónica']} missingActive={ready ? 0 : 2} canSum words={words} busy={false} onJoin={() => Promise.resolve(true)} onSumActive={noop} onSaveWords={noop} onRole={noop} onLink={noop} onCulture={noop} onCommittee={noop} onLead={noop} onExtra={noop} onToggleDisabled={noop} onRemove={noop} />
         </main>
       </div>
     )

@@ -12,6 +12,8 @@ import { GruposView, teamIssues } from '../../src/pages/admin/Grupos'
 import { BasesView, baseChecks, baseIssues } from '../../src/pages/admin/Bases'
 import { CrucesView, roundCapacity } from '../../src/pages/admin/Cruces'
 import { CarreraComitesView, committeeIssues } from '../../src/pages/admin/CarreraComites'
+import { CarreraInductoresView, inductorIssues } from '../../src/pages/admin/CarreraInductoresView'
+import type { PersonRow } from '../../src/pages/admin/Inductores'
 import { allCommittees } from '../../src/lib/committees'
 import type { BaseRow, MatchRow } from '../../src/types'
 import type { EventPhase } from '../../src/types'
@@ -93,7 +95,7 @@ describe('what each screen holds in each moment', () => {
     expect(src).not.toMatch(/PhaseControl|PrepSteps|PrepReport|event_problems|PHASE_LABEL/)
   })
   it('each screen says where it is in the menu: a «Paso n de 8» tag in Preparación, nothing but the menu group in En carrera', () => {
-    const steps: [string, number][] = [['Carrera', 1], ['CarreraTematica', 2], ['Grupos', 3], ['Bases', 4], ['Cruces', 5], ['CarreraComites', 6], ['Inductores', 7], ['Usuarios', 8]]
+    const steps: [string, number][] = [['Carrera', 1], ['CarreraTematica', 2], ['Grupos', 3], ['Bases', 4], ['Cruces', 5], ['CarreraComites', 6], ['CarreraInductoresView', 7], ['Usuarios', 8]]
     for (const [file, n] of steps) expect(read(`src/pages/admin/${file}.tsx`), file).toMatch(new RegExp(`step=\\{(fixedTermId \\? )?${n}( : undefined)?\\}|<StepTag n=\\{${n}\\} />`))
     expect(read('src/pages/admin/PageTitle.tsx')).toMatch(/de \{STEPS\}/)
     for (const file of ['Puntajes', 'Mapa']) expect(read(`src/pages/admin/${file}.tsx`), file).not.toMatch(/StepTag|PageTitle step/)
@@ -334,5 +336,50 @@ describe('Coordi y comités (step 6): the summary on top, the coordi and the com
     expect(at('Meraki')).toBeLessThan(at('Conzumo')) // Conzumo does not take part: it goes last
     expect(html).toContain('Sin coordi en esta carrera')
     expect(html).toContain('class="card committee-card short"')
+  })
+})
+
+describe('Inductores (step 7): the summary on top, the words folded and a card per person', () => {
+  const teams = [{ id: 't1', name: 'Vikingos' }, { id: 't2', name: 'Aztecas' }]
+  const bases = [{ id: 'b1', name: 'Atrio' }, { id: 'b2', name: 'Biblioteca' }]
+  const person = (id: string, name: string, role: 'runner' | 'base' | 'coordinator', link: { team_id?: string; base_id?: string } = {}, disabled = false): PersonRow => ({
+    passport: { id, username: name.toLowerCase(), full_name: name, photo_path: null },
+    record: { id: `r${id}`, passport_id: id, term_id: 't', role, career: 'Ingeniería de Sistemas', culture: 'nordica', team_id: link.team_id ?? null, base_id: link.base_id ?? null, disabled },
+  })
+  const people = [person('1', 'Ana', 'runner', { team_id: 't1' }), person('2', 'Beto', 'runner', { team_id: 't1' }), person('3', 'Caro', 'runner'), person('4', 'Dani', 'base', { base_id: 'b1' }), person('5', 'Eva', 'runner', { team_id: 't2' }, true)]
+  const words = { welcome: 'Gracias.', committees: {} }
+  const noop = () => {}
+  const view = (over = {}) => renderToStaticMarkup(createElement(MemoryRouter, null, createElement(CarreraInductoresView, { eventName: 'Carrera 2710', termName: '2710', themeKey: 'mitologias', people, teams, bases, joinable: [], careers: [], missingActive: 0, canSum: true, words, busy: false, onJoin: () => Promise.resolve(true), onSumActive: noop, onSaveWords: noop, onRole: noop, onLink: noop, onCulture: noop, onCommittee: noop, onLead: noop, onExtra: noop, onToggleDisabled: noop, onRemove: noop, ...over })))
+  it('says what is worth fixing, with the names, and a disabled person does not count', () => {
+    expect(inductorIssues(people, teams, bases, 2, { welcome: '', committees: {} })).toEqual([
+      '2 inductores activos todavía no están en esta carrera.',
+      '1 corredor sin grupo.',
+      '1 grupo sin corredores: Aztecas.', // Eva is disabled in this carrera
+      '1 base sin inductor: Biblioteca.',
+      'Faltan las palabras de los coordis para los pasaportes de esta inducción.',
+    ])
+    expect(inductorIssues([], teams, bases, 0, null)).toEqual(['Ningún inductor participa todavía en esta carrera: agrégalos aquí o suma a los activos.'])
+    const five = ['A', 'B', 'C', 'D', 'E'].map((n) => ({ id: n, name: n }))
+    expect(inductorIssues([person('1', 'Ana', 'runner', { team_id: 'A' })], five, [], 0, null)).toContain('4 grupos sin corredores: B, C, D y 1 más.')
+  })
+  it('draws the summary, a card per person (amber when something is missing) and the card to add somebody last', () => {
+    const html = view({ missingActive: 2 })
+    expect(html).toContain('4 inductores participan')
+    expect(html).toContain('<dd>2<small>/3</small></dd>') // runners with a group (the disabled one does not count)
+    expect(html).toContain('<dd>1<small>/2</small></dd>') // groups with two people, bases with an inductor
+    expect(html).toContain('Sumar a los 2 activos que faltan')
+    expect(html).toContain('Corredor sin grupo')
+    expect(html).toContain('Deshabilitado en esta carrera')
+    expect(html.match(/class="card inductor-card short"/g)).toHaveLength(1)
+    expect(html.match(/class="card inductor-card off"/g)).toHaveLength(1)
+    expect(html.lastIndexOf('<article class="card inductor-card')).toBeLessThan(html.indexOf('class="card inductor-card inductor-new"'))
+    expect(html).toContain('1 de 7 escritas') // the words of the coordis are written, the six committees not yet
+  })
+  it('is complete when every group has its two people and every base its inductor', () => {
+    const full = [person('1', 'Ana', 'runner', { team_id: 't1' }), person('2', 'Beto', 'runner', { team_id: 't1' }), person('3', 'Caro', 'runner', { team_id: 't2' }), person('6', 'Fer', 'runner', { team_id: 't2' }), person('4', 'Dani', 'base', { base_id: 'b1' }), person('5', 'Eva', 'base', { base_id: 'b2' })]
+    const html = view({ people: full })
+    expect(html).toContain('class="card step-hero full"')
+    expect(html).toContain('Completo: cada grupo tiene sus dos corredores y cada base su inductor.')
+    expect(html).not.toContain('step-hero-action')
   })
 })

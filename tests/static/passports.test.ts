@@ -283,9 +283,8 @@ describe('inductions and double program (0044)', () => {
     expect(pdf).toMatch(/'INDUCCIONES'/)
   })
   it('the coordi disables a person only inside a carrera, and the count is not computed in the browser', () => {
-    const page = read('src/pages/admin/Inductores.tsx')
-    expect(page).toMatch(/onToggleDisabled=\{x\.record \?/)
-    expect(page).toMatch(/Deshabilitar en la carrera/)
+    expect(read('src/pages/admin/Inductores.tsx')).toMatch(/onToggleDisabled=\{onToggleDisabled\}/)
+    expect(read('src/pages/admin/CarreraInductoresView.tsx')).toMatch(/\$\{r\.disabled \? 'Habilitar' : 'Deshabilitar'\} a \$\{name\} en la carrera/)
     expect(read('src/lib/inductors.ts')).not.toMatch(/\.filter\([^)]*disabled/)
   })
 })
