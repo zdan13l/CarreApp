@@ -72,6 +72,7 @@ Historial de **todos los scripts SQL aplicados** en el proyecto de Supabase. Cad
 | 0057 | [`0057_endurecer_nombres_y_claves.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0057_endurecer_nombres_y_claves.sql) | 2026-11-30 | Tres cierres de la revisión: sin «/», «,» ni «+» en el nombre de una generación, la insignia general no se mueve y la ruta de la imagen de un comité sin «..» |
 | 0058 | [`0058_carrera_de_prueba_propia.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0058_carrera_de_prueba_propia.sql) | 2026-12-08 | La carrera de prueba sale del semestre 2710: su propio semestre «PRUEBA», la temática inventada «Frutería (prueba)», sellos y fotos propios en `public/prueba/` y ningún inductor real |
 | 0059 | [`0059_prueba_cinco_subtematicas.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0059_prueba_cinco_subtematicas.sql) | 2026-12-08 | La temática de prueba tiene una subtemática por grupo de carreras (5): suma «Andinas» con su sello y reparte una distinta a cada grupo |
+| 0060 | [`0060_sellos_de_las_bases.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0060_sellos_de_las_bases.sql) | 2026-12-08 | Los sellos de las bases son un juego de hasta 15 por carrera y el coordi elige cuál imprime cada base (`bases.seal_key`, `set_base_seal`); una base sin sello imprime uno genérico con su nombre |
 | — | [`push_setup.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/push_setup.sql) | _pendiente_ | Guarda la clave del envío y programa la revisión cada 10 s (se corre una vez, con tu clave) |
 | — | [`seed_admin.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/seed_admin.sql) | 2026-11-15 | Crea el primer administrador y la Carrera inicial (no es una migración; se corre una vez) |
 
@@ -845,6 +846,24 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 **Verificación** `tests/db/carrera-de-prueba.test.ts`: hay tantas subtemáticas como grupos de carreras, cada grupo tiene una distinta, la carrera de prueba tiene un sello por subtemática y sus dibujos existen; correr 0058 y 0059 otra vez deja lo mismo.
 
 **Cómo revertir** `delete from public.event_seals where kind = 'subtheme' and ref = 'andinas' and event_id = (select id from public.events where is_test); delete from public.theme_cultures where theme_key = 'carrera-de-prueba' and key = 'andinas';` (los grupos que la tenían quedan sin subtemática en esa temática: volver a repartir como en 0058).
+
+## 0060 — Los sellos de las bases: hasta 15 por carrera, y el coordi elige el de cada base (2026-12-08)
+
+**Pendiente de aplicar** (a mano en el SQL Editor de Supabase, completa). **La app nueva la necesita para elegir el sello de cada base**; sin ella las pantallas siguen repartiendo los sellos como antes y el paso Bases muestra los sellos de solo lectura.
+
+**Qué cambia**
+- **El juego de sellos de una carrera** (`event_seal_pool(evento)`): los 15 de la app si su temática es Mitologías (`event_uses_app_seals`, como `usesMythology()` del cliente), y los subidos para ella (`custom_seals`). **Nunca más de 15**: con 15, subir otro se rechaza (`custom_seals_cap`), y un sello se sube siempre para una carrera.
+- **`bases.seal_key`**: el sello que imprime cada base (la clave de uno de los 15 o el id de un sello subido), distinto en cada base de la carrera (índice `bases_seal_unique`). Una base nueva toma el primer sello libre; un sello que se sube va a la primera base sin sello (`custom_seals_give`); el coordi lo cambia con **`set_base_seal(base, sello)`** (si otra base lo tenía, intercambian; `null` = el genérico). Solo el coordi lo cambia (`bases_seal`) y solo a un sello de esa carrera.
+- **Sin sello, una base imprime uno genérico con su nombre**: se quita el tope de bases por sellos de la 0034 (`bases_seal_limit`).
+- **Un sello que usa una base no se borra** (`custom_seals_keep`, nombra la base): primero se le elige otro.
+- **Editar uno de los 15 de la app para una carrera** es un `event_seals` de tipo **`seal`** (ref = la clave del sello, uno por sello y carrera; `event_seals_valid_ref` solo lo acepta en una carrera de Mitologías). Lo que estaba editado por base (tipo `base`) pasa al sello que usa esa base; en una carrera de otra temática, una imagen editada pasa a ser un sello subido de esa carrera (así la carrera de prueba conserva sus cuatro dibujos).
+- **Nada cambia a la vista:** cada base queda con el sello que ya mostraba (el i-ésimo por id, como lo repartían las pantallas).
+
+**Por qué** El coordi quiere ver primero los 15 sellos de las bases, saber cuántos hay cargados y cuántos usan las bases, y elegir cuáles se usan: si al final la carrera queda con 11 bases, decide qué 4 sobran. Antes el sello salía de la posición de la base y no se podía elegir.
+
+**Verificación** `tests/db/sellos-bases-0060.test.ts`: en una carrera de Mitologías cada base nueva toma el siguiente de los 15 y la 16.ª queda con el genérico; no se sube un 16.º sello; en otra temática las bases esperan sin sello y cada sello subido va a una; `set_base_seal` cambia e intercambia y rechaza un sello ajeno o a un inductor; un sello en uso no se borra; los 15 de la app se editan una vez por carrera y solo en Mitologías; correrla sobre los datos viejos deja cada base con su sello y las ediciones donde corresponden. `custom-seals-0034`, `sellos-induccion-0038` y `carrera-de-prueba` cambian a las reglas nuevas.
+
+**Cómo revertir** `drop trigger if exists bases_seal on public.bases; drop trigger if exists custom_seals_cap on public.custom_seals; drop trigger if exists custom_seals_give on public.custom_seals; drop function if exists public.set_base_seal(uuid, text); drop index if exists public.bases_seal_unique; alter table public.bases drop column if exists seal_key;` y volver a crear `bases_seal_limit` de la 0034 (las ediciones de tipo `seal` se pueden borrar con `delete from public.event_seals where kind = 'seal'`).
 
 ## Plantilla para nuevos registros
 
