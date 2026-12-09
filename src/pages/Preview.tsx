@@ -26,7 +26,7 @@ import AdminNav, { AdminTopbar } from './admin/AdminNav'
 import CarreraTicket from '../components/CarreraTicket'
 import { INSIGNIA_KEYS, MedallaBadge } from '../components/Insignia'
 import PrepSteps, { PrepBoard } from '../components/PrepSteps'
-import { TeamCard } from './admin/Grupos'
+import { GruposView, TeamCard } from './admin/Grupos'
 import { BaseCard } from './admin/Bases'
 import { RoundCard } from './admin/Cruces'
 import BaseSealCard from '../components/BaseSealCard'
@@ -735,6 +735,29 @@ export default function Preview() {
     )
   }
 
+  // Grupos (step 3): the summary, the groups as cards and the new one last (?listos = nothing missing)
+  if (screen === 'carrera-grupos') {
+    const ready = new URLSearchParams(window.location.search).has('listos')
+    const people = ['Daniel Rodríguez', 'Vanesa Gómez', 'Nicolás Pérez', 'Laura Martínez', 'Santiago Ruiz', 'Camila Torres', 'Andrés Castro', 'María José Díaz', 'Felipe Herrera', 'Juliana Ríos']
+      .map((full_name, i) => ({ id: `u${i}`, username: full_name.split(' ')[0].toLowerCase(), full_name, role: 'runner' as const }))
+    const photo = (n: string) => `/prueba/grupos/${n}.svg`
+    const teams: TeamRow[] = [
+      { id: 't1', name: 'Dioses Griegos', photo_path: photo('cerezas'), sort_order: 0, team_runners: [{ user_id: 'u0', is_gps_tracker: true }, { user_id: 'u1', is_gps_tracker: false }] },
+      { id: 't2', name: 'Vikingos', photo_path: photo('fresas'), sort_order: 1, team_runners: [{ user_id: 'u2', is_gps_tracker: true }, { user_id: 'u3', is_gps_tracker: false }] },
+      { id: 't3', name: 'Aztecas', photo_path: ready ? photo('fresas') : null, sort_order: 2, team_runners: [{ user_id: 'u4', is_gps_tracker: !ready ? false : true }, { user_id: 'u5', is_gps_tracker: false }] },
+      { id: 't4', name: 'Faraones', photo_path: photo('limones'), sort_order: 3, team_runners: ready ? [{ user_id: 'u6', is_gps_tracker: true }] : [] },
+      { id: 't5', name: 'Dragones de Jade', photo_path: photo('cerezas'), sort_order: 4, team_runners: [{ user_id: 'u7', is_gps_tracker: true }, { user_id: 'u8', is_gps_tracker: false }] },
+    ]
+    return (
+      <div className="admin tower">
+        <AdminNav event={{ id: 'a', name: 'Carrera 2710', code: '2710', phase: 'disabled' }} user={user} onSignOut={noop} />
+        <main className="admin-main">
+          <GruposView eventName="Carrera 2710" teams={teams} runners={ready ? people.slice(0, 9) : people} busy={false} error={null} onAdd={async () => false} onChange={noopAsync} />
+        </main>
+      </div>
+    )
+  }
+
   // Temática (step 2): the summary, the subthemes as cards and the subtheme of each group of careers (?completa = nothing missing)
   if (screen === 'carrera-tematica') {
     const full = new URLSearchParams(window.location.search).has('completa')
@@ -1130,9 +1153,9 @@ export default function Preview() {
                   />
                 </div>
                 <header className="seal-event-head"><h2>Los grupos</h2><span className="badge">1</span></header>
-                <div className="team-grid">
-                  <TeamCard team={teamRow} runners={profiles} free={profiles.slice(2)} onChange={noopAsync} />
-                </div>
+                <ul className="team-grid">
+                  <li><TeamCard team={teamRow} runners={profiles} free={profiles.slice(2)} onChange={noopAsync} /></li>
+                </ul>
                 <header className="seal-event-head"><h2>Las bases</h2><span className="badge">3</span></header>
                 <ul className="seal-grid base-grid">
                   <BaseCard base={baseRowA} staff={profiles} taken={new Set()} onChange={noopAsync} />

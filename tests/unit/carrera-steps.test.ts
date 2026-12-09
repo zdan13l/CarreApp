@@ -42,7 +42,7 @@ describe('the eight steps', () => {
   })
 
   it('the lists to add things are the gold bar of the other screens', () => {
-    expect(read('src', 'pages', 'admin', 'Grupos.tsx')).toContain('card catalog-add team-add')
+    expect(read('src', 'pages', 'admin', 'Grupos.tsx')).toContain('className="card team-card team-new"') // a group is added as the last card of its grid
     expect(read('src', 'pages', 'admin', 'Bases.tsx')).toContain('card catalog-add base-add')
     expect(read('src', 'pages', 'admin', 'CarreraTematica.tsx')).toContain('className="card sub-card sub-add"') // a subtheme is added as the last card of its grid, like the new carrera
   })
@@ -62,12 +62,12 @@ const runners = [{ id: 'u1', username: 'prueba.c1', full_name: 'Corredor Mangos'
 describe('the group card', () => {
   it('the name, the delete icon and the runners, with the buttons as icons that say what they do', () => {
     const page = html(createElement(TeamCard, { team, runners, free: runners.slice(1), onChange: noopAsync }))
-    expect(page).toContain('class="card team-card"')
+    expect(page).toMatch(/class="card team-card( short)?"/) // short = it still lacks its photo or a runner
     expect(page).toContain('aria-label="Eliminar el grupo Mangos"')
     expect(page).not.toMatch(/>\s*Eliminar grupo\s*</) // the old text button is gone
     expect(page).toContain('Corredor Mangos')
     expect(page).toContain('GPS')
-    expect(page).toContain('aria-label="Quitar corredor"')
+    expect(page).toMatch(/aria-label="Quitar a [^"]+"/) // says who is taken out
   })
 })
 

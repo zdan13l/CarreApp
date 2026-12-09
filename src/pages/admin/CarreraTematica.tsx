@@ -165,21 +165,21 @@ export function TematicaView({ theme, subs, groups, map, busy, error, onRename, 
       </InfoBox>
       {error && <p className="error" role="alert">{error}</p>}
 
-      <section className={`card theme-hero ${issues.length > 0 ? 'short' : 'full'}`} aria-label="La temática de esta carrera">
-        <div className="theme-hero-name">
-          <span className="theme-hero-kicker">Temática de esta carrera</span>
+      <section className={`card step-hero ${issues.length > 0 ? 'soft' : 'full'}`} aria-label="La temática de esta carrera">
+        <div className="step-hero-name">
+          <span className="step-hero-kicker">Temática de esta carrera</span>
           <ThemeName key={theme.key} name={theme.name} busy={busy} onSave={onRename} />
         </div>
-        <dl className="theme-hero-stats">
+        <dl className="step-hero-stats">
           <div><dt>Subtemáticas</dt><dd>{subs.length}</dd></div>
           <div><dt>Grupos de carreras</dt><dd>{groups.length}</dd></div>
           <div><dt>Con subtemática</dt><dd>{assigned}<small>/{groups.length}</small></dd></div>
         </dl>
-        <div className="theme-hero-status" role="status">
+        <div className="step-hero-status" role="status">
           {issues.length === 0 ? (
-            <p className="theme-ok"><CircleCheck size={18} aria-hidden="true" /> Completa: cada grupo de carreras tiene su propia subtemática.</p>
+            <p className="step-ok"><CircleCheck size={18} aria-hidden="true" /> Completa: cada grupo de carreras tiene su propia subtemática.</p>
           ) : (
-            <ul className="theme-issues">{issues.map((x) => <li key={x}><CircleAlert size={17} aria-hidden="true" /> {x}</li>)}</ul>
+            <ul className="step-issues">{issues.map((x) => <li key={x}><CircleAlert size={17} aria-hidden="true" /> {x}</li>)}</ul>
           )}
         </div>
       </section>

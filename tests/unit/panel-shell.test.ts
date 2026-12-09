@@ -8,6 +8,7 @@ import AdminNav, { CARRERA_TABS, GLOBAL_TABS, groupOpenIn, type NavEvent } from 
 import { SECTIONS, sectionOf, workshopLink } from '../../src/lib/sealElements'
 import { TravelLegsView } from '../../src/pages/admin/TravelTimes'
 import { TematicaView, themeIssues } from '../../src/pages/admin/CarreraTematica'
+import { GruposView, teamIssues } from '../../src/pages/admin/Grupos'
 import type { EventPhase } from '../../src/types'
 import { rootPath } from '../static/helpers'
 
@@ -217,5 +218,34 @@ describe('Temática (step 2): what is missing on top, subthemes as cards, the gr
     expect(html).toContain('<span class="chip">Sistemas</span>')
     expect(html).toContain('Tinta azul · borde runas') // the ink and border by name, not «Tinta 1» or «runes»
     expect(html.match(/class="card group-sub"/g)).toHaveLength(3)
+  })
+})
+
+describe('Grupos (step 3): what is missing on top, the groups as cards, the new one last', () => {
+  const people = [
+    { id: 'u1', username: 'ana', full_name: 'Ana', role: 'runner' as const },
+    { id: 'u2', username: 'beto', full_name: 'Beto', role: 'runner' as const },
+    { id: 'u3', username: 'caro', full_name: 'Caro', role: 'runner' as const },
+  ]
+  const teams = [
+    { id: 't1', name: 'Uvas', photo_path: '/prueba/grupos/uvas.svg', sort_order: 0, team_runners: [{ user_id: 'u1', is_gps_tracker: true }] },
+    { id: 't2', name: 'Pinas', photo_path: null, sort_order: 1, team_runners: [{ user_id: 'u2', is_gps_tracker: false }] },
+    { id: 't3', name: 'Mangos', photo_path: '/prueba/grupos/mangos.svg', sort_order: 2, team_runners: [] },
+  ]
+  it('says what blocks (the words of event_problems) apart from what is only recommended', () => {
+    expect(teamIssues(teams, people)).toEqual({
+      blocking: ['1 grupo sin foto: «Pinas».', '1 grupo sin corredor: «Mangos».'],
+      recommended: ['1 grupo no tiene quién transmita el GPS: «Pinas».', '1 corredor sin grupo: Caro.'],
+    })
+    expect(teamIssues([teams[0]], people.slice(0, 1)).blocking).toEqual(['Debe haber al menos 2 grupos (hay 1).'])
+  })
+  it('draws the summary in red while something blocks, a card per group and the new one last', () => {
+    const html = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(GruposView, { eventName: 'Carrera 2710', teams, runners: people, busy: false, error: null, onAdd: async () => false, onChange: async () => {} })))
+    expect(html).toContain('class="card step-hero short"')
+    expect(html).toContain('<dd>2<small>/3</small></dd>') // with photo
+    expect(html.match(/class="card team-card( short)?"/g)).toHaveLength(3)
+    expect(html.indexOf('team-new')).toBeGreaterThan(html.lastIndexOf('team-card short'))
+    expect(html).toContain('Falta la foto')
+    expect(html).toContain('Falta un corredor')
   })
 })
