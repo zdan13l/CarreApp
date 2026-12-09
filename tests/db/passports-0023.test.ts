@@ -130,14 +130,15 @@ describe('the record of a semester', () => {
     expect((await db.sql(`select * from public.passport_records where passport_id = $1`, [a])).length).toBe(2)
   })
 
-  it('a group is two people at most', async () => {
+  it('a group is three people at most (two until 0063)', async () => {
     const t = await newTerm()
     const c = await carreraOf(t)
     const [team] = c.teams
     const p = [await addPassport(`a.${++n}`), await addPassport(`b.${++n}`), await addPassport(`c.${++n}`)]
     await addRecord(p[0], t, 'runner', { team: team.id })
     await addRecord(p[1], t, 'runner', { team: team.id })
-    await expect(addRecord(p[2], t, 'runner', { team: team.id })).rejects.toThrow(/dos personas/)
+    await addRecord(p[2], t, 'runner', { team: team.id })
+    await expect(addRecord(await addPassport(`d.${++n}`), t, 'runner', { team: team.id })).rejects.toThrow(/tres personas/)
   })
 
   it('only a runner has a group and only a base has a base', async () => {
