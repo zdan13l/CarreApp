@@ -868,7 +868,7 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 
 ## 0061 — Un sello subido lleva una subtemática de su carrera (2026-12-08)
 
-**Pendiente de aplicar** (a mano en el SQL Editor de Supabase). Sin ella, subir un sello con una subtemática que no sea de Mitologías (por ejemplo *Tropicales* en la carrera de prueba) falla con el check viejo.
+**Aplicada en producción el 2026-12-08** (a mano en el SQL Editor de Supabase, confirmado por el mantenedor). Sin ella, subir un sello con una subtemática que no sea de Mitologías (por ejemplo *Tropicales* en la carrera de prueba) fallaba con el check viejo.
 
 **Qué cambia**
 - Se quita el check `custom_seals_culture_check` de la 0034 (solo egipcia, nórdica, griega, mexicana, china u otra).
