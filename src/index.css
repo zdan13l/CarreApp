@@ -3382,6 +3382,26 @@ button.mini.btn-danger { box-shadow: none; }
 .carrera-committees > li > .card { margin: 0; }
 .carrera-committees .committee-card { gap: .7rem; }
 .carrera-committees .committee-count { margin-top: auto; } /* the coordis stay on top; if a card is taller (several coordis in the next one) the blank space is before the count */
+/* each committee of a carrera wears the head of a pass in its own colour: the logo, the name, the perforation, then who coordinates and who is in it */
+.carrera-committees .committee-card { gap: .85rem; padding: 0; }
+.carrera-committees .committee-card::before { content: none; }
+.carrera-committees .committee-head { position: relative; gap: .85rem; padding: 1rem 1rem 1.35rem; color: #fff; background: repeating-radial-gradient(circle at 100% -30%, rgba(255, 255, 255, .08) 0 1px, transparent 1px 9px), color-mix(in srgb, var(--accent) 60%, var(--pass-navy)); border: 0; }
+.carrera-committees .committee-head::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 9px; background: radial-gradient(circle 5px at 9px 9px, var(--surface) 96%, transparent) 0 0 / 18px 9px repeat-x; }
+.carrera-committees .committee-logo-btn { border-radius: 50%; background: rgba(255, 255, 255, .16); box-shadow: 0 0 0 1px rgba(255, 255, 255, .34), 0 6px 14px rgba(3, 8, 40, .3); }
+.carrera-committees .committee-card h3 { color: #fff; font-stretch: 82%; font-size: 1.35rem; text-transform: uppercase; }
+.carrera-committees .committee-title .muted { color: rgba(255, 255, 255, .86); font-size: .85rem; text-wrap: pretty; }
+.carrera-committees .committee-coordi { padding: 0 .9rem; }
+.carrera-committees .committee-coordi .committee-kicker { justify-self: start; margin: 0; }
+.carrera-committees .committee-coordi .person-list { padding: .6rem .7rem; background: color-mix(in srgb, var(--gold) 13%, var(--surface)); border: 1px solid color-mix(in srgb, var(--gold) 60%, transparent); border-radius: 12px; }
+.carrera-committees .committee-coordi .person-line > :first-child { box-shadow: 0 0 0 2px var(--gold); }
+.carrera-committees .committee-missing { display: flex; align-items: center; gap: .6rem; padding: .6rem .7rem; color: var(--danger); background: color-mix(in srgb, var(--danger) 7%, transparent); border: 1.5px dashed color-mix(in srgb, var(--danger) 55%, transparent); border-radius: 12px; }
+.crown-slot { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border: 1.5px dashed currentColor; border-radius: 50%; }
+.carrera-committees .committee-card.short { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--danger) 45%, transparent), var(--shadow); }
+.carrera-committees .committee-count { gap: .6rem; min-height: 46px; margin-inline: .9rem; padding: .65rem 0 .8rem; font-weight: 600; }
+.avatar-stack { display: inline-flex; flex: none; align-items: center; }
+.avatar-stack > * { flex: none; width: 28px; height: 28px; min-height: 28px; box-shadow: 0 0 0 2px var(--surface); }
+.avatar-stack > * + * { margin-left: -8px; }
+.avatar-stack b { display: grid; place-items: center; width: 28px; height: 28px; color: var(--text); background: var(--surface-2); border-radius: 50%; font-size: .75rem; }
 /* Coordis y comités (step 7): the coordi of the carrera (the golden card) and a card per committee whose logo opens big; everything here is only shown */
 .step-hero + .config-section { margin-top: 1.6rem; }
 .committee-logo-btn { position: relative; flex: none; display: grid; place-items: center; width: 84px; height: 84px; margin: 0; padding: 0; color: var(--accent); background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%); border: 0; border-radius: 50%; box-shadow: none; cursor: zoom-in; }

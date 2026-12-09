@@ -168,6 +168,8 @@ function PersonLine({ r, size = 36 }: { r: Rec; size?: number }) {
   )
 }
 
+const STACK = 5 // faces shown at the foot of a card before «+N»
+
 // One committee: its logo (tap it to see it big, with what the committee is and its people), who coordinates it and how many people it has.
 function CommitteeCard({ committee: c, coordis, members }: { committee: Committee; coordis: Rec[]; members: Rec[] }) {
   const [big, setBig] = useState(false)
@@ -194,10 +196,18 @@ function CommitteeCard({ committee: c, coordis, members }: { committee: Committe
               <ul className="person-list">{coordis.map((r) => <PersonLine key={r.id} r={r} />)}</ul>
             </>
           ) : (
-            <p className="committee-missing"><CircleAlert size={15} aria-hidden="true" /> Sin coordi en esta carrera</p>
+            <p className="committee-missing"><span className="crown-slot" aria-hidden="true"><Crown size={16} /></span> Sin coordi en esta carrera</p>
           )}
         </div>
-        <p className="committee-count"><Users size={15} aria-hidden="true" /> {members.length === 0 ? 'Nadie en el comité todavía' : plural(members.length, 'persona en el comité', 'personas en el comité')}</p>
+        <p className="committee-count">
+          {members.length === 0 ? <Users size={15} aria-hidden="true" /> : (
+            <span className="avatar-stack" aria-hidden="true">
+              {members.slice(0, STACK).map((r) => <Avatar key={r.id} name={aliasOf(r)} photoPath={r.passports?.photo_path} size={28} />)}
+              {members.length > STACK && <b>+{members.length - STACK}</b>}
+            </span>
+          )}
+          {members.length === 0 ? 'Nadie en el comité todavía' : plural(members.length, 'persona en el comité', 'personas en el comité')}
+        </p>
         {big && (
           <SealModal eyebrow="Comité" title={c.name} subtitle={c.phrase || undefined} accent={accent} compact closeLabel="Cerrar" onClose={() => setBig(false)}>
             <div className="seal-zoom">
