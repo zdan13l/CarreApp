@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Cruces más claros (2026-12-08)
+- **Arriba, el cronograma y lo que hay que revisar** (el mismo resumen de los otros pasos): cuántos cruces en cuántas rondas, tres cifras (enfrentamientos posibles programados, grupos que juegan, rondas llenas) y la revisión de antes (quién no tiene cruces, quién descansa, quién repite base) en ámbar; en rojo si faltan grupos o bases para armarlos.
+- **Todas las rondas a la vista**, tres por fila, en vez de una a la vez con el paginador: cada una dice cuántos cruces tiene de los que caben («2/3 cruces», borde verde cuando está llena y ámbar si no) y la que se está jugando lleva «En juego» y un borde dorado. Cada cruce ocupa menos: la etiqueta «Pendiente» ya no sale mientras no pasa nada.
+- **«Agregar la ronda N» es la última tarjeta**, y «Borrar todos los cruces» quedó junto al título de las rondas.
+
 ## Bases más claras (2026-12-08)
 - **Arriba, las bases y lo que les falta** (el mismo resumen de Temática y Grupos): cuántas hay, tres cifras (completas, con inductor, con sello propio) y lo que falta, en rojo lo que impide habilitar la carrera (sin foto del lugar, sin información, menos de 5 preguntas con su respuesta) y en ámbar lo recomendado (sin ubicación en el mapa, sin inductor, inductores de base sin base).
 - **Cada tarjeta dice qué le falta** («Le falta: foto, preguntas» en vez de «Le falta algo»), su borde de arriba es rojo, ámbar o verde, y las fichas rojas son las que bloquean y las ámbar las recomendadas. Sigue abriéndose en su sitio, a lo ancho de la fila, para editarla.
