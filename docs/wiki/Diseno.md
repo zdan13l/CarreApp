@@ -40,7 +40,7 @@ La foto de la base ocupa la tarjeta (4:5) con la **señalética**: puerta, códi
 - **Vuelos** (`FlightBoard`): tablero de salidas azul marino en los dos modos: indicativo, grupo, destino, puerta, estado, destinos completados y hora del último sello.
 - **Puertas:** cada puerta de la ronda es un pase de abordar con su talón (el marcador y los avisos).
 - **Puntajes** (matriz de verificación de sellos), **registro de operaciones** (solo registros reales) y **radar** (mapa nocturno dentro de un marco azul marino con esquinas doradas).
-- **Todas las carreras:** cada edición es un pase de abordar; el código es el talón.
+- **Todas las carreras:** cada edición es un pase de abordar; el código es el talón. El pase lleva solo el nombre, el estado y tres cifras (grupos, bases, cruces) pegadas abajo; la nueva carrera es una ficha punteada dorada en la misma grilla (ámbar cuando falta una temática libre).
 - **Cada pantalla:** el título, una línea de lámina dorada y, en Preparación, la etiqueta «Paso n de 8» (`StepTag`, el mismo número del menú). No hay rótulos sobre los títulos.
 - Menú con el escudo, la marca y la **hora local** (corregida con la del servidor), y el interruptor claro / oscuro en la cuenta.
 

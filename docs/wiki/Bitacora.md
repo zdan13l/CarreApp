@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Todas las carreras, más limpia (2026-12-08)
+- **La nueva carrera es la primera ficha de la grilla** (ya no una barra ancha con un botón solo): el código que tendrá, la temática libre y «Crear carrera 2730». Si no queda ninguna temática libre, la ficha lo explica y lleva a **crear una temática**.
+- **Pases con menos texto:** el nombre, el estado (la de prueba con su chip «Permanente») y tres cifras, grupos, bases y cruces; sin las frases de qué permite cada estado (esas siguen en Resumen y control).
+- **Finalizadas** termina con una tarjeta hacia el *Historial de resultados*; sin carreras finalizadas, esa tarjeta es su estado vacío.
+
 ## Los sellos de las bases: hasta 15 por carrera y el coordi elige el de cada base (2026-12-08)
 - **Sellos → Bases solo carga y edita los sellos.** Cada carrera abre con dos tarjetas: **«N de 15 sellos cargados»** (con una barra de 15 y «Faltan X sellos» o «Están los 15») y **«M sellos en uso»** (cuántas bases los usan, cuántos sobran y cuántas bases imprimen el genérico). Debajo, los sellos: cada uno dice **qué base lo usa** o **«Sin usar»**, se edita (los 15 de la app, para esa carrera; los subidos, su imagen, nombre y color) y se ve en grande. Con 15 la tarjeta de subir queda apagada.
 - **Dentro de la carrera, paso Bases:** *El sello de cada base* lista las bases con su sello y un selector con los sellos cargados; elegir uno que tiene otra base los **intercambia**, y «Genérico» la deja con un sello hecho con las iniciales de su nombre. Si quedan bases sin sello, un aviso arriba lleva a **cargar los sellos** en el taller.
