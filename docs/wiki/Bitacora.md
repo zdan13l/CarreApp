@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Lo que se pone en Inductores se ve en Grupos y Bases (2026-12-09)
+- **El problema:** en Inductores se dice quién es de qué base y de qué grupo (el registro del pasaporte), pero Bases y Grupos solo listaban las **cuentas** de Usuarios (`base_staff`, `team_runners`). Eran dos listas distintas y la persona elegida en Inductores nunca aparecía en la base, mientras el menú de asignar salía vacío porque las cuentas se crean al final (paso 8).
+- **Ahora** la tarjeta de cada base y de cada grupo muestra a las personas que Inductores puso ahí (apodo y @, con un botón «Cambiar en Inductores»; la base las nombra también cerrada). Las cuentas quedaron aparte, con el nombre «Usuarios de la base» / «Corredores con cuenta», y cuando no hay ninguna libre el aviso manda a Usuarios (paso 8). Lo de «inductor» de las cuentas de base pasó a «usuario» en Bases (el chip, la cifra y el aviso) para que no se confundan con las personas.
+- No cambió ninguna regla: las cuentas siguen siendo las que operan el día de la carrera y las que pide `event_problems`.
+
 ## Coordis y comités, afinado (2026-12-09)
 - **Apodo, no nombre completo:** las personas salen con el apodo en negrilla y el @ debajo (el nombre completo solo si no tienen apodo). En la ventana del comité los integrantes van por apodo, en cajas del mismo tamaño, tres por fila sin importar lo largo que sea el apodo, y sin repetir a los coordis (ya salen arriba).
 - **Solo la frase del comité:** se quitaron los textos «La bata de Homero», «La copa de Dionisio»… de las tarjetas y de la ventana; queda la frase de cada comité. La descripción de la ventana va justificada.
