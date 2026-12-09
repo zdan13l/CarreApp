@@ -104,21 +104,32 @@ export default function AccountMenu({
           document.body,
         )}
       {open && !short && (
-        <div className="account-pop" role="menu">
+        <div className="account-pop" role="menu" aria-label="Mi cuenta">
           <div className="account-who">
-            <strong>{name}</strong>
-            <small>@{user?.username}{roleLabel ? ` · ${roleLabel}` : ''}</small>
+            <Avatar name={name} photoPath={user?.photo_path} size={52} />
+            <span className="account-who-text">
+              <strong>{name}</strong>
+              <small>@{user?.username}</small>
+              {roleLabel && <span className="account-who-role">{roleLabel}</span>}
+            </span>
           </div>
           {showTheme && (
-            <button type="button" role="menuitem" className="account-item" onClick={() => setTheme(next)}>
-              {next === 'light' ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
-              {next === 'light' ? 'Modo claro' : 'Modo oscuro'}
-            </button>
+            <div className="account-theme" role="group" aria-label="Apariencia">
+              <span className="account-theme-label">Apariencia</span>
+              <span className="account-theme-switch">
+                <button type="button" role="menuitemradio" aria-checked={theme !== 'dark'} className={`account-item theme-opt${theme !== 'dark' ? ' on' : ''}`} onClick={() => setTheme('light')}>
+                  <Sun size={16} aria-hidden="true" /> Claro
+                </button>
+                <button type="button" role="menuitemradio" aria-checked={theme === 'dark'} className={`account-item theme-opt${theme === 'dark' ? ' on' : ''}`} onClick={() => setTheme('dark')}>
+                  <Moon size={16} aria-hidden="true" /> Oscuro
+                </button>
+              </span>
+            </div>
           )}
           <button
             type="button"
             role="menuitem"
-            className="account-item danger"
+            className="account-item danger account-out"
             onClick={() => {
               setOpen(false)
               onSignOut()

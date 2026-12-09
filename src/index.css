@@ -847,18 +847,38 @@ a.btn-like { color: var(--text); text-decoration: none; }
 .account-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .8125rem; }
 .account-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); font-size: .75rem; }
 .account-pop {
-  position: absolute; z-index: 40; right: 0; top: calc(100% + 8px); min-width: 250px; padding: .4rem;
-  background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: var(--shadow-pop);
+  position: absolute; z-index: 40; right: 0; top: calc(100% + 8px); width: 290px; padding: 0 0 .45rem; overflow: hidden; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border-strong); border-radius: 18px; box-shadow: var(--shadow-pop);
+  transform-origin: top right; animation: account-pop .18s cubic-bezier(.23, 1, .32, 1);
 }
-.account.up .account-pop { top: auto; bottom: calc(100% + 8px); left: 0; right: auto; }
-.account-who { display: grid; padding: .6rem .7rem .7rem; margin-bottom: .3rem; border-bottom: 1px solid var(--border); line-height: 1.25; }
-.account-who small { color: var(--text-muted); }
+.account.up .account-pop { top: auto; bottom: calc(100% + 10px); left: 0; right: auto; transform-origin: bottom left; }
+@keyframes account-pop { from { opacity: 0; transform: scale(.96) translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { .account-pop { animation: dialog-fade .16s ease-out; } }
+/* the head: a little boarding pass with the photo, the name, the @ and the role */
+.account-who {
+  position: relative; display: flex; align-items: center; gap: .75rem; margin-bottom: .55rem; padding: 1rem 1rem 1.2rem; color: #fff; line-height: 1.25;
+  background: radial-gradient(120% 160% at 100% 0%, color-mix(in srgb, var(--pass-gold) 22%, transparent), transparent 60%), var(--pass-navy);
+}
+.account-who::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 8px; background: radial-gradient(circle 4.5px at 8px 8px, var(--surface) 96%, transparent) 0 0 / 16px 8px repeat-x; }
+.account-who .avatar { box-shadow: 0 0 0 2px var(--pass-gold); }
+.account-who-text { display: grid; flex: 1; min-width: 0; }
+.account-who-text strong { overflow: hidden; color: #fff; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; }
+.account-who-text small { overflow: hidden; color: rgba(255, 255, 255, .75); text-overflow: ellipsis; white-space: nowrap; font: 600 .8125rem/1.3 ui-monospace, 'SF Mono', Consolas, monospace; }
+.account-who-role { justify-self: start; margin-top: .35rem; padding: .15rem .5rem; color: var(--pass-navy); background: var(--pass-gold); border-radius: 999px; font-size: .75rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.account-theme { display: grid; gap: .4rem; padding: .2rem .8rem .7rem; }
+.account-theme-label { color: var(--text-muted); font: 800 .75rem/1.2 ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; }
+.account-theme-switch { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; padding: .25rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; }
+.account-item.theme-opt { justify-content: center; gap: .45rem; min-height: 40px; color: var(--text-muted); border-radius: 9px; transition: background-color .15s ease, color .15s ease; }
+.account-item.theme-opt.on { color: var(--text); background: var(--surface); box-shadow: 0 1px 3px rgba(0, 0, 0, .14); }
+.account-item.theme-opt.on svg { color: var(--gold-ink); }
 .account-item {
   display: flex; align-items: center; justify-content: flex-start; gap: .7rem; width: 100%; min-height: 46px; padding: 0 .7rem;
   background: transparent; color: var(--text); border-radius: var(--radius-sm); font-weight: 600;
 }
-.account-item:hover:not(:disabled) { background: var(--surface-2); }
+@media (hover: hover) and (pointer: fine) { .account-item:hover:not(:disabled):not(.on) { background: var(--surface-3); } }
 .account-item.danger { color: var(--danger); border-color: transparent; }
+.account-item.account-out { width: calc(100% - 1rem); margin: 0 .5rem; border-top: 1px solid var(--border); border-radius: 0 0 var(--radius-sm) var(--radius-sm); }
+@media (hover: hover) and (pointer: fine) { .account-item.account-out:hover:not(:disabled) { background: color-mix(in srgb, var(--danger) 10%, transparent); } }
 
 .page-title { margin: .4rem 0 .15rem; font-size: 2.1rem; }
 .card { box-shadow: var(--shadow); }
