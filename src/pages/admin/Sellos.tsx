@@ -93,7 +93,7 @@ export interface SellosViewProps {
 // GLOBAL — the SEAL WORKSHOP: the only place where seals are created and changed. A seal is made FOR something: a generation, a group of careers (its
 // insignia), a committee, a theme, a subtheme or a base. The first three are permanent and valid in every inducción; the other three belong to ONE
 // inducción (carrera) and the database refuses them for an element of another carrera. The screen opens on ALL the inducciones at once (the default)
-// and one of them can be chosen to see only its own. The sections of the panel (Temática, Bases, Coordi y comités, Generaciones) only SHOW the seals
+// and one of them can be chosen to see only its own. The sections of the panel (Temática, Bases, Coordis y comités, Generaciones) only SHOW the seals
 // that belong to them.
 export default function Sellos() {
   useCatalogVersion()

@@ -38,7 +38,7 @@ export interface HistoryPerson {
 // The committees of the induction, kept by hand: rename them, add one, take one out of the offer or delete it. They are GLOBAL: the same six every
 // induction, but each carrera gives them its own seal (made in the workshop, never here) in the theme of that induction. A committee that already
 // has people in their passports cannot be deleted (its history stays), only taken out of the offer.
-// Which committees take part in each carrera and who coordinates them is chosen inside the carrera (Coordi y comités).
+// Which committees take part in each carrera and who coordinates them is chosen inside the carrera (Inductores: who coordinates; Coordis y comités: only shows it).
 export default function Comites() {
   useCatalogVersion()
   const [busy, setBusy] = useState(false)

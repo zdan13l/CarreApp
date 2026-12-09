@@ -11,7 +11,8 @@ import { TematicaView, themeIssues } from '../../src/pages/admin/CarreraTematica
 import { GruposView, teamIssues } from '../../src/pages/admin/Grupos'
 import { BasesView, baseChecks, baseIssues } from '../../src/pages/admin/Bases'
 import { CrucesView, roundCapacity } from '../../src/pages/admin/Cruces'
-import { CarreraComitesView, committeeIssues } from '../../src/pages/admin/CarreraComites'
+import { stepOfIssue } from '../../src/components/PrepSteps'
+import { CarreraComitesView, carreraCoordi, committeeIssues, shownCommittees, type Rec } from '../../src/pages/admin/CarreraComites'
 import { UsuariosView, userIssues, type UserBase, type UserTeam } from '../../src/pages/admin/Usuarios'
 import { CarreraInductoresView, inductorIssues } from '../../src/pages/admin/CarreraInductoresView'
 import type { PersonRow } from '../../src/pages/admin/Inductores'
@@ -50,7 +51,7 @@ describe('the menu follows the life of the carrera (preparation → running)', (
   const has = (html: string, label: string) => html.includes(`<span>${label}</span>`)
 
   it('Preparación comes in the order it is done, numbered, and has no seals tab (seals are made in the workshop)', () => {
-    expect(prep.map((t) => t.path)).toEqual(['configuracion', 'tematica', 'grupos', 'bases', 'cruces', 'comites', 'inductores', 'usuarios'])
+    expect(prep.map((t) => t.path)).toEqual(['configuracion', 'tematica', 'grupos', 'bases', 'cruces', 'inductores', 'comites', 'usuarios'])
     expect(CARRERA_TABS.some((t) => t.path === 'sellos')).toBe(false)
     const html = menu(event('disabled'), '/admin/carreras/e1')
     expect(prep.map((_, i) => html.includes(`>${i + 1}</b>`)).every(Boolean)).toBe(true)
@@ -96,13 +97,13 @@ describe('what each screen holds in each moment', () => {
     expect(src).not.toMatch(/PhaseControl|PrepSteps|PrepReport|event_problems|PHASE_LABEL/)
   })
   it('each screen says where it is in the menu: a «Paso n de 8» tag in Preparación, nothing but the menu group in En carrera', () => {
-    const steps: [string, number][] = [['Carrera', 1], ['CarreraTematica', 2], ['Grupos', 3], ['Bases', 4], ['Cruces', 5], ['CarreraComites', 6], ['CarreraInductoresView', 7], ['Usuarios', 8]]
+    const steps: [string, number][] = [['Carrera', 1], ['CarreraTematica', 2], ['Grupos', 3], ['Bases', 4], ['Cruces', 5], ['CarreraInductoresView', 6], ['CarreraComites', 7], ['Usuarios', 8]]
     for (const [file, n] of steps) expect(read(`src/pages/admin/${file}.tsx`), file).toMatch(new RegExp(`step=\\{(fixedTermId \\? )?${n}( : undefined)?\\}|<StepTag n=\\{${n}\\} />`))
     expect(read('src/pages/admin/PageTitle.tsx')).toMatch(/de \{STEPS\}/)
     for (const file of ['Puntajes', 'Mapa']) expect(read(`src/pages/admin/${file}.tsx`), file).not.toMatch(/StepTag|PageTitle step/)
   })
   it('the titles of the screens are the names of the menu', () => {
-    const names: [string, string][] = [['Carrera', 'Configuración'], ['CarreraTematica', 'Temática'], ['Grupos', 'Grupos participantes'], ['Bases', 'Bases'], ['Cruces', 'Cruces'], ['CarreraComites', 'Coordi y comités'], ['Usuarios', 'Usuarios'], ['Puntajes', 'Puntajes'], ['Mapa', 'Radar']]
+    const names: [string, string][] = [['Carrera', 'Configuración'], ['CarreraTematica', 'Temática'], ['Grupos', 'Grupos participantes'], ['Bases', 'Bases'], ['Cruces', 'Cruces'], ['CarreraComites', 'Coordis y comités'], ['Usuarios', 'Usuarios'], ['Puntajes', 'Puntajes'], ['Mapa', 'Radar']]
     for (const [file, h1] of names) expect(read(`src/pages/admin/${file}.tsx`), file).toMatch(new RegExp(`<h1>${h1}</h1>|<PageTitle[^>]*>${h1}</PageTitle>`))
     expect(CARRERA_TABS.map((t) => t.label)).toEqual(expect.arrayContaining(names.map(([, h1]) => h1)))
   })
@@ -157,12 +158,12 @@ describe('Resumen y control while the carrera is prepared: what is missing, at h
       'La carrera no tiene temática propia.',
       'Todavía no hay cruces: arma el cronograma ronda por ronda.',
       '1 base imprime el sello genérico: elígele un sello.',
-      'La carrera no tiene coordi asignado.',
+      'El comité Carrera no tiene coordi, así que la carrera tampoco: márcalo en Inductores.',
       'Ningún inductor participa todavía en esta carrera.',
     ])
     const lanes = lanesOf(['La base "Atrio" no tiene foto del lugar.'], review)
     expect(lanes.map((l) => [l.step, l.path, l.blocking.length, l.review.length])).toEqual([
-      [2, 'tematica', 0, 1], [4, 'bases', 1, 1], [5, 'cruces', 0, 1], [6, 'comites', 0, 1], [7, 'inductores', 0, 1], [8, 'usuarios', 0, 1],
+      [2, 'tematica', 0, 1], [4, 'bases', 1, 1], [5, 'cruces', 0, 1], [6, 'inductores', 0, 2], [8, 'usuarios', 0, 1], // who coordinates the committee Carrera is chosen in Inductores, so both go to its lane
     ])
     const st = stepStatus(counts, ['La base "Atrio" no tiene foto del lugar.'], review)
     expect(st.find((s) => s.path === 'bases')).toMatchObject({ state: 'blocked', line: '4 bases · 3 con sello propio', required: true })
@@ -315,32 +316,47 @@ describe('Cruces (step 5): the summary on top, every round as a card, a new roun
   })
 })
 
-describe('Coordi y comités (step 6): the summary on top, the coordi and the committees in one grid', () => {
-  const committees = allCommittees().slice(0, 3) // clausura, meraki, conzumo
-  const rec = (id: string, name: string, committee: string | null, lead: boolean) => ({ id, role: 'runner', committee, committee_lead: lead, extra_committees: [], extra_leads: [], passports: { full_name: name, username: name.toLowerCase() } })
-  const records = [rec('r1', 'Ana', 'clausura', true), rec('r2', 'Beto', 'meraki', false), rec('r3', 'Caro', null, false)]
-  const people = [{ id: 'p1', full_name: 'Ana', username: 'ana' }]
-  it('says what is worth fixing: no coordi, a committee that takes part without its coordi, nobody in the carrera', () => {
-    expect(committeeIssues(null, committees, new Set(['clausura', 'meraki']), records)).toEqual([
-      'La carrera no tiene coordi: elígelo para que reciba el sello dorado.',
-      '1 comité sin coordi: Meraki.',
-    ])
-    expect(committeeIssues('p1', committees, new Set(['clausura']), records)).toEqual([])
-    expect(committeeIssues('p1', committees, new Set(), [])).toHaveLength(2)
+describe('Coordis y comités (step 7): the summary on top, the coordi of the carrera and a card per committee, all only shown', () => {
+  const committees = allCommittees().slice(0, 4) // clausura, meraki, conzumo, carrera
+  const rec = (id: string, name: string, committee: string | null, lead: boolean, extra: string[] = [], leads: string[] = []): Rec => ({ id, passport_id: `p-${id}`, role: 'runner', committee, committee_lead: lead, extra_committees: extra, extra_leads: leads, passports: { full_name: name, username: name.toLowerCase(), nickname: null, photo_path: null } })
+  const records = [rec('r1', 'Ana', 'carrera', true), rec('r2', 'Beto', 'meraki', false), rec('r3', 'Caro', null, false)]
+  const view = (over: Partial<Parameters<typeof CarreraComitesView>[0]> = {}) => renderToStaticMarkup(createElement(MemoryRouter, null, createElement(CarreraComitesView, { eventName: 'Carrera 2710', coordinatorId: null, records, committees, assigned: new Set(['carrera', 'meraki', 'clausura']), ...over })))
+  it('the coordi of the carrera is whoever coordinates the committee Carrera (even if the column of the carrera is still empty)', () => {
+    expect(carreraCoordi(records, null)?.id).toBe('r1')
+    expect(carreraCoordi([rec('r4', 'Dani', 'caos', true, ['carrera'], ['carrera'])], null)?.id).toBe('r4') // also as one of the other committees
+    expect(carreraCoordi([rec('r2', 'Beto', 'carrera', false)], null)).toBeUndefined()
+    expect(carreraCoordi([rec('r2', 'Beto', 'carrera', false)], 'p-r2')?.id).toBe('r2') // before the database catches up
+    const html = view()
+    expect(html).toContain('<h3>Ana</h3>')
+    expect(html).toContain('Coordina el comité Carrera')
+    expect(html).not.toContain('Sin coordi todavía')
   })
-  it('draws the coordi first, then the committees that take part, then the others', () => {
-    const html = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(CarreraComitesView, { eventName: 'Carrera 2710', coordinatorId: 'p1', people, records, committees, assigned: new Set(['meraki', 'clausura']), busy: false, locked: false, error: null, onCarreraCoordi: () => {}, onToggle: () => {}, onCoordi: () => {} })))
-    expect(html).toContain('2 comités participan')
-    expect(html).toContain('<dd>1<small>/2</small></dd>') // committees with coordi
-    const at = (name: string) => html.indexOf(`<h2>${name}</h2>`)
-    expect(html.indexOf('Coordi de la carrera</span>')).toBeLessThan(at('Clausura'))
-    expect(at('Meraki')).toBeLessThan(at('Conzumo')) // Conzumo does not take part: it goes last
+  it('says what is worth fixing, and points to Inductores, where it is chosen', () => {
+    expect(committeeIssues(true, shownCommittees(committees, new Set(['carrera', 'meraki', 'clausura']), records), records)).toEqual(['2 comités sin coordi: Clausura, Meraki.'])
+    expect(committeeIssues(false, [], records)).toEqual(['El comité Carrera no tiene coordi, así que la carrera tampoco: márcalo en Inductores (paso 6).'])
+    expect(committeeIssues(false, [], [])).toEqual(['Ningún inductor participa todavía en esta carrera: súmalos en Inductores (paso 6).'])
+    expect(stepOfIssue('El comité Carrera no tiene coordi, así que la carrera tampoco: márcalo en Inductores.')).toBe('inductores')
+  })
+  it('draws a card per committee with its logo that opens big, and nothing to edit', () => {
+    const html = view()
+    expect(html).toContain('3 comités participan')
+    expect(html).toContain('<dd>1<small>/3</small></dd>') // committees with coordi
+    expect(html).toContain('aria-label="Ver en grande el logo del comité Meraki"')
     expect(html).toContain('Sin coordi en esta carrera')
     expect(html).toContain('class="card committee-card short"')
+    expect(html).toContain('Cambiar en Inductores')
+    expect(html).not.toMatch(/<select|type="checkbox"|Participa en esta carrera/)
+    expect(html).not.toContain('¿Quién coordina y qué hacen los comités') // no explanation card
+    expect(html).toContain('<h1') // (the title)
+  })
+  it('a committee that is not of the carrera only shows up if it already has people, and the empty case says so', () => {
+    expect(shownCommittees(committees, new Set(['carrera']), records).map((c) => c.key)).toEqual(['meraki', 'carrera'])
+    expect(view({ records: [], assigned: new Set() })).toContain('Ningún comité participa')
+    expect(view({ records: [], assigned: new Set() })).toContain('Esta carrera todavía no tiene comités.')
   })
 })
 
-describe('Inductores (step 7): the summary on top, the words folded and a card per person', () => {
+describe('Inductores (step 6): the summary on top, the words folded and a card per person', () => {
   const teams = [{ id: 't1', name: 'Vikingos' }, { id: 't2', name: 'Aztecas' }]
   const bases = [{ id: 'b1', name: 'Atrio' }, { id: 'b2', name: 'Biblioteca' }]
   const person = (id: string, name: string, role: 'runner' | 'base' | 'coordinator', link: { team_id?: string; base_id?: string } = {}, disabled = false): PersonRow => ({

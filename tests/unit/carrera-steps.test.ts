@@ -20,11 +20,15 @@ const STEPS: [string, string, number, string][] = [
   ['Grupos.tsx', 'Grupos participantes', 3, '¿Qué es un grupo participante?'],
   ['Bases.tsx', 'Bases', 4, '¿Qué es una base?'],
   ['Cruces.tsx', 'Cruces', 5, '¿Qué es un cruce?'],
-  ['CarreraComites.tsx', 'Coordi y comités', 6, '¿Quién coordina y qué hacen los comités en una carrera?'],
   ['Usuarios.tsx', 'Usuarios', 8, '¿Qué es un usuario de la carrera?'],
 ]
 
 describe('the eight steps', () => {
+  it('Coordis y comités (step 7) only shows what Inductores decided: no explanation card, nothing to edit', () => {
+    const src = read('src', 'pages', 'admin', 'CarreraComites.tsx')
+    expect(src).toContain('<PageTitle step={7}>Coordis y comités</PageTitle>')
+    expect(src).not.toMatch(/<InfoBox|<select|type="checkbox"|\.update\(|\.insert\(|\.delete\(/)
+  })
   it.each(STEPS)('%s: the title carries its step and the page opens with its explanation', (file, title, step, question) => {
     const src = read('src', 'pages', 'admin', file)
     expect(src).toContain(`<PageTitle step={${step}}>${title}</PageTitle>`)
@@ -33,10 +37,10 @@ describe('the eight steps', () => {
     expect(src).not.toMatch(/className="page-head"|<StepTag/) // no old header
   })
 
-  it('Inductores explains itself inside a carrera too (step 7), and the global one keeps its own', () => {
+  it('Inductores explains itself inside a carrera too (step 6), and the global one keeps its own', () => {
     const src = read('src', 'pages', 'admin', 'Inductores.tsx')
     const carrera = read('src', 'pages', 'admin', 'CarreraInductoresView.tsx')
-    expect(carrera).toContain('<PageTitle step={7}>Inductores</PageTitle>')
+    expect(carrera).toContain('<PageTitle step={6}>Inductores</PageTitle>')
     expect(carrera).toContain('¿Quiénes son los inductores de una carrera?')
     expect(src).toContain('<CarreraInductoresView')
     expect(src).toContain('¿Qué es un inductor?')

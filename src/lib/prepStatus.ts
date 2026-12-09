@@ -35,12 +35,13 @@ export function usePrepStatus(eventId: string | undefined, enabled = true) {
       sb.from('event_committees').select('committee_key', { count: 'exact', head: true }).eq('event_id', eventId),
     ])
     const termId = (ev.data as { term_id: string | null } | null)?.term_id ?? null
-    const [theme, inductors] = termId
+    const [theme, inductors, leads] = termId
       ? await Promise.all([
           sb.from('themes').select('key, name').eq('term_id', termId).maybeSingle(),
           sb.from('passport_records').select('id', { count: 'exact', head: true }).eq('term_id', termId).eq('disabled', false),
+          sb.from('passport_records').select('id', { count: 'exact', head: true }).eq('term_id', termId).eq('disabled', false).or('and(committee.eq.carrera,committee_lead.eq.true),extra_leads.cs.{carrera}'),
         ])
-      : [null, null]
+      : [null, null, null]
     const themeRow = (theme?.data as { key: string; name: string } | null) ?? null
     const subthemes = themeRow ? (await sb.from('theme_cultures').select('key', { count: 'exact', head: true }).eq('theme_key', themeRow.key)).count ?? 0 : 0
 
@@ -62,7 +63,7 @@ export function usePrepStatus(eventId: string | undefined, enabled = true) {
       warnings,
       theme: themeRow ? { name: themeRow.name, subthemes } : null,
       sealed: (bases.data ?? []).filter((b) => b.seal_key).length,
-      coordinator: Boolean((ev.data as { coordinator_id: string | null } | null)?.coordinator_id),
+      coordinator: Boolean((ev.data as { coordinator_id: string | null } | null)?.coordinator_id) || (leads?.count ?? 0) > 0, // whoever coordinates the committee Carrera
       committees: committees.count ?? 0,
       inductors: inductors?.count ?? 0,
     })

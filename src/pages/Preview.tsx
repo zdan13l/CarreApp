@@ -779,20 +779,21 @@ export default function Preview() {
     )
   }
 
-  // Coordi y comités (step 6): the summary and one grid, the coordi first (?completo = nothing missing)
+  // Coordis y comités (step 7): the summary, the coordi of the carrera (whoever coordinates the committee Carrera) and a card per committee (?completo = nothing missing, ?sincoordi = nobody coordinates Carrera)
   if (screen === 'carrera-comites') {
-    const done = new URLSearchParams(window.location.search).has('completo')
-    const names = ['Daniel Rodríguez', 'Vanesa Gómez', 'Nicolás Pérez', 'Laura Martínez', 'Santiago Ruiz', 'Camila Torres', 'Andrés Castro', 'María José Díaz']
-    const people = names.map((full_name, i) => ({ id: `p${i}`, full_name, username: full_name.split(' ')[0].toLowerCase() }))
-    const plan: [string | null, boolean][] = [['carrera', true], ['carrera', false], ['meraki', true], ['meraki', false], ['caos', false], ['clausura', done], ['conzumo', done], [null, false]]
-    const records = plan.map(([committee, lead], i) => ({ id: `r${i}`, role: 'runner', committee, committee_lead: lead, extra_committees: i === 0 ? ['bienvenida'] : [], extra_leads: i === 0 && done ? ['bienvenida'] : [], passports: { full_name: people[i].full_name, username: people[i].username } }))
+    const q = new URLSearchParams(window.location.search)
+    const done = q.has('completo')
+    const names = ['Daniel Rodríguez', 'Vanesa Gómez', 'Nicolás Pérez', 'Laura Martínez', 'Santiago Ruiz', 'Camila Torres', 'Andrés Castro', 'María José Pérez Villamizar']
+    const people = names.map((full_name, i) => ({ id: `p${i}`, full_name, username: full_name.split(' ')[0].toLowerCase(), nickname: i % 2 ? 'Pachi' : null }))
+    const plan: [string | null, boolean][] = [['carrera', !q.has('sincoordi')], ['carrera', false], ['meraki', true], ['meraki', false], ['caos', false], ['clausura', done], ['conzumo', done], [null, false]]
+    const records = plan.map(([committee, lead], i) => ({ id: `r${i}`, passport_id: `p${i}`, role: 'runner', committee, committee_lead: lead, extra_committees: i === 0 ? ['bienvenida'] : [], extra_leads: i === 0 && done ? ['bienvenida'] : [], passports: { full_name: people[i].full_name, username: people[i].username, nickname: people[i].nickname } }))
     const assigned = new Set(done ? ['carrera', 'meraki', 'caos', 'clausura', 'conzumo', 'bienvenida'] : ['carrera', 'meraki', 'caos', 'clausura', 'bienvenida'])
     if (done) records[4].committee_lead = true
     return (
       <div className="admin tower">
         <AdminNav event={{ id: 'a', name: 'Carrera 2710', code: '2710', phase: 'disabled' }} user={user} onSignOut={noop} />
         <main className="admin-main">
-          <CarreraComitesView eventName="Carrera 2710" coordinatorId={done ? 'p0' : null} people={people} records={records} committees={allCommittees()} assigned={assigned} busy={false} locked={false} error={null} onCarreraCoordi={noop} onToggle={noop} onCoordi={noop} />
+          <CarreraComitesView eventName="Carrera 2710" coordinatorId={null} records={records} committees={allCommittees()} assigned={assigned} />
         </main>
       </div>
     )

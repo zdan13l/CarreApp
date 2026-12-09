@@ -90,7 +90,7 @@ export function CarreraInductoresView({ eventName, termName, themeKey, people, t
   const wordsCount = words ? [words.welcome, ...COMMITTEES.map((c) => words.committees[c.key] ?? '')].filter((w) => w.trim()).length : 0
   return (
     <>
-      <PageTitle step={7}>Inductores</PageTitle>
+      <PageTitle step={6}>Inductores</PageTitle>
       <InfoBox icon={<Users size={24} aria-hidden="true" />} title="¿Quiénes son los inductores de una carrera?">
         <p>Son las personas que participan en ESTA edición y con qué papel: su carrera, su rol (corredor, base o coordi), su comité, y el grupo o la base que les toca.</p>
         <p>Las personas se registran una sola vez, en Administración global → Inductores. Aquí solo se suman a esta carrera o se quitan de ella, sin tocar a las demás.</p>
@@ -201,7 +201,7 @@ function InductorCard({ person, themeKey, teams, bases, teamCount, busy, onRole,
         <label>
           <span>Rol</span>
           <select value={r.role} disabled={busy} onChange={(e) => onRole(person, e.target.value as PassportRole)} aria-label={`Papel de ${name}`}>
-            {PASSPORT_ROLES.map((x) => <option key={x} value={x} disabled={x === 'coordinator' && r.role !== 'coordinator'}>{PASSPORT_ROLE_LABEL[x]}{x === 'coordinator' && r.role !== 'coordinator' ? ' (se elige en Coordi y comités)' : ''}</option>)}
+            {PASSPORT_ROLES.map((x) => <option key={x} value={x} disabled={x === 'coordinator' && r.role !== 'coordinator'}>{PASSPORT_ROLE_LABEL[x]}{x === 'coordinator' && r.role !== 'coordinator' ? ' (lo es quien coordina el comité Carrera)' : ''}</option>)}
           </select>
         </label>
         {r.role === 'runner' && (

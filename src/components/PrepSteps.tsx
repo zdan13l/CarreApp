@@ -10,8 +10,8 @@ export const PREP_STEPS = [
   { path: 'grupos', title: 'Grupos participantes' },
   { path: 'bases', title: 'Bases' },
   { path: 'cruces', title: 'Cruces' },
-  { path: 'comites', title: 'Coordi y comités' },
   { path: 'inductores', title: 'Inductores' },
+  { path: 'comites', title: 'Coordis y comités' },
   { path: 'usuarios', title: 'Usuarios' },
 ] as const
 export type PrepPath = (typeof PREP_STEPS)[number]['path']
@@ -23,6 +23,7 @@ export function stepOfIssue(text: string): PrepPath {
   if (/^Debe haber al menos 1 base|^La base |sello genérico/.test(text)) return 'bases'
   if (/cruces|cronograma/i.test(text)) return 'cruces'
   if (/temática/i.test(text)) return 'tematica'
+  if (/comité Carrera/i.test(text)) return 'inductores' // who coordinates the committee Carrera is chosen in Inductores
   if (/coordi/i.test(text)) return 'comites'
   if (/inductor/i.test(text)) return 'inductores'
   return 'configuracion'
@@ -35,7 +36,7 @@ export function reviewItems(counts: Counts): string[] {
   if (counts.matches === 0) out.push('Todavía no hay cruces: arma el cronograma ronda por ronda.')
   const generic = counts.sealed === undefined ? 0 : counts.bases - counts.sealed
   if (generic > 0) out.push(`${generic} ${generic === 1 ? 'base imprime' : 'bases imprimen'} el sello genérico: elígele${generic === 1 ? '' : 's'} un sello.`)
-  if (counts.coordinator === false) out.push('La carrera no tiene coordi asignado.')
+  if (counts.coordinator === false) out.push('El comité Carrera no tiene coordi, así que la carrera tampoco: márcalo en Inductores.')
   if (counts.inductors === 0) out.push('Ningún inductor participa todavía en esta carrera.')
   return out
 }

@@ -74,7 +74,7 @@ describe('what is particular of each carrera (phase B, 0037)', () => {
   it('the carrera has its own theme, seals, committees, coordi and inductores', () => {
     const app = read('src/App.tsx')
     for (const s of ['tematica', 'inductores', 'comites']) expect(app).toContain(`path="${s}"`)
-    expect(read('src/pages/admin/AdminNav.tsx')).toMatch(/path: 'tematica'[\s\S]*path: 'comites'[\s\S]*path: 'inductores'/)
+    expect(read('src/pages/admin/AdminNav.tsx')).toMatch(/path: 'tematica'[\s\S]*path: 'inductores'[\s\S]*path: 'comites'/)
     // the old Sellos tab of a carrera sends to the workshop (the only place where seals are made)
     expect(app).toMatch(/path="sellos" element=\{<SealsRedirect \/>\}/)
   })
