@@ -77,6 +77,7 @@ Historial de **todos los scripts SQL aplicados** en el proyecto de Supabase. Cad
 | 0062 | [`0062_coordi_de_la_carrera_es_el_del_comite.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0062_coordi_de_la_carrera_es_el_del_comite.sql) | 2026-12-09 | El coordi de la carrera es quien coordina el comité Carrera: la columna se mantiene sola |
 | 0063 | [`0063_inductores_grupos_coordi_y_subtematicas.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0063_inductores_grupos_coordi_y_subtematicas.sql) | 2026-12-10 | Grupos de hasta tres, quien deja de ser coordi vuelve a correr y la subtemática de cada inductor sigue a Temática |
 | 0064 | [`0064_palabras_con_firma.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0064_palabras_con_firma.sql) | 2026-12-10 | Las palabras del pasaporte, cinco textos por inducción, cada uno con la firma de quien lo escribió |
+| 0065 | [`0065_cartas_por_coordi.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0065_cartas_por_coordi.sql) | _pendiente_ | Una carta por cada coordi, las de cada coordi con su grupo de carreras y la firma de todos los coordis |
 | — | [`push_setup.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/push_setup.sql) | _pendiente_ | Guarda la clave del envío y programa la revisión cada 10 s (se corre una vez, con tu clave) |
 | — | [`seed_admin.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/seed_admin.sql) | 2026-11-15 | Crea el primer administrador y la Carrera inicial (no es una migración; se corre una vez) |
 
@@ -940,3 +941,20 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 **Verificación** `tests/db/palabras-0064.test.ts` (copia lo anterior, solo escribe el coordinador, cada quien lee lo suyo, no entra un texto ni una firma mal formados).
 
 **Cómo revertir** `drop table public.passport_words; drop function public.can_read_words(uuid, text, text);` (las palabras anteriores siguen en `terms.welcome` y `term_committees`).
+
+## 0065 — Una carta por cada coordi y su grupo de carreras (2026-12-10)
+
+**Pendiente de aplicar** (a mano en el SQL Editor de Supabase, después de 0064). Sin ella el paso 8 avisa que falta y no deja escribir; los pasaportes siguen mostrando lo que ya había.
+
+**Qué cambia**
+- `passport_words.coordi_id`: de qué coordi es cada carta. Un comité con dos coordis tiene una de cada uno, y el comité le escribe a cada uno.
+- Tipos nuevos `to_group` (coordi → los de su grupo de carreras) y `from_group` (el grupo → su coordi). El grupo sale de la carrera de cada quien (y su doble programa) con `career_groups_of()`.
+- La carta general (`coordis`) la firman todos: un trigger escribe sus nombres en `author_name` (y los actualiza si cambian los coordis) y no guarda firma; la app dibuja una genérica.
+- `can_read_words()` recibe el coordi: `to_lead` y `from_group` solo los lee ese coordi; `to_group`, los de su grupo de carreras.
+- Lo ya escrito queda a nombre de quien lo firmó o de quien coordina el comité.
+
+**Por qué** Hay comités con dos coordis, cada coordi se escribe con su grupo de carreras y el mensaje general es de todos.
+
+**Verificación** `tests/db/palabras-0065.test.ts` (dos coordis, cada quien lee lo suyo, el grupo de carreras, la firma de todos).
+
+**Cómo revertir** borrar las cartas `to_group` / `from_group`, quitar los triggers `passport_words_sign`, `passport_records_resign` y `passports_resign`, volver a las restricciones y a `can_read_words(uuid, text, text)` de 0064 y `alter table public.passport_words drop column coordi_id;`
