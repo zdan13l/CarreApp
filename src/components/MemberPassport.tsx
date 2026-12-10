@@ -15,7 +15,7 @@ import {
   type PassportStampRow,
   type TermRow,
 } from '../lib/passports'
-import { emptyLetter, lettersOf, signerRole, type Letter, type PassportWord } from '../lib/passportWords'
+import { emptyLetter, lettersOf, signatureOf, signerRole, type Letter, type PassportWord } from '../lib/passportWords'
 import { useScrollLock } from '../lib/scrollLock'
 import { mrzText, stampTime } from '../lib/stamp'
 import { photoUrl } from '../lib/storage'
@@ -348,6 +348,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
       )
     } else if (spec.kind === 'letter') {
       const { kind, committee: of, title, word: written } = spec.letter
+      const signature = written ? signatureOf(written) : null
       content = (
         <>
           <header className="leaf-head">
@@ -360,7 +361,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
             <p className={`words-text${written ? '' : ' empty'}`}>{written ? written.message : emptyLetter(kind, of)}</p>
             {written && (
               <div className="letter-signature">
-                {written.signature && <Signature data={written.signature} name={written.author_name} />}
+                {signature && <Signature data={signature} name={kind === 'coordis' ? 'los coordis' : written.author_name} />}
                 {written.author_name && <p><strong>{written.author_name}</strong><small>{signerRole(kind, of, record.term.name)}</small></p>}
               </div>
             )}

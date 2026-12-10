@@ -20,7 +20,7 @@ import { UsuariosView, userIssues, type UserBase, type UserTeam } from '../../sr
 import { placeUsername, suggestUsers } from '../../src/lib/userSuggestions'
 import { CarreraInductoresView, inductorIssues } from '../../src/pages/admin/CarreraInductoresView'
 import { CarreraPasaporteView, slotsOf } from '../../src/pages/admin/CarreraPasaporte'
-import { authorsFor, lettersOf, signaturePath, type Candidate, type PassportWord } from '../../src/lib/passportWords'
+import { authorsFor, careerGroupOf, lettersOf, type Candidate, type PassportWord } from '../../src/lib/passportWords'
 import { inkFromPixels } from '../../src/lib/signatureImage'
 import { committeePatch, toggledCommittee, toggledLead } from '../../src/lib/inductors'
 import { PlaceOptions, withWho } from '../../src/components/PlacePicker'
@@ -450,48 +450,65 @@ describe('Inductores (step 6): the summary on top and a compact card per person'
 })
 
 describe('Pasaporte (step 8): the words of the passports, each signed by its author', () => {
-  const holder = (passport_id: string, full_name: string, committee: string, committee_lead: boolean, joined_term = '2510'): Candidate => ({ passport_id, committee, committee_lead, extra_committees: [], extra_leads: [], passports: { full_name, username: passport_id, joined_term } })
-  const people = [holder('d', 'Daniel', 'carrera', true), holder('l', 'Laura', 'bienvenida', true), holder('c', 'Camila', 'bienvenida', false, '2710'), holder('m', 'Mario', 'caos', true), holder('n', 'Nora', 'caos', false)]
+  const holder = (passport_id: string, full_name: string, committee: string, committee_lead: boolean, career = 'Ingeniería de Sistemas', joined_term = '2510'): Candidate => ({ passport_id, career, committee, committee_lead, extra_committees: [], extra_leads: [], passports: { full_name, username: passport_id, joined_term } })
+  const people = [holder('d', 'Daniel', 'carrera', true), holder('l', 'Laura', 'bienvenida', true, 'Mecatrónica'), holder('c', 'Camila', 'bienvenida', false, 'Redes', '2710'), holder('m', 'Mario', 'caos', true, 'Ingeniería Civil'), holder('a', 'Ana', 'caos', true), holder('n', 'Nora', 'caos', false, 'Ingeniería Civil')]
+  const careers = { groups: [{ id: 'g1', name: 'Tronicas' }, { id: 'g2', name: 'Sistemas' }, { id: 'g4', name: 'Civil' }], list: [{ name: 'Mecatrónica', group_id: 'g1' }, { name: 'Redes', group_id: 'g1' }, { name: 'Sistemas', group_id: 'g2' }, { name: 'Civil', group_id: 'g4' }] }
   const done = () => Promise.resolve(true)
-  const view = (words: PassportWord[]) => renderToStaticMarkup(createElement(MemoryRouter, null, createElement(CarreraPasaporteView, { eventName: 'Carrera 2710', termId: 't1', termName: '2710', words, people, committees: COMMITTEES, busy: false, onSave: done, onRemove: done })))
-  const coordis: PassportWord = { term_id: 't1', kind: 'coordis', committee: null, message: 'Gracias.', author_id: 'd', author_name: 'Daniel', signature: 'M1 1 L9 9' }
+  const view = (words: PassportWord[]) => renderToStaticMarkup(createElement(MemoryRouter, null, createElement(CarreraPasaporteView, { eventName: 'Carrera 2710', termId: 't1', termName: '2710', words, people, careers, committees: COMMITTEES, busy: false, onSave: done, onRemove: done })))
+  const coordis: PassportWord = { term_id: 't1', kind: 'coordis', committee: null, message: 'Gracias.', author_name: 'Daniel · Ana · Laura · Mario' }
+  const slots = () => slotsOf(COMMITTEES, people, careers, [], 't1', '2710')
+  const shown = (list: { kind: string; coordi: string | null }[]) => list.map((s) => `${s.kind}:${s.coordi ?? ''}`)
 
-  it('has one letter for the coordis, four for the committee of the new inductors and two for each of the others', () => {
-    const slots = slotsOf(COMMITTEES, '2710')
-    expect(slots.general.map((s) => s.kind)).toEqual(['coordis'])
-    expect(slots.neo.map((s) => s.kind)).toEqual(['committee', 'to_lead', 'to_neos', 'from_neos'])
-    expect(slots.others.every((g) => g.slots.map((s) => s.kind).join() === 'committee,to_lead')).toBe(true)
-    expect(slots.others).toHaveLength(COMMITTEES.length - 1)
+  it('has one letter for all the coordis, and one from and to EACH coordi of a committee', () => {
+    expect(shown(slots().general)).toEqual(['coordis:'])
+    expect(shown(slots().neo!.slots)).toEqual(['committee:l', 'to_lead:l', 'to_neos:l', 'from_neos:'])
+    expect(shown(slots().others.find((g) => g.committee.key === 'caos')!.slots)).toEqual(['committee:a', 'committee:m', 'to_lead:a', 'to_lead:m']) // side by side
+    expect(shown(slots().others.find((g) => g.committee.key === 'meraki')!.slots)).toEqual(['committee:', 'to_lead:']) // nobody coordinates it yet
   })
-  it('says what is missing and who wrote and signed each one', () => {
+  it('has the two letters of each coordi with their group of careers', () => {
+    expect(slots().careers.map((g) => `${g.name}: ${g.groups.map((x) => x.name).join()}`)).toEqual(['Daniel: Sistemas', 'Ana: Sistemas', 'Laura: Tronicas', 'Mario: Civil'])
+    expect(slots().careers[2].slots.map((s) => `${s.from} > ${s.to}`)).toEqual(['Laura > Tronicas', 'Tronicas > Laura'])
+    expect(careerGroupOf('Ingeniería Mecatrónica', careers.list)).toBe('g1')
+    expect(careerGroupOf('Diseño', careers.list)).toBeNull()
+  })
+  it('keeps the card of a letter written for someone who no longer coordinates', () => {
+    const old: PassportWord = { term_id: 't1', kind: 'committee', committee: 'caos', coordi_id: 'n', message: 'viejo' }
+    expect(shown(slotsOf(COMMITTEES, people, careers, [old], 't1', '2710').others.find((g) => g.committee.key === 'caos')!.slots)).toContain('committee:n')
+  })
+  it('says what is missing, and the letter of all the coordis carries a generic signature', () => {
     expect(view([])).toContain('Faltan las palabras de los coordis para los pasaportes de esta inducción.')
-    const html = view([coordis, { ...coordis, kind: 'committee', committee: 'caos', author_id: 'm', author_name: 'Mario', signature: null }])
+    const html = view([coordis, { term_id: 't1', kind: 'committee', committee: 'caos', coordi_id: 'm', message: 'Fuego.', author_id: 'm', author_name: 'Mario', signature: null }])
     expect(html).not.toContain('Faltan las palabras de los coordis')
     expect(html).toContain('1 texto escrito sin firma.')
-    expect(html).toContain('aria-label="Firma de Daniel"')
+    expect(html).toContain('aria-label="Firma de los coordis"')
     expect(html).toContain('Solo los neoinductores')
+    expect(html).toContain('Los inductores de Tronicas')
     expect(html).toContain('Ir a Inductores')
     expect(stepOfIssue('Faltan las palabras de los coordis para los pasaportes de esta inducción.')).toBe('pasaporte')
   })
   it('lets only the right people be the author of each text', () => {
-    const names = (kind: Parameters<typeof authorsFor>[0], committee: string | null) => authorsFor(kind, committee, people, '2710').map((p) => p.passports!.full_name)
-    expect(names('coordis', null)).toEqual(['Daniel', 'Laura', 'Mario']) // the coordi of the carrera first
-    expect(names('committee', 'caos')).toEqual(['Mario'])
-    expect(names('to_lead', 'caos')).toEqual(['Nora'])
-    expect(names('to_neos', 'bienvenida')).toEqual(['Laura'])
-    expect(names('from_neos', 'bienvenida')).toEqual(['Camila']) // entered the induction in this semester
+    const names = (kind: Parameters<typeof authorsFor>[0], committee: string | null, coordi: string | null) => authorsFor(kind, committee, coordi, people, '2710', careers.list).map((p) => p.passports!.full_name)
+    expect(names('coordis', null, null)).toEqual([]) // all of them together
+    expect(names('committee', 'caos', 'm')).toEqual(['Mario'])
+    expect(names('to_lead', 'caos', 'm')).toEqual(['Nora'])
+    expect(names('to_neos', 'bienvenida', 'l')).toEqual(['Laura'])
+    expect(names('from_neos', 'bienvenida', null)).toEqual(['Camila']) // entered the induction in this semester
+    expect(names('to_group', null, 'l')).toEqual(['Laura'])
+    expect(names('from_group', null, 'l')).toEqual(['Camila']) // of Laura's group of careers
   })
   it('gives each person only their own letters', () => {
-    const record = { term_id: 't1', committee: 'caos', committee_lead: false, term: { name: '2710', is_current: true } }
-    const kinds = (r: typeof record, joined: string) => { const l = lettersOf(r, joined, []); return [...l.general, ...Object.values(l.byCommittee).flat()].map((x) => x.kind) }
+    const record = { term_id: 't1', passport_id: 'yo', committee: 'caos', committee_lead: false, term: { name: '2710', is_current: true } }
+    const kinds = (r: typeof record, joined: string, words: PassportWord[] = []) => { const l = lettersOf(r, joined, words); return [...l.general, ...Object.values(l.byCommittee).flat()].map((x) => x.kind) }
     expect(kinds(record, '2510')).toEqual(['coordis', 'committee'])
-    expect(kinds({ ...record, committee_lead: true }, '2510')).toEqual(['coordis', 'committee', 'to_lead']) // only whoever coordinates reads what the committee wrote
+    expect(kinds({ ...record, committee_lead: true }, '2510')).toEqual(['coordis', 'from_group', 'committee', 'to_lead']) // only whoever coordinates reads what the committee and the group wrote
     expect(kinds({ ...record, committee: 'bienvenida' }, '2510')).toEqual(['coordis', 'committee', 'from_neos'])
     expect(kinds(record, '2710')).toEqual(['coordis', 'to_neos', 'committee'])
     expect(kinds({ ...record, term: { name: '2700', is_current: false } }, '2700')).toEqual(['coordis', 'committee']) // an old induction waits for nothing new
+    const two: PassportWord[] = [{ term_id: 't1', kind: 'committee', committee: 'caos', coordi_id: 'a', message: '1' }, { term_id: 't1', kind: 'committee', committee: 'caos', coordi_id: 'm', message: '2' }, { term_id: 't1', kind: 'to_group', committee: null, coordi_id: 'a', message: '3' }]
+    expect(kinds(record, '2510', two)).toEqual(['coordis', 'to_group', 'committee', 'committee'])
+    expect(kinds({ ...record, passport_id: 'a' }, '2510', two)).not.toContain('to_group') // their own letter is not for themselves
   })
-  it('keeps a drawn signature as a path and turns a picture of one into ink', () => {
-    expect(signaturePath([[[10.4, 20.6], [30, 40]], [[700, -5]]])).toBe('M10 21 L30 40 M600 0 L600 0')
+  it('turns a picture of a signature into ink', () => {
     const pixels = new Uint8ClampedArray([255, 255, 255, 255, 0, 0, 0, 255])
     expect(inkFromPixels(pixels, 2, 1)).toEqual({ x: 1, y: 0, w: 1, h: 1 })
     expect([pixels[3], pixels[7]]).toEqual([0, 255])

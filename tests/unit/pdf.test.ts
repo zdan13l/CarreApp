@@ -1,3 +1,4 @@
+import { COORDIS_FLOURISH } from '../../src/lib/passportWords'
 // lib/pdf.ts writes a PDF out of pictures, and lib/passportPdf.ts draws the pages of the passport as SVG: both are checked here without a browser
 // (the pictures themselves are made by the browser; see /preview/pasaporte-pdf in development).
 import fs from 'node:fs'
@@ -130,8 +131,8 @@ describe('the pages of the passport', () => {
     const page = all[5]
     expect(all[6]).toContain('Gracias por darle vida a la')
     expect(all[6]).toContain('Daniel Rodríguez')
-    expect(all[6]).toContain('Coordi de la inducción')
-    expect(all[6]).toContain('<path d="M10 10 L90 90"') // the signature, drawn
+    expect(all[6]).toContain('Coordis de la inducción')
+    expect(all[6]).toContain(`<path d="${COORDIS_FLOURISH}"`) // the generic signature of all the coordis
     expect(page).toContain('INDUCCIÓN 2710')
     expect(page).toContain('Temática Mitologías')
     expect(page).toContain('Nórdica')
@@ -152,7 +153,9 @@ describe('the pages of the passport', () => {
   })
 
   it('a coordinator of a committee gets the golden committee stamp', () => {
-    expect(pages(data('runner', {}, [], { committee_lead: true }))[7]).toContain('COORDI')
+    const lead = pages(data('runner', {}, [], { committee_lead: true }))
+    expect(lead[7]).toContain('De tu grupo de') // a coordi also gets a letter from their group of careers
+    expect(lead[8]).toContain('COORDI')
     expect(pages(data())[7]).not.toContain('COORDI')
   })
 

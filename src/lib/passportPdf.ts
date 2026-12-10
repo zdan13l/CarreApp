@@ -4,7 +4,7 @@
 // written out instead of read from the CSS variables.
 // The pages are the ones of the booklet of the screen: the cover and the identity page are general (no theme, no committee, no role);
 // every induction has its own pages (the induction, the committee, the visas) in its own theme; blank pages wait at the end.
-import { emptyLetter, isPictureSignature, lettersOf, SIGNATURE_HEIGHT, SIGNATURE_WIDTH, signerRole, type Letter } from './passportWords'
+import { emptyLetter, isPictureSignature, lettersOf, SIGNATURE_HEIGHT, SIGNATURE_WIDTH, signatureOf, signerRole, type Letter } from './passportWords'
 import { createElement, type ReactElement } from 'react'
 import { airportCode } from './flight'
 import { embedBadgePictures } from './badgePictures'
@@ -374,11 +374,13 @@ function letterPage(ctx: PageContext, record: MemberRecord, letter: Letter, no: 
   const l = look(ctx, record)
   const { kind, committee, title, word } = letter
   const rows = (word ? word.message : emptyLetter(kind, committee)).split('\n').flatMap((part) => (part.trim() ? wrap(part, 56) : [''])).slice(0, 17)
+  const signature = word ? signatureOf(word) : null
+  const names = word?.author_name ? wrap(word.author_name, kind === 'coordis' ? 40 : 34).slice(0, 3) : [] // all the coordis sign with several lines
   const signed = word
-    ? `${word.signature ? signatureSvg(word.signature, 300, 596, 240) : ''}
-    <path d="M300 686H540" stroke="${LINE}"/>
-    ${word.author_name ? text(420, 710, word.author_name.slice(0, 34), { size: 15, weight: 800, anchor: 'middle' }) : ''}
-    ${text(420, 730, signerRole(kind, committee, record.term.name), { size: 11, fill: MUTED, anchor: 'middle' })}`
+    ? `${signature ? signatureSvg(signature, 300, 576, 240) : ''}
+    <path d="M300 666H540" stroke="${LINE}"/>
+    ${lines(420, 690, names, 17, { size: names.length > 1 ? 13 : 15, weight: 800, anchor: 'middle' })}
+    ${text(420, 693 + Math.max(names.length, 1) * 17, signerRole(kind, committee, record.term.name), { size: 11, fill: MUTED, anchor: 'middle' })}`
     : ''
   const body = `
     ${text(56, 82, `CARTA · ${record.term.name}`.toUpperCase(), { size: 12, mono: true, spacing: 3, fill: FAINT })}

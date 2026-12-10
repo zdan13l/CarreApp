@@ -2264,12 +2264,15 @@ button:disabled:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.accoun
 .signature-picture { width: 100%; background: currentColor; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }
 /* step 8: each text is a letter, from whom to whom */
 .letter-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; margin: 0; padding: 0; list-style: none; }
-@media (min-width: 52rem) { .letter-grid:not(.single) { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* the letters go in pairs: never one left alone */
+@media (min-width: 52rem) {
+  .letter-grid:not(.single) { grid-template-columns: repeat(2, minmax(0, 1fr)); } /* the letters go in pairs */
+  .letter-grid:not(.single) > li:last-child:nth-child(odd) { grid-column: 1 / -1; } /* never one left alone */
+}
 .letter-grid > li { display: grid; min-width: 0; }
-.card.letter-card { display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; overflow: hidden; border-top: 4px solid var(--accent, var(--gold)); }
-.letter-card > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .75rem; padding: .7rem .9rem; background: color-mix(in srgb, var(--accent, var(--gold)) 10%, var(--surface)); border-bottom: 1px dashed var(--border-strong); }
+.card.letter-card { display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; overflow: hidden; border: 2px solid color-mix(in srgb, var(--accent, var(--gold)) 62%, var(--border)); border-top-width: 6px; border-top-color: var(--accent, var(--gold)); }
+.letter-card > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .75rem; padding: .7rem .9rem; background: color-mix(in srgb, var(--accent, var(--gold)) 24%, var(--surface)); border-bottom: 1px solid color-mix(in srgb, var(--accent, var(--gold)) 45%, var(--border)); }
 .letter-route { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .3rem; font-weight: 800; line-height: 1.3; }
-.letter-state { padding: .12rem .55rem; font-size: .75rem; font-weight: 800; border: 1px solid currentColor; border-radius: 999px; }
+.letter-state { padding: .12rem .55rem; font-size: .75rem; font-weight: 800; background: var(--surface); border: 1px solid currentColor; border-radius: 999px; }
 .letter-state.done { color: var(--ok); }
 .letter-state.unsigned { color: var(--warn); }
 .letter-state.empty { color: var(--text-muted); border-style: dashed; }
@@ -2281,26 +2284,29 @@ button:disabled:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.accoun
 .letter-card > footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding: .6rem .9rem .8rem; border-top: 1px solid var(--border); }
 .letter-seen { display: inline-flex; align-items: center; gap: .35rem; font-size: .8125rem; font-weight: 700; color: var(--text-muted); }
 .letter-card > footer button { width: auto; min-height: 36px; gap: .35rem; padding: 0 .75rem; font-size: .8125rem; }
-.letter-committees { display: grid; gap: .9rem; margin: 0; padding: 0; list-style: none; }
-.card.letter-committee { display: grid; gap: .75rem; margin: 0; background: color-mix(in srgb, var(--accent) 5%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border)); }
-.letter-committee > header { display: flex; align-items: center; gap: .6rem; }
-.letter-committee h3 { flex: 1; margin: 0; }
+.letter-committees { display: grid; gap: 1.1rem; }
+.card.letter-committee { display: grid; gap: .8rem; margin: 0; padding: 0 .75rem .8rem; overflow: hidden; background: color-mix(in srgb, var(--accent) 15%, var(--surface)); border: 2px solid color-mix(in srgb, var(--accent) 70%, var(--border)); }
+.letter-committee > header { display: flex; align-items: center; gap: .65rem; margin: 0 -.75rem; padding: .7rem .9rem; color: #fff; background: color-mix(in srgb, var(--accent) 72%, var(--pass-navy)); }
+.letter-committee h3 { flex: 1; min-width: 0; margin: 0; color: inherit; overflow-wrap: anywhere; }
+.letter-committee h3 small { display: block; font-size: .8125rem; font-weight: 600; }
+.letter-committee-logo { display: grid; flex: none; place-items: center; width: 46px; height: 46px; color: var(--pass-navy); background: #fff; border-radius: 50%; }
+.letter-committee-count { flex: none; padding: .15rem .6rem; font-size: .8125rem; font-weight: 800; border: 1px solid rgba(255, 255, 255, .65); border-radius: 999px; }
+.letter-committee > .warn { margin: 0; }
 /* the window where one text is written and signed */
 .letter-form { display: grid; gap: .9rem; }
 .letter-form label:not(.btn-like) { display: grid; gap: .3rem; margin: 0; font-weight: 700; }
+.letter-from { display: grid; gap: .15rem; margin: 0; }
+.letter-from span { font-size: .8125rem; font-weight: 700; color: var(--text-muted); }
 .letter-form textarea, .letter-form select { width: 100%; }
 .letter-count { justify-self: end; font-weight: 400; }
 .letter-sign { display: grid; gap: .4rem; font-weight: 700; }
 .letter-sign small, .letter-sign p { margin: 0; font-weight: 400; }
-.signature-pad { display: grid; gap: .5rem; }
-.signature-sheet { position: relative; color: var(--pass-navy); background: #fff; border: 2px dashed var(--border-strong); border-radius: 12px; overflow: hidden; }
-.signature-sheet .signature { width: 100%; }
-.signature-draw { cursor: crosshair; touch-action: none; }
-.signature-line { position: absolute; left: 8%; right: 8%; bottom: 12%; font-size: .75rem; font-weight: 400; color: var(--pass-navy); border-top: 1px solid color-mix(in srgb, var(--pass-navy) 35%, #fff); text-align: center; pointer-events: none; }
-.signature-actions, .letter-form-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.signature-upload { display: grid; gap: .5rem; }
+.signature-sheet { display: grid; place-items: center; min-height: 7rem; padding: .5rem; color: var(--pass-navy); background: #fff; border: 2px dashed var(--border-strong); border-radius: 12px; overflow: hidden; }
+.signature-sheet .signature { width: min(100%, 20rem); }
+.signature-sheet p { max-width: 30ch; text-align: center; font-weight: 600; }
+.signature-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .signature-actions button, .signature-actions .btn-like { width: auto; min-height: 36px; margin: 0; gap: .35rem; padding: 0 .75rem; font-size: .8125rem; }
-.letter-form-actions button { width: auto; }
-.letter-form-actions .danger { margin-left: auto; }
 .induction-culture, .photo-seal-row { display: flex; align-items: center; gap: 1rem; margin: 1.1rem 0 0; }
 .induction-culture .alias-name, .photo-seal-row .alias-name { margin-bottom: .1rem; }
 .alias-name.gold { color: var(--gold-ink); }

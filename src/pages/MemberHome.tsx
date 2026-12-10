@@ -28,8 +28,10 @@ export function mergeStamps(kept: PassportStampRow[], live: PassportStampRow[]):
   return [...map.values()]
 }
 
-/** Until migration 0064 is applied: the coordis' words and the ones of each committee, without a signature. */
-async function wordsBefore0064(records: MemberRecord[]): Promise<PassportWord[]> {
+/** Until migrations 0064 and 0065 are applied: what there is, or the coordis' words and the ones of each committee, without a signature. */
+async function wordsBefore0065(records: MemberRecord[]): Promise<PassportWord[]> {
+  const letters = await supabase!.from('passport_words').select('term_id, kind, committee, message, author_name, signature')
+  if (!letters.error) return (letters.data ?? []) as PassportWord[]
   const committees = await supabase!.from('term_committees').select('term_id, committee, message')
   return [
     ...records.filter((r) => r.term.welcome?.trim()).map((r): PassportWord => ({ term_id: r.term_id, kind: 'coordis', committee: null, message: r.term.welcome!.trim() })),
@@ -70,7 +72,7 @@ export default function MemberHome() {
       sb.from('passport_stamps').select('record_id, event_id, event_name, kind, base_name, base_key, round_number, stamped_at'),
       sb.rpc('my_passport_context'),
       sb.rpc('my_live_stamps'),
-      sb.from('passport_words').select('term_id, kind, committee, message, author_name, signature'), // migration 0064: each person gets only the ones for them
+      sb.from('passport_words').select('term_id, kind, committee, coordi_id, message, author_name, signature'), // migrations 0064-0065: each person gets only theirs
     ])
     if (p.error || r.error || st.error) {
       setFailed(true) // keep what is on screen: an empty passport would look like lost stamps
@@ -112,7 +114,7 @@ export default function MemberHome() {
       records,
       stamps: mergeStamps((st.data ?? []) as PassportStampRow[], (live.data ?? []) as PassportStampRow[]),
       context: (ctx.data ?? []) as PassportContextRow[],
-      words: words.error ? await wordsBefore0064(records) : ((words.data ?? []) as PassportWord[]),
+      words: words.error ? await wordsBefore0065(records) : ((words.data ?? []) as PassportWord[]),
     })
     setLoading(false)
   }, [userId])
