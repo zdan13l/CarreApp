@@ -42,15 +42,17 @@ Si la `service_role` se llega a exponer, se **regenera** en Supabase (Project Se
 ## Pasaporte personal (migración 0023)
 Además de los tres roles de la operación, cada inductor tiene un **usuario personal** que solo abre su **pasaporte personal**. Ese usuario **no tiene perfil**: ninguna política le da filas de grupos, bases, cruces, puntajes ni perfiles, así que no puede entrar a la Carrera con él. Lee únicamente su propia persona, sus registros por semestre y sus sellos (más la lista de semestres), y dos funciones que solo devuelven nombres y cruces terminados (`my_passport_context()`, `my_live_stamps()`). El coordinador crea, enlaza (corredor → grupo de dos, base → base), cambia de papel, sube la foto y elimina; la persona no puede cambiarse nada de su pasaporte (papel, comité, generación, ingreso, foto, apodo ni símbolo: se ponen una sola vez, por el coordinador, y desde 0025 ninguna política le deja editar su fila). Su **@ y su contraseña** los cambia con la contraseña actual a través del servidor (`api/account.ts`, solo para usuarios con pasaporte); si la olvida, el coordinador le genera una nueva. Quien corre entra a la operación con el **usuario del grupo**, y quien califica, con el de su base.
 
-### Las cartas del pasaporte (migración 0064)
+### Las cartas del pasaporte (migraciones 0064 y 0065)
 
 | Texto | Quién lo escribe | Quién lo lee |
 |---|---|---|
-| Coordis → inductores | el coordinador, a nombre de un coordi | todos los inductores |
-| Quien coordina → su comité | el coordinador, a nombre de quien coordina | todos |
-| Comité → quien lo coordina | el coordinador, a nombre de alguien del comité | solo quien coordina ese comité |
-| Bienvenida → neoinductores | el coordinador, a nombre de quien coordina Bienvenida | solo los neoinductores |
+| Coordis → inductores | el coordinador; la firman todos los coordis | todos los inductores |
+| Cada coordi → su comité | el coordinador, a nombre de ese coordi | todos |
+| Comité → cada coordi | el coordinador, a nombre de alguien del comité | solo ese coordi |
+| Coordi de Bienvenida → neoinductores | el coordinador, a nombre de ese coordi | solo los neoinductores |
 | Neoinductores → Bienvenida | el coordinador, a nombre de un neoinductor | solo quienes están en Bienvenida |
+| Coordi → su grupo de carrera | el coordinador, a nombre del coordi | los inductores de ese grupo de carrera |
+| Grupo de carrera → coordi | el coordinador, a nombre de alguien del grupo | solo ese coordi |
 
 Solo el coordinador (admin) crea, edita o borra; la base de datos decide quién lee (`can_read_words`).
 

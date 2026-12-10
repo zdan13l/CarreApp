@@ -2,6 +2,15 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Pasaporte: una carta por coordi, grupos de carrera y firma subida (2026-12-10)
+
+- Un comité con dos coordis tiene una carta de cada uno, y el comité le escribe a cada uno (migración 0065).
+- Nueva sección: cada coordi con su grupo de carrera, en las dos direcciones. El grupo sale de lo que estudia cada quien.
+- La carta general la firman todos los coordis: sus nombres los pone la base de datos y la firma es una genérica que dibuja la app.
+- La firma de las demás se **sube** como imagen (ya no se dibuja) y, una vez subida, se reutiliza en las otras cartas de la misma persona.
+- Bienvenida tiene su recuadro como los demás comités y el color de cada comité se marca más en recuadros y tarjetas.
+- El botón de guardar de la ventana queda en su barra al pie (se cortaba contra el borde).
+
 ## Pasaporte: cartas con la firma de quien las escribió (2026-12-10)
 
 - El paso 8 pasa de un formulario de cajas de texto a **cartas**: cada una dice de quién a quién va, quién la lee, su texto, su firma y su estado (firmada, sin firma, sin escribir).

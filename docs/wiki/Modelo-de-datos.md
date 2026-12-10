@@ -118,11 +118,12 @@ erDiagram
     text welcome "palabras de los coordinadores"
   }
   passport_words {
-    text kind "coordis, committee, to_lead, to_neos o from_neos"
+    text kind "coordis, committee, to_lead, to_neos, from_neos, to_group o from_group"
+    uuid coordi_id "de qué coordi es la carta"
     text committee
     text message "hasta 700"
     uuid author_id
-    text signature "trazo SVG o PNG"
+    text signature "PNG de la firma subida"
   }
   term_committees {
     uuid term_id PK
