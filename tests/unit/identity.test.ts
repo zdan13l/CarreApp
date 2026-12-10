@@ -1,3 +1,4 @@
+import type { PassportWord } from '../../src/lib/passportWords'
 // The identity of the personal passport: committees and their stamps, the culture mark, generation, entry and nickname.
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createElement } from 'react'
@@ -5,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 import CommitteeLogo from '../../src/components/CommitteeLogo'
 import CultureEmblem from '../../src/components/CultureEmblem'
 import CareerEmblem, { careerKey } from '../../src/components/CareerEmblem'
-import { BLANK_PAGES, committeeWords, MIN_VISA_PAGES, pageSpecsOf, photoSealOf, visaPagesFor, type MemberPassportData, type MemberRecord } from '../../src/components/MemberPassport'
+import { BLANK_PAGES, MIN_VISA_PAGES, pageSpecsOf, photoSealOf, visaPagesFor, type MemberPassportData, type MemberRecord } from '../../src/components/MemberPassport'
 import { PhotoSeal, splitWords, TextSeal } from '../../src/components/Seals'
 import { COMMITTEES, committeeOf } from '../../src/lib/committees'
 
@@ -73,13 +74,13 @@ describe('the pages of the booklet', () => {
 
   it('start with the identity page and the general pages of the committees, then three or more pages per induction, then the blank ones', () => {
     const specs = pageSpecsOf(data([record('2710')]))
-    expect(specs.map((s) => s.kind)).toEqual(['dni', 'committees', 'committees', 'committees', 'induction', 'committee', 'visa', 'visa', 'blank', 'blank', 'blank'])
+    expect(specs.map((s) => s.kind)).toEqual(['dni', 'committees', 'committees', 'committees', 'induction', 'letter', 'committee', 'visa', 'visa', 'blank', 'blank', 'blank']) // the letter is the coordis' one
     expect(specs.filter((s) => s.kind === 'blank')).toHaveLength(BLANK_PAGES)
   })
 
   it('every induction brings its own pages, the newest first, and the blank ones stay at the end waiting for the next', () => {
     const specs = pageSpecsOf(data([record('2720'), record('2710')]))
-    expect(specs.map((s) => (s.kind === 'induction' ? s.record.term.name : s.kind))).toEqual(['dni', 'committees', 'committees', 'committees', '2720', 'committee', 'visa', 'visa', '2710', 'committee', 'visa', 'visa', 'blank', 'blank', 'blank'])
+    expect(specs.map((s) => (s.kind === 'induction' ? s.record.term.name : s.kind))).toEqual(['dni', 'committees', 'committees', 'committees', '2720', 'letter', 'committee', 'visa', 'visa', '2710', 'letter', 'committee', 'visa', 'visa', 'blank', 'blank', 'blank'])
   })
 
   it('the visa pages of an induction grow with its stamps and never fall below the empty ones that wait', () => {
@@ -107,10 +108,13 @@ describe('the pages of the booklet', () => {
     expect(photoSealOf(record('2710'), undefined)).toBeNull() // a runner without a group yet
   })
 
-  it('the words of a committee are the ones of THAT induction', () => {
-    const d: MemberPassportData = { ...data([record('2710', { committee: 'caos' })]), committeeMessages: [{ term_id: 't2700', committee: 'caos', message: 'viejo' }, { term_id: 't2710', committee: 'caos', message: 'nuevo' }] }
-    expect(committeeWords(d, d.records[0])).toBe('nuevo')
-    expect(committeeWords({ ...d, committeeMessages: [] }, d.records[0])).toBeNull()
+  it('each letter is the one of THAT induction', () => {
+    const words: PassportWord[] = [{ term_id: 't2700', kind: 'committee', committee: 'caos', message: 'viejo' }, { term_id: 't2710', kind: 'committee', committee: 'caos', message: 'nuevo' }]
+    const d: MemberPassportData = { ...data([record('2710', { committee: 'caos' })]), words }
+    const written = () => pageSpecsOf(d).flatMap((s) => (s.kind === 'letter' && s.letter.kind === 'committee' ? [s.letter.word?.message ?? null] : []))
+    expect(written()).toEqual(['nuevo'])
+    d.words = []
+    expect(written()).toEqual([null]) // its page waits for them
   })
 })
 

@@ -13,8 +13,8 @@ import {
   type PassportContextRow,
   type PassportPerson,
   type PassportStampRow,
-  type TermCommitteeRow,
 } from '../lib/passports'
+import type { PassportWord } from '../lib/passportWords'
 import { useRealtimeReload } from '../lib/realtime'
 import { supabase } from '../lib/supabase'
 
@@ -26,6 +26,15 @@ export function mergeStamps(kept: PassportStampRow[], live: PassportStampRow[]):
   const map = new Map(kept.map((s) => [key(s), s]))
   for (const s of live) map.set(key(s), s) // what is happening now wins over an old copy of the same Carrera
   return [...map.values()]
+}
+
+/** Until migration 0064 is applied: the coordis' words and the ones of each committee, without a signature. */
+async function wordsBefore0064(records: MemberRecord[]): Promise<PassportWord[]> {
+  const committees = await supabase!.from('term_committees').select('term_id, committee, message')
+  return [
+    ...records.filter((r) => r.term.welcome?.trim()).map((r): PassportWord => ({ term_id: r.term_id, kind: 'coordis', committee: null, message: r.term.welcome!.trim() })),
+    ...((committees.data ?? []) as { term_id: string; committee: string; message: string }[]).map((w): PassportWord => ({ ...w, kind: 'committee' })),
+  ]
 }
 
 // What an inductor sees after signing in with their personal @: their passport and their profile. Nothing else: the group's or the base's
@@ -61,7 +70,7 @@ export default function MemberHome() {
       sb.from('passport_stamps').select('record_id, event_id, event_name, kind, base_name, base_key, round_number, stamped_at'),
       sb.rpc('my_passport_context'),
       sb.rpc('my_live_stamps'),
-      sb.from('term_committees').select('term_id, committee, message'), // migration 0025: without it the words are simply missing
+      sb.from('passport_words').select('term_id, kind, committee, message, author_name, signature'), // migration 0064: each person gets only the ones for them
     ])
     if (p.error || r.error || st.error) {
       setFailed(true) // keep what is on screen: an empty passport would look like lost stamps
@@ -103,7 +112,7 @@ export default function MemberHome() {
       records,
       stamps: mergeStamps((st.data ?? []) as PassportStampRow[], (live.data ?? []) as PassportStampRow[]),
       context: (ctx.data ?? []) as PassportContextRow[],
-      committeeMessages: (words.data ?? []) as TermCommitteeRow[],
+      words: words.error ? await wordsBefore0064(records) : ((words.data ?? []) as PassportWord[]),
     })
     setLoading(false)
   }, [userId])

@@ -19,13 +19,6 @@ export interface TermRow {
   welcome?: string | null // the words of the coordinators to their inductors in this induction (migration 0025)
 }
 
-/** The words of one committee in one induction. */
-export interface TermCommitteeRow {
-  term_id: string
-  committee: string
-  message: string
-}
-
 export interface PassportPerson {
   id: string
   username: string

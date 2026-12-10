@@ -41,7 +41,7 @@ export function usePrepStatus(eventId: string | undefined, enabled = true) {
           sb.from('themes').select('key, name').eq('term_id', termId).maybeSingle(),
           sb.from('passport_records').select('id', { count: 'exact', head: true }).eq('term_id', termId).eq('disabled', false),
           sb.from('passport_records').select('id', { count: 'exact', head: true }).eq('term_id', termId).eq('disabled', false).or('and(committee.eq.carrera,committee_lead.eq.true),extra_leads.cs.{carrera}'),
-          sb.from('terms').select('welcome').eq('id', termId).maybeSingle(),
+          sb.from('passport_words').select('id', { count: 'exact', head: true }).eq('term_id', termId).eq('kind', 'coordis'),
         ])
       : [null, null, null, null]
     const themeRow = (theme?.data as { key: string; name: string } | null) ?? null
@@ -68,7 +68,7 @@ export function usePrepStatus(eventId: string | undefined, enabled = true) {
       coordinator: Boolean((ev.data as { coordinator_id: string | null } | null)?.coordinator_id) || (leads?.count ?? 0) > 0, // whoever coordinates the committee Carrera
       committees: committees.count ?? 0,
       inductors: inductors?.count ?? 0,
-      words: words && !words.error ? Boolean((words.data as { welcome: string | null } | null)?.welcome?.trim()) : undefined,
+      words: words && !words.error ? (words.count ?? 0) > 0 : undefined,
     })
   }, [eventId, enabled])
 

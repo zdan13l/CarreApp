@@ -2253,6 +2253,54 @@ button:disabled:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.accoun
 .words { margin: .9rem 0 0; }
 .words-text { margin: .35rem 0 0; font-size: 1rem; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
 .words-text.empty { color: var(--text-faint); font-style: italic; }
+/* a letter of the passport and the signature of whoever wrote it */
+.letter-page { display: flex; flex-direction: column; }
+.letter-page .words-text { margin-top: 0; }
+.letter-signature { display: grid; justify-items: center; align-self: flex-end; gap: .1rem; width: min(15rem, 100%); margin-top: auto; padding-top: .9rem; text-align: center; }
+.letter-signature .signature { width: 100%; border-bottom: 1px solid var(--border-strong); }
+.letter-signature p { display: grid; margin: .25rem 0 0; line-height: 1.3; }
+.letter-signature small { color: var(--text-muted); }
+.signature { display: block; max-width: 100%; aspect-ratio: 3 / 1; }
+.signature-picture { width: 100%; background: currentColor; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }
+/* step 8: each text is a letter, from whom to whom */
+.letter-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 52rem) { .letter-grid:not(.single) { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* the letters go in pairs: never one left alone */
+.letter-grid > li { display: grid; min-width: 0; }
+.card.letter-card { display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; overflow: hidden; border-top: 4px solid var(--accent, var(--gold)); }
+.letter-card > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .75rem; padding: .7rem .9rem; background: color-mix(in srgb, var(--accent, var(--gold)) 10%, var(--surface)); border-bottom: 1px dashed var(--border-strong); }
+.letter-route { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .3rem; font-weight: 800; line-height: 1.3; }
+.letter-state { padding: .12rem .55rem; font-size: .75rem; font-weight: 800; border: 1px solid currentColor; border-radius: 999px; }
+.letter-state.done { color: var(--ok); }
+.letter-state.unsigned { color: var(--warn); }
+.letter-state.empty { color: var(--text-muted); border-style: dashed; }
+.letter-text { display: -webkit-box; flex: 1; margin: 0; padding: .8rem .9rem 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
+.letter-text.empty { color: var(--text-muted); font-style: italic; }
+.letter-signed { display: grid; justify-items: end; align-content: end; min-height: 4.2rem; padding: .4rem .9rem; text-align: right; }
+.letter-signed .signature { width: 9rem; border-bottom: 1px solid var(--border-strong); }
+.letter-signed small { color: var(--text-muted); font-weight: 700; overflow-wrap: anywhere; }
+.letter-card > footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding: .6rem .9rem .8rem; border-top: 1px solid var(--border); }
+.letter-seen { display: inline-flex; align-items: center; gap: .35rem; font-size: .8125rem; font-weight: 700; color: var(--text-muted); }
+.letter-card > footer button { width: auto; min-height: 36px; gap: .35rem; padding: 0 .75rem; font-size: .8125rem; }
+.letter-committees { display: grid; gap: .9rem; margin: 0; padding: 0; list-style: none; }
+.card.letter-committee { display: grid; gap: .75rem; margin: 0; background: color-mix(in srgb, var(--accent) 5%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border)); }
+.letter-committee > header { display: flex; align-items: center; gap: .6rem; }
+.letter-committee h3 { flex: 1; margin: 0; }
+/* the window where one text is written and signed */
+.letter-form { display: grid; gap: .9rem; }
+.letter-form label:not(.btn-like) { display: grid; gap: .3rem; margin: 0; font-weight: 700; }
+.letter-form textarea, .letter-form select { width: 100%; }
+.letter-count { justify-self: end; font-weight: 400; }
+.letter-sign { display: grid; gap: .4rem; font-weight: 700; }
+.letter-sign small, .letter-sign p { margin: 0; font-weight: 400; }
+.signature-pad { display: grid; gap: .5rem; }
+.signature-sheet { position: relative; color: var(--pass-navy); background: #fff; border: 2px dashed var(--border-strong); border-radius: 12px; overflow: hidden; }
+.signature-sheet .signature { width: 100%; }
+.signature-draw { cursor: crosshair; touch-action: none; }
+.signature-line { position: absolute; left: 8%; right: 8%; bottom: 12%; font-size: .75rem; font-weight: 400; color: var(--pass-navy); border-top: 1px solid color-mix(in srgb, var(--pass-navy) 35%, #fff); text-align: center; pointer-events: none; }
+.signature-actions, .letter-form-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.signature-actions button, .signature-actions .btn-like { width: auto; min-height: 36px; margin: 0; gap: .35rem; padding: 0 .75rem; font-size: .8125rem; }
+.letter-form-actions button { width: auto; }
+.letter-form-actions .danger { margin-left: auto; }
 .induction-culture, .photo-seal-row { display: flex; align-items: center; gap: 1rem; margin: 1.1rem 0 0; }
 .induction-culture .alias-name, .photo-seal-row .alias-name { margin-bottom: .1rem; }
 .alias-name.gold { color: var(--gold-ink); }
@@ -2414,21 +2462,7 @@ button.committee-pick-in:hover:not(:disabled), button.committee-pick-lead:hover:
 .filter-dot.ok { background: var(--ok); }
 .filter-dot.danger { background: var(--danger); }
 .card.words-card { margin: 0 0 1.6rem; padding: 0; }
-.words-card > summary { display: flex; align-items: center; gap: .75rem; padding: .9rem 1.1rem; cursor: pointer; }
-.words-card > summary .grow { display: grid; gap: .1rem; min-width: 0; }
-.words-card > summary .grow strong { font-size: 1.1rem; }
-.words-form { display: grid; gap: .75rem; padding: 0 1.1rem 1.1rem; }
-.words-card > .words-form { padding-top: 1.1rem; }
 .step-hero + .card.words-card { margin-top: 1.6rem; }
-.words-form > p { margin: 0; }
-.words-form > button { justify-self: start; }
-.words-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr)); gap: .75rem; margin: 0; padding: 0; list-style: none; }
-.words-item { display: grid; }
-.words-item.coordis { grid-column: span 2; } /* the coordis' words are the longest: with the six committees they fill two rows of four */
-.words-item label { display: grid; grid-template-rows: auto 1fr; gap: .45rem; margin: 0; padding: .75rem; background: var(--surface-2); border: 1px solid var(--border); border-left: 4px solid var(--accent, var(--gold)); border-radius: var(--radius-sm); }
-.words-head { display: flex; align-items: center; gap: .5rem; color: var(--text); font-weight: 700; }
-.words-item.coordis .words-head svg { color: var(--gold-ink); }
-.words-item textarea { width: 100%; min-height: 6rem; }
 @media (max-width: 640px) {
   .words-card > summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; }
   .words-card > summary .badge { grid-column: 2; grid-row: 2; justify-self: start; }

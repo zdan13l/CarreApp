@@ -13,9 +13,9 @@ import {
   type PassportRecordRow,
   type PassportRole,
   type PassportStampRow,
-  type TermCommitteeRow,
   type TermRow,
 } from '../lib/passports'
+import { emptyLetter, lettersOf, signerRole, type Letter, type PassportWord } from '../lib/passportWords'
 import { useScrollLock } from '../lib/scrollLock'
 import { mrzText, stampTime } from '../lib/stamp'
 import { photoUrl } from '../lib/storage'
@@ -29,6 +29,7 @@ import GenerationSeals from './GenerationSeal'
 import CommitteeLogo from './CommitteeLogo'
 import CultureEmblem, { CultureOrnament } from './CultureEmblem'
 import Mrz from './Mrz'
+import Signature from './Signature'
 import { CultureSeal, PhotoSeal, TextSeal } from './Seals'
 import SongPlayer from './SongPlayer'
 import { playSong, stopSong } from '../lib/songPlayer'
@@ -38,8 +39,8 @@ import Stamp from './Stamp'
 //   general   the cover and the identity page (the DNI): name, photo, nickname, song, career and its mark, entry and generation.
 //             Nothing of any theme, committee, role or partner is there: it is the same for ever.
 //   by induction   for every induction they take part in, in its own theme: the page of the induction ("Inducción 2710 · Temática
-//             Mitologías", the words of the coordinators, the culture that was assigned), the page of the committee (its words and stamp,
-//             and the golden stamp with the photo of their group or of their base) and the visa pages that fill up with stamps.
+//             Mitologías", the culture that was assigned), the letters written to them (each with the signature of its author), the page of
+//             the committee (its stamp, and the golden stamp with the photo of their group or of their base) and the visa pages with stamps.
 //   then      blank pages that wait for the inductions to come.
 // Everything is read from what the database already stores; nothing here is invented.
 export interface MemberRecord extends PassportRecordRow {
@@ -51,7 +52,7 @@ export interface MemberPassportData {
   records: MemberRecord[] // the induction that is open first
   stamps: PassportStampRow[] // the ones kept for ever plus the ones of the Carrera that is running
   context: PassportContextRow[]
-  committeeMessages?: TermCommitteeRow[]
+  words?: PassportWord[] // the ones this person may read (the database decides)
 }
 
 export const PER_PAGE = 4
@@ -94,6 +95,7 @@ export type PageSpec =
   | { kind: 'committees'; items: Committee[]; index: number }
   | { kind: 'induction'; record: MemberRecord }
   | { kind: 'committee'; record: MemberRecord; committee: string | null; lead: boolean; first: boolean }
+  | { kind: 'letter'; record: MemberRecord; letter: Letter }
   | { kind: 'visa'; record: MemberRecord; index: number; slots: VisaSlot[] }
   | { kind: 'blank'; n: number }
 
@@ -104,9 +106,15 @@ export function pageSpecsOf(data: MemberPassportData): PageSpec[] {
   for (const record of data.records) {
     const slots = visaSlotsOf(record, data.stamps, data.records)
     specs.push({ kind: 'induction', record })
+    const letters = lettersOf(record, data.person.joined_term, data.words ?? [])
+    const write = (list: Letter[]) => list.forEach((letter) => specs.push({ kind: 'letter', record, letter }))
+    write(letters.general)
     const mine = committeesOfRecord(record)
     if (mine.length === 0) specs.push({ kind: 'committee', record, committee: null, lead: false, first: true })
-    mine.forEach((m, i) => specs.push({ kind: 'committee', record, committee: m.key, lead: m.lead, first: i === 0 }))
+    mine.forEach((m, i) => {
+      specs.push({ kind: 'committee', record, committee: m.key, lead: m.lead, first: i === 0 })
+      write(letters.byCommittee[m.key] ?? [])
+    })
     for (let i = 0; i < visaPagesFor(slots.length); i++) specs.push({ kind: 'visa', record, index: i, slots: slots.slice(i * PER_PAGE, (i + 1) * PER_PAGE) })
   }
   for (let n = 0; n < BLANK_PAGES; n++) specs.push({ kind: 'blank', n })
@@ -114,9 +122,6 @@ export function pageSpecsOf(data: MemberPassportData): PageSpec[] {
 }
 
 export const contextOf = (data: MemberPassportData, record: MemberRecord) => data.context.find((c) => c.record_id === record.id)
-export const committeeWords = (data: MemberPassportData, record: MemberRecord, committee: string | null = record.committee ?? null) =>
-  (data.committeeMessages ?? []).find((m) => m.term_id === record.term_id && m.committee === committee)?.message ?? null
-
 /** The golden stamp with a photo: the group a runner runs with, or the base an inductor staffs (null for the rest). */
 export function photoSealOf(record: MemberRecord, ctx: PassportContextRow | undefined): { path: string | null; top: string; bottom: string } | null {
   if (record.role === 'runner' && ctx?.team_name) return { path: ctx.team_photo_path, top: 'Tu grupo', bottom: ctx.team_name }
@@ -126,15 +131,6 @@ export function photoSealOf(record: MemberRecord, ctx: PassportContextRow | unde
 
 const NEUTRAL = { '--culture-ink': 'var(--ink-1)' } as CSSProperties
 const inkOf = (culture: { ink: number }) => ({ '--culture-ink': `var(--ink-${culture.ink})` }) as CSSProperties
-
-function Words({ title, text, empty }: { title: string; text: string | null; empty: string }) {
-  return (
-    <section className="words">
-      <p className="alias-label mono">{title}</p>
-      {text ? <p className="words-text">{text}</p> : <p className="words-text empty">{empty}</p>}
-    </section>
-  )
-}
 
 export default function MemberPassport({ data, startOpen = false, startPage = 0 }: { data: MemberPassportData; startOpen?: boolean; startPage?: number }) {
   const { person } = data
@@ -265,7 +261,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
         </div>
       </>
     )
-  } else if (spec.kind === 'induction' || spec.kind === 'committee' || spec.kind === 'visa') {
+  } else if (spec.kind === 'induction' || spec.kind === 'committee' || spec.kind === 'letter' || spec.kind === 'visa') {
     const record = spec.record
     const theme = themeOf(record.term.theme)
     const culture = cultureOf(record.term.theme, record.culture)
@@ -289,7 +285,6 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
             </div>
           </header>
           <div className="leaf-body">
-            <Words title="Palabras de tus coordis" text={record.term.welcome?.trim() || null} empty="Tus coordis te dejarán aquí unas palabras." />
             <div className="induction-culture">
               <button type="button" className="seal-btn" aria-haspopup="dialog" aria-label="Ver el sello de tu cultura" onClick={() => show('La cultura que te tocó', seal(250, 0), culture.name, culture.myth)}>
                 {seal(112, -4)}
@@ -335,7 +330,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
               )}
               {committee && <p className="committee-tagline">{committee.tagline}</p>}
             </div>
-            <Words title={committee ? `Palabras del comité ${committee.name}` : 'Palabras de tu comité'} text={committeeWords(data, record, committee?.key ?? null)} empty={committee ? 'Tu comité te dejará aquí unas palabras.' : 'Cuando te asignen un comité, aquí estarán sus palabras.'} />
+            {!committee && <p className="muted">Cuando te asignen un comité, aquí estarán sus sellos y sus cartas.</p>}
             {photo && (
               <div className="photo-seal-row">
                 <button type="button" className="seal-btn" aria-haspopup="dialog" aria-label={`Ver el sello dorado: ${photo.bottom}`} onClick={() => show(photo.top, photoSeal(250), photo.bottom, role === 'runner' ? 'Es único: el grupo con el que corres.' : 'Es único: tú no corres, tu sello es tu base.')}>
@@ -346,6 +341,27 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
                   <p className="alias-name gold">{photo.bottom}</p>
                   <p className="muted">{role === 'runner' ? 'El grupo con el que corres.' : 'Tú no corres: tu sello es tu base.'}</p>
                 </div>
+              </div>
+            )}
+          </div>
+        </>
+      )
+    } else if (spec.kind === 'letter') {
+      const { kind, committee: of, title, word: written } = spec.letter
+      content = (
+        <>
+          <header className="leaf-head">
+            <div className="grow">
+              <p className="doc-kicker">Carta · {record.term.name}</p>
+              <h2 className="leaf-title">{title}</h2>
+            </div>
+          </header>
+          <div className="leaf-body letter-page">
+            <p className={`words-text${written ? '' : ' empty'}`}>{written ? written.message : emptyLetter(kind, of)}</p>
+            {written && (
+              <div className="letter-signature">
+                {written.signature && <Signature data={written.signature} name={written.author_name} />}
+                {written.author_name && <p><strong>{written.author_name}</strong><small>{signerRole(kind, of, record.term.name)}</small></p>}
               </div>
             )}
           </div>

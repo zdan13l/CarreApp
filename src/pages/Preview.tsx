@@ -75,6 +75,7 @@ import MemberPage from '../components/MemberPage'
 import type { MemberPassportData } from '../components/MemberPassport'
 import { PersonItem, type PersonRow } from './admin/Inductores'
 import { CarreraInductoresView } from './admin/CarreraInductoresView'
+import type { PassportWord } from '../lib/passportWords'
 import { CarreraPasaporteView } from './admin/CarreraPasaporte'
 import { committeePatch } from '../lib/inductors'
 import { UsuariosView } from './admin/Usuarios'
@@ -200,6 +201,7 @@ function PreviewTop({ teams }: { teams: { team_id: string; name: string; photo_p
 
 
 // The personal passport of an inductor (three versions) and the coordinator's list of inductors.
+const SAMPLE_SIGNATURE = 'M80 130 L130 60 L150 140 L200 80 L215 130 L260 90 L300 120 L340 70 L350 135 L420 95 L470 120 L530 85 M90 160 L500 150'
 const mTerm = { id: 'tm2', name: '2710', theme: 'mitologias', is_current: true, welcome: 'Gracias por darle vida a la inducción. Cada sello que reparten es el primer recuerdo de alguien que llega: háganlo con el corazón.' }
 const mOld = { id: 'tm1', name: '2700', theme: 'casas-de-harry-potter', is_current: false, welcome: null } // a theme this version does not know: falls back
 const mStamp = (record: string, kind: PassportStampRow['kind'], base: string, round: number, event = 'Carrera 2026-2'): PassportStampRow => ({
@@ -221,7 +223,11 @@ function memberData(role: PassportRole, culture: string, career: string, query: 
     records: [rec, old],
     stamps,
     context: [{ record_id: 'rec2', team_id: 'tm', team_name: 'Dioses Nórdicos', team_photo_path: '/campus-800.jpg', partners: ['Sara Lucía Montes'], base_id: 'bs', base_name: 'Atrio', base_photo_path: '/campus-800.jpg', event_id: 'ev', event_name: 'Carrera 2710', event_active: true }],
-    committeeMessages: [{ term_id: 'tm2', committee: role === 'coordinator' ? 'caos' : ['clausura', 'meraki', 'conzumo', 'carrera', 'caos'][career.length % 5], message: 'Somos quienes cierran lo que otros empiezan. Gracias por quedarse hasta el final y por hacer sentir a cada neo que valió la pena llegar.' }],
+    words: [
+      { term_id: 'tm2', kind: 'coordis', committee: null, message: mTerm.welcome, author_name: 'Daniel Rodríguez', signature: SAMPLE_SIGNATURE },
+      { term_id: 'tm2', kind: 'committee', committee: role === 'coordinator' ? 'caos' : 'clausura', message: 'Gracias por quedarse hasta el último abrazo: sin ustedes la inducción no tendría final.', author_name: 'Laura Martínez', signature: SAMPLE_SIGNATURE },
+      { term_id: 'tm2', kind: 'to_lead', committee: 'caos', message: 'Gracias por enseñarnos que el desorden también se prepara con cariño.', author_name: 'Camila Torres', signature: SAMPLE_SIGNATURE },
+    ],
   }
 }
 const sampleCareers: Record<string, [string, string]> = { nordica: ['nordica', 'Ingeniería de Sistemas'], griega: ['griega', 'Mecatrónica'], mexicana: ['mexicana', 'Ingeniería Industrial'], china: ['china', 'Bioingeniería'], egipcia: ['egipcia', 'Ingeniería Civil'] }
@@ -785,11 +791,22 @@ export default function Preview() {
   // Pasaporte (step 8): the words of the coordis and of each committee (?listos = the coordis already wrote)
   if (screen === 'carrera-pasaporte') {
     const ready = new URLSearchParams(window.location.search).has('listos')
-    const words = { welcome: ready ? 'Gracias por darle vida a la inducción.' : '', committees: (ready ? { carrera: 'Somos quienes arman la carrera.' } : {}) as Record<string, string> }
+    const people = [
+      { passport_id: 'p1', committee: 'carrera', committee_lead: true, extra_committees: [], extra_leads: [], passports: { full_name: 'Daniel Rodríguez', username: 'daniel', joined_term: '2510' } },
+      { passport_id: 'p2', committee: 'bienvenida', committee_lead: true, extra_committees: [], extra_leads: [], passports: { full_name: 'Laura Martínez', username: 'laura', joined_term: '2510' } },
+      { passport_id: 'p3', committee: 'bienvenida', committee_lead: false, extra_committees: [], extra_leads: [], passports: { full_name: 'Camila Torres', username: 'camila', joined_term: '2710' } },
+    ]
+    const words: PassportWord[] = ready
+      ? [
+          { term_id: 't1', kind: 'coordis', committee: null, message: 'Gracias por darle vida a la inducción. Háganlo con el corazón.', author_id: 'p1', author_name: 'Daniel Rodríguez', signature: SAMPLE_SIGNATURE },
+          { term_id: 't1', kind: 'committee', committee: 'bienvenida', message: 'Son la primera cara que ven: que sea la mejor.', author_id: 'p2', author_name: 'Laura Martínez', signature: null },
+        ]
+      : []
+    const done = () => Promise.resolve(true)
     return (
       <div className="admin tower">
         <AdminNav event={{ id: 'a', name: 'Carrera 2710', code: '2710', phase: 'disabled' }} user={user} onSignOut={noop} />
-        <main className="admin-main"><CarreraPasaporteView eventName="Carrera 2710" words={words} busy={false} onSave={noop} /></main>
+        <main className="admin-main"><CarreraPasaporteView eventName="Carrera 2710" termId="t1" termName="2710" words={words} people={people} committees={COMMITTEES} busy={false} onSave={done} onRemove={done} /></main>
       </div>
     )
   }

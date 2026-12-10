@@ -32,7 +32,7 @@ describe('the passport screen reads only the passport', () => {
   const tables = (file: string) => new Set(findChains(sourceFiles('src').filter((s) => s.file.endsWith(file))).map((c) => c.table))
 
   it('MemberHome touches no table of the live operation (teams, bases, matches, scores, profiles…)', () => {
-    expect([...tables('pages/MemberHome.tsx')].sort()).toEqual(['passport_inductions', 'passport_records', 'passport_stamps', 'passports', 'term_committees'])
+    expect([...tables('pages/MemberHome.tsx')].sort()).toEqual(['passport_inductions', 'passport_records', 'passport_stamps', 'passport_words', 'passports', 'term_committees'])
     const text = read('src/pages/MemberHome.tsx')
     expect(text).toMatch(/rpc\('my_passport_context'\)/)
     expect(text).toMatch(/rpc\('my_live_stamps'\)/)
@@ -74,11 +74,11 @@ describe('one passport for the whole life in the induction', () => {
 
   it('every induction has its own pages in its own theme: the induction, the committee and the visas; blank pages wait at the end', () => {
     expect(pass).toMatch(/specs\.push\(\{ kind: 'induction', record \}\)/)
-    expect(pass).toMatch(/mine\.forEach\(\(m, i\) => specs\.push\(\{ kind: 'committee'/) // one page for each committee of the person
+    expect(pass).toMatch(/specs\.push\(\{ kind: 'committee', record, committee: m\.key/) // one page for each committee of the person
     expect(pass).toMatch(/export const BLANK_PAGES = 3/)
     expect(pass).toMatch(/Inducción \{record\.term\.name\}/)
     expect(pass).toMatch(/Temática \{theme\.name\}/)
-    expect(pass).toMatch(/Palabras de tus coordis/)
+    expect(pass).toMatch(/lettersOf\(record, data\.person\.joined_term/) // the letters written to this person, each with its signature
   })
 
   it('the golden stamp with a photo: the group of a runner, the base of a base inductor', () => {

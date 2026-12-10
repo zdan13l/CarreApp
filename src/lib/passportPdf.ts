@@ -4,6 +4,7 @@
 // written out instead of read from the CSS variables.
 // The pages are the ones of the booklet of the screen: the cover and the identity page are general (no theme, no committee, no role);
 // every induction has its own pages (the induction, the committee, the visas) in its own theme; blank pages wait at the end.
+import { emptyLetter, isPictureSignature, lettersOf, SIGNATURE_HEIGHT, SIGNATURE_WIDTH, signerRole, type Letter } from './passportWords'
 import { createElement, type ReactElement } from 'react'
 import { airportCode } from './flight'
 import { embedBadgePictures } from './badgePictures'
@@ -23,7 +24,6 @@ import GenerationSeals from '../components/GenerationSeal'
 import { eventSealFilesOf } from './eventSealStore'
 import CultureEmblem, { CultureOrnament } from '../components/CultureEmblem'
 import {
-  committeeWords,
   contextOf,
   photoSealOf,
   STAMP_WORD,
@@ -326,7 +326,6 @@ function induction(ctx: PageContext, record: MemberRecord, no: number, total: nu
   const l = look(ctx, record)
   const c = contextOf(ctx.data, record)
   const { piece } = pieces(ctx)
-  const welcome = record.term.welcome?.trim()
   const facts: [string, string][] = [
     ['PAPEL', PASSPORT_ROLE_LONG[record.role]],
     ['CARRERA', record.career],
@@ -339,10 +338,8 @@ function induction(ctx: PageContext, record: MemberRecord, no: number, total: nu
     ${text(136, 82, `INDUCCIÓN ${record.term.name}`.toUpperCase(), { size: 12, mono: true, spacing: 3, fill: FAINT })}
     ${lines(136, 116, wrap(`Temática ${theme.name}`, 20).slice(0, 2), 34, { size: 34, weight: 800, fill: l.ink, stretch: true })}
     <path d="M56 148H544" stroke="${LINE}" stroke-dasharray="3 4"/>
-    ${text(56, 182, 'PALABRAS DE TUS COORDIS', { size: 10, mono: true, spacing: 2.4, fill: FAINT })}
-    ${welcome ? lines(56, 210, wrap(welcome, 62).slice(0, 9), 20, { size: 14, fill: INK }) : text(56, 210, 'Tus coordis te dejarán aquí unas palabras.', { size: 14, italic: true, fill: FAINT })}
-    ${piece(createElement(CultureSeal, { culture: culture.key, theme: record.term.theme, top: `Cultura ${culture.name}`, bottom: `Te tocó · ${record.term.name}`, size: 170, tilt: 0 }), 56, 400, 170, 170, -4, l.ink, PAPER)}
-    ${text(250, 440, 'TE TOCÓ', { size: 10, mono: true, spacing: 2.4, fill: FAINT })}${text(250, 482, culture.name, { size: 36, weight: 800, fill: l.ink, stretch: true })}${lines(250, 508, wrap(`${culture.myth}.`, 30), 17, { size: 13, fill: MUTED })}
+    ${piece(createElement(CultureSeal, { culture: culture.key, theme: record.term.theme, top: `Cultura ${culture.name}`, bottom: `Te tocó · ${record.term.name}`, size: 240, tilt: 0 }), 180, 180, 240, 240, -4, l.ink, PAPER)}
+    ${text(300, 456, 'TE TOCÓ', { size: 10, mono: true, spacing: 2.4, fill: FAINT, anchor: 'middle' })}${text(300, 496, culture.name, { size: 36, weight: 800, fill: l.ink, stretch: true, anchor: 'middle' })}${lines(300, 522, wrap(`${culture.myth}.`, 52), 17, { size: 13, fill: MUTED, anchor: 'middle' })}
     ${grid}`
   return page(ctx, l, body, no, total, l.ink)
 }
@@ -352,7 +349,6 @@ function committeePage(ctx: PageContext, record: MemberRecord, which: { key: str
   const l = look(ctx, record)
   const c = contextOf(ctx.data, record)
   const { piece } = pieces(ctx)
-  const words = committeeWords(ctx.data, record, which.key)
   const photo = which.first ? photoSealOf(record, c) : null
   const body = `
     ${text(56, 82, `TU COMITÉ · ${record.term.name}`.toUpperCase(), { size: 12, mono: true, spacing: 3, fill: FAINT })}
@@ -362,9 +358,34 @@ function committeePage(ctx: PageContext, record: MemberRecord, which: { key: str
     ${committee ? logoImage(ctx, committee.key, which.lead, 56, 172, 220) : `<circle cx="166" cy="282" r="100" fill="none" stroke="${LINE}" stroke-width="2" stroke-dasharray="6 6"/>${text(166, 288, 'COMITÉ', { size: 15, mono: true, spacing: 2, fill: FAINT, anchor: 'middle' })}`}
     ${committee ? lines(310, 250, wrap(committee.tagline, 18), 34, { size: 30, weight: 800, fill: l.ink, stretch: true }) : ''}
     ${committee ? lines(310, 330, wrap(committee.myth, 34), 17, { size: 13, italic: true, fill: MUTED }) : ''}
-    ${text(56, 436, (committee ? `PALABRAS DEL COMITÉ ${committee.name}` : 'PALABRAS DE TU COMITÉ').toUpperCase(), { size: 10, mono: true, spacing: 2.4, fill: FAINT })}
-    ${words ? lines(56, 464, wrap(words, 62).slice(0, 7), 20, { size: 14 }) : text(56, 464, committee ? 'Tu comité te dejará aquí unas palabras.' : 'Cuando te asignen un comité, aquí estarán sus palabras.', { size: 14, italic: true, fill: FAINT })}
-    ${photo ? `${piece(createElement(PhotoSeal, { url: photo.path ? (ctx.assets.photos?.[photo.path] ?? null) : null, top: photo.top, bottom: photo.bottom, size: 150, tilt: 0 }), 56, 600, 150, 150, 3)}${text(236, 650, photo.top.toUpperCase(), { size: 10, mono: true, spacing: 2.4, fill: FAINT })}${text(236, 690, photo.bottom.slice(0, 22), { size: 30, weight: 800, fill: '#a47c28', stretch: true })}${text(236, 714, record.role === 'runner' ? 'El grupo con el que corres.' : 'Tú no corres: tu sello es tu base.', { size: 13, fill: MUTED })}` : ''}`
+    ${photo ? `${piece(createElement(PhotoSeal, { url: photo.path ? (ctx.assets.photos?.[photo.path] ?? null) : null, top: photo.top, bottom: photo.bottom, size: 150, tilt: 0 }), 56, 480, 150, 150, 3)}${text(236, 530, photo.top.toUpperCase(), { size: 10, mono: true, spacing: 2.4, fill: FAINT })}${text(236, 570, photo.bottom.slice(0, 22), { size: 30, weight: 800, fill: '#a47c28', stretch: true })}${text(236, 594, record.role === 'runner' ? 'El grupo con el que corres.' : 'Tú no corres: tu sello es tu base.', { size: 13, fill: MUTED })}` : ''}`
+  return page(ctx, l, body, no, total, l.ink)
+}
+
+/** The signature drawn in a box of the page: the stroke scaled, or the picture. */
+function signatureSvg(signature: string, x: number, y: number, width: number): string {
+  const scale = width / SIGNATURE_WIDTH
+  if (isPictureSignature(signature)) return `<image href="${signature}" x="${x}" y="${y}" width="${width}" height="${SIGNATURE_HEIGHT * scale}"/>`
+  return `<g transform="translate(${x} ${y}) scale(${scale})"><path d="${signature}" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>`
+}
+
+/** One letter of the induction: what was written to this person, signed by its author. */
+function letterPage(ctx: PageContext, record: MemberRecord, letter: Letter, no: number, total: number): string {
+  const l = look(ctx, record)
+  const { kind, committee, title, word } = letter
+  const rows = (word ? word.message : emptyLetter(kind, committee)).split('\n').flatMap((part) => (part.trim() ? wrap(part, 56) : [''])).slice(0, 17)
+  const signed = word
+    ? `${word.signature ? signatureSvg(word.signature, 300, 596, 240) : ''}
+    <path d="M300 686H540" stroke="${LINE}"/>
+    ${word.author_name ? text(420, 710, word.author_name.slice(0, 34), { size: 15, weight: 800, anchor: 'middle' }) : ''}
+    ${text(420, 730, signerRole(kind, committee, record.term.name), { size: 11, fill: MUTED, anchor: 'middle' })}`
+    : ''
+  const body = `
+    ${text(56, 82, `CARTA · ${record.term.name}`.toUpperCase(), { size: 12, mono: true, spacing: 3, fill: FAINT })}
+    ${lines(56, 124, wrap(title, 24).slice(0, 2), 34, { size: 32, weight: 800, fill: l.ink, stretch: true })}
+    <path d="M56 176H544" stroke="${LINE}" stroke-dasharray="3 4"/>
+    ${lines(56, 214, rows, 21, word ? { size: 15 } : { size: 15, italic: true, fill: FAINT })}
+    ${signed}`
   return page(ctx, l, body, no, total, l.ink)
 }
 
@@ -409,13 +430,20 @@ export function passportPageSvgs(ctx: PageContext): string[] {
   const { records, stamps } = ctx.data
   const visaCount = (r: MemberRecord) => Math.max(MIN_VISA_PAGES_PDF, Math.ceil(visaSlotsOf(r, stamps, records).length / PER_PAGE_PDF))
   const intro = committeeIntroPages()
-  const total = 2 + intro.length + records.reduce((n, r) => n + 1 + committeePagesOf(r).length + visaCount(r), 0) + BLANK_PAGES_PDF
+  const lettersFor = (r: MemberRecord) => lettersOf(r, ctx.data.person.joined_term, ctx.data.words ?? [])
+  const letterCount = (r: MemberRecord) => lettersFor(r).general.length + Object.values(lettersFor(r).byCommittee).reduce((n, list) => n + list.length, 0)
+  const total = 2 + intro.length + records.reduce((n, r) => n + 1 + letterCount(r) + committeePagesOf(r).length + visaCount(r), 0) + BLANK_PAGES_PDF
   const svgs = [cover(ctx), identity(ctx, 2, total)]
   let no = 3
   intro.forEach((items, i) => svgs.push(committeesIntro(ctx, items, i, intro.length, no++, total)))
   for (const r of records) {
     svgs.push(induction(ctx, r, no++, total))
-    for (const w of committeePagesOf(r)) svgs.push(committeePage(ctx, r, w, no++, total))
+    const letters = lettersFor(r)
+    for (const letter of letters.general) svgs.push(letterPage(ctx, r, letter, no++, total))
+    for (const w of committeePagesOf(r)) {
+      svgs.push(committeePage(ctx, r, w, no++, total))
+      for (const letter of (w.key ? letters.byCommittee[w.key] : undefined) ?? []) svgs.push(letterPage(ctx, r, letter, no++, total))
+    }
     const slots = visaSlotsOf(r, stamps, records)
     for (let i = 0; i < visaCount(r); i++) svgs.push(visaPageSvg(ctx, r, i, slots.slice(i * PER_PAGE_PDF, (i + 1) * PER_PAGE_PDF), no++, total))
   }
