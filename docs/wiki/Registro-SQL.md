@@ -76,6 +76,7 @@ Historial de **todos los scripts SQL aplicados** en el proyecto de Supabase. Cad
 | 0061 | [`0061_sellos_subtematica_de_su_carrera.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0061_sellos_subtematica_de_su_carrera.sql) | 2026-12-08 | Un sello subido para las bases lleva una subtemática de SU carrera (o ninguna), no una cultura de Mitologías |
 | 0062 | [`0062_coordi_de_la_carrera_es_el_del_comite.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0062_coordi_de_la_carrera_es_el_del_comite.sql) | 2026-12-09 | El coordi de la carrera es quien coordina el comité Carrera: la columna se mantiene sola |
 | 0063 | [`0063_inductores_grupos_coordi_y_subtematicas.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0063_inductores_grupos_coordi_y_subtematicas.sql) | 2026-12-10 | Grupos de hasta tres, quien deja de ser coordi vuelve a correr y la subtemática de cada inductor sigue a Temática |
+| 0064 | [`0064_palabras_con_firma.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0064_palabras_con_firma.sql) | _pendiente_ | Las palabras del pasaporte, cinco textos por inducción, cada uno con la firma de quien lo escribió |
 | — | [`push_setup.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/push_setup.sql) | _pendiente_ | Guarda la clave del envío y programa la revisión cada 10 s (se corre una vez, con tu clave) |
 | — | [`seed_admin.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/seed_admin.sql) | 2026-11-15 | Crea el primer administrador y la Carrera inicial (no es una migración; se corre una vez) |
 
@@ -924,3 +925,18 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 **Verificación** …
 **Cómo revertir** …
 ```
+
+## 0064 — Las palabras del pasaporte, con firma (2026-12-10)
+
+**Pendiente de aplicar** (a mano en el SQL Editor de Supabase). Sin ella el paso 8 avisa que falta y los pasaportes siguen mostrando las palabras de antes, sin firma.
+
+**Qué cambia**
+- Tabla `passport_words`: un texto por inducción, tipo (`coordis`, `committee`, `to_lead`, `to_neos`, `from_neos`) y comité, con su autor (`author_id`, `author_name`) y su firma (`signature`: un trazo SVG o una imagen PNG).
+- `can_read_words()` y RLS: `to_lead` solo lo lee quien coordina ese comité, `from_neos` quienes están en Bienvenida, `to_neos` los neoinductores (ingresaron a inducción en ese semestre); el coordinador lee y escribe todo.
+- Copia lo escrito en `terms.welcome` y `term_committees`, que se quedan y dejan de usarse.
+
+**Por qué** El coordinador pidió las cartas entre coordis, comités y neoinductores, y que cada una lleve la firma de la persona que la escribió.
+
+**Verificación** `tests/db/palabras-0064.test.ts` (copia lo anterior, solo escribe el coordinador, cada quien lee lo suyo, no entra un texto ni una firma mal formados).
+
+**Cómo revertir** `drop table public.passport_words; drop function public.can_read_words(uuid, text, text);` (las palabras anteriores siguen en `terms.welcome` y `term_committees`).
