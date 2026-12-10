@@ -2,6 +2,13 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Pasaporte: cartas con la firma de quien las escribió (2026-12-10)
+
+- El paso 8 pasa de un formulario de cajas de texto a **cartas**: cada una dice de quién a quién va, quién la lee, su texto, su firma y su estado (firmada, sin firma, sin escribir).
+- Cinco textos por inducción: coordis → inductores, quien coordina → su comité, **comité → quien lo coordina**, y los dos de Bienvenida con los neoinductores (migración 0064).
+- Quien coordina escribe cada texto en el paso 8, elige a la persona autora y esa persona **firma en la pantalla** (o se sube una imagen de su firma).
+- En el pasaporte y en el PDF cada texto tiene su propia hoja, completo, con la firma, el nombre y el papel de quien lo escribió.
+
 ## Usuarios: ventana de contraseñas, foto con recorte y sugeridos editables (2026-12-10)
 - Los sugeridos ya no llevan el código de la carrera en el @ (con número solo si está tomado) y se pueden editar antes de crearlos.
 - La foto se recorta en círculo (como en Inductores), también al crear el usuario. «Nuevo usuario» es un pase con la foto a un lado y los campos al otro.

@@ -104,7 +104,8 @@ erDiagram
 erDiagram
   terms ||--o{ events : "tiene Carreras"
   terms ||--o{ passport_records : "un registro por persona"
-  terms ||--o{ term_committees : "palabras de cada comité"
+  terms ||--o{ term_committees : "palabras de cada comité (antes de 0064)"
+  terms ||--o{ passport_words : "cartas con firma"
   passports ||--o{ passport_records : "uno por semestre"
   teams ||--o{ passport_records : "hasta dos corredores"
   bases ||--o{ passport_records : "su inductor"
@@ -115,6 +116,13 @@ erDiagram
     text theme "mitologias"
     bool is_current "uno solo"
     text welcome "palabras de los coordinadores"
+  }
+  passport_words {
+    text kind "coordis, committee, to_lead, to_neos o from_neos"
+    text committee
+    text message "hasta 700"
+    uuid author_id
+    text signature "trazo SVG o PNG"
   }
   term_committees {
     uuid term_id PK
