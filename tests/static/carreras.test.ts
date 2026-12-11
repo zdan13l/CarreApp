@@ -28,6 +28,20 @@ describe('users are scoped to the Carrera on every screen', () => {
   })
 })
 
+describe('a runner only listens to the changes of its own cruces (Realtime, 56 phones)', () => {
+  const text = read('src/pages/RunnerHome.tsx')
+  it('follows `matches` with a filter per side of the cruce, never the whole table', () => {
+    expect(text).toMatch(/table: 'matches', filter: `team_a=eq\.\$\{team\.id\}`/)
+    expect(text).toMatch(/table: 'matches', filter: `team_b=eq\.\$\{team\.id\}`/)
+    expect(text).not.toMatch(/useRealtimeReload\(\[(?:'\w+', )*'matches'/) // no bare 'matches' among the plain table names
+  })
+  it('the hook accepts a table with its filter and passes it to the channel', () => {
+    const hook = read('src/lib/realtime.ts')
+    expect(hook).toMatch(/export type RealtimeTable = string \| \{ table: string; filter: string \}/)
+    expect(hook).toMatch(/\.\.\.\(filter \? \{ filter \} : \{\}\)/)
+  })
+})
+
 describe('switching or deactivating a Carrera reaches the phones', () => {
   it.each(['src/pages/RunnerHome.tsx', 'src/pages/BaseHome.tsx'])('%s reloads on events and asks only for the ACTIVE Carrera', (file) => {
     const text = read(file)

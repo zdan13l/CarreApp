@@ -156,7 +156,9 @@ export default function RunnerHome() {
   }, [load])
 
   // Live: scores, matches and bases (photo) refresh the screen by themselves.
-  useRealtimeReload(['match_scores', 'matches', 'bases', 'events'], load, 1500)
+  // The phone only hears about ITS OWN cruces (a filter takes one column, so one entry per side): with 22 groups a change in any cruce of the carrera
+  // used to reach every phone. Until the group is known there is nothing to follow but the carrera itself. The scores already arrive only for its cruces (RLS).
+  useRealtimeReload(['match_scores', 'bases', 'events', ...(team ? [{ table: 'matches', filter: `team_a=eq.${team.id}` }, { table: 'matches', filter: `team_b=eq.${team.id}` }] : [])], load, 1500)
 
   const teamById = new Map(teams.map((r) => [r.team_id, r]))
   const mine = matches.filter((m) => m.team_a === team?.id || m.team_b === team?.id)
