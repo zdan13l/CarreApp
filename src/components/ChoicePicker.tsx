@@ -12,7 +12,7 @@ export interface Choice {
 
 /** One place to fill with one thing: a button that shows what is there and opens a window with every option, each with its picture. The same
  *  look as the pickers of Inductores (PlacePicker). */
-export default function ChoicePicker({ label, eyebrow, title, value, choices, empty, clearable = false, disabled = false, onPick }: {
+export default function ChoicePicker({ label, eyebrow, title, value, choices, empty, clearable = false, clearLabel = 'Dejar el puesto vacío', disabled = false, onPick }: {
   label: string // what the place is: «Horario», «Base»
   eyebrow: string
   title: string
@@ -20,6 +20,7 @@ export default function ChoicePicker({ label, eyebrow, title, value, choices, em
   choices: Choice[]
   empty: string // what the button says while nothing is picked
   clearable?: boolean
+  clearLabel?: string
   disabled?: boolean
   onPick: (id: string) => void
 }) {
@@ -56,7 +57,7 @@ export default function ChoicePicker({ label, eyebrow, title, value, choices, em
                 </li>
               ))}
             </ul>
-            {clearable && chosen && <button type="button" className="ghost danger place-clear" onClick={() => pick('')}>Dejar el puesto vacío</button>}
+            {clearable && chosen && <button type="button" className="ghost danger place-clear" onClick={() => pick('')}>{clearLabel}</button>}
           </div>
         </SealModal>
       )}

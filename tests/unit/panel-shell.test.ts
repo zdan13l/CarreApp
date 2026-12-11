@@ -140,7 +140,11 @@ describe('the seal workshop: seals are made in one place, for something, and (ex
     expect(workshopLink('generation', null, 'barbies')).toBe('/admin/sellos?kind=generation&ref=barbies')
   })
   it('each section shows only its own seals (read only) with a link to the workshop', () => {
-    const wanted: [string, string][] = [['CarreraTematica', "['theme', 'subtheme']"], ['Bases', "['base']"]]
+    const theme = read('src/pages/admin/CarreraTematica.tsx') // each seal sits on its own card, with the way to the workshop
+    expect(theme).toMatch(/workshopLink\('theme'/)
+    expect(theme).toMatch(/workshopLink\('subtheme'/)
+    expect(theme).not.toMatch(/saveEventSeal|SealEditor|type="file"/)
+    const wanted: [string, string][] = [['Bases', "['base']"]]
     for (const [file, kinds] of wanted) {
       const src = read(`src/pages/admin/${file}.tsx`)
       expect(src, file).toContain(`SEAL_KINDS: SealKind[] = ${kinds}`)
@@ -227,16 +231,20 @@ describe('Temática (step 2): what is missing on top, subthemes as cards, the gr
     expect(themeIssues([], groups, {}).map(gapText)).toEqual(['Todavía no tiene subtemáticas: agrega una por cada grupo de carreras.'])
     expect(themeIssues(subs, groups, { g1: 'nordica', g2: 'griega', g3: 'china' })).toEqual([])
   })
-  it('draws the summary, a card per subtheme with the groups it dresses and the add card last', () => {
+  it('draws the summary, the box to add one first and a card per subtheme with the groups it dresses', () => {
     const noop = () => {}
-    const html = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(TematicaView, { theme: { key: 'mitologias', name: 'Mitologías' }, subs, groups, map: { g1: 'nordica', g2: 'griega', g3: 'china' }, busy: false, error: null, onRename: noop, onAdd: noop, onSave: noop, onRemove: noop, onAssign: noop })))
+    const html = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(TematicaView, { eventId: 'e1', theme: { key: 'mitologias', name: 'Mitologías' }, subs, groups, map: { g1: 'nordica', g2: 'griega', g3: 'china' }, busy: false, error: null, onRename: noop, onAdd: async () => true, onSave: async () => null, onRemove: async () => null, onAssign: noop })))
     expect(html).toContain('Completa: cada grupo de carreras tiene su propia subtemática.')
     expect(html).toContain('<dd>3<small>/3</small></dd>')
     expect(html.match(/class="card sub-card"/g)).toHaveLength(3)
-    expect(html.lastIndexOf('sub-card sub-add')).toBeGreaterThan(html.lastIndexOf('class="card sub-card"'))
+    expect(html.indexOf('add-box')).toBeLessThan(html.indexOf('class="card sub-card"')) // adding one comes first
     expect(html).toContain('<span class="chip">Sistemas</span>')
-    expect(html).toContain('Tinta azul · borde runas') // the ink and border by name, not «Tinta 1» or «runes»
-    expect(html.match(/class="card group-sub"/g)).toHaveLength(3)
+    expect(html).toContain('--culture-ink:var(--ink-1)') // each seal in the colour of its pages in the passport
+    expect(html).toContain('href="/admin/sellos?kind=theme&amp;event=e1&amp;ref=mitologias"') // the seal of the theme, made in the workshop
+    expect(html.match(/Editar subtemática/g)).toHaveLength(3)
+    expect(html).toContain('aria-label="Sistemas, Su subtemática: Nórdica"') // each group of careers picks with the seal in sight
+    expect(html).not.toContain('<select')
+    expect(html).not.toContain('Guardar subtemática') // the form is in the window
   })
 })
 

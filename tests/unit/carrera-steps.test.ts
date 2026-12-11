@@ -49,8 +49,7 @@ describe('the nine steps', () => {
   })
 
   it('the lists to add things are the gold bar of the other screens', () => {
-    for (const f of ['Grupos.tsx', 'Bases.tsx']) expect(read('src', 'pages', 'admin', f), f).toContain('<AddBox') // a group and a base are added from the box above their list
-    expect(read('src', 'pages', 'admin', 'CarreraTematica.tsx')).toContain('className="card sub-card sub-add"') // a subtheme is added as the last card of its grid, like the new carrera
+    for (const f of ['CarreraTematica.tsx', 'Grupos.tsx', 'Bases.tsx']) expect(read('src', 'pages', 'admin', f), f).toContain('<AddBox') // a subtheme, a group and a base are added from the box above their list
     expect(read('src', 'pages', 'admin', 'Usuarios.tsx')).toContain('className="card user-card user-new"') // a user is created from the card on top of the page
   })
 

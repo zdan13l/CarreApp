@@ -927,7 +927,7 @@ export default function Preview() {
       <div className="admin tower">
         <AdminNav event={{ id: 'a', name: 'Carrera 2710', code: '2710', phase: 'disabled' }} user={user} onSignOut={noop} />
         <main className="admin-main">
-          <TematicaView theme={{ key: 'mitologias', name: 'Mitologías' }} subs={subs} groups={groups} map={map} busy={false} error={null} onRename={noop} onAdd={noop} onSave={noop} onRemove={noop} onAssign={noop} />
+          <TematicaView eventId="a" theme={{ key: 'mitologias', name: 'Mitologías' }} subs={subs} groups={groups} map={map} busy={false} error={null} onRename={noop} onAdd={async () => true} onSave={async () => null} onRemove={async () => null} onAssign={noop} />
         </main>
       </div>
     )

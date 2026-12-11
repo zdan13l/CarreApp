@@ -841,28 +841,9 @@ button.route-row:hover:not(:disabled) { background: var(--surface-3); }
 .step-ok { display: flex; align-items: flex-start; gap: .45rem; margin: 0; color: var(--ok); font-weight: 700; text-wrap: pretty; }
 .step-ok svg { flex: none; margin-top: .2rem; }
 @media (max-width: 760px) { .step-hero { grid-template-columns: minmax(0, 1fr); } .step-hero-stats > div { flex: 1; min-width: 0; } }
-.sub-grid, .group-sub-grid { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; }
-.sub-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr)); }
-.sub-grid > li { display: grid; }
-.card.sub-card { display: flex; flex-direction: column; gap: .55rem; margin: 0; }
-.sub-card-head { display: flex; align-items: center; gap: .8rem; }
-.sub-card-meta { display: grid; gap: .35rem; min-width: 0; }
-.sub-card-meta > small { color: var(--text-muted); }
-.sub-users { display: flex; flex-wrap: wrap; gap: .3rem; }
-.sub-idle { color: var(--warn) !important; font-weight: 600; }
-.sub-card .sub-actions { display: flex; justify-content: flex-end; gap: .4rem; margin-top: auto; padding-top: .2rem; }
-.sub-card .sub-actions button, .sub-add > button { min-height: 38px; padding: 0 .8rem; font-size: .875rem; }
-.sub-card input, .sub-add input, .sub-add select { min-height: 42px; }
-.card.sub-add { align-items: stretch; background: color-mix(in srgb, var(--gold) 5%, var(--surface)); border: 1.5px dashed color-mix(in srgb, var(--gold) 45%, var(--border)); box-shadow: none; }
-.sub-add-icon { display: grid; place-items: center; align-self: flex-start; width: 40px; height: 40px; color: var(--gold-ink); background: color-mix(in srgb, var(--gold) 16%, var(--surface)); border-radius: 50%; }
-.sub-add-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
-.sub-add button { margin-top: auto; }
-.group-sub-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
-.card.group-sub { display: flex; align-items: center; gap: .75rem; margin: 0; padding: .75rem .9rem; border-left: 4px solid var(--ok); }
-.card.group-sub.empty { border-left-color: var(--warn); }
-.group-sub-seal { display: grid; place-items: center; flex: none; width: 56px; height: 56px; color: var(--text-faint); }
-.group-sub-text { display: grid; gap: .35rem; flex: 1; min-width: 0; }
-.group-sub-text select { width: 100%; }
+.sub-grid, .group-sub-grid { display: grid; gap: 1rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.sub-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.group-sub-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: .6rem; }
 .hurry { margin-top: .6rem; }
 
 /* Tablas de datos (carga masiva) */
@@ -2964,9 +2945,7 @@ html:has(.tower), body:has(.tower) { background: #fff url(/login-pattern.svg) 0 
 .tower .card { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
 .tower .card h2 { font-size: 1.3rem; }
 .tower .card.step-hero { border-top: 4px solid var(--tone); } /* the line of the summary of every step: red, amber or green (the border of the tower's cards would hide it) */
-.tower .card.group-sub { border-left: 4px solid var(--ok); }
-.tower .card.group-sub.empty { border-left-color: var(--warn); }
-.tower .card:is(.sub-add, .add-box, .user-new) { border: 1.5px dashed color-mix(in srgb, var(--gold) 45%, var(--border)); } /* the cards to add something keep their dashed edge */
+.tower .card:is(.add-box, .user-new) { border: 1.5px dashed color-mix(in srgb, var(--gold) 45%, var(--border)); } /* the cards to add something keep their dashed edge */
 .tower ::selection { color: var(--on-gold); background: var(--gold); }
 
 /* Cabecera de cada pantalla: el título, la etiqueta del paso y una línea de lámina dorada */
@@ -3985,3 +3964,34 @@ button.ghost.crew-gps.on, button.ghost.crew-gps.on:disabled { color: var(--ok); 
 .team-gps { display: inline-flex; align-items: center; gap: .25rem; padding: .1rem .45rem; color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--surface)); border-radius: 99px; font-size: .75rem; }
 button.ghost.team-none { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 42px; color: var(--text-muted); border: 1.5px dashed color-mix(in srgb, var(--danger) 50%, var(--border)); font-size: .875rem; }
 .card:is(.base-card, .team-card) > button.pc-edit { margin-top: auto; }
+
+/* ---------- Temática (step 2): the seal of the theme in the summary, a card per subtheme with its seal and the groups it dresses, and a pick per group of careers ---------- */
+.tm-hero { display: flex; align-items: center; gap: 1rem; min-width: 0; }
+.tm-hero-seal { flex: none; display: grid; place-items: center; width: 92px; height: 92px; color: var(--gold-ink); border-radius: 50%; transition: transform .16s cubic-bezier(.23, 1, .32, 1); }
+@media (hover: hover) and (pointer: fine) { .tm-hero-seal:hover { transform: scale(1.04); } }
+.card.sub-card { display: flex; flex-direction: column; gap: .65rem; margin: 0; padding: 0 0 1rem; overflow: hidden; }
+.card.sub-card > * { margin-top: 0; margin-bottom: 0; margin-inline: 1rem; }
+.card.sub-card > .pc-head { margin-inline: 0; }
+.sub-card .pc-head > svg.is-ok { color: var(--ok); } /* the mark says whether a group has it, whatever its ink */
+.sub-card .pc-head > svg.is-warn { color: var(--warn); }
+.sub-seal { display: inline-grid; place-items: center; flex: none; line-height: 0; }
+button.ghost.sub-stage { display: grid; place-items: center; min-height: 148px; margin: -.65rem 0 0; padding: 1rem; border: 0; border-radius: 0; background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+button.ghost.sub-stage:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 17%, var(--surface)); }
+.sub-myth { color: var(--text); font-size: .875rem; font-weight: 600; line-height: 1.4; text-align: center; text-wrap: pretty; }
+.sub-myth.none { color: var(--text-muted); }
+.sub-users { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem; }
+.sub-idle { color: var(--warn); font-size: .8125rem; font-weight: 700; text-align: center; }
+.card.sub-card > button.pc-edit { margin-top: auto; }
+.group-sub-grid button.ghost.place-trigger { height: 100%; min-height: 76px; background: var(--surface); }
+.group-sub-grid .place-blank, .group-sub-grid .sub-seal { flex: none; width: 52px; height: 52px; }
+.sub-editor { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); align-items: start; gap: 1.25rem; }
+.sub-editor-seal { display: grid; justify-items: center; gap: .8rem; padding: 1.2rem; background: color-mix(in srgb, var(--accent) 10%, var(--surface)); border-radius: var(--radius); }
+.sub-editor-seal .btn-like { display: inline-flex; align-items: center; gap: .4rem; margin: 0; font-size: .8125rem; }
+.sub-editor .form { margin: 0; }
+.sub-editor textarea { resize: vertical; }
+.sub-inks { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0; padding: 0; border: 0; }
+.sub-inks legend { margin-bottom: .35rem; padding: 0; font-size: .875rem; font-weight: 700; }
+button.ghost.sub-ink { display: inline-flex; align-items: center; gap: .4rem; min-height: 40px; margin: 0; padding: 0 .75rem; border: 1.5px solid var(--border); border-radius: 99px; color: var(--text); font-size: .8125rem; font-weight: 700; }
+.sub-ink i { width: 16px; height: 16px; border-radius: 50%; background: var(--accent); }
+button.ghost.sub-ink.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); box-shadow: 0 0 0 1px var(--accent); }
+@media (max-width: 640px) { .sub-editor { grid-template-columns: minmax(0, 1fr); } .sub-editor-seal { padding: .9rem; } }
