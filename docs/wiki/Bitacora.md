@@ -2,6 +2,12 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Configuración rediseñada (2026-12-11)
+
+- **Configuración (paso 1):** resumen arriba; el tiempo general con botones grandes y valores usuales; los tramos en una tarjeta por base, con la barra de guardar solo cuando hay cambios; y la carga desde archivo en tres pasos con recuadro para soltarlo y las cuentas por sección.
+- **Arreglo:** un archivo cuya sección «Carrera» nombraba una que no existe creaba una carrera sin código ni temática. Ahora nunca crea carreras: carga en la abierta y lo avisa.
+- **Pruebas:** `npm run check` completo y revisión en la vista de prueba a tamaño de computador y de celular (incluido un archivo con una fila mala). Sin migraciones. No probado con una cuenta real: guardar tiempos, calcular con el mapa y cargar un archivo contra Supabase.
+
 ## Temática rediseñada (2026-12-11)
 
 - **Temática (paso 2):** el sello de la temática en el resumen; la caja «Nueva subtemática» primero; una tarjeta por subtemática con su sello y quién la usa, editada en una ventana; y la subtemática de cada grupo de carreras se elige viendo los sellos, sin listas desplegables.
