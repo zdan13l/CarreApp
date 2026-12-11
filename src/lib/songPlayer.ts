@@ -65,3 +65,9 @@ export function useSongPlayer(): State {
     () => state,
   )
 }
+
+/** How far the preview has played, from 0 to 1 (0 when nothing is loaded). */
+export function songProgress(): number {
+  if (!audio || !audio.duration || !Number.isFinite(audio.duration)) return 0
+  return Math.min(1, audio.currentTime / audio.duration)
+}
