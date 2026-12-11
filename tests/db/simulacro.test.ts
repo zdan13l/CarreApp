@@ -23,7 +23,7 @@ const say = (line: string) => log.push(line)
 
 // ───────────────────────────── the file, exactly as the screen reads it ─────────────────────────────
 const FILE = 'carrera-de-prueba.xlsx'
-const NONE: ExistingData = { usernames: new Set(), teams: new Set(), bases: new Set(), matches: [] }
+const NONE: ExistingData = { usernames: new Set(), teams: new Set(), bases: new Set() }
 async function readFile(): Promise<ParsedFile> {
   const f = new File([fs.readFileSync(`public/plantillas/${FILE}`)], FILE)
   return parseTables(await readTablesFromFile(f))
@@ -38,18 +38,32 @@ async function loadExisting(db: TestDb, admin: string, eventId: string | null) {
   const bases = await as.sql<{ id: string; name: string }>(`select id, name from public.bases where event_id = $1`, [eventId])
   const tracked = await as.sql<{ team_id: string }>(
     `select tr.team_id from public.team_runners tr join public.teams t on t.id = tr.team_id where t.event_id = $1 and tr.is_gps_tracker`, [eventId])
-  const ms = await as.sql<{ round_number: number; team_a: string; team_b: string; base_id: string }>(
-    `select round_number, team_a, team_b, base_id from public.matches where event_id = $1`, [eventId])
-  const tn = new Map(teams.map((x) => [x.id, nameKey(x.name)]))
-  const bn = new Map(bases.map((x) => [x.id, nameKey(x.name)]))
   return {
     existing: {
       usernames,
-      teams: new Set(tn.values()),
-      bases: new Set(bn.values()),
-      matches: ms.map((x) => ({ round: x.round_number, base: bn.get(x.base_id) ?? '', a: tn.get(x.team_a) ?? '', b: tn.get(x.team_b) ?? '' })),
+      teams: new Set(teams.map((x) => nameKey(x.name))),
+      bases: new Set(bases.map((x) => nameKey(x.name))),
     } satisfies ExistingData,
     trackers: new Set(tracked.map((x) => x.team_id)),
+  }
+}
+
+// The file brings no matchups (they are written in step 5). The rehearsal needs a full round robin of 6 groups at
+// 3 bases, 5 rounds, which the coordinator's rounds from round 1 would not give (3 rounds), so it is written here.
+const SCHEDULE: [number, string, string, string][] = [
+  [1, 'Atrio', 'Dioses Griegos', 'Gladiadores'], [1, 'Cancha de Fútbol', 'Dioses Nórdicos', 'Vikingos'], [1, 'Biblioteca', 'Samuráis', 'Guerreros Aztecas'],
+  [2, 'Cancha de Fútbol', 'Dioses Griegos', 'Vikingos'], [2, 'Biblioteca', 'Gladiadores', 'Guerreros Aztecas'], [2, 'Atrio', 'Dioses Nórdicos', 'Samuráis'],
+  [3, 'Biblioteca', 'Dioses Griegos', 'Guerreros Aztecas'], [3, 'Atrio', 'Vikingos', 'Samuráis'], [3, 'Cancha de Fútbol', 'Gladiadores', 'Dioses Nórdicos'],
+  [4, 'Atrio', 'Dioses Griegos', 'Samuráis'], [4, 'Cancha de Fútbol', 'Guerreros Aztecas', 'Dioses Nórdicos'], [4, 'Biblioteca', 'Vikingos', 'Gladiadores'],
+  [5, 'Cancha de Fútbol', 'Dioses Griegos', 'Dioses Nórdicos'], [5, 'Biblioteca', 'Samuráis', 'Gladiadores'], [5, 'Atrio', 'Guerreros Aztecas', 'Vikingos'],
+]
+async function writeSchedule(db: TestDb, admin: string, eventId: string) {
+  const sb = db.asUser(admin)
+  const id = async (table: 'teams' | 'bases') => new Map((await sb.sql<{ id: string; name: string }>(`select id, name from public.${table} where event_id = $1`, [eventId])).map((x) => [x.name, x.id]))
+  const teams = await id('teams')
+  const bases = await id('bases')
+  for (const [round, base, a, b] of SCHEDULE) {
+    await sb.sql(`insert into public.matches (event_id, base_id, round_number, team_a, team_b) values ($1, $2, $3, $4, $5)`, [eventId, bases.get(base)!, round, teams.get(a)!, teams.get(b)!])
   }
 }
 
@@ -143,13 +157,6 @@ async function runImport(db: TestDb, admin: string, file: ParsedFile, target: { 
       }
     }
 
-    for (const m of [...file.cruces].sort((a, b) => a.round - b.round)) {
-      try {
-        await sb.sql(`insert into public.matches (event_id, base_id, round_number, team_a, team_b) values ($1, $2, $3, $4, $5)`,
-          [eventId, bases.get(nameKey(m.base))!, m.round, teams.get(nameKey(m.teamA))!, teams.get(nameKey(m.teamB))!])
-      } catch (e) { out.problems.push(`Cruce de la ronda ${m.round} (${m.teamA} vs ${m.teamB}): ${(e as Error).message}`) }
-    }
-
     for (const l of file.tiempos) {
       await sb.sql(
         `insert into public.base_travel_times (event_id, from_base_id, to_base_id, minutes) values ($1, $2, $3, $4)
@@ -237,11 +244,12 @@ describe('1. load the test Carrera file exactly like "Cargar la Carrera desde un
     expect(checked.carrera?.name).toBe('Prueba 20 de enero')
     expect(checked.carrera?.maxMinutes).toBe(8)
     file = checked
-    say('Archivo: "Prueba 20 de enero", 6 grupos, 3 bases, 9 personas, 15 cruces, 6 tiempos entre bases. 0 errores en la vista previa.')
+    say('Archivo: "Prueba 20 de enero", 6 grupos, 3 bases, 9 personas, 6 tiempos entre bases. 0 errores en la vista previa.')
   })
 
-  it('"Cargar todo" creates the Carrera, groups, bases (info, 3 questions, lat/lng), users, assignments, matches and times', async () => {
+  it('"Cargar todo" creates the Carrera, groups, bases (info, 3 questions, lat/lng), users, assignments and times; then the matches are written', async () => {
     imp = await runImport(db, admin, file, { id: null, name: file.carrera!.name }, new Set())
+    await writeSchedule(db, admin, imp.eventId)
     expect(imp.report.problems).toEqual([])
     expect(imp.report.users.filter((u) => !u.ok)).toEqual([])
 
@@ -294,7 +302,7 @@ describe('1. load the test Carrera file exactly like "Cargar la Carrera desde un
     matches = ms.map((m) => ({ id: m.id, round: m.round_number, base: B.get(m.base_id)!, a: T.get(m.team_a)!, b: T.get(m.team_b)! }))
     expect(await db.sql(`select 1 from public.base_travel_times where event_id = $1`, [imp.eventId])).toHaveLength(6)
     for (const t of teams.values()) expected.set(t.id, 0)
-    say(`Carga completa: 1 Carrera (borrador), 6 grupos, 3 bases con información, 6 corredores (con GPS), 3 inductores, 15 cruces, 6 tiempos. Nada se mezcló con la otra Carrera.`)
+    say(`Carga completa: 1 Carrera (borrador), 6 grupos, 3 bases con información, 6 corredores (con GPS), 3 inductores, 6 tiempos; después, 15 cruces. Nada se mezcló con la otra Carrera.`)
   })
 
   it('everything went to the new Carrera: the other one is untouched', async () => {
@@ -816,6 +824,7 @@ describe('6. loading the same file twice must fail cleanly and corrupt nothing',
     const ld = await loadExisting(db2, admin2, null)
     first = await runImport(db2, admin2, validateFile(await readFile(), ld.existing), { id: null, name: 'Prueba 20 de enero' }, new Set())
     expect(first.report.problems).toEqual([])
+    await writeSchedule(db2, admin2, first.eventId)
     snapshot = await counts(db2)
   })
   afterAll(async () => db2.close())
@@ -826,8 +835,6 @@ describe('6. loading the same file twice must fail cleanly and corrupt nothing',
     expect(countErrors(checked)).toBeGreaterThan(0)
     expect(checked.personas.filter((p) => p.errors.length > 0)).toHaveLength(9)
     expect(checked.personas.every((p) => p.errors.join(' ').match(/ya existe|existe/i))).toBe(true)
-    // and the matches / groups / bases that already exist are flagged too, so nothing silently duplicates
-    expect(checked.cruces.filter((c) => c.errors.length > 0).length).toBe(15)
   })
 
   it('even forcing the load (a stale preview, two tabs): each user fails with a readable message, nothing is duplicated, nothing is deleted', async () => {
@@ -836,8 +843,7 @@ describe('6. loading the same file twice must fail cleanly and corrupt nothing',
     expect(second.eventId).toBe(first.eventId)
     expect(second.report.users).toHaveLength(9)
     expect(second.report.users.every((u) => !u.ok && /ya existe/i.test(u.note))).toBe(true)
-    expect(second.report.problems).toHaveLength(15) // the 15 matches are refused by the unique rules
-    expect(second.report.problems.every((p) => /Cruce de la ronda/.test(p))).toBe(true)
+    expect(second.report.problems).toEqual([]) // groups and bases are found by name; matches are not touched
     expect(await counts(db2)).toEqual(snapshot) // identical to after the first load
     // the first load still works: its users keep their assignments and the Carrera can be activated after photos
     const people = await db2.sql<{ n: string }>(`select count(*)::text as n from public.team_runners tr join public.teams t on t.id = tr.team_id where t.event_id = $1 and tr.is_gps_tracker`, [first.eventId])
@@ -848,7 +854,7 @@ describe('6. loading the same file twice must fail cleanly and corrupt nothing',
     const file = await readFile()
     const r = await runImport(db2, admin2, validateFile({ ...file, carrera: { ...file.carrera!, name: 'Otra Carrera' } }, (await loadExisting(db2, admin2, null)).existing), { id: null, name: 'Otra Carrera' }, new Set())
     expect(r.report.users.every((u) => !u.ok)).toBe(true)
-    // the Carrera, groups, bases and matches of that second Carrera were created (the screen would have blocked it in the preview),
+    // the Carrera, groups and bases of that second Carrera were created (the screen would have blocked it in the preview),
     // but no user or profile was duplicated: the 9 originals are the only ones
     expect(await db2.sql(`select 1 from public.profiles where username like 'prueba.%'`)).toHaveLength(9)
     expect(await db2.sql(`select 1 from auth.users where email like 'prueba.%'`)).toHaveLength(9)

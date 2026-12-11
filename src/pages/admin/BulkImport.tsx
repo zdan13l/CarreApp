@@ -4,6 +4,7 @@ import {
   countErrors,
   isEmpty,
   nameKey,
+  NO_CRUCES_NOTE,
   parseTables,
   readTablesFromFile,
   validateFile,
@@ -53,7 +54,7 @@ interface Report {
 const csvCell = (v: string) => (/[";\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
-const EMPTY: Loaded = { existing: { usernames: new Set(), teams: new Set(), bases: new Set(), matches: [] }, trackers: new Set() }
+const EMPTY: Loaded = { existing: { usernames: new Set(), teams: new Set(), bases: new Set() }, trackers: new Set() }
 
 // Loads everything a new file has to be checked against. Usernames are global; the rest belongs
 // to the Carrera the file will be loaded into (nothing, when the file creates a new Carrera).
@@ -62,33 +63,24 @@ async function loadExisting(eventId: string | null): Promise<Loaded> {
   const profiles = await supabase.from('profiles').select('username')
   const usernames = new Set((profiles.data ?? []).map((x) => x.username))
   if (!eventId) return { ...EMPTY, existing: { ...EMPTY.existing, usernames } }
-  const [t, b, tr, m] = await Promise.all([
+  const [t, b, tr] = await Promise.all([
     supabase.from('teams').select('id, name').eq('event_id', eventId),
     supabase.from('bases').select('id, name').eq('event_id', eventId),
     supabase.from('team_runners').select('team_id, is_gps_tracker, teams!inner(event_id)').eq('teams.event_id', eventId),
-    supabase.from('matches').select('round_number, team_a, team_b, base_id').eq('event_id', eventId),
   ])
-  const teamName = new Map((t.data ?? []).map((x) => [x.id, nameKey(x.name)]))
-  const baseName = new Map((b.data ?? []).map((x) => [x.id, nameKey(x.name)]))
   return {
     existing: {
       usernames,
-      teams: new Set(teamName.values()),
-      bases: new Set(baseName.values()),
-      matches: (m.data ?? []).map((x) => ({
-        round: x.round_number,
-        base: baseName.get(x.base_id) ?? '',
-        a: teamName.get(x.team_a) ?? '',
-        b: teamName.get(x.team_b) ?? '',
-      })),
+      teams: new Set((t.data ?? []).map((x) => nameKey(x.name))),
+      bases: new Set((b.data ?? []).map((x) => nameKey(x.name))),
     },
     trackers: new Set((tr.data ?? []).filter((x) => x.is_gps_tracker).map((x) => x.team_id)),
   }
 }
 
 // Starts a Carrera from a Word / Excel / CSV file with a fixed format. EVERY section is optional
-// (Carrera, groups, bases, people, matchups, travel times). It shows a preview with every problem
-// before creating anything, and lists the usernames and passwords at the end.
+// (Carrera, groups, bases, people, travel times). It shows a preview with every problem before creating
+// anything, and lists the usernames and passwords at the end. Matchups are written in step 5 (Cruces).
 export default function BulkImport() {
   const { event, events, selectEvent, reload } = useAdmin()
   const input = useRef<HTMLInputElement>(null)
@@ -109,7 +101,7 @@ export default function BulkImport() {
     try {
       const parsed = parseTables(await readTablesFromFile(f))
       if (isEmpty(parsed)) {
-        throw new Error('No se encontró ninguna tabla reconocida. Usa la plantilla y no cambies los títulos de las columnas.')
+        throw new Error(parsed.notes.includes(NO_CRUCES_NOTE) ? NO_CRUCES_NOTE : 'No se encontró ninguna tabla reconocida. Usa la plantilla y no cambies los títulos de las columnas.')
       }
       // Where does it go? Into the Carrera named in the file (created if new) or the open one.
       let t: Target | null = null
@@ -233,22 +225,7 @@ export default function BulkImport() {
         }
       }
 
-      // 5) Matchups, round by round.
-      if (file.cruces.length > 0) {
-        setPhase('Cruces')
-        let ok = 0
-        for (const m of [...file.cruces].sort((a, b) => a.round - b.round)) {
-          const { error: err } = await sb.from('matches').insert({
-            event_id: eventId, base_id: bases.get(nameKey(m.base))!, round_number: m.round,
-            team_a: teams.get(nameKey(m.teamA))!, team_b: teams.get(nameKey(m.teamB))!,
-          })
-          if (err) out.problems.push(`Cruce de la ronda ${m.round} (${m.teamA} vs ${m.teamB}): ${err.message}`)
-          else ok++
-        }
-        out.done.push(`${plural(ok, 'cruce programado', 'cruces programados')}.`)
-      }
-
-      // 6) Travel times between bases.
+      // 5) Travel times between bases.
       if (file.tiempos.length > 0) {
         setPhase('Tiempos')
         const rows = file.tiempos.map((l) => ({
@@ -289,8 +266,8 @@ export default function BulkImport() {
     <section className="card bulk-card">
       <div className="bulk-intro">
         <p className="muted">
-          Grupos, bases (información, preguntas y ubicación), personas con su usuario, cruces y tiempos entre bases, de una vez. Todas las secciones
-          son opcionales y las fotos se suben después en la app. Antes de crear nada ves una vista previa con los errores.
+          Grupos, bases (información, preguntas y ubicación), personas con su usuario y tiempos entre bases, de una vez. Todas las secciones son opcionales y las fotos
+          se suben después en la app; los cruces se arman en el paso 5. Antes de crear nada ves una vista previa con los errores.
         </p>
         <div className="bulk-pick">
         <input
@@ -361,11 +338,6 @@ export default function BulkImport() {
               {file.personas.map((r) => (
                 <Row key={r.line} errors={r.errors} cells={[r.fullName || '—', `${r.role ? ROLE_LABEL[r.role] : '—'} · ${r.assignment || '—'}${r.gps ? ' · GPS' : ''}`, r.username]} mono={2} />
               ))}
-            </Section>
-          )}
-          {file.cruces.length > 0 && (
-            <Section title="Cruces" count={file.cruces.length} errors={file.cruces.filter((r) => r.errors.length).length}>
-              {file.cruces.map((r) => <Row key={r.line} errors={r.errors} cells={[`Ronda ${r.round || '?'} · ${r.base || '—'}`, `${r.teamA || '—'} vs ${r.teamB || '—'}`]} />)}
             </Section>
           )}
           {file.tiempos.length > 0 && (

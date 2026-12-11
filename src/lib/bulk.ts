@@ -6,11 +6,12 @@
 //   Grupos    : Nombre del grupo
 //   Bases     : Nombre de la base | Información | Pregunta 1 | Pregunta 2 | Pregunta 3 | … (hasta 10, con Respuesta 1, Respuesta 2… opcionales) | Latitud | Longitud
 //   Personas  : Nombre completo | Rol | Grupo o base | Usuario | GPS | Contraseña
-//   Cruces    : Ronda | Base | Grupo A | Grupo B
 //   Tiempos   : Desde | Hasta | Minutos
 //
 // In Word each section is a table; in Excel each section is a sheet; a CSV holds one section.
 // Tables are recognised by their column titles, so their order and any text around them is free.
+// Matchups are NOT loaded from a file: the schedule is written in step 5 (Cruces) from round 1. A file that
+// still brings a Cruces table is recognised only to say so.
 import { generatePassword } from './password'
 import { normalizeUsername, suggestUsername, USERNAME_PATTERN } from './username'
 
@@ -47,12 +48,6 @@ export interface BaseIn extends RowBase {
   lat: number | null
   lng: number | null
 }
-export interface MatchIn extends RowBase {
-  round: number
-  base: string
-  teamA: string
-  teamB: string
-}
 export interface LegIn extends RowBase {
   from: string
   to: string
@@ -64,12 +59,13 @@ export interface ParsedFile {
   grupos: GrupoIn[]
   bases: BaseIn[]
   personas: BulkRow[]
-  cruces: MatchIn[]
   tiempos: LegIn[]
   notes: string[] // tables that were not recognised, etc.
 }
 
-const emptyFile = (): ParsedFile => ({ carrera: null, grupos: [], bases: [], personas: [], cruces: [], tiempos: [], notes: [] })
+export const NO_CRUCES_NOTE = 'Los cruces ya no se cargan por archivo: se arman en el paso 5, Cruces, desde la ronda 1. Esa tabla no se tiene en cuenta.'
+
+const emptyFile = (): ParsedFile => ({ carrera: null, grupos: [], bases: [], personas: [], tiempos: [], notes: [] })
 
 const fold = (text: string) =>
   text
@@ -201,31 +197,6 @@ function readBases(table: string[][]): BaseIn[] {
   })
 }
 
-function readCruces(table: string[][]): MatchIn[] {
-  const h = table[0]
-  const col = {
-    round: index(h, ['ronda']),
-    base: index(h, ['base']),
-    a: index(h, ['grupo a', 'equipo a']),
-    b: index(h, ['grupo b', 'equipo b']),
-  }
-  return table.slice(1).map((r, i) => {
-    const round = Number(cellAt(r, col.round))
-    const row: MatchIn = {
-      line: i + 2,
-      round,
-      base: spaces(cellAt(r, col.base)),
-      teamA: spaces(cellAt(r, col.a)),
-      teamB: spaces(cellAt(r, col.b)),
-      errors: [],
-    }
-    if (!Number.isInteger(round) || round < 1) row.errors.push('La ronda debe ser un número entero desde 1.')
-    if (!row.base) row.errors.push('Falta la base.')
-    if (!row.teamA || !row.teamB) row.errors.push('Faltan los dos grupos del cruce.')
-    return row
-  })
-}
-
 function readTiempos(table: string[][]): LegIn[] {
   const h = table[0]
   const col = {
@@ -275,7 +246,9 @@ export function parseTables(tables: string[][][]): ParsedFile {
     else if (kind === 'grupos') file.grupos.push(...readGrupos(table))
     else if (kind === 'bases') file.bases.push(...readBases(table))
     else if (kind === 'personas') file.personas.push(...readPersonas(table))
-    else if (kind === 'cruces') file.cruces.push(...readCruces(table))
+    else if (kind === 'cruces') {
+      if (!file.notes.includes(NO_CRUCES_NOTE)) file.notes.push(NO_CRUCES_NOTE)
+    }
     else file.tiempos.push(...readTiempos(table))
   }
   return file
@@ -287,7 +260,6 @@ export interface ExistingData {
   usernames: Set<string>
   teams: Set<string> // nameKey of teams that already exist in the target Carrera
   bases: Set<string>
-  matches: { round: number; base: string; a: string; b: string }[] // nameKeys, already in the Carrera
 }
 
 // Fills in missing usernames and passwords and checks duplicates (inside the file and against the
@@ -331,14 +303,13 @@ export function completeRows(rows: BulkRow[], existingUsernames: Set<string>): B
 }
 
 // Adds the errors that need the whole picture: duplicates, names that do not exist anywhere,
-// repeated matchups, a team or base used twice in a round, and so on.
+// travel legs that make no sense, and so on.
 export function validateFile(parsed: ParsedFile, existing: ExistingData): ParsedFile {
   const file: ParsedFile = {
     ...parsed,
     carrera: parsed.carrera ? { ...parsed.carrera, errors: [...parsed.carrera.errors] } : null,
     grupos: parsed.grupos.map((r) => ({ ...r, errors: [...r.errors] })),
     bases: parsed.bases.map((r) => ({ ...r, errors: [...r.errors] })),
-    cruces: parsed.cruces.map((r) => ({ ...r, errors: [...r.errors] })),
     tiempos: parsed.tiempos.map((r) => ({ ...r, errors: [...r.errors] })),
     personas: completeRows(parsed.personas, existing.usernames),
   }
@@ -366,32 +337,6 @@ export function validateFile(parsed: ParsedFile, existing: ExistingData): Parsed
     else if (p.role === 'base') bases.add(nameKey(p.assignment))
   }
 
-  // Matches: no repeated pair, a team plays once per round, a base hosts one match per round.
-  const pairs = new Set(existing.matches.map((m) => [m.a, m.b].sort().join('|')))
-  const teamRound = new Set(existing.matches.flatMap((m) => [`${m.round}|${m.a}`, `${m.round}|${m.b}`]))
-  const baseRound = new Set(existing.matches.map((m) => `${m.round}|${m.base}`))
-  for (const m of file.cruces) {
-    const a = nameKey(m.teamA)
-    const b = nameKey(m.teamB)
-    const base = nameKey(m.base)
-    if (m.base && !bases.has(base)) m.errors.push(`La base "${m.base}" no existe: agrégala en Bases o en Personas.`)
-    for (const [raw, k] of [[m.teamA, a], [m.teamB, b]] as const) {
-      if (raw && !teams.has(k)) m.errors.push(`El grupo "${raw}" no existe: agrégalo en Grupos o en Personas.`)
-    }
-    if (a && a === b) m.errors.push('Un grupo no puede enfrentarse a sí mismo.')
-    if (a && b && a !== b) {
-      const pair = [a, b].sort().join('|')
-      if (pairs.has(pair)) m.errors.push(`${m.teamA} y ${m.teamB} ya se enfrentan en otra fila o ronda.`)
-      pairs.add(pair)
-      for (const k of [a, b]) {
-        if (teamRound.has(`${m.round}|${k}`)) m.errors.push(`Un grupo ya juega en la ronda ${m.round} (no puede estar en dos bases a la vez).`)
-        teamRound.add(`${m.round}|${k}`)
-      }
-    }
-    if (base && baseRound.has(`${m.round}|${base}`)) m.errors.push(`La base "${m.base}" ya tiene un cruce en la ronda ${m.round}.`)
-    if (base) baseRound.add(`${m.round}|${base}`)
-  }
-
   // Travel times between bases.
   const legs = new Set<string>()
   for (const l of file.tiempos) {
@@ -409,14 +354,14 @@ export function validateFile(parsed: ParsedFile, existing: ExistingData): Parsed
 }
 
 export function countErrors(file: ParsedFile): number {
-  const rows = [...file.grupos, ...file.bases, ...file.personas, ...file.cruces, ...file.tiempos]
+  const rows = [...file.grupos, ...file.bases, ...file.personas, ...file.tiempos]
   return rows.filter((r) => r.errors.length > 0).length + (file.carrera && file.carrera.errors.length > 0 ? 1 : 0)
 }
 
 export function isEmpty(file: ParsedFile): boolean {
   return (
     !file.carrera &&
-    file.grupos.length + file.bases.length + file.personas.length + file.cruces.length + file.tiempos.length === 0
+    file.grupos.length + file.bases.length + file.personas.length + file.tiempos.length === 0
   )
 }
 

@@ -2,15 +2,15 @@ import fs from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import {
   classifyTable, completeRows, countErrors, isEmpty, nameKey, parseRole, parseTables, readTablesFromFile,
-  tableFromCsv, tablesFromHtml, validateFile, type ExistingData,
+  tableFromCsv, tablesFromHtml, validateFile, NO_CRUCES_NOTE, type ExistingData,
 } from '../../src/lib/bulk'
 
-const NONE: ExistingData = { usernames: new Set(), teams: new Set(), bases: new Set(), matches: [] }
+const NONE: ExistingData = { usernames: new Set(), teams: new Set(), bases: new Set() }
 const load = async (name: string) => readTablesFromFile(new File([fs.readFileSync(`public/plantillas/${name}`)], name))
 const parse = (tables: string[][][], existing: ExistingData = NONE) => validateFile(parseTables(tables), existing)
 
 describe('the ready-made test Carrera (public/plantillas/carrera-de-prueba.xlsx)', () => {
-  it('loads with no errors and is a playable Carrera: 6 groups, 3 bases, 9 users, a complete 5-round schedule', async () => {
+  it('loads with no errors and is a playable Carrera: 6 groups, 3 bases, 9 users, no matchups (they are written in step 5)', async () => {
     const file = parse(await load('carrera-de-prueba.xlsx'))
     expect(countErrors(file)).toBe(0)
     expect(file.notes).toEqual([])
@@ -21,14 +21,6 @@ describe('the ready-made test Carrera (public/plantillas/carrera-de-prueba.xlsx)
     expect(file.personas.filter((p) => p.role === 'base')).toHaveLength(3)
     expect(file.personas.filter((p) => p.gps)).toHaveLength(6) // the only runner of each group is its GPS tracker
     expect(file.personas.every((p) => p.username.startsWith('prueba.'))).toBe(true)
-    expect(file.cruces).toHaveLength(15)
-    // every pair of groups meets exactly once and nobody plays twice in a round
-    const pairs = new Set(file.cruces.map((c) => [c.teamA, c.teamB].sort().join('|')))
-    expect(pairs.size).toBe(15)
-    for (let r = 1; r <= 5; r++) {
-      const inRound = file.cruces.filter((c) => c.round === r).flatMap((c) => [c.teamA, c.teamB])
-      expect(new Set(inRound).size).toBe(6)
-    }
     expect(file.tiempos).toHaveLength(6)
   })
 
@@ -47,7 +39,6 @@ describe('the downloadable templates', () => {
     expect(file.grupos).toHaveLength(4)
     expect(file.bases).toHaveLength(2)
     expect(file.personas).toHaveLength(5)
-    expect(file.cruces).toHaveLength(4)
     expect(file.tiempos).toHaveLength(2)
     expect(file.notes).toEqual([]) // the instructions sheet / paragraphs are not mistaken for data
     expect(countErrors(file)).toBe(0)
@@ -169,48 +160,13 @@ describe('bases, matchups and travel times', () => {
     expect(file.bases[2].errors.join()).toContain('latitud')
   })
 
-  it('detects the schedule mistakes the database would reject', () => {
-    const file = parse([
-      groups,
-      bases,
-      T(
-        ['Ronda', 'Base', 'Grupo A', 'Grupo B'],
-        ['1', 'B1', 'A', 'B'], // ok
-        ['2', 'B2', 'B', 'A'], // same pair again (reversed)
-        ['1', 'B1', 'C', 'D'], // base B1 already hosts a match in round 1
-        ['1', 'B2', 'C', 'A'], // A already plays in round 1
-        ['1', 'B9', 'C', 'Z'], // unknown base and group
-        ['x', 'B2', 'A', 'A'], // bad round, group against itself
-      ),
-    ])
-    const errors = file.cruces.map((r) => r.errors.join(' '))
-    expect(errors[0]).toBe('')
-    expect(errors[1]).toContain('ya se enfrentan')
-    expect(errors[2]).toContain('ya tiene un cruce en la ronda 1')
-    expect(errors[3]).toContain('ya juega en la ronda 1')
-    expect(errors[4]).toContain('"B9" no existe')
-    expect(errors[4]).toContain('"Z" no existe')
-    expect(errors[5]).toContain('número entero')
-    expect(errors[5]).toContain('a sí mismo')
-  })
-
-  it('also checks the matchups against what already exists in the Carrera', () => {
-    const existing: ExistingData = {
-      usernames: new Set(),
-      teams: new Set(['a', 'b']),
-      bases: new Set(['b1']),
-      matches: [{ round: 1, base: 'b1', a: 'b', b: 'a' }],
-    }
-    const file = parse([T(['Ronda', 'Base', 'Grupo A', 'Grupo B'], ['2', 'B1', 'A', 'B'])], existing)
-    expect(file.cruces[0].errors.join()).toContain('ya se enfrentan')
-  })
-
-  it('accepts groups and bases that are only named in People (they will be created)', () => {
-    const file = parse([
-      T(['Nombre completo', 'Rol', 'Grupo o base'], ['Ana Ruiz', 'Corredor', 'Samuráis'], ['Luis Paz', 'Base', 'Cancha']),
-      T(['Ronda', 'Base', 'Grupo A', 'Grupo B'], ['1', 'Cancha', 'Samuráis', 'Samuráis']),
-    ])
-    expect(file.cruces[0].errors.join()).not.toContain('no existe')
+  it('loads no matchups: a file that still brings them says they are written in step 5, once', () => {
+    const cruces = T(['Ronda', 'Base', 'Grupo A', 'Grupo B'], ['1', 'B1', 'A', 'B'])
+    const file = parse([groups, bases, cruces, cruces])
+    expect(file.notes).toEqual([NO_CRUCES_NOTE])
+    expect(file).not.toHaveProperty('cruces')
+    expect(countErrors(file)).toBe(0)
+    expect(isEmpty(parse([cruces]))).toBe(true) // nothing else to load: the screen shows that same note as the reason
   })
 
   it('validates travel times (known bases, different bases, 1-180 minutes, no repeats)', () => {
