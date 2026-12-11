@@ -2,6 +2,16 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El pasaporte, rediseñado: pantalla completa, índice y un orden fijo por inducción (2026-12-11)
+
+- **Portada.** Cerrado, el pasaporte es solo la portada, del tamaño del teléfono, con la insignia del grupo de la carrera de la persona (la medalla que se hizo para cada grupo, con su logo si el coordi lo subió), no la marca genérica. Marco doble dorado, patrón, brillo que la cruza y el MRZ abajo.
+- **Pantalla completa.** Al tocarla la portada gira (empieza la canción) y el cuadernillo ocupa TODA la pantalla (`.pp-screen`, un portal encima de la app) hasta que se cierra con la X: eso detiene la canción y devuelve la portada. Esc cierra primero el sello, luego el índice y al final el pasaporte. La barra de arriba dice el capítulo y la página; abajo, barra de progreso y anterior / siguiente. Deslizar de lado sigue pasando las páginas.
+- **Índice.** Botón en la barra: capítulos (identidad, comités, una inducción cada uno, lo que viene) y cada página por su nombre con su número; un toque lleva a ella. Está en `lib/passportIndex.ts` (con prueba) y `PassportIndex.tsx`.
+- **Orden de cada inducción** (`pageSpecsOf`): portada de la inducción (número y temática) → palabras de TODOS los coordis → subtemática con el grupo de su carrera → palabras del coordi de su grupo → comité y palabras de su coordi → grupo o base (con su sello dorado y con quién corre o con quién está en la base) → sellos, cada uno con un mensaje genérico (`visaNote`: «Atrio · tu primera llegada», «Primera base: ya rompiste el hielo»…). El PDF sigue el mismo orden.
+- **Canción** sin barra de volumen: lo maneja el teléfono.
+- **Migración 0071** (`my_passport_context()` devuelve en `partners` también a los otros inductores de la misma base). Sin ella el pasaporte funciona igual y dice «Nadie más contigo en esta base todavía».
+- Papel con más detalle: cinta de lámina, marco doble, luz cálida arriba, primera letra grande de las cartas del color de la cultura. Verificado en `/preview/pasaporte-corredor` (pantalla completa, índice, cada página) a 375 px y a 1280 px, y el PDF en `/preview/pasaporte-pdf`.
+
 ## El corredor solo escucha sus cruces (2026-12-11)
 
 Con 22 grupos, cada cambio en un cruce de la carrera llegaba a todos los teléfonos (Postgres Changes cuenta un mensaje por oyente), y al cerrar varias bases a la vez eso podía pasar de los 100 mensajes por segundo del plan gratis. `useRealtimeReload` ahora acepta una tabla con su filtro (`{ table, filter }`) y la pantalla del corredor sigue `matches` solo con `team_a=eq.<su grupo>` y `team_b=eq.<su grupo>`: recibe los cambios de sus propios cruces. Los puntajes ya le llegaban solo de sus cruces (RLS). Los borrados no pasan por un filtro: los cubre el refresco de 20 s. Sin cambios en la base de datos. La pantalla de la base sigue `matches` con dos filtros: los cruces de SU base (`base_id=eq.<su base>`) y todo cruce que termina (`status=eq.finished`), porque los grupos que caminan hacia ella empiezan su reloj cuando termina su cruce anterior en otra base. Cualquier otro cambio en un cruce ajeno ya no le llega (lo cubre el refresco de 20 s).
