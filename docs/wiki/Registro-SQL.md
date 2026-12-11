@@ -981,6 +981,6 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 
 **Verificación.** `select name, rest_rounds from events;` muestra `{}` en todas. `tests/db/rondas-de-descanso-0067.test.ts`.
 
-**Pendiente de aplicar en producción.** Sin ella la app funciona igual que antes y la pantalla de Cruces avisa que falta para marcar descansos.
+**Aplicada en producción** (comprobado el 2026-12-11: `events.rest_rounds` ya existe). Sin ella la app funcionaría igual que antes y la pantalla de Cruces avisaría que falta para marcar descansos.
 
 **Cómo revertir.** Volver a correr `validate_score` de 0022 y `after_score_change` de 0019; `drop trigger events_rest_rounds_guard on public.events; drop function public.rest_rounds_guard(); alter table public.events drop column rest_rounds;`.
