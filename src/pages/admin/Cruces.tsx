@@ -108,9 +108,22 @@ export default function Cruces() {
   const toggleRest = (round: number) => change(() => saveRest(restRounds?.includes(round) ? restRounds.filter((r) => r !== round) : [...(restRounds ?? []), round].sort((x, y) => x - y)))
 
   // the order of the circle is the order of the bases
-  const reorder = (ids: string[]) =>
+  // With the schedule already written, moving a base makes it stale (the circle is the order of the bases): ask, and write it again from the circle.
+  async function reorder(ids: string[]) {
+    if (matches.length > 0) {
+      const ok = await confirmDialog({ title: '¿Mover la base y borrar los cruces?', message: `El círculo cambia, así que los ${matches.length} cruces escritos ya no sirven: se borran y hay que volver a armarlos desde la ronda 1.`, confirmLabel: 'Mover y borrar los cruces', tone: 'danger', icon: 'trash' })
+      if (!ok) return
+    }
+    await reorderBases(ids, matches.length > 0)
+  }
+  const reorderBases = (ids: string[], clear: boolean) =>
     change(async () => {
       if (!supabase) return
+      if (clear && eventId) {
+        const gone = await supabase.from('matches').delete().eq('event_id', eventId)
+        if (gone.error) throw new Error('No se pudieron borrar los cruces.')
+        if (restRounds?.length) await saveRest([]) // the rests belong to the schedule that is gone
+      }
       const done = await Promise.all(ids.map((id, i) => supabase!.from('bases').update({ sort_order: i }).eq('id', id)))
       if (done.some((x) => x.error)) throw new Error('No se pudo guardar el orden de las bases.')
     })
@@ -139,6 +152,7 @@ export default function Cruces() {
       legs={<TravelLegsView {...travel} defaultMinutes={event.max_travel_minutes} />}
       busy={busy}
       error={error}
+      started={event.phase === 'started' || event.phase === 'finished' || event.phase === 'archived'}
       onClearAll={() => void clearAll()}
       onToggleRest={(r) => void toggleRest(r)}
       onReorder={(ids) => void reorder(ids)}
@@ -173,7 +187,7 @@ export function scheduleIssues(matches: MatchRow[], teams: Named[]): Gap[] {
 
 // The schedule of a carrera, drawn from its data: the summary on top (counts and what to review), the circle from whose round 1 the whole
 // schedule is written, every round as a board with its cruces, and the route of each group through the rounds. Nothing is added by hand.
-export function CrucesView({ eventName, teams, bases, matches, restRounds = null, legs, busy, error, onClearAll, onToggleRest, onReorder, onBuild }: {
+export function CrucesView({ eventName, teams, bases, matches, restRounds = null, legs, busy, error, started = false, onClearAll, onToggleRest, onReorder, onBuild }: {
   eventName: string
   teams: Named[]
   bases: Named[]
@@ -182,6 +196,7 @@ export function CrucesView({ eventName, teams, bases, matches, restRounds = null
   legs?: ReactNode // the time of each leg (TravelLegsView): it is set here because the legs only exist once the schedule does
   busy: boolean
   error: string | null
+  started?: boolean // the carrera is Iniciada (or later): the schedule is closed
   onClearAll: () => void
   onToggleRest?: (round: number) => void
   onReorder?: (baseIds: string[]) => void
@@ -205,7 +220,7 @@ export function CrucesView({ eventName, teams, bases, matches, restRounds = null
   const review = notEnough || stuck ? [] : scheduleIssues(matches, teams)
   const tone = blocking.length ? 'short' : review.length ? 'soft' : 'full'
   const starts: Start[] = matches.filter((m) => m.round_number === 1).map((m) => ({ baseId: m.base_id, clockwise: m.team_a, counter: m.team_b }))
-  const locked = matches.some((m) => m.status !== 'pending' || m.arrived_at)
+  const locked = started || matches.some((m) => m.status !== 'pending' || m.arrived_at) // once the carrera starts, neither the order of the bases nor the cruces change
 
   return (
     <>
@@ -258,7 +273,7 @@ export function CrucesView({ eventName, teams, bases, matches, restRounds = null
             <span className="config-section-icon" aria-hidden="true"><Swords size={20} /></span>
             <h2 id="cr-rounds">Rondas</h2>
             <span className="badge">{maxRound}</span>
-            {matches.length > 0 && (
+            {matches.length > 0 && !locked && (
               <button type="button" className="ghost cr-action wipe" disabled={busy} onClick={onClearAll}>
                 <span aria-hidden="true"><Trash2 size={15} /></span> Borrar todos los cruces
               </button>
@@ -281,7 +296,7 @@ export function CrucesView({ eventName, teams, bases, matches, restRounds = null
                     capacity={capacity}
                     live={live === r}
                     rest={restRounds?.includes(r)}
-                    onToggleRest={restRounds === null ? undefined : () => onToggleRest?.(r)}
+                    onToggleRest={restRounds === null || locked ? undefined : () => onToggleRest?.(r)}
                   />
                 </li>
               ))}

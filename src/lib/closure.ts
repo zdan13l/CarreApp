@@ -96,7 +96,7 @@ export function closureGaps(r: ClosureReport): Gap[] {
       names: r.open.map((o) => `Ronda ${o.round} · ${o.base}: ${o.teams[0]} vs ${o.teams[1]}${o.missing.length ? ` (falta ${o.missing.map((i) => ITEM_LABEL[i].toLowerCase()).join(', ')})` : ''}`),
       hint: 'sus puntos no cuentan hasta que se registren o se invaliden',
     }))
-  r.ties.forEach((t) => out.push(gap(1, `empate por el puesto ${t.rank} (${t.points} ${plural(t.points, 'punto', 'puntos')})`, '', { names: t.names, hint: 'se desempata en la vida real' })))
+  r.ties.forEach((t) => out.push({ label: `empate por el puesto ${t.rank} (${t.points} ${plural(t.points, 'punto', 'puntos')})`, names: t.names, hint: 'se desempata en la vida real' })) // no count: «1» says nothing about a tie
   if (r.voided.length) out.push(gap(r.voided.length, 'ítem invalidado', 'ítems invalidados', { names: r.voided.map((v) => `Ronda ${v.round} · ${v.base}: ${ITEM_LABEL[v.item].toLowerCase()}`), hint: 'nadie sumó en ellos' }))
   if (r.corrections) out.push(gap(r.corrections, 'corrección del coordi', 'correcciones del coordi', { hint: 'quedan en el registro de cambios de Puntajes' }))
   return out

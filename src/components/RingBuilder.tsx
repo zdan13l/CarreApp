@@ -112,7 +112,7 @@ export default function RingBuilder({ teams, bases, initial, initialRounds, init
           </ol>
 
           {locked ? (
-            <p className="muted config-note">Ya hay avance en la carrera: el cronograma no se puede volver a armar.</p>
+            <p className="muted config-note">La carrera ya inició (o ya tiene avance): el orden de las bases y los cruces no se pueden cambiar.</p>
           ) : (
             <div className="card ring-plan">
               <header className="ring-plan-head">
