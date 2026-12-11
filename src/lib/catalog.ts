@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { bumpCatalog } from './catalogStore'
 import { setBadgePictures } from './badgePictures'
 import { setCommittees } from './committees'
+import { setCareers } from './passportWords'
 import { setThemes, type ThemeRows } from './themes'
 import { loadAllEventSeals } from './eventSealStore'
 import { setGenerations, type GenerationRow } from './seals'
@@ -33,6 +34,7 @@ export async function loadCatalog(): Promise<void> {
   if (committees.error) committees = (await sb.from('committees').select('key, name, tagline, myth, ink, active, sort_order, description, general_phrase').order('sort_order')) as unknown as typeof com // before migration 0052
   if (committees.error) committees = (await sb.from('committees').select('key, name, tagline, myth, ink, active, sort_order').order('sort_order')) as unknown as typeof com // before migration 0051
   if (!committees.error && committees.data) setCommittees(committees.data as Parameters<typeof setCommittees>[0])
+  if (!gr.error && !ca.error) setCareers((gr.data ?? []) as GroupRow[], (ca.data ?? []) as CareerRow[]) // the letters of each group of careers say its name
   if (!th.error && !cu.error && !gr.error && !ca.error && !gc.error) {
     setThemes({
       themes: (th.data ?? []) as ThemeRows['themes'],

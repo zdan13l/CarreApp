@@ -15,7 +15,8 @@ import {
   type PassportStampRow,
   type TermRow,
 } from '../lib/passports'
-import { emptyLetter, lettersOf, signatureOf, signerRole, type Letter, type PassportWord } from '../lib/passportWords'
+import { useCatalogVersion } from '../lib/catalogStore'
+import { CAREERS, careerGroupName, emptyLetter, lettersOf, signatureOf, signOff, type Careers, type Letter, type PassportWord } from '../lib/passportWords'
 import { useScrollLock } from '../lib/scrollLock'
 import { mrzText, stampTime } from '../lib/stamp'
 import { photoUrl } from '../lib/storage'
@@ -53,6 +54,7 @@ export interface MemberPassportData {
   stamps: PassportStampRow[] // the ones kept for ever plus the ones of the Carrera that is running
   context: PassportContextRow[]
   words?: PassportWord[] // the ones this person may read (the database decides)
+  careers?: Careers // to say the group of a career in the letters
 }
 
 export const PER_PAGE = 4
@@ -99,6 +101,12 @@ export type PageSpec =
   | { kind: 'visa'; record: MemberRecord; index: number; slots: VisaSlot[] }
   | { kind: 'blank'; n: number }
 
+/** What the reader of the letters is called and the group of their career in that induction. */
+export const readerOf = (data: MemberPassportData, record: MemberRecord) => ({
+  name: data.person.nickname?.trim() || data.person.full_name.split(' ')[0],
+  group: careerGroupName(record.career, data.careers ?? CAREERS),
+})
+
 /** The pages of the booklet in order: the identity page, the general pages of the committees, then three or more pages for each induction, then the blank ones. */
 export function pageSpecsOf(data: MemberPassportData): PageSpec[] {
   const specs: PageSpec[] = [{ kind: 'dni' }]
@@ -106,7 +114,7 @@ export function pageSpecsOf(data: MemberPassportData): PageSpec[] {
   for (const record of data.records) {
     const slots = visaSlotsOf(record, data.stamps, data.records)
     specs.push({ kind: 'induction', record })
-    const letters = lettersOf(record, data.person.joined_term, data.words ?? [])
+    const letters = lettersOf(record, data.person.joined_term, data.words ?? [], readerOf(data, record))
     const write = (list: Letter[]) => list.forEach((letter) => specs.push({ kind: 'letter', record, letter }))
     write(letters.general)
     const mine = committeesOfRecord(record)
@@ -133,6 +141,7 @@ const NEUTRAL = { '--culture-ink': 'var(--ink-1)' } as CSSProperties
 const inkOf = (culture: { ink: number }) => ({ '--culture-ink': `var(--ink-${culture.ink})` }) as CSSProperties
 
 export default function MemberPassport({ data, startOpen = false, startPage = 0 }: { data: MemberPassportData; startOpen?: boolean; startPage?: number }) {
+  useCatalogVersion() // the names of the committees and of the groups of careers arrive with the catalog
   const { person } = data
   const [phase, setPhase] = useState<'closed' | 'opening' | 'open'>(startOpen ? 'open' : 'closed')
   const [page, setPage] = useState(startPage)
@@ -347,7 +356,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
         </>
       )
     } else if (spec.kind === 'letter') {
-      const { kind, committee: of, title, word: written } = spec.letter
+      const { kind, committee: of, title, group, word: written } = spec.letter
       const signature = written ? signatureOf(written) : null
       content = (
         <>
@@ -361,8 +370,8 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
             <p className={`words-text${written ? '' : ' empty'}`}>{written ? written.message : emptyLetter(kind, of)}</p>
             {written && (
               <div className="letter-signature">
-                {signature && <Signature data={signature} name={kind === 'coordis' ? 'los coordis' : written.author_name} />}
-                {written.author_name && <p><strong>{written.author_name}</strong><small>{signerRole(kind, of, record.term.name)}</small></p>}
+                {signature && <Signature name={signature} />}
+                <p><small>{signOff(kind, of, group)}</small>{written.author_name && <strong>{written.author_name}</strong>}</p>
               </div>
             )}
           </div>

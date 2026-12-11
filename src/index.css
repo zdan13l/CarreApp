@@ -2260,8 +2260,8 @@ button:disabled:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.accoun
 .letter-signature .signature { width: 100%; border-bottom: 1px solid var(--border-strong); }
 .letter-signature p { display: grid; margin: .25rem 0 0; line-height: 1.3; }
 .letter-signature small { color: var(--text-muted); }
-.signature { display: block; max-width: 100%; aspect-ratio: 3 / 1; }
-.signature-picture { width: 100%; background: currentColor; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }
+/* the signature is a nickname in a cursive hand: the longer the name, the smaller it is written */
+.signature { --letters: 8; display: block; max-width: 100%; padding: 0 .35rem .1rem; font-family: 'Great Vibes', cursive; font-weight: 400; font-size: clamp(1.25rem, calc(24rem / var(--letters)), 2.5rem); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* step 8: each text is a letter, from whom to whom */
 .letter-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; margin: 0; padding: 0; list-style: none; }
 @media (min-width: 52rem) {
@@ -2279,8 +2279,9 @@ button:disabled:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.accoun
 .letter-text { display: -webkit-box; flex: 1; margin: 0; padding: .8rem .9rem 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
 .letter-text.empty { color: var(--text-muted); font-style: italic; }
 .letter-signed { display: grid; justify-items: end; align-content: end; min-height: 4.2rem; padding: .4rem .9rem; text-align: right; }
-.letter-signed .signature { width: 9rem; border-bottom: 1px solid var(--border-strong); }
-.letter-signed small { color: var(--text-muted); font-weight: 700; overflow-wrap: anywhere; }
+.letter-signed .signature, .signature-sheet .signature { min-width: 9rem; border-bottom: 1px solid var(--border-strong); }
+.signed-role { font-size: .8125rem; color: var(--text-muted); font-weight: 600; }
+.letter-signed strong { overflow-wrap: anywhere; }
 .letter-card > footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding: .6rem .9rem .8rem; border-top: 1px solid var(--border); }
 .letter-seen { display: inline-flex; align-items: center; gap: .35rem; font-size: .8125rem; font-weight: 700; color: var(--text-muted); }
 .letter-card > footer button { width: auto; min-height: 36px; gap: .35rem; padding: 0 .75rem; font-size: .8125rem; }
@@ -2301,12 +2302,10 @@ button:disabled:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.accoun
 .letter-count { justify-self: end; font-weight: 400; }
 .letter-sign { display: grid; gap: .4rem; font-weight: 700; }
 .letter-sign small, .letter-sign p { margin: 0; font-weight: 400; }
-.signature-upload { display: grid; gap: .5rem; }
-.signature-sheet { display: grid; place-items: center; min-height: 7rem; padding: .5rem; color: var(--pass-navy); background: #fff; border: 2px dashed var(--border-strong); border-radius: 12px; overflow: hidden; }
+.signature-sheet { display: grid; justify-items: center; align-content: center; min-height: 7rem; padding: .6rem; color: var(--pass-navy); background: #fff; border: 2px dashed var(--border-strong); border-radius: 12px; overflow: hidden; text-align: center; }
 .signature-sheet .signature { width: min(100%, 20rem); }
+.signature-sheet .signed-role { color: var(--pass-navy); }
 .signature-sheet p { max-width: 30ch; text-align: center; font-weight: 600; }
-.signature-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-.signature-actions button, .signature-actions .btn-like { width: auto; min-height: 36px; margin: 0; gap: .35rem; padding: 0 .75rem; font-size: .8125rem; }
 .induction-culture, .photo-seal-row { display: flex; align-items: center; gap: 1rem; margin: 1.1rem 0 0; }
 .induction-culture .alias-name, .photo-seal-row .alias-name { margin-bottom: .1rem; }
 .alias-name.gold { color: var(--gold-ink); }

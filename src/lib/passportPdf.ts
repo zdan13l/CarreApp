@@ -4,7 +4,7 @@
 // written out instead of read from the CSS variables.
 // The pages are the ones of the booklet of the screen: the cover and the identity page are general (no theme, no committee, no role);
 // every induction has its own pages (the induction, the committee, the visas) in its own theme; blank pages wait at the end.
-import { emptyLetter, isPictureSignature, lettersOf, SIGNATURE_HEIGHT, SIGNATURE_WIDTH, signatureOf, signerRole, type Letter } from './passportWords'
+import { emptyLetter, lettersOf, signatureOf, signOff, type Letter } from './passportWords'
 import { createElement, type ReactElement } from 'react'
 import { airportCode } from './flight'
 import { embedBadgePictures } from './badgePictures'
@@ -31,6 +31,7 @@ import {
   type MemberPassportData,
   type MemberRecord,
   type VisaSlot,
+  readerOf,
 } from '../components/MemberPassport'
 import { CultureSeal, PhotoSeal, TextSeal } from '../components/Seals'
 import Stamp from '../components/Stamp'
@@ -90,6 +91,7 @@ export interface PdfAssets {
   photos?: Record<string, string> // the photos of groups and bases (by storage path) as data URLs
   logos?: Record<string, string> // the logos of the committees as data URLs: `meraki` (the coloured one) and `meraki-gold` (the golden one, for who coordinates)
   font: string // the data URL of the font
+  script?: string // and of the cursive one of the signatures
 }
 
 // The ink of each seal in the PDF, which cannot read the CSS variables (the same colours as the light theme of the stylesheet, --seal-*).
@@ -111,12 +113,14 @@ const SEAL_COLORS: Record<string, string> = {
   tigre: '#d8587e',
 }
 
-function css(font: string): string {
+function css(font: string, script?: string): string {
   const inks = INKS.map((c, i) => (i ? `--ink-${i}:${c};` : '')).join('') + Object.entries(SEAL_COLORS).map(([k, c]) => `--seal-${k}:${c};`).join('')
   return `
 @font-face{font-family:'Archivo Variable';src:url(${font}) format('woff2');font-weight:100 900;font-stretch:62% 125%}
 svg{--puj-yellow:#f6cd00;--puj-blue:#2d5799;--puj-white:#ffffff;${inks}--seal-paper:${PAPER};--emblem-paper:${PAPER};--stamp-paper:${PAPER};--surface:${PAPER};--foil-a:${FOIL[0]};--foil-b:${FOIL[1]};--foil-c:${FOIL[2]};--foil-d:${FOIL[3]};--plate-a:#0a1f4a;--plate-b:#031538;--plate-line:rgba(242,207,122,.28);--plate-disc:rgba(2,12,36,.55)}
 text{font-family:'Archivo Variable',Helvetica,Arial,sans-serif}
+${script ? `@font-face{font-family:'Great Vibes';src:url(${script}) format('woff2')}` : ''}
+.script{font-family:'Great Vibes',cursive}
 .sans,.stamp-text,.stamp-initial{font-family:'Archivo Variable',Helvetica,Arial,sans-serif;font-stretch:76%}
 .mono,.stamp-mono{font-family:ui-monospace,Menlo,Consolas,'Courier New',monospace}
 .emblem .f,.ornament .f{fill:currentColor;stroke:none}.emblem .o,.ornament .o{fill:none;stroke:currentColor}
@@ -140,9 +144,10 @@ interface TextOpts {
   spacing?: number
   stretch?: boolean
   italic?: boolean
+  script?: boolean // the cursive hand of the signatures
 }
 const text = (x: number, y: number, s: string, o: TextOpts = {}) =>
-  `<text x="${x}" y="${y}" font-size="${o.size ?? 12}" font-weight="${o.weight ?? 700}" fill="${o.fill ?? INK}" text-anchor="${o.anchor ?? 'start'}" letter-spacing="${o.spacing ?? 0}" class="${o.mono ? 'mono' : o.stretch ? 'sans' : ''}"${o.italic ? ' font-style="italic"' : ''}>${esc(s)}</text>`
+  `<text x="${x}" y="${y}" font-size="${o.size ?? 12}" font-weight="${o.weight ?? 700}" fill="${o.fill ?? INK}" text-anchor="${o.anchor ?? 'start'}" letter-spacing="${o.spacing ?? 0}" class="${o.script ? 'script' : o.mono ? 'mono' : o.stretch ? 'sans' : ''}"${o.italic ? ' font-style="italic"' : ''}>${esc(s)}</text>`
 
 /** Breaks a text into lines of at most `max` characters (by words). */
 export function wrap(s: string, max: number): string[] {
@@ -362,25 +367,18 @@ function committeePage(ctx: PageContext, record: MemberRecord, which: { key: str
   return page(ctx, l, body, no, total, l.ink)
 }
 
-/** The signature drawn in a box of the page: the stroke scaled, or the picture. */
-function signatureSvg(signature: string, x: number, y: number, width: number): string {
-  const scale = width / SIGNATURE_WIDTH
-  if (isPictureSignature(signature)) return `<image href="${signature}" x="${x}" y="${y}" width="${width}" height="${SIGNATURE_HEIGHT * scale}"/>`
-  return `<g transform="translate(${x} ${y}) scale(${scale})"><path d="${signature}" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>`
-}
-
 /** One letter of the induction: what was written to this person, signed by its author. */
 function letterPage(ctx: PageContext, record: MemberRecord, letter: Letter, no: number, total: number): string {
   const l = look(ctx, record)
-  const { kind, committee, title, word } = letter
+  const { kind, committee, title, group, word } = letter
   const rows = (word ? word.message : emptyLetter(kind, committee)).split('\n').flatMap((part) => (part.trim() ? wrap(part, 56) : [''])).slice(0, 17)
   const signature = word ? signatureOf(word) : null
   const names = word?.author_name ? wrap(word.author_name, kind === 'coordis' ? 40 : 34).slice(0, 3) : [] // all the coordis sign with several lines
   const signed = word
-    ? `${signature ? signatureSvg(signature, 300, 576, 240) : ''}
-    <path d="M300 666H540" stroke="${LINE}"/>
-    ${lines(420, 690, names, 17, { size: names.length > 1 ? 13 : 15, weight: 800, anchor: 'middle' })}
-    ${text(420, 693 + Math.max(names.length, 1) * 17, signerRole(kind, committee, record.term.name), { size: 11, fill: MUTED, anchor: 'middle' })}`
+    ? `${signature ? text(420, 640, signature, { size: Math.min(44, Math.round(520 / Math.max(signature.length, 1))), weight: 400, anchor: 'middle', script: true }) : ''}
+    <path d="M300 660H540" stroke="${LINE}"/>
+    ${text(420, 680, signOff(kind, committee, group), { size: 11, fill: MUTED, anchor: 'middle' })}
+    ${lines(420, 700, names, 17, { size: names.length > 1 ? 13 : 15, weight: 800, anchor: 'middle' })}`
     : ''
   const body = `
     ${text(56, 82, `CARTA · ${record.term.name}`.toUpperCase(), { size: 12, mono: true, spacing: 3, fill: FAINT })}
@@ -432,7 +430,7 @@ export function passportPageSvgs(ctx: PageContext): string[] {
   const { records, stamps } = ctx.data
   const visaCount = (r: MemberRecord) => Math.max(MIN_VISA_PAGES_PDF, Math.ceil(visaSlotsOf(r, stamps, records).length / PER_PAGE_PDF))
   const intro = committeeIntroPages()
-  const lettersFor = (r: MemberRecord) => lettersOf(r, ctx.data.person.joined_term, ctx.data.words ?? [])
+  const lettersFor = (r: MemberRecord) => lettersOf(r, ctx.data.person.joined_term, ctx.data.words ?? [], readerOf(ctx.data, r))
   const letterCount = (r: MemberRecord) => lettersFor(r).general.length + Object.values(lettersFor(r).byCommittee).reduce((n, list) => n + list.length, 0)
   const total = 2 + intro.length + records.reduce((n, r) => n + 1 + letterCount(r) + committeePagesOf(r).length + visaCount(r), 0) + BLANK_PAGES_PDF
   const svgs = [cover(ctx), identity(ctx, 2, total)]
@@ -450,7 +448,7 @@ export function passportPageSvgs(ctx: PageContext): string[] {
     for (let i = 0; i < visaCount(r); i++) svgs.push(visaPageSvg(ctx, r, i, slots.slice(i * PER_PAGE_PDF, (i + 1) * PER_PAGE_PDF), no++, total))
   }
   for (let n = 0; n < BLANK_PAGES_PDF; n++) svgs.push(blankPage(ctx, n, no++, total))
-  const style = `<style>${css(ctx.assets.font)}</style>`
+  const style = `<style>${css(ctx.assets.font, ctx.assets.script)}</style>`
   return svgs.map((s) => s.replace(/<defs>/, `<defs>${style}`))
 }
 
@@ -553,15 +551,16 @@ function sealFilesOf(data: MemberPassportData): string[] {
 
 /** The passport as a PDF (A5, one page per page of the booklet). */
 export async function buildPassportPdf(data: MemberPassportData, scale = 2.2): Promise<Blob> {
-  const [{ renderToStaticMarkup }, fontModule, photos, logos] = await Promise.all([
+  const [{ renderToStaticMarkup }, fontModule, scriptModule, photos, logos] = await Promise.all([
     import('react-dom/server'),
     import('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?inline'),
+    import('@fontsource/great-vibes/files/great-vibes-latin-400-normal.woff2?inline'),
     loadPhotos(data),
     loadLogos(data),
     embedBadgePictures(), // the pictures inside the medals of the insignias, for the same reason
     embedSealAssets(sealFilesOf(data)), // the seals are pictures turned into ink: an SVG drawn as a picture cannot fetch them itself
   ])
-  const svgs = passportPageSvgs({ data, assets: { ...photos, logos, font: fontModule.default }, render: (el) => renderToStaticMarkup(el) })
+  const svgs = passportPageSvgs({ data, assets: { ...photos, logos, font: fontModule.default, script: scriptModule.default }, render: (el) => renderToStaticMarkup(el) })
   const pages = []
   for (const svg of svgs) pages.push({ jpeg: await svgToJpeg(svg, scale), width: Math.round(PAGE_W * scale), height: Math.round(PAGE_H * scale) })
   const bytes = jpegPdf(pages, { width: 420, height: 588, title: `Pasaporte de ${data.person.full_name}` })

@@ -1,5 +1,5 @@
-// The words printed in the passports of one induction (migrations 0064 and 0065), each signed by whoever wrote it. Pure functions: who writes each
-// text, who reads it and how it is called, the same for the screen of the coordinator, the passport and its PDF.
+// The words printed in the passports of one induction (migrations 0064 to 0066), each signed in cursive with the nickname of whoever wrote it. Pure
+// functions: who writes each text, who reads it, how it is called and how it ends, the same for the screen of the coordinator, the passport and its PDF.
 import { committeeOf, committeesOfRecord } from './committees'
 
 export type WordKind = 'coordis' | 'committee' | 'to_lead' | 'to_neos' | 'from_neos' | 'to_group' | 'from_group'
@@ -11,8 +11,7 @@ export interface PassportWord {
   coordi_id?: string | null // whose letter it is: the coordi who writes it or who receives it (migration 0065)
   message: string
   author_id?: string | null
-  author_name?: string | null // for the letter of all the coordis, their names (the database writes them)
-  signature?: string | null // a data:image/png picture (or a stroke drawn before only pictures were taken)
+  author_name?: string | null // the nickname of whoever signs; for the letter of all the coordis, all of theirs (the database writes them)
 }
 
 /** The committee that inducts the new inductors (the user may rename it: the key stays). */
@@ -27,57 +26,75 @@ export const wordOf = (words: PassportWord[], termId: string, kind: WordKind, co
 /** A new inductor of an induction: they entered the induction in its same semester. */
 export const isNeo = (joinedTerm: string | null | undefined, termName: string) => Boolean(joinedTerm?.trim()) && joinedTerm!.trim() === termName.trim()
 
-/** What is printed under the signature: who they are when they write that text. */
-export function signerRole(kind: WordKind, committee: string | null, termName: string): string {
+/** Who the names of a letter are: the coordi whose letter it is, whoever signs it and the group of careers (by what each one is called). */
+export interface LetterNames { coordi?: string | null; author?: string | null; group?: string | null }
+
+// «de el comité» is said «del comité»
+const wordsFrom = (who: string) => (who.startsWith('el ') ? `del ${who.slice(3)}` : `de ${who}`)
+
+/** «Palabras de Fulano para tal»: how a letter is called. */
+export function letterTitle(kind: WordKind, committee: string | null, who: LetterNames = {}): string {
+  const team = committeeName(committee ?? '')
+  const [from, to] =
+    kind === 'coordis' ? ['los coordis', 'sus inductores']
+      : kind === 'committee' ? [who.author || who.coordi || 'su coordi', team]
+        : kind === 'to_neos' ? [who.author || who.coordi || 'su coordi', 'los neoinductores']
+          : kind === 'to_group' ? [who.author || who.coordi || 'tu coordi', who.group || 'su carrera']
+            : kind === 'to_lead' ? [who.author || `el comité ${team}`, who.coordi || 'su coordi']
+              : kind === 'from_group' ? [who.author || who.group || 'su carrera', who.coordi || 'su coordi']
+                : [who.author || 'los neoinductores', team]
+  return `Palabras ${wordsFrom(from)} para ${to}`
+}
+
+/** The line a letter ends with, over the name: in whose name it is written, or what the coordi who writes it is. */
+export function signOff(kind: WordKind, committee: string | null, group?: string | null): string {
   if (kind === 'coordis') return 'Coordis de la inducción'
-  if (kind === 'to_group') return 'Coordi de la inducción'
-  if (kind === 'from_group') return 'De tu grupo de carrera'
-  if (kind === 'from_neos') return `Neoinductor · ${termName}`
-  const name = committeeName(committee ?? '')
-  return kind === 'to_lead' ? `Comité ${name}` : `Coordi de ${name}`
+  if (kind === 'to_lead') return `En representación del comité ${committeeName(committee ?? '')}`
+  if (kind === 'from_group') return `En representación de la carrera ${group || ''}`.trim()
+  if (kind === 'from_neos') return 'En representación de los neoinductores'
+  if (kind === 'to_group') return group ? `Coordi de ${group}` : 'Coordi'
+  return `Coordi de ${committeeName(committee ?? '')}`
 }
 
 export interface Letter {
   kind: WordKind
   committee: string | null
   title: string
+  group: string | null // the group of careers of the letter, when it is one of those
   word: PassportWord | null
 }
 
 interface Holder { term_id: string; passport_id?: string; committee?: string | null; committee_lead?: boolean; extra_committees?: string[]; extra_leads?: string[]; term: { name: string; is_current: boolean } }
 
-const titleOf = (kind: WordKind, committee: string | null) =>
-  kind === 'coordis' ? 'De tus coordis'
-    : kind === 'to_neos' ? 'Para ti, neoinductor'
-      : kind === 'from_neos' ? 'De los neoinductores'
-        : kind === 'to_group' ? 'De tu coordi'
-          : kind === 'from_group' ? 'De tu grupo de carrera'
-            : kind === 'to_lead' ? `De tu comité ${committeeName(committee ?? '')}`
-              : `De quien coordina ${committeeName(committee ?? '')}`
-
 /**
  * The letters of one induction that this person gets: the general ones (after the page of the induction) and the ones of each of their committees.
  * The coordis' and the committee's always have their page; the others appear when they are written, or while the induction is open.
+ * `me` is what the reader is called and the group of their career.
  */
-export function lettersOf(record: Holder, joinedTerm: string | null | undefined, words: PassportWord[]): { general: Letter[]; byCommittee: Record<string, Letter[]> } {
-  const me = record.passport_id
+export function lettersOf(record: Holder, joinedTerm: string | null | undefined, words: PassportWord[], me: { name?: string | null; group?: string | null } = {}): { general: Letter[]; byCommittee: Record<string, Letter[]> } {
+  const id = record.passport_id
   const of = (kind: WordKind, committee: string | null) => words
     .filter((w) => w.term_id === record.term_id && w.kind === kind && (w.committee ?? null) === committee)
     .sort((a, b) => (a.author_name ?? '').localeCompare(b.author_name ?? '', 'es'))
+  // the letters written TO a coordi carry the name of the reader; the ones a coordi writes are signed by them
   const letters = (kind: WordKind, committee: string | null, rows: PassportWord[], waits: boolean): Letter[] =>
-    (rows.length ? rows : waits ? [null] : []).map((word) => ({ kind, committee, title: titleOf(kind, committee), word }))
+    (rows.length ? rows : waits ? [null] : []).map((word) => {
+      const toMe = kind === 'to_lead' || kind === 'from_group'
+      const group = kind === 'to_group' || kind === 'from_group' ? (me.group ?? null) : null
+      return { kind, committee, group, word, title: letterTitle(kind, committee, { coordi: toMe ? me.name : null, author: word?.author_name && kind !== 'coordis' ? word.author_name : null, group }) }
+    })
   const open = record.term.is_current
   const mine = committeesOfRecord(record)
 
   const general = letters('coordis', null, of('coordis', null).slice(0, 1), true)
   if (isNeo(joinedTerm, record.term.name)) general.push(...letters('to_neos', NEO_COMMITTEE, of('to_neos', NEO_COMMITTEE), open))
-  general.push(...letters('to_group', null, of('to_group', null).filter((w) => w.coordi_id !== me), false)) // the database gives only the ones of their group
-  general.push(...letters('from_group', null, of('from_group', null).filter((w) => w.coordi_id === me), open && mine.some((c) => c.lead)))
+  general.push(...letters('to_group', null, of('to_group', null).filter((w) => w.coordi_id !== id), false)) // the database gives only the ones of their group
+  general.push(...letters('from_group', null, of('from_group', null).filter((w) => w.coordi_id === id), open && mine.some((c) => c.lead)))
 
   const byCommittee: Record<string, Letter[]> = {}
   for (const c of mine) {
     const list = letters('committee', c.key, of('committee', c.key), true)
-    if (c.lead) list.push(...letters('to_lead', c.key, of('to_lead', c.key).filter((w) => !w.coordi_id || w.coordi_id === me), open))
+    if (c.lead) list.push(...letters('to_lead', c.key, of('to_lead', c.key).filter((w) => !w.coordi_id || w.coordi_id === id), open))
     if (c.key === NEO_COMMITTEE) list.push(...letters('from_neos', c.key, of('from_neos', c.key), open))
     byCommittee[c.key] = list
   }
@@ -91,10 +108,13 @@ export interface Candidate {
   committee_lead: boolean
   extra_committees: string[]
   extra_leads: string[]
-  passports: { full_name: string; username: string; nickname?: string | null; joined_term?: string | null; second_career?: string | null } | null
+  passports: { full_name: string; username: string; nickname?: string | null; joined_term?: string | null } | null
 }
 
 export interface CareerLike { name: string; group_id: string }
+export interface CareerGroup { id: string; name: string; color?: string | null }
+/** The groups of careers as the coordinator keeps them, and the careers inside each. */
+export interface Careers { groups: CareerGroup[]; list: CareerLike[] }
 
 const plain = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
 
@@ -109,11 +129,22 @@ export function careerGroupOf(career: string | null | undefined, careers: Career
   return found[0]?.group ?? null
 }
 
-/** The groups of careers of a person: the one of their career and, in a double program, the other one. */
-export const careerGroupsOf = (person: Candidate, careers: CareerLike[]): string[] =>
-  [...new Set([careerGroupOf(person.career, careers), careerGroupOf(person.passports?.second_career, careers)].filter((g): g is string => g !== null))]
+/** The groups of careers of the catalog, filled when it is loaded (changed in place, like the committees). */
+export const CAREERS: Careers = { groups: [], list: [] }
+export function setCareers(groups: CareerGroup[], list: CareerLike[]) {
+  CAREERS.groups = groups
+  CAREERS.list = list
+}
 
-const byName = (people: Candidate[]) => people.filter((p) => p.passports).sort((a, b) => a.passports!.full_name.localeCompare(b.passports!.full_name, 'es'))
+/** What the group of a career is called (null: that career is in no group). */
+export function careerGroupName(career: string | null | undefined, careers: Careers | undefined): string | null {
+  const id = careerGroupOf(career, careers?.list ?? [])
+  return careers?.groups.find((g) => g.id === id)?.name ?? null
+}
+
+/** How a person is called and how they sign: by their nickname (the full name only when they have none). */
+export const nickOf = (person: Candidate) => person.passports?.nickname?.trim() || person.passports?.full_name || ''
+const byName = (people: Candidate[]) => people.filter((p) => p.passports).sort((a, b) => nickOf(a).localeCompare(nickOf(b), 'es'))
 const leads = (person: Candidate) => committeesOfRecord(person).some((c) => c.lead)
 
 /** All the coordis of the induction: whoever coordinates a committee, the one of the carrera first. They sign the general letter together. */
@@ -135,8 +166,8 @@ export function authorsFor(kind: WordKind, committee: string | null, coordi: str
     return members.length ? members : sorted.filter((p) => of(p) && p.passport_id !== coordi)
   }
   const receiver = sorted.find((p) => p.passport_id === coordi)
-  const groups = receiver ? careerGroupsOf(receiver, careers) : []
-  return sorted.filter((p) => p.passport_id !== coordi && careerGroupsOf(p, careers).some((g) => groups.includes(g)))
+  const group = receiver ? careerGroupOf(receiver.career, careers) : null
+  return group ? sorted.filter((p) => p.passport_id !== coordi && careerGroupOf(p.career, careers) === group) : []
 }
 
 /** What the page of a letter says while nobody has written it. */
@@ -152,16 +183,6 @@ export function emptyLetter(kind: WordKind, committee: string | null): string {
 
 // ---------- the signature ----------
 
-export const SIGNATURE_WIDTH = 600
-export const SIGNATURE_HEIGHT = 200
-
-export const isPictureSignature = (signature: string) => signature.startsWith('data:image/png;base64,')
-
-/** The signature of all the coordis together: a flourish the app draws, over their names. */
-export const COORDIS_FLOURISH = 'M196 66 C150 34 92 72 96 112 C100 152 160 148 200 112 C214 100 226 92 232 100 C240 110 214 138 232 140 C252 142 262 100 282 100 C296 100 270 140 292 138 C312 136 322 98 336 98 L326 138 C340 104 358 94 368 102 C378 112 358 140 376 140 C398 140 420 74 432 48 C440 32 452 40 442 62 L408 138 C420 108 446 94 456 108 C464 122 446 142 470 136 C486 132 496 120 510 112 M82 172 C190 150 350 160 520 138'
-
-/** What is drawn as the signature of a text: the flourish for all the coordis, the picture of its author for the rest. */
-export const signatureOf = (word: PassportWord): string | null => (word.kind === 'coordis' ? COORDIS_FLOURISH : (word.signature ?? null))
-
-/** The signature this person already uploaded in another text of the induction (nobody uploads it twice). */
-export const uploadedSignature = (words: PassportWord[], authorId: string): string | null => words.find((w) => w.author_id === authorId && w.signature)?.signature ?? null
+/** What is written in cursive over the name: the nickname of whoever wrote it; the general letter, all the coordis together. */
+export const COORDIS_SIGNATURE = 'Los coordis'
+export const signatureOf = (word: PassportWord): string | null => (word.kind === 'coordis' ? COORDIS_SIGNATURE : (word.author_name?.trim() || null))

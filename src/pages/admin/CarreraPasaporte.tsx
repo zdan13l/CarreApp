@@ -1,33 +1,29 @@
-import { ArrowRight, CircleAlert, CircleCheck, Contact, Eye, Feather, GraduationCap, HeartHandshake, PenLine, Sprout, Users } from 'lucide-react'
+import { ArrowRight, CircleAlert, CircleCheck, Contact, Eye, Feather, GraduationCap, HeartHandshake, PenLine, Users } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import CommitteeLogo from '../../components/CommitteeLogo'
 import InfoBox from '../../components/InfoBox'
 import SealModal from '../../components/SealModal'
 import Signature from '../../components/Signature'
-import SignatureUpload from '../../components/SignatureUpload'
 import { loadCatalog } from '../../lib/catalog'
 import { useCatalogVersion } from '../../lib/catalogStore'
 import { allCommittees, committeeColour, committeeOf, committeesOfRecord, type Committee } from '../../lib/committees'
 import { confirmDialog } from '../../lib/dialog'
 import {
-  authorsFor, careerGroupsOf, COORDIS_FLOURISH, coordisOf, NEO_COMMITTEE, signatureOf, signerRole, uploadedSignature, wordOf, WORDS_MAX,
-  type Candidate, type PassportWord, type WordKind,
+  authorsFor, careerGroupOf, careerGroupName, COORDIS_SIGNATURE, coordisOf, letterTitle, NEO_COMMITTEE, nickOf, signatureOf, signOff, wordOf, WORDS_MAX,
+  type Candidate, type CareerGroup, type Careers, type PassportWord, type WordKind,
 } from '../../lib/passportWords'
 import { supabase } from '../../lib/supabase'
 import { useAdmin } from './AdminContext'
 import PageTitle from './PageTitle'
 
 /** What the coordinator saves of one text. */
-export interface Draft { kind: WordKind; committee: string | null; coordi_id: string | null; message: string; author_id: string | null; author_name: string | null; signature: string | null }
-
-export interface CareerGroup { id: string; name: string; color?: string | null }
-export interface Careers { groups: CareerGroup[]; list: { name: string; group_id: string }[] }
+export interface Draft { kind: WordKind; committee: string | null; coordi_id: string | null; message: string; author_id: string | null; author_name: string | null; signature: null }
 
 const NEEDS_0065 = 'Falta aplicar la migración 0065_cartas_por_coordi.sql.'
 
-// The words the passports of THIS carrera print, each signed by whoever wrote it: the coordinator writes them here, says who the author is and
-// uploads that person's signature.
+// The words the passports of THIS carrera print: the coordinator writes them here and says who the author is; each one is signed in cursive with that
+// person's nickname.
 export default function CarreraPasaporte() {
   useCatalogVersion()
   const { event } = useAdmin()
@@ -39,14 +35,14 @@ export default function CarreraPasaporte() {
   const termId = event?.term_id
   const load = useCallback(async () => {
     if (!supabase || !termId) return
-    const w = await supabase.from('passport_words').select('term_id, kind, committee, coordi_id, message, author_id, author_name, signature').eq('term_id', termId)
+    const w = await supabase.from('passport_words').select('term_id, kind, committee, coordi_id, message, author_id, author_name').eq('term_id', termId)
     if (w.error) {
       if (/coordi_id/.test(w.error.message)) return setMissing(NEEDS_0065)
       return /passport_words/.test(w.error.message) ? setMissing('Falta aplicar las migraciones 0064 y 0065.') : setError('No se pudieron cargar las palabras.')
     }
     const [t, p, g, c] = await Promise.all([
       supabase.from('terms').select('name').eq('id', termId).maybeSingle(),
-      supabase.from('passport_records').select('passport_id, career, committee, committee_lead, extra_committees, extra_leads, passports(full_name, username, nickname, joined_term, second_career)').eq('term_id', termId).eq('disabled', false),
+      supabase.from('passport_records').select('passport_id, career, committee, committee_lead, extra_committees, extra_leads, passports(full_name, username, nickname, joined_term)').eq('term_id', termId).eq('disabled', false),
       supabase.from('career_groups').select('id, name, color').order('sort_order'),
       supabase.from('careers').select('name, group_id'),
     ])
@@ -106,28 +102,36 @@ export interface Slot {
   kind: WordKind
   committee: string | null
   coordi: string | null // whose letter it is
-  from: string
-  to: string
+  title: string // «Palabras de Fulano para tal»
+  group: string | null // the group of careers, in the letters of one
   seen: string // who reads it in their passport
   empty: string // why nobody can be chosen as its author
 }
 
 export interface Slots {
   general: Slot[]
-  neo: { committee: Committee; slots: Slot[] } | null
-  others: { committee: Committee; slots: Slot[] }[]
-  careers: { coordi: string; name: string; groups: CareerGroup[]; slots: Slot[] }[]
+  committees: { committee: Committee; slots: Slot[] }[]
+  careers: { group: CareerGroup; slots: Slot[] }[] // one box for each group of careers, whether or not it has a coordi
+  stray: Slot[] // written to or from the career of somebody who is no longer a coordi of any group
+  groupless: string[] // coordis whose career is in no group
 }
 
 /**
  * The texts of an induction, in the order they are shown: the one of all the coordis; the ones of each committee (a letter from and to each of its
- * coordis; the committee of the new inductors also writes with them); and the ones of each coordi with their group of careers. A text already
- * written for somebody who no longer coordinates keeps its card, so that it can be seen and removed.
+ * coordis; the committee of the new inductors also writes with them); and the ones of each group of careers with the coordis who study it. A text
+ * already written for somebody who no longer coordinates keeps its card, so that it can be seen and removed.
  */
 export function slotsOf(committees: Committee[], people: Candidate[], careers: Careers, words: PassportWord[], termId: string, termName: string): Slots {
-  const nameOf = (id: string) => people.find((p) => p.passport_id === id)?.passports?.full_name ?? 'Alguien que ya no coordina'
+  const nameOf = (id: string) => {
+    const person = people.find((p) => p.passport_id === id)
+    return person ? nickOf(person) : 'alguien que ya no coordina'
+  }
   const coordis = coordisOf(people)
   const written = (kinds: WordKind[], committee: string | null) => words.filter((w) => w.term_id === termId && kinds.includes(w.kind) && (w.committee ?? null) === committee)
+  // who signs a written letter; while it is empty, who the title expects
+  const authorOf = (kind: WordKind, committee: string | null, coordi: string | null) => wordOf(words, termId, kind, committee, coordi)?.author_name ?? null
+  const slot = (kind: WordKind, committee: string | null, coordi: string | null, group: string | null, seen: string, empty: string): Slot =>
+    ({ kind, committee, coordi, group, seen, empty, title: letterTitle(kind, committee, { coordi: coordi ? nameOf(coordi) : null, author: kind === 'coordis' ? null : authorOf(kind, committee, coordi), group }) })
 
   const of = (c: Committee): Slot[] => {
     const neo = c.key === NEO_COMMITTEE
@@ -136,39 +140,41 @@ export function slotsOf(committees: Committee[], people: Candidate[], careers: C
     const old = written(kinds, c.key).map((w) => w.coordi_id ?? null).filter((id) => id === null || !now.includes(id))
     const ids: (string | null)[] = now.length || old.length ? [...now, ...new Set(old)] : [null]
     // each kind in turn, so that the letters of two coordis sit side by side
-    const slots = kinds.flatMap((kind) => ids.map((id): Slot => {
-      const who = id ? nameOf(id) : `Quien coordina ${c.name}`
+    const slots = kinds.flatMap((kind) => ids.map((id) => {
       const nobody = `Nadie coordina ${c.name} todavía.`
-      if (kind === 'committee') return { kind, committee: c.key, coordi: id, from: who, to: 'su comité', seen: `Todo ${c.name}`, empty: nobody }
-      if (kind === 'to_neos') return { kind, committee: c.key, coordi: id, from: who, to: 'los neoinductores', seen: 'Solo los neoinductores', empty: nobody }
-      return { kind, committee: c.key, coordi: id, from: `El comité ${c.name}`, to: id ? who : 'quien lo coordina', seen: id ? `Solo ${who}` : 'Solo quien coordina', empty: `Nadie más está en ${c.name} todavía.` }
+      if (kind === 'committee') return slot(kind, c.key, id, null, `Todo ${c.name}`, nobody)
+      if (kind === 'to_neos') return slot(kind, c.key, id, null, 'Solo los neoinductores', nobody)
+      return slot(kind, c.key, id, null, id ? `Solo ${nameOf(id)}` : 'Solo quien coordina', `Nadie más está en ${c.name} todavía.`)
     }))
-    if (neo) slots.push({ kind: 'from_neos', committee: c.key, coordi: null, from: 'Los neoinductores', to: c.name, seen: `Todo ${c.name}`, empty: `Nadie entró a inducción en ${termName || 'este semestre'}.` })
+    if (neo) slots.push(slot('from_neos', c.key, null, null, `Todo ${c.name}`, `Nadie entró a inducción en ${termName || 'este semestre'}.`))
     return slots
   }
 
-  const receivers = [...new Set([...coordis.map((p) => p.passport_id), ...written(['to_group', 'from_group'], null).map((w) => w.coordi_id).filter((id): id is string => Boolean(id))])]
-  const neo = committees.find((c) => c.key === NEO_COMMITTEE)
+  const groupOf = (p: Candidate) => careerGroupOf(p.career, careers.list)
+  const letters = written(['to_group', 'from_group'], null)
+  const pair = (id: string | null, group: CareerGroup): Slot[] => [
+    slot('to_group', null, id, group.name, `Los inductores de ${group.name}`, `Ningún coordi estudia en ${group.name} todavía.`),
+    slot('from_group', null, id, group.name, id ? `Solo ${nameOf(id)}` : 'Solo su coordi', id ? `Nadie más es de ${group.name} en esta inducción.` : `Ningún coordi estudia en ${group.name} todavía.`),
+  ]
+  const placed = new Set<string>()
+  const boxes = careers.groups.map((group) => {
+    const now = coordis.filter((p) => groupOf(p) === group.id).map((p) => p.passport_id)
+    // a letter of somebody of this group who stopped coordinating stays in its box
+    const old = letters.map((w) => w.coordi_id ?? '').filter((id) => id && !now.includes(id) && people.some((p) => p.passport_id === id && groupOf(p) === group.id))
+    const ids = [...now, ...new Set(old)]
+    ids.forEach((id) => placed.add(id))
+    const slots = ids.length
+      ? (['to_group', 'from_group'] as const).flatMap((kind) => ids.map((id) => pair(id, group).find((s) => s.kind === kind)!))
+      : pair(null, group)
+    return { group, slots }
+  })
+
   return {
-    general: [{ kind: 'coordis', committee: null, coordi: null, from: 'Los coordis', to: 'sus inductores', seen: 'Todos los inductores', empty: 'Ningún comité tiene coordi todavía.' }],
-    neo: neo ? { committee: neo, slots: of(neo) } : null,
-    others: committees.filter((c) => c.key !== NEO_COMMITTEE).map((c) => ({ committee: c, slots: of(c) })),
-    careers: receivers.map((id) => {
-      const person = people.find((p) => p.passport_id === id)
-      const mine = person ? careerGroupsOf(person, careers.list) : []
-      const groups = mine.map((g) => careers.groups.find((x) => x.id === g)).filter((g): g is CareerGroup => Boolean(g))
-      const label = groups.map((g) => g.name).join(' y ') || 'su carrera'
-      const name = nameOf(id)
-      return {
-        coordi: id,
-        name,
-        groups,
-        slots: [
-          { kind: 'to_group', committee: null, coordi: id, from: name, to: label, seen: `Los inductores de ${label}`, empty: `${name} ya no está en esta inducción.` },
-          { kind: 'from_group', committee: null, coordi: id, from: label, to: name, seen: `Solo ${name}`, empty: `Nadie más es de ${label} en esta inducción.` },
-        ],
-      }
-    }),
+    general: [slot('coordis', null, null, null, 'Todos los inductores', 'Ningún comité tiene coordi todavía.')],
+    committees: committees.map((c) => ({ committee: c, slots: of(c) })),
+    careers: boxes,
+    stray: letters.filter((w) => w.coordi_id && !placed.has(w.coordi_id)).map((w) => slot(w.kind, null, w.coordi_id!, null, `Solo se ve si ${nameOf(w.coordi_id!)} vuelve a un grupo`, 'Ya no tiene grupo de carrera.')),
+    groupless: coordis.filter((p) => !groupOf(p)).map(nickOf),
   }
 }
 
@@ -188,7 +194,7 @@ export function CarreraPasaporteView({ eventName, termId, termName, words, peopl
 }) {
   const [editing, setEditing] = useState<{ slot: Slot; colour: string } | null>(null)
   const slots = slotsOf(committees, people, careers, words ?? [], termId, termName)
-  const all = [...slots.general, ...(slots.neo?.slots ?? []), ...slots.others.flatMap((g) => g.slots), ...slots.careers.flatMap((g) => g.slots)]
+  const all = [...slots.general, ...slots.committees.flatMap((g) => g.slots), ...slots.careers.flatMap((g) => g.slots), ...slots.stray]
   const of = (s: Slot) => wordOf(words ?? [], termId, s.kind, s.committee, s.coordi)
   const texts = all.filter((s) => of(s)).length
   const signed = all.filter((s) => { const w = of(s); return w && signatureOf(w) }).length
@@ -199,8 +205,9 @@ export function CarreraPasaporteView({ eventName, termId, termName, words, peopl
     const c = committeeOf(key)
     return c ? committeeColour(c.key, c.ink, c.color) : 'var(--gold)'
   }
-  const names = coordisOf(people).map((p) => p.passports!.full_name).join(' · ')
-  const card = (s: Slot, colour: string) => <LetterCard key={`${s.kind}-${s.committee}-${s.coordi}`} slot={s} word={of(s)} colour={colour} onOpen={() => setEditing({ slot: s, colour })} />
+  const names = coordisOf(people).map(nickOf).join(' · ')
+  const neoName = committees.find((c) => c.key === NEO_COMMITTEE)?.name ?? 'Bienvenida'
+  const card = (s: Slot, colour: string) => <LetterCard key={`${s.kind}-${s.committee}-${s.coordi}-${s.group}`} slot={s} word={of(s)} colour={colour} onOpen={() => setEditing({ slot: s, colour })} />
   const box = ({ committee: c, slots: list }: { committee: Committee; slots: Slot[] }) => (
     <div key={c.key} className="card letter-committee" style={{ ['--accent' as string]: colourOf(c.key) }}>
       <header>
@@ -216,8 +223,8 @@ export function CarreraPasaporteView({ eventName, termId, termName, words, peopl
     <>
       <PageTitle step={8}>Pasaporte</PageTitle>
       <InfoBox icon={<Feather size={24} aria-hidden="true" />} title="¿Qué palabras lleva el pasaporte?">
-        <p>Las que se escriben las personas de esta inducción: los coordis a sus inductores, cada comité con sus coordis, cada coordi con su grupo de carrera y los neoinductores con {slots.neo?.committee.name ?? 'Bienvenida'}.</p>
-        <p>Cada texto sale en el pasaporte con la firma de quien lo escribió, y solo lo ve a quien va dirigido.</p>
+        <p>Las que se escriben las personas de esta inducción: los coordis a sus inductores, cada comité con sus coordis, cada grupo de carrera con su coordi y los neoinductores con {neoName}.</p>
+        <p>Cada texto sale en el pasaporte firmado con el apodo de quien lo escribió, y solo lo ve a quien va dirigido.</p>
       </InfoBox>
       {error && <p className="error" role="alert">{error}</p>}
       {missing ? (
@@ -252,38 +259,29 @@ export function CarreraPasaporteView({ eventName, termId, termName, words, peopl
             <ul className="letter-grid single">{slots.general.map((s) => card(s, 'var(--gold)'))}</ul>
           </Section>
 
-          {slots.neo && (
-            <Section id="pw-neo" icon={<Sprout size={20} />} title={`${slots.neo.committee.name} y los neoinductores`}>
-              <p className="config-note muted">{slots.neo.committee.name} es quien induce a los neoinductores: además de las cartas de todo comité, tiene las que se cruza con ellos.</p>
-              {box(slots.neo)}
-            </Section>
-          )}
-
-          <Section id="pw-committees" icon={<HeartHandshake size={20} />} title="Los demás comités">
-            <div className="letter-committees">{slots.others.map(box)}</div>
+          <Section id="pw-committees" icon={<HeartHandshake size={20} />} title="Comités">
+            <div className="letter-committees">{slots.committees.map(box)}</div>
           </Section>
 
-          <Section id="pw-careers" icon={<GraduationCap size={20} />} title="Cada coordi y su grupo de carrera">
-            {slots.careers.length === 0 ? (
-              <p className="config-note muted">Cuando haya coordis, aquí se escriben con su grupo de carrera.</p>
-            ) : (
-              <div className="letter-committees">
-                {slots.careers.map((g) => {
-                  const colour = g.groups[0]?.color || 'var(--gold)'
-                  return (
-                    <div key={g.coordi} className="card letter-committee" style={{ ['--accent' as string]: colour }}>
-                      <header>
-                        <span className="letter-committee-logo"><GraduationCap size={24} aria-hidden="true" /></span>
-                        <h3>{g.name} <small>{g.groups.map((x) => x.name).join(' y ') || 'Sin grupo de carreras'}</small></h3>
-                        <span className="letter-committee-count">{g.slots.filter(of).length}/{g.slots.length}</span>
-                      </header>
-                      {g.groups.length === 0 && <p className="warn">Su carrera no está en ningún grupo: revísala en Inductores o en Carreras y temáticas.</p>}
-                      <ul className="letter-grid">{g.slots.map((s) => card(s, colour))}</ul>
-                    </div>
-                  )
-                })}
-              </div>
-            )}
+          <Section id="pw-careers" icon={<GraduationCap size={20} />} title="Grupos de carrera">
+            <p className="config-note muted">El coordi de cada grupo es quien coordina un comité y estudia una de sus carreras.</p>
+            {slots.groupless.length > 0 && <p className="warn">La carrera de {slots.groupless.join(', ')} no está en ningún grupo: revísala en Inductores o en Carreras y temáticas.</p>}
+            <div className="letter-committees">
+              {slots.careers.map(({ group, slots: list }) => {
+                const colour = group.color || 'var(--gold)'
+                return (
+                  <div key={group.id} className="card letter-committee" style={{ ['--accent' as string]: colour }}>
+                    <header>
+                      <span className="letter-committee-logo"><GraduationCap size={24} aria-hidden="true" /></span>
+                      <h3>{group.name}</h3>
+                      <span className="letter-committee-count">{list.filter(of).length}/{list.length}</span>
+                    </header>
+                    <ul className="letter-grid">{list.map((s) => card(s, colour))}</ul>
+                  </div>
+                )
+              })}
+            </div>
+            {slots.stray.length > 0 && <ul className="letter-grid">{slots.stray.map((s) => card(s, 'var(--gold)'))}</ul>}
           </Section>
 
           <aside className="card seal-more">
@@ -300,18 +298,17 @@ export function CarreraPasaporteView({ eventName, termId, termName, words, peopl
       )}
 
       {editing && (
-        <SealModal eyebrow="Palabras del pasaporte" title={`${editing.slot.from} → ${editing.slot.to}`} subtitle={`Lo ve: ${editing.slot.seen.charAt(0).toLowerCase()}${editing.slot.seen.slice(1)}`} accent={editing.colour} onClose={() => setEditing(null)}>
+        <SealModal eyebrow="Palabras del pasaporte" title={editing.slot.title} subtitle={`Lo ve: ${editing.slot.seen.charAt(0).toLowerCase()}${editing.slot.seen.slice(1)}`} accent={editing.colour} onClose={() => setEditing(null)}>
           <LetterForm
             slot={editing.slot}
             word={of(editing.slot)}
-            words={words ?? []}
             authors={authorsFor(editing.slot.kind, editing.slot.committee, editing.slot.coordi, people, termName, careers.list)}
             names={names}
-            termName={termName}
+            group={editing.slot.group ?? careerGroupName(people.find((p) => p.passport_id === editing.slot.coordi)?.career, careers)}
             busy={busy}
             onSave={async (d) => { if (await onSave(d)) setEditing(null) }}
             onRemove={async () => {
-              if (!(await confirmDialog({ title: '¿Borrar este texto?', message: 'Se borran las palabras y la firma.', confirmLabel: 'Borrar', tone: 'danger', icon: 'trash' }))) return
+              if (!(await confirmDialog({ title: '¿Borrar este texto?', message: 'Se borran las palabras de esta carta.', confirmLabel: 'Borrar', tone: 'danger', icon: 'trash' }))) return
               if (await onRemove(editing.slot.kind, editing.slot.committee, editing.slot.coordi)) setEditing(null)
             }}
           />
@@ -333,21 +330,31 @@ function Section({ id, icon, title, children }: { id: string; icon: ReactNode; t
   )
 }
 
-/** One text as a letter: from whom to whom, who reads it, what it says and the signature. */
+/** How a letter ends: the nickname in cursive over the line, in whose name it is written and who writes it. */
+function SignedBy({ kind, committee, group, signature, name }: { kind: WordKind; committee: string | null; group: string | null; signature: string | null; name: string }) {
+  return (
+    <>
+      {signature && <Signature name={signature} />}
+      <span className="signed-role">{signOff(kind, committee, group)}</span>
+      {name && <strong>{name}</strong>}
+    </>
+  )
+}
+
+/** One text as a letter: whose words for whom, who reads it, what it says and how it is signed. */
 function LetterCard({ slot, word, colour, onOpen }: { slot: Slot; word: PassportWord | null; colour: string; onOpen: () => void }) {
   const signature = word ? signatureOf(word) : null
   const state = !word ? 'empty' : signature ? 'done' : 'unsigned'
   return (
     <li>
-      <article className={`card letter-card ${state}`} style={{ ['--accent' as string]: colour }} aria-label={`De ${slot.from} a ${slot.to}`}>
+      <article className={`card letter-card ${state}`} style={{ ['--accent' as string]: colour }} aria-label={slot.title}>
         <header>
-          <span className="letter-route">{slot.from} <ArrowRight size={13} aria-label="a" /> {slot.to}</span>
+          <span className="letter-route">{slot.title}</span>
           <span className={`letter-state ${state}`}>{state === 'done' ? 'Firmado' : state === 'unsigned' ? 'Sin firma' : 'Sin escribir'}</span>
         </header>
         <p className={`letter-text${word ? '' : ' empty'}`}>{word ? word.message : 'Todavía nadie ha escrito esta carta.'}</p>
         <div className="letter-signed">
-          {signature && <Signature data={signature} name={word!.kind === 'coordis' ? 'los coordis' : word!.author_name} />}
-          {word && <small>{word.author_name ?? (word.kind === 'coordis' ? 'Los coordis' : 'Sin autor')}</small>}
+          {word && <SignedBy kind={slot.kind} committee={slot.committee} group={slot.group} signature={signature} name={word.author_name ?? (word.kind === 'coordis' ? '' : 'Sin autor')} />}
         </div>
         <footer>
           <span className="letter-seen"><Eye size={14} aria-hidden="true" /> {slot.seen}</span>
@@ -358,13 +365,12 @@ function LetterCard({ slot, word, colour, onOpen }: { slot: Slot; word: Passport
   )
 }
 
-function LetterForm({ slot, word, words, authors, names, termName, busy, onSave, onRemove }: {
+function LetterForm({ slot, word, authors, names, group, busy, onSave, onRemove }: {
   slot: Slot
   word: PassportWord | null
-  words: PassportWord[]
   authors: Candidate[]
   names: string // of all the coordis: they sign the general letter together
-  termName: string
+  group: string | null // the group of careers of the coordi
   busy: boolean
   onSave: (draft: Draft) => void
   onRemove: () => void
@@ -373,35 +379,27 @@ function LetterForm({ slot, word, words, authors, names, termName, busy, onSave,
   const fixed = slot.kind === 'committee' || slot.kind === 'to_neos' || slot.kind === 'to_group' // the coordi whose letter it is
   const [author, setAuthor] = useState(fixed ? (authors[0]?.passport_id ?? '') : (word?.author_id ?? (authors.length === 1 ? authors[0].passport_id : '')))
   const [message, setMessage] = useState(word?.message ?? '')
-  const [signature, setSignature] = useState(word ? (word.signature ?? null) : author ? uploadedSignature(words, author) : null)
   const chosen = authors.find((a) => a.passport_id === author)
-  const ready = (together || Boolean(chosen?.passports)) && message.trim().length > 0
+  const signature = together ? COORDIS_SIGNATURE : chosen ? nickOf(chosen) : null
+  const ready = Boolean(together || chosen) && message.trim().length > 0
   function submit(e: FormEvent) {
     e.preventDefault()
     if (!ready) return
-    const base = { kind: slot.kind, committee: slot.committee, coordi_id: slot.coordi, message: message.trim() }
-    onSave(together
-      ? { ...base, author_id: null, author_name: null, signature: null }
-      : { ...base, author_id: chosen!.passport_id, author_name: chosen!.passports!.full_name, signature })
+    const base = { kind: slot.kind, committee: slot.committee, coordi_id: slot.coordi, message: message.trim(), signature: null }
+    onSave(together ? { ...base, author_id: null, author_name: null } : { ...base, author_id: chosen!.passport_id, author_name: nickOf(chosen!) })
   }
   return (
     <form className="letter-form" onSubmit={submit}>
       {together ? (
         <p className="letter-from"><span>La firman todos los coordis</span><strong>{names || 'Todavía no hay coordis'}</strong></p>
       ) : fixed ? (
-        chosen?.passports && <p className="letter-from"><span>Lo escribe y lo firma</span><strong>{chosen.passports.full_name}</strong></p>
+        chosen && <p className="letter-from"><span>Lo escribe y lo firma</span><strong>{nickOf(chosen)}</strong></p>
       ) : (
         <label>
           Quién lo escribió
-          <select
-            value={author}
-            onChange={(e) => {
-              setAuthor(e.target.value)
-              setSignature(uploadedSignature(words, e.target.value)) // the signature belongs to a person
-            }}
-          >
+          <select value={author} onChange={(e) => setAuthor(e.target.value)}>
             <option value="">Elige a la persona</option>
-            {authors.map((a) => <option key={a.passport_id} value={a.passport_id}>{a.passports!.full_name} (@{a.passports!.username})</option>)}
+            {authors.map((a) => <option key={a.passport_id} value={a.passport_id}>{nickOf(a)} (@{a.passports!.username})</option>)}
           </select>
         </label>
       )}
@@ -412,19 +410,18 @@ function LetterForm({ slot, word, words, authors, names, termName, busy, onSave,
         <small className="muted letter-count">{message.length}/{WORDS_MAX}</small>
       </label>
       <div className="letter-sign">
-        <span>{together ? 'Firma de todos' : chosen?.passports ? `Firma de ${chosen.passports.full_name}` : 'Firma'}</span>
-        {together ? (
-          <div className="signature-sheet"><Signature data={COORDIS_FLOURISH} name="los coordis" /></div>
-        ) : chosen?.passports ? (
-          <SignatureUpload key={author} value={signature} name={chosen.passports.full_name} onChange={setSignature} />
-        ) : (
-          <p className="muted">Elige primero quién lo escribió.</p>
-        )}
-        <small className="muted">En el pasaporte sale como «{signerRole(slot.kind, slot.committee, termName)}».</small>
+        <span>Así termina en el pasaporte</span>
+        <div className="signature-sheet">
+          {signature ? (
+            <SignedBy kind={slot.kind} committee={slot.committee} group={group} signature={signature} name={together ? names : signature} />
+          ) : (
+            <p className="muted">Elige primero quién lo escribió.</p>
+          )}
+        </div>
       </div>
       <div className="seal-actions">
         {word && <button type="button" className="ghost danger seal-reset" disabled={busy} onClick={onRemove}>Borrar texto</button>}
-        <button type="submit" disabled={busy || !ready}>{busy ? 'Guardando…' : together || signature ? 'Guardar' : 'Guardar sin firma'}</button>
+        <button type="submit" disabled={busy || !ready}>{busy ? 'Guardando…' : 'Guardar'}</button>
       </div>
     </form>
   )

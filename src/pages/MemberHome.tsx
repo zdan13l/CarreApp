@@ -30,7 +30,7 @@ export function mergeStamps(kept: PassportStampRow[], live: PassportStampRow[]):
 
 /** Until migrations 0064 and 0065 are applied: what there is, or the coordis' words and the ones of each committee, without a signature. */
 async function wordsBefore0065(records: MemberRecord[]): Promise<PassportWord[]> {
-  const letters = await supabase!.from('passport_words').select('term_id, kind, committee, message, author_name, signature')
+  const letters = await supabase!.from('passport_words').select('term_id, kind, committee, message, author_name')
   if (!letters.error) return (letters.data ?? []) as PassportWord[]
   const committees = await supabase!.from('term_committees').select('term_id, committee, message')
   return [
@@ -72,7 +72,7 @@ export default function MemberHome() {
       sb.from('passport_stamps').select('record_id, event_id, event_name, kind, base_name, base_key, round_number, stamped_at'),
       sb.rpc('my_passport_context'),
       sb.rpc('my_live_stamps'),
-      sb.from('passport_words').select('term_id, kind, committee, coordi_id, message, author_name, signature'), // migrations 0064-0065: each person gets only theirs
+      sb.from('passport_words').select('term_id, kind, committee, coordi_id, message, author_name'), // migrations 0064-0066: each person gets only theirs
     ])
     if (p.error || r.error || st.error) {
       setFailed(true) // keep what is on screen: an empty passport would look like lost stamps

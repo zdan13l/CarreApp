@@ -1,4 +1,3 @@
-import { COORDIS_FLOURISH } from '../../src/lib/passportWords'
 // lib/pdf.ts writes a PDF out of pictures, and lib/passportPdf.ts draws the pages of the passport as SVG: both are checked here without a browser
 // (the pictures themselves are made by the browser; see /preview/pasaporte-pdf in development).
 import fs from 'node:fs'
@@ -96,7 +95,7 @@ describe('the pages of the passport', () => {
     records: [record(role, extra)],
     stamps,
     context: [{ record_id: 'r2710', team_id: 't', team_name: 'Dioses Nórdicos', team_photo_path: 'teams/a.jpg', partners: ['Sofía'], base_id: 'b', base_name: 'Atrio', base_photo_path: 'bases/a.jpg', event_id: null, event_name: null, event_active: false }],
-    words: [{ term_id: 't2710', kind: 'coordis', committee: null, message: 'Gracias por darle vida a la inducción', author_name: 'Daniel Rodríguez', signature: 'M10 10 L90 90' }, { term_id: 't2710', kind: 'committee', committee: 'caos', message: 'Somos el fuego que enciende otros fuegos', author_name: 'Laura Martínez' }],
+    words: [{ term_id: 't2710', kind: 'coordis', committee: null, message: 'Gracias por darle vida a la inducción', author_name: 'Dani · Lau' }, { term_id: 't2710', kind: 'committee', committee: 'caos', message: 'Somos el fuego que enciende otros fuegos', author_name: 'Laura Martínez' }],
   })
   const pages = (d: MemberPassportData, photo: string | null = null) => passportPageSvgs({ data: d, assets: { photo, photos: { 'teams/a.jpg': 'data:image/jpeg;base64,TEAM', 'bases/a.jpg': 'data:image/jpeg;base64,BASE' }, font: 'data:font/woff2;base64,AAAA' }, render: (el) => renderToStaticMarkup(el) })
 
@@ -130,9 +129,10 @@ describe('the pages of the passport', () => {
     const all = pages(data())
     const page = all[5]
     expect(all[6]).toContain('Gracias por darle vida a la')
-    expect(all[6]).toContain('Daniel Rodríguez')
+    expect(all[6]).toContain('Palabras de los') // «Palabras de … para …»
+    expect(all[6]).toContain('Dani · Lau')
     expect(all[6]).toContain('Coordis de la inducción')
-    expect(all[6]).toContain(`<path d="${COORDIS_FLOURISH}"`) // the generic signature of all the coordis
+    expect(all[6]).toMatch(/class="script">Los coordis</) // the cursive signature of all the coordis
     expect(page).toContain('INDUCCIÓN 2710')
     expect(page).toContain('Temática Mitologías')
     expect(page).toContain('Nórdica')
@@ -144,6 +144,8 @@ describe('the pages of the passport', () => {
     const runner = all[7]
     expect(runner).toContain('Caos')
     expect(all[8]).toContain('Somos el fuego que enciende otros')
+    expect(all[8]).toMatch(/class="script">Laura Martínez</) // signed with the nickname (the name when there is none)
+    expect(all[8]).toContain('Coordi de Caos')
     expect(runner).toContain('TU GRUPO')
     expect(runner).toContain('data:image/jpeg;base64,TEAM')
     const base = pages(data('base'))[7]
@@ -154,7 +156,8 @@ describe('the pages of the passport', () => {
 
   it('a coordinator of a committee gets the golden committee stamp', () => {
     const lead = pages(data('runner', {}, [], { committee_lead: true }))
-    expect(lead[7]).toContain('De tu grupo de') // a coordi also gets a letter from their group of careers
+    expect(lead[7]).toContain('para Anita') // a coordi also gets a letter from their group of careers, addressed to them
+    expect(lead[7]).toContain('Tu grupo de carrera te dejará')
     expect(lead[8]).toContain('COORDI')
     expect(pages(data())[7]).not.toContain('COORDI')
   })

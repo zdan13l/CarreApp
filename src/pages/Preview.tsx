@@ -201,7 +201,6 @@ function PreviewTop({ teams }: { teams: { team_id: string; name: string; photo_p
 
 
 // The personal passport of an inductor (three versions) and the coordinator's list of inductors.
-const SAMPLE_SIGNATURE = 'M80 130 L130 60 L150 140 L200 80 L215 130 L260 90 L300 120 L340 70 L350 135 L420 95 L470 120 L530 85 M90 160 L500 150'
 const mTerm = { id: 'tm2', name: '2710', theme: 'mitologias', is_current: true, welcome: 'Gracias por darle vida a la inducción. Cada sello que reparten es el primer recuerdo de alguien que llega: háganlo con el corazón.' }
 const mOld = { id: 'tm1', name: '2700', theme: 'casas-de-harry-potter', is_current: false, welcome: null } // a theme this version does not know: falls back
 const mStamp = (record: string, kind: PassportStampRow['kind'], base: string, round: number, event = 'Carrera 2026-2'): PassportStampRow => ({
@@ -221,13 +220,14 @@ function memberData(role: PassportRole, culture: string, career: string, query: 
   return {
     person: { id: 'p1', username: 'daniel.rodriguez', full_name: 'Daniel Arturo Rodríguez Peña', photo_path: null, nickname: 'Dani', song: SAMPLE_SONG, generation: query.has('sin') ? null : query.get('gen') ?? 'Peluches', joined_term: query.has('sin') ? null : '2024-2', career, second_career: query.get('otra'), birth_date: query.has('sin') ? null : '2005-03-15', inductions: query.has('sin') ? 0 : Number(query.get('ind') ?? 2) },
     records: [rec, old],
+    careers: { groups: [{ id: 'g2', name: 'Sistemas' }], list: [{ name: career, group_id: 'g2' }] },
     stamps,
     context: [{ record_id: 'rec2', team_id: 'tm', team_name: 'Dioses Nórdicos', team_photo_path: '/campus-800.jpg', partners: ['Sara Lucía Montes'], base_id: 'bs', base_name: 'Atrio', base_photo_path: '/campus-800.jpg', event_id: 'ev', event_name: 'Carrera 2710', event_active: true }],
     words: [
-      { term_id: 'tm2', kind: 'coordis', committee: null, message: mTerm.welcome, author_name: 'Daniel Rodríguez', signature: SAMPLE_SIGNATURE },
-      { term_id: 'tm2', kind: 'committee', committee: role === 'coordinator' ? 'caos' : 'clausura', message: 'Gracias por quedarse hasta el último abrazo: sin ustedes la inducción no tendría final.', author_name: 'Laura Martínez', signature: SAMPLE_SIGNATURE },
-      { term_id: 'tm2', kind: 'to_group', committee: null, coordi_id: 'otro', message: 'Los de Sistemas: aquí me tienen para lo que necesiten.', author_name: 'Laura Martínez', signature: SAMPLE_SIGNATURE },
-      { term_id: 'tm2', kind: 'to_lead', committee: 'caos', message: 'Gracias por enseñarnos que el desorden también se prepara con cariño.', author_name: 'Camila Torres', signature: SAMPLE_SIGNATURE },
+      { term_id: 'tm2', kind: 'coordis', committee: null, message: mTerm.welcome, author_name: 'Dani · Vane · Nico' },
+      { term_id: 'tm2', kind: 'committee', committee: role === 'coordinator' ? 'caos' : 'clausura', message: 'Gracias por quedarse hasta el último abrazo: sin ustedes la inducción no tendría final.', author_name: 'Lau' },
+      { term_id: 'tm2', kind: 'to_group', committee: null, coordi_id: 'otro', message: 'Los de Sistemas: aquí me tienen para lo que necesiten.', author_name: 'Lau' },
+      { term_id: 'tm2', kind: 'to_lead', committee: 'caos', message: 'Gracias por enseñarnos que el desorden también se prepara con cariño.', author_name: 'Cami' },
     ],
   }
 }
@@ -255,13 +255,14 @@ function PdfPreview({ data }: { data: MemberPassportData }) {
   useEffect(() => {
     let urls: string[] = []
     void (async () => {
-      const [{ renderToStaticMarkup }, font, pdf] = await Promise.all([
+      const [{ renderToStaticMarkup }, font, pdf, script] = await Promise.all([
         import('react-dom/server'),
         import('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?inline'),
         import('../lib/passportPdf'),
+        import('@fontsource/great-vibes/files/great-vibes-latin-400-normal.woff2?inline'),
       ])
       const logos = await pdf.loadLogos(data)
-      const svgs = pdf.passportPageSvgs({ data, assets: { photo: null, logos, font: font.default }, render: (el) => renderToStaticMarkup(el) })
+      const svgs = pdf.passportPageSvgs({ data, assets: { photo: null, logos, font: font.default, script: script.default }, render: (el) => renderToStaticMarkup(el) })
       urls = svgs.map((s) => URL.createObjectURL(new Blob([s], { type: 'image/svg+xml' })))
       setPages(urls)
     })()
@@ -792,24 +793,26 @@ export default function Preview() {
   // Pasaporte (step 8): the words of the coordis and of each committee (?listos = the coordis already wrote)
   if (screen === 'carrera-pasaporte') {
     const ready = new URLSearchParams(window.location.search).has('listos')
-    const who = (passport_id: string, full_name: string, committee: string, committee_lead: boolean, career: string, joined_term = '2510') =>
-      ({ passport_id, career, committee, committee_lead, extra_committees: [], extra_leads: [], passports: { full_name, username: full_name.split(' ')[0].toLowerCase(), joined_term, second_career: null } })
+    const who = (passport_id: string, full_name: string, nickname: string, committee: string, committee_lead: boolean, career: string, joined_term = '2510') =>
+      ({ passport_id, career, committee, committee_lead, extra_committees: [], extra_leads: [], passports: { full_name, username: nickname.toLowerCase(), nickname, joined_term } })
     const people = [
-      who('p1', 'Daniel Rodríguez', 'carrera', true, 'Ingeniería de Sistemas'),
-      who('p2', 'Laura Martínez', 'bienvenida', true, 'Mecatrónica'),
-      who('p3', 'Andrés Peña', 'bienvenida', true, 'Ingeniería Industrial'),
-      who('p4', 'Camila Torres', 'bienvenida', false, 'Redes', '2710'),
-      who('p5', 'Mario Gómez', 'caos', true, 'Ingeniería Civil'),
+      who('p1', 'Daniel Rodríguez', 'Dani', 'carrera', true, 'Ingeniería de Sistemas'),
+      who('p2', 'Laura Martínez', 'Lau', 'bienvenida', true, 'Mecatrónica'),
+      who('p3', 'Andrés Peña', 'Andresito', 'bienvenida', true, 'Ingeniería Industrial'),
+      who('p4', 'Camila Torres', 'Cami', 'bienvenida', false, 'Redes', '2710'),
+      who('p5', 'Mario Gómez', 'Mayo', 'caos', true, 'Ingeniería Civil'),
+      who('p6', 'Sofía Rojas', 'Sofi', 'caos', false, 'Sistemas'),
     ]
     const careers = {
-      groups: [{ id: 'g1', name: 'Tronicas', color: 'var(--ink-1)' }, { id: 'g2', name: 'Sistemas', color: 'var(--ink-2)' }, { id: 'g3', name: 'Industrial', color: 'var(--ink-3)' }, { id: 'g4', name: 'Civil', color: 'var(--ink-4)' }],
-      list: [{ name: 'Mecatrónica', group_id: 'g1' }, { name: 'Redes', group_id: 'g1' }, { name: 'Sistemas', group_id: 'g2' }, { name: 'Industrial', group_id: 'g3' }, { name: 'Civil', group_id: 'g4' }],
+      groups: [{ id: 'g1', name: 'Tronicas', color: 'var(--ink-1)' }, { id: 'g2', name: 'Sistemas', color: 'var(--ink-2)' }, { id: 'g3', name: 'Industrial', color: 'var(--ink-3)' }, { id: 'g4', name: 'Biomec', color: 'var(--ink-5)' }, { id: 'g5', name: 'Civil', color: 'var(--ink-4)' }],
+      list: [{ name: 'Mecatrónica', group_id: 'g1' }, { name: 'Redes', group_id: 'g1' }, { name: 'Sistemas', group_id: 'g2' }, { name: 'Industrial', group_id: 'g3' }, { name: 'Bioingeniería', group_id: 'g4' }, { name: 'Civil', group_id: 'g5' }],
     }
     const words: PassportWord[] = ready
       ? [
-          { term_id: 't1', kind: 'coordis', committee: null, message: 'Gracias por darle vida a la inducción. Háganlo con el corazón.', author_name: 'Daniel Rodríguez · Andrés Peña · Laura Martínez · Mario Gómez' },
-          { term_id: 't1', kind: 'committee', committee: 'bienvenida', coordi_id: 'p2', message: 'Son la primera cara que ven: que sea la mejor.', author_id: 'p2', author_name: 'Laura Martínez', signature: null },
-          { term_id: 't1', kind: 'committee', committee: 'caos', coordi_id: 'p5', message: 'El desorden también se prepara con cariño.', author_id: 'p5', author_name: 'Mario Gómez', signature: SAMPLE_SIGNATURE },
+          { term_id: 't1', kind: 'coordis', committee: null, message: 'Gracias por darle vida a la inducción. Háganlo con el corazón.', author_name: 'Dani · Andresito · Lau · Mayo' },
+          { term_id: 't1', kind: 'committee', committee: 'bienvenida', coordi_id: 'p2', message: 'Son la primera cara que ven: que sea la mejor.', author_id: 'p2', author_name: 'Lau' },
+          { term_id: 't1', kind: 'to_lead', committee: 'caos', coordi_id: 'p5', message: 'Gracias por enseñarnos que el desorden también se prepara.', author_id: 'p6', author_name: 'Sofi' },
+          { term_id: 't1', kind: 'from_group', committee: null, coordi_id: 'p1', message: 'Los de Sistemas te agradecemos cada trasnochada.', author_id: 'p6', author_name: 'Sofi' },
         ]
       : []
     const done = () => Promise.resolve(true)
