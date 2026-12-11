@@ -106,6 +106,7 @@ describe('check_delays (server side)', () => {
     // a shorter leg makes it late sooner than the general time
     await db.sql(`update public.base_travel_times set minutes = 5`)
     await db.clearHttpCalls()
+    await db.sql(`delete from public.delay_reminders`) // forget the first warnings (the cap of 0070 is tested below)
     await tick()
     sent = await items()
     expect(sent).toHaveLength(4)

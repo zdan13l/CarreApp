@@ -140,7 +140,7 @@ describe('switching or retuning things while the race is running', () => {
     expect(await pushes()).toHaveLength(0)
   })
 
-  it('characterization: a still-late group is notified again on EVERY check (every 30 s), with the same tag so the phone replaces the old one', async () => {
+  it('a still-late group is reminded every 2 minutes and at most 4 times (0070), then the phone stays quiet', async () => {
     const c = await seedCarrera(db, { teams: 4, bases: 4 })
     const [t1, t2, t3, t4] = c.teams
     const a = await insertMatch(db, c, 1, c.bases[0].id, t1.id, t2.id)
@@ -150,12 +150,40 @@ describe('switching or retuning things while the race is running', () => {
     await insertMatch(db, c, 2, c.bases[2].id, t1.id, t3.id)
     await insertMatch(db, c, 2, c.bases[3].id, t2.id, t4.id)
     await activate(db, c)
+    const sentNow = async () => (await db.httpCalls()).flatMap((x) => x.body.notifications).length
     await db.sql(`select public.check_delays()`)
+    expect(await sentNow()).toBe(4) // the first warning, to the 4 groups
+    await db.clearHttpCalls()
+    await db.sql(`select public.check_delays()`) // 30 s later: nothing
+    expect(await sentNow()).toBe(0)
+    for (let n = 2; n <= 4; n++) {
+      await db.sql(`update public.delay_reminders set last_at = now() - interval '2 minutes'`)
+      await db.clearHttpCalls()
+      await db.sql(`select public.check_delays()`)
+      expect(await sentNow(), `reminder ${n}`).toBe(4)
+    }
+    await db.sql(`update public.delay_reminders set last_at = now() - interval '10 minutes'`)
+    await db.clearHttpCalls()
     await db.sql(`select public.check_delays()`)
-    const calls = await db.httpCalls()
-    expect(calls).toHaveLength(2)
-    const tags = calls.flatMap((x) => x.body.notifications.map((n) => n.tag))
-    expect(new Set(tags).size).toBe(tags.length / 2) // each tag appears exactly twice
+    expect(await sentNow(), 'after 4 reminders the phones stay quiet').toBe(0)
+    expect(await db.sql(`select max(sent)::int as n from public.delay_reminders`)).toEqual([{ n: 4 }])
+  })
+
+  it('a group warned before that arrives (or whose carrera is reset) starts from zero the next time', async () => {
+    const c = await seedCarrera(db, { teams: 4, bases: 4 })
+    const [t1, t2, t3, t4] = c.teams
+    const a = await insertMatch(db, c, 1, c.bases[0].id, t1.id, t2.id)
+    const a2 = await insertMatch(db, c, 1, c.bases[1].id, t3.id, t4.id)
+    await finishedMinutesAgo(db, a.id, 20)
+    await finishedMinutesAgo(db, a2.id, 20)
+    const b = await insertMatch(db, c, 2, c.bases[2].id, t1.id, t3.id)
+    await insertMatch(db, c, 2, c.bases[3].id, t2.id, t4.id)
+    await activate(db, c)
+    await db.sql(`select public.check_delays()`)
+    expect(await db.sql(`select count(*)::int as n from public.delay_reminders`)).toEqual([{ n: 4 }])
+    await db.sql(`update public.matches set arrived_at = now() where id = $1`, [b.id]) // the base confirmed one of the two cruces
+    await db.sql(`select public.check_delays()`)
+    expect(await db.sql(`select count(*)::int as n from public.delay_reminders`)).toEqual([{ n: 2 }]) // only the other cruce keeps its count
   })
 })
 

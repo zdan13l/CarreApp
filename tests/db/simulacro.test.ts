@@ -475,6 +475,7 @@ describe('3. playing the 5 rounds as the real roles', () => {
 
     it('the group that repeats its base (Samuráis, Guerreros Aztecas) is never warned, however long it takes', async () => {
       await ago(20 * 60)
+      await db.sql(`delete from public.delay_reminders`) // 20 minutes later every group could be reminded again (the cap of 0070 spaces them 2 min apart)
       await db.clearHttpCalls()
       await db.sql(`select public.check_delays()`)
       const notified = new Set((await pushes()).flatMap((n) => n.user_ids))
@@ -490,6 +491,7 @@ describe('3. playing the 5 rounds as the real roles', () => {
       await db.pg.exec('begin')
       try {
         await db.sql(`delete from public.matches where id = $1`, [m.id]) // nobody plays this match: both rest in round 3
+        await db.sql(`delete from public.delay_reminders`) // as if enough time had passed since the last reminder (0070)
         await db.clearHttpCalls()
         await db.sql(`select public.check_delays()`)
         const notified = new Set((await pushes()).flatMap((n) => n.user_ids))
