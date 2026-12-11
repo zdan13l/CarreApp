@@ -10,11 +10,10 @@ export const PREP_STEPS = [
   { path: 'tematica', title: 'Temática' },
   { path: 'grupos', title: 'Grupos participantes' },
   { path: 'bases', title: 'Bases' },
+  { path: 'usuarios', title: 'Usuarios' },
   { path: 'cruces', title: 'Cruces' },
   { path: 'inductores', title: 'Inductores' },
-  { path: 'comites', title: 'Coordis y comités' },
   { path: 'pasaporte', title: 'Pasaporte' },
-  { path: 'usuarios', title: 'Usuarios' },
 ] as const
 export type PrepPath = (typeof PREP_STEPS)[number]['path']
 
@@ -26,9 +25,7 @@ export function stepOfIssue(text: string): PrepPath {
   if (/cruces|cronograma/i.test(text)) return 'cruces'
   if (/temática/i.test(text) && !/pudieron entrar/.test(text)) return 'tematica'
   if (/palabras/i.test(text)) return 'pasaporte' // before «coordi»: the words are the coordis'
-  if (/comité Carrera/i.test(text)) return 'inductores' // who coordinates the committee Carrera is chosen in Inductores
-  if (/coordi/i.test(text)) return 'comites'
-  if (/inductor/i.test(text)) return 'inductores'
+  if (/comité Carrera|coordi|inductor/i.test(text)) return 'inductores' // who coordinates each committee is chosen in Inductores, where the committees are shown
   return 'configuracion'
 }
 
@@ -62,7 +59,7 @@ export function lanesOf(problems: string[], review: string[]): Lane[] {
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
-// Resumen y control while the carrera is being prepared: at the top, how far it is, in one glance: how many steps are ready and the nine of
+// Resumen y control while the carrera is being prepared: at the top, how far it is, in one glance: how many steps are ready and the eight of
 // them in a row, each a link coloured by its state. What each one lacks is on its card below.
 export function PrepBoard({ eventId, counts, problems, phase }: { eventId: string; counts: Counts; problems: string[]; phase: 'disabled' | 'enabled' }) {
   const review = reviewItems(counts)
@@ -122,8 +119,7 @@ export function stepStatus(counts: Counts, problems: string[], review: string[])
     grupos: plural(counts.teams, 'grupo', 'grupos'),
     bases: counts.sealed === undefined ? plural(counts.bases, 'base', 'bases') : `${plural(counts.bases, 'base', 'bases')} · ${counts.sealed} con sello propio`,
     cruces: counts.matches > 0 ? plural(counts.matches, 'cruce armado', 'cruces armados') : 'El cronograma, ronda por ronda',
-    comites: counts.coordinator === undefined ? 'Quién coordina la carrera y cada comité' : `${counts.coordinator ? 'Con coordi' : 'Sin coordi'} · ${plural(counts.committees ?? 0, 'comité', 'comités')}`,
-    inductores: counts.inductors === undefined ? 'Las personas de esta carrera' : plural(counts.inductors, 'inductor participa', 'inductores participan'),
+    inductores: counts.inductors === undefined ? 'Las personas, sus comités y los coordis' : `${plural(counts.inductors, 'inductor participa', 'inductores participan')}${counts.coordinator === false ? ' · sin coordi' : ''}`,
     pasaporte: counts.words === undefined ? 'Las palabras de los coordis y de cada comité' : counts.words ? 'Con las palabras de los coordis' : 'Sin las palabras de los coordis',
     usuarios: plural(counts.users, 'usuario', 'usuarios') + ' con su grupo o base',
   }
@@ -141,7 +137,7 @@ const stateWords = (s: { state: StepState; blocking: number; review: number }) =
 
 const SHOWN = 3 // names under a thing that is missing
 
-// The nine steps of Preparación, with no holes between them: first the ones with something left, each as wide as the page with what it lacks
+// The eight steps of Preparación, with no holes between them: first the ones with something left, each as wide as the page with what it lacks
 // in pieces (how many, of what, which) filling its width; then the ready ones, small. Both keep the order of the menu and open their screen.
 export default function PrepSteps({ eventId, counts, problems }: { eventId: string; counts: Counts; problems: string[] }) {
   const review = reviewItems(counts)

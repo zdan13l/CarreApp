@@ -1,61 +1,44 @@
 import { CircleCheck, Clock, Minus, Plus, Settings2, Upload } from 'lucide-react'
 import { useState } from 'react'
 import InfoBox from '../../components/InfoBox'
-import StepGaps from '../../components/StepGaps'
-import { gap, type Gap } from '../../lib/gaps'
 import { supabase } from '../../lib/supabase'
 import type { EventRow } from '../../types'
 import { useAdmin } from './AdminContext'
 import BulkImport from './BulkImport'
 import PageTitle from './PageTitle'
-import { TravelLegsView, useTravelLegs } from './TravelTimes'
 
-/** What is worth saying about the delay times: no legs until the schedule exists, and the map needs where every base is. */
-export function configGaps(legs: number, missingCoords: string[]): Gap[] {
-  if (legs === 0) return [{ label: 'Todavía no hay tramos', hint: 'salen de los cruces (paso 5)' }]
-  return missingCoords.length ? [gap(missingCoords.length, 'base sin ubicación en el mapa', 'bases sin ubicación en el mapa', { names: missingCoords, hint: 'márcala en Bases para calcular con el mapa' })] : []
-}
-
-// The summary on top: the general time, how many legs there are and how many have their own, and what is missing (`loaded` false: the legs are
-// still arriving, so nothing is claimed yet).
-export function ConfigHero({ name, minutes, legs, own, missingCoords, loaded }: { name: string; minutes: number; legs: number; own: number; missingCoords: string[]; loaded: boolean }) {
-  const issues = loaded ? configGaps(legs, missingCoords) : []
+// The summary on top: the general time. The time of each leg is set in Cruces (step 6), where the legs exist once the schedule is written, so
+// this step never waits for a later one.
+export function ConfigHero({ name, minutes }: { name: string; minutes: number }) {
   return (
-    <section className={`card step-hero ${issues.length > 0 ? 'soft' : 'full'}`} aria-label="Los ajustes de esta carrera">
+    <section className="card step-hero full" aria-label="Los ajustes de esta carrera">
       <div className="step-hero-name">
         <span className="step-hero-kicker">Ajustes de {name}</span>
         <strong className="step-hero-title">Máximo {minutes} min entre bases</strong>
       </div>
-      <dl className="step-hero-stats">
-        <div><dt>Tramos</dt><dd>{legs}</dd></div>
-        <div><dt>Con tiempo propio</dt><dd>{own}</dd></div>
-        <div><dt>Con el general</dt><dd>{legs - own}</dd></div>
-      </dl>
       <div className="step-hero-status" role="status">
-        {issues.length > 0 ? <StepGaps gaps={issues} /> : loaded && <p className="step-ok"><CircleCheck size={18} aria-hidden="true" /> Listo: cada tramo avisa si un grupo se demora.</p>}
+        <p className="step-ok"><CircleCheck size={18} aria-hidden="true" /> Listo: si un grupo pasa de {minutes} min entre una base y la siguiente, a sus corredores les suena una alerta. El tiempo de cada tramo se pone en Cruces.</p>
       </div>
     </section>
   )
 }
 
 function Delays({ event, reload }: { event: EventRow; reload: () => Promise<void> }) {
-  const travel = useTravelLegs(event.id)
   return (
     <>
-      <ConfigHero name={event.name} minutes={event.max_travel_minutes} legs={travel.legs.length} own={Object.keys(travel.stored).filter((k) => travel.legs.some((l) => l.key === k)).length} missingCoords={travel.missingCoords} loaded={travel.loaded} />
+      <ConfigHero name={event.name} minutes={event.max_travel_minutes} />
       <section className="config-section" aria-labelledby="cfg-alerts">
         <header className="config-section-head">
           <span className="config-section-icon" aria-hidden="true"><Clock size={20} /></span>
           <h2 id="cfg-alerts">Alertas de demora</h2>
         </header>
         <TravelSetting eventId={event.id} minutes={event.max_travel_minutes} onSaved={reload} />
-        <TravelLegsView {...travel} defaultMinutes={event.max_travel_minutes} />
       </section>
     </>
   )
 }
 
-// Settings of ONE carrera (the one open in the address): the delay times and loading it from a file. Nothing else: the state and the list of what
+// Settings of ONE carrera (the one open in the address): the general delay time and loading it from a file. Nothing else: the state and the list of what
 // is missing live in "Resumen y control" (one place), and what happens DURING the race too. Creating a carrera is done in "Todas las carreras".
 export default function Carrera() {
   const { event, reload } = useAdmin()
@@ -63,8 +46,8 @@ export default function Carrera() {
     <>
       <PageTitle step={1}>Configuración</PageTitle>
       <InfoBox icon={<Settings2 size={24} aria-hidden="true" />} title="¿Qué se configura aquí?">
-        <p>Los ajustes de esta carrera que no son de un grupo ni de una base: cuánto puede tardar un grupo en llegar a la siguiente base, y la carga de todo desde un archivo.</p>
-        <p>Si un grupo pasa más del tiempo permitido entre que termina una base y llega a la siguiente, a sus corredores les suena una alerta (cada 30 s y al teléfono) y la ves en «Resumen y control». Hay un tiempo general y cada tramo puede tener el suyo.</p>
+        <p>Los ajustes de esta carrera que no son de un grupo ni de una base: cuánto puede tardar, en general, un grupo en llegar a la siguiente base, y la carga de todo desde un archivo.</p>
+        <p>Si un grupo pasa más del tiempo permitido entre que termina una base y llega a la siguiente, a sus corredores les suena una alerta (cada 30 s y al teléfono) y la ves en «Resumen y control». Aquí pones el tiempo general; cuando armes los cruces, cada tramo puede tener el suyo (paso 6).</p>
         <p>Con una plantilla de Word o Excel puedes cargar de una vez los grupos, las bases, las personas y los tiempos; antes de crear nada ves una vista previa con los errores.</p>
       </InfoBox>
       {event && <Delays key={event.id} event={event} reload={reload} />}

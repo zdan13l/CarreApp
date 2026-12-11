@@ -19,15 +19,16 @@ const STEPS: [string, string, number, string][] = [
   ['CarreraTematica.tsx', 'Temática', 2, '¿Qué es la temática de una carrera?'],
   ['Grupos.tsx', 'Grupos participantes', 3, '¿Qué es un grupo participante?'],
   ['Bases.tsx', 'Bases', 4, '¿Qué es una base?'],
-  ['Cruces.tsx', 'Cruces', 5, '¿Qué es un cruce?'],
-  ['Usuarios.tsx', 'Usuarios', 9, '¿Qué es un usuario de la carrera?'],
+  ['Usuarios.tsx', 'Usuarios', 5, '¿Qué es un usuario de la carrera?'],
+  ['Cruces.tsx', 'Cruces', 6, '¿Qué es un cruce?'],
 ]
 
-describe('the nine steps', () => {
-  it('Coordis y comités (step 7) only shows what Inductores decided: no explanation card, nothing to edit', () => {
+describe('the eight steps', () => {
+  it('Coordis y comités is the end of Inductores (step 7): it only shows what Inductores decided, with no explanation card and nothing to edit', () => {
     const src = read('src', 'pages', 'admin', 'CarreraComites.tsx')
-    expect(src).toContain('<PageTitle step={7}>Coordis y comités</PageTitle>')
-    expect(src).not.toMatch(/<InfoBox|<select|type="checkbox"|\.update\(|\.insert\(|\.delete\(/)
+    expect(src).not.toMatch(/<InfoBox|<select|type="checkbox"|\.update\(|\.insert\(|\.delete\(|PageTitle step=/)
+    expect(read('src', 'pages', 'admin', 'Inductores.tsx')).toContain('<CarreraComitesSection records=')
+    expect(read('src', 'pages', 'admin', 'CarreraInductoresView.tsx')).toContain('{after}')
   })
   it.each(STEPS)('%s: the title carries its step and the page opens with its explanation', (file, title, step, question) => {
     const src = read('src', 'pages', 'admin', file)
@@ -40,7 +41,7 @@ describe('the nine steps', () => {
   it('inside a carrera Inductores has no explanation card; the global one keeps its own, and the words are in Pasaporte (step 8)', () => {
     const src = read('src', 'pages', 'admin', 'Inductores.tsx')
     const carrera = read('src', 'pages', 'admin', 'CarreraInductoresView.tsx')
-    expect(carrera).toContain('<PageTitle step={6}>Inductores</PageTitle>')
+    expect(carrera).toContain('<PageTitle step={7}>Inductores</PageTitle>')
     expect(carrera).not.toMatch(/<InfoBox|<textarea|type="checkbox"/)
     expect(read('src', 'pages', 'admin', 'CarreraPasaporte.tsx')).toContain('<PageTitle step={8}>Pasaporte</PageTitle>')
     expect(src).toContain('<CarreraInductoresView')

@@ -30,11 +30,10 @@ export const CARRERA_TABS: { path: string; label: string; icon: ReactNode; group
   { path: 'tematica', label: 'Temática', icon: <Palette {...ICON} />, group: 'prep' },
   { path: 'grupos', label: 'Grupos participantes', icon: <Users {...ICON} />, group: 'prep' },
   { path: 'bases', label: 'Bases', icon: <MapPin {...ICON} />, group: 'prep' },
+  { path: 'usuarios', label: 'Usuarios', icon: <KeyRound {...ICON} />, group: 'prep' },
   { path: 'cruces', label: 'Cruces', icon: <Swords {...ICON} />, group: 'prep' },
   { path: 'inductores', label: 'Inductores', icon: <Contact {...ICON} />, group: 'prep' },
-  { path: 'comites', label: 'Coordis y comités', icon: <Network {...ICON} />, group: 'prep' },
   { path: 'pasaporte', label: 'Pasaporte', icon: <BookUser {...ICON} />, group: 'prep' },
-  { path: 'usuarios', label: 'Usuarios', icon: <KeyRound {...ICON} />, group: 'prep' },
   { path: 'puntajes', label: 'Puntajes', icon: <ShieldCheck {...ICON} />, group: 'live' },
   { path: 'mapa', label: 'Radar', icon: <Radar {...ICON} />, group: 'live' },
 ]

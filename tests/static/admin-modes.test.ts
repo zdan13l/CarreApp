@@ -34,7 +34,8 @@ describe('creating the carrera and ending it', () => {
     const steps = read('src/components/PrepSteps.tsx')
     expect(steps).toMatch(/Pasos de la preparación/)
     expect(steps).toContain('/admin/carreras/${eventId}/${s.path}')
-    for (const s of ['configuracion', 'tematica', 'grupos', 'bases', 'cruces', 'comites', 'inductores', 'pasaporte', 'usuarios']) expect(steps).toContain(`path: '${s}'`)
+    for (const s of ['configuracion', 'tematica', 'grupos', 'bases', 'usuarios', 'cruces', 'inductores', 'pasaporte']) expect(steps).toContain(`path: '${s}'`)
+    expect(steps).not.toContain("path: 'comites'") // the committees are the end of Inductores
     expect(read('src/pages/admin/EnVivo.tsx')).toMatch(/<PrepSteps /)
     expect(read('src/pages/admin/EnVivo.tsx')).toMatch(/<PrepBoard /) // what is missing, at hand
     const car = read('src/pages/admin/Carrera.tsx')
@@ -73,8 +74,9 @@ describe('alerts do not pile up after a reload', () => {
 describe('what is particular of each carrera (phase B, 0037)', () => {
   it('the carrera has its own theme, seals, committees, coordi and inductores', () => {
     const app = read('src/App.tsx')
-    for (const s of ['tematica', 'inductores', 'comites']) expect(app).toContain(`path="${s}"`)
-    expect(read('src/pages/admin/AdminNav.tsx')).toMatch(/path: 'tematica'[\s\S]*path: 'inductores'[\s\S]*path: 'comites'/)
+    for (const s of ['tematica', 'inductores']) expect(app).toContain(`path="${s}"`)
+    expect(app).toMatch(/path="comites" element=\{<Navigate to="..\/inductores" replace \/>\}/) // the old address of the committees opens Inductores
+    expect(read('src/pages/admin/AdminNav.tsx')).toMatch(/path: 'tematica'[\s\S]*path: 'usuarios'[\s\S]*path: 'cruces'[\s\S]*path: 'inductores'[\s\S]*path: 'pasaporte'/)
     // the old Sellos tab of a carrera sends to the workshop (the only place where seals are made)
     expect(app).toMatch(/path="sellos" element=\{<SealsRedirect \/>\}/)
   })

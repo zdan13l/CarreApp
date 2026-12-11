@@ -174,7 +174,7 @@ export default function EnVivo() {
       {/* while it is prepared, what is missing comes first: it is what the button below waits for */}
       {preparing && prep.loaded && <PrepBoard eventId={event.id} counts={prep.counts} problems={prep.problems} phase={event.phase as 'disabled' | 'enabled'} />}
 
-      <PhaseControl key={`p-${event.id}`} event={event} canEnable={prep.loaded && prep.problems.length === 0} onChanged={async () => { await reload(); await prep.reload() }} />
+      <PhaseControl key={`p-${event.id}`} event={event} canEnable={prep.loaded && prep.problems.length === 0} canStart={prep.loaded && prep.counts.matches > 0} onChanged={async () => { await reload(); await prep.reload() }} />
 
       {preparing && prep.loaded && <PrepSteps eventId={event.id} counts={prep.counts} problems={prep.problems} />}
       {!preparing && (

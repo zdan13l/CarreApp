@@ -1,6 +1,6 @@
 import PageTitle from './PageTitle'
-import { ArrowRight, CircleAlert, CircleCheck, Coffee, Swords, Trash2 } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { ArrowRight, CircleAlert, CircleCheck, Clock, Coffee, Swords, Trash2 } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import Crest from '../../components/Crest'
 import GroupRoutes from '../../components/GroupRoutes'
@@ -19,6 +19,7 @@ import { errMsg, useAdmin } from './AdminContext'
 import { confirmDialog } from '../../lib/dialog'
 import StepGaps from '../../components/StepGaps'
 import { gap, type Gap } from '../../lib/gaps'
+import { TravelLegsView, useTravelLegs } from './TravelTimes'
 
 interface Named {
   id: string
@@ -28,6 +29,8 @@ interface Named {
 
 export default function Cruces() {
   const { event } = useAdmin()
+  const travel = useTravelLegs(event?.id ?? '')
+  const reloadLegs = travel.reload
   const [teams, setTeams] = useState<Named[]>([])
   const [bases, setBases] = useState<Named[]>([])
   const [matches, setMatches] = useState<MatchRow[]>([])
@@ -48,13 +51,13 @@ export default function Cruces() {
         .eq('event_id', eventId)
         .order('round_number'),
     ])
-    const [rest] = await Promise.all([loadRestRounds(eventId), loadBaseSeals(eventId), loadCustomSeals()]) // each base is shown with the seal it prints
+    const [rest] = await Promise.all([loadRestRounds(eventId), loadBaseSeals(eventId), loadCustomSeals(), reloadLegs()]) // each base is shown with the seal it prints; the legs follow the schedule
     setRestRounds(rest)
     registerSealRoster((b.data ?? []).map((x) => x.id), eventId)
     setTeams(t.data ?? [])
     setBases(b.data ?? [])
     setMatches((m.data ?? []) as MatchRow[])
-  }, [eventId])
+  }, [eventId, reloadLegs])
 
   useEffect(() => {
     void load()
@@ -133,6 +136,7 @@ export default function Cruces() {
       bases={bases}
       matches={matches}
       restRounds={restRounds}
+      legs={<TravelLegsView {...travel} defaultMinutes={event.max_travel_minutes} />}
       busy={busy}
       error={error}
       onClearAll={() => void clearAll()}
@@ -169,12 +173,13 @@ export function scheduleIssues(matches: MatchRow[], teams: Named[]): Gap[] {
 
 // The schedule of a carrera, drawn from its data: the summary on top (counts and what to review), the circle from whose round 1 the whole
 // schedule is written, every round as a board with its cruces, and the route of each group through the rounds. Nothing is added by hand.
-export function CrucesView({ eventName, teams, bases, matches, restRounds = null, busy, error, onClearAll, onToggleRest, onReorder, onBuild }: {
+export function CrucesView({ eventName, teams, bases, matches, restRounds = null, legs, busy, error, onClearAll, onToggleRest, onReorder, onBuild }: {
   eventName: string
   teams: Named[]
   bases: Named[]
   matches: MatchRow[]
   restRounds?: number[] | null // null while migration 0067 is not applied
+  legs?: ReactNode // the time of each leg (TravelLegsView): it is set here because the legs only exist once the schedule does
   busy: boolean
   error: string | null
   onClearAll: () => void
@@ -204,7 +209,7 @@ export function CrucesView({ eventName, teams, bases, matches, restRounds = null
 
   return (
     <>
-      <PageTitle step={5}>Cruces</PageTitle>
+      <PageTitle step={6}>Cruces</PageTitle>
       <InfoBox icon={<Swords size={24} aria-hidden="true" />} title="¿Qué es un cruce?">
         <p>Un cruce es un enfrentamiento entre dos grupos en una base, dentro de una ronda. Las bases forman un círculo: de cada una salen dos grupos, uno en sentido horario y otro en antihorario, así que con la ronda 1 se arman las demás.</p>
         <p>En una ronda de descanso no hay barra ni minijuego: en todas las bases solo se juega la pregunta.</p>
@@ -286,6 +291,16 @@ export function CrucesView({ eventName, teams, bases, matches, restRounds = null
       )}
 
       {!notEnough && matches.length > 0 && <GroupRoutes teams={teams} matches={matches} rounds={maxRound} baseName={baseName} restRounds={restRounds ?? []} />}
+
+      {!notEnough && matches.length > 0 && legs && (
+        <section className="config-section" aria-labelledby="cr-legs">
+          <header className="config-section-head">
+            <span className="config-section-icon" aria-hidden="true"><Clock size={20} /></span>
+            <h2 id="cr-legs">Alertas de demora</h2>
+          </header>
+          {legs}
+        </section>
+      )}
 
       <aside className="card seal-more">
         <span className="seal-more-icon" aria-hidden="true"><Swords size={22} /></span>

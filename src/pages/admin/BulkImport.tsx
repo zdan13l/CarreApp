@@ -79,7 +79,7 @@ async function loadExisting(eventId: string): Promise<Loaded> {
 
 // Loads a Word / Excel / CSV file with a fixed format into the carrera that is open (or into another one that already exists, when the file names
 // it): a file never creates a carrera, that is done in «Todas las carreras». EVERY section is optional (groups, bases, people, travel times). It
-// shows a preview with every problem before creating anything, and lists the usernames and passwords at the end. Matchups are written in step 5.
+// shows a preview with every problem before creating anything, and lists the usernames and passwords at the end. Matchups are written in step 6.
 export default function BulkImport() {
   const { event, events, selectEvent, reload } = useAdmin()
   const input = useRef<HTMLInputElement>(null)
@@ -279,7 +279,7 @@ export default function BulkImport() {
         </li>
         <li>
           <h3>Súbela llena</h3>
-          <p className="muted">Todas las secciones son opcionales. Las fotos se suben después y los cruces se arman en el paso 5.</p>
+          <p className="muted">Todas las secciones son opcionales. Las fotos se suben después y los cruces se arman en el paso 6.</p>
           <input
             ref={input}
             type="file"

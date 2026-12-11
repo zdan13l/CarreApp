@@ -824,7 +824,7 @@ export default function Preview() {
       <div className="admin tower">
         <AdminNav event={{ id: 'a', name: 'Carrera 2710', code: '2710', phase: 'disabled' }} user={user} onSignOut={noop} />
         <main className="admin-main">
-          <CarreraComitesView eventName="Carrera 2710" records={records} committees={allCommittees()} assigned={assigned} />
+          <CarreraComitesView eventName="Carrera 2710" records={records} committees={allCommittees()} assigned={assigned} embedded={q.has('embebido')} />
         </main>
       </div>
     )
@@ -850,11 +850,15 @@ export default function Preview() {
       const now = m.round_number === 2 && m.base_id === 'b1'
       return { ...m, id: `m${i}`, status: playing && first ? 'finished' : playing && now ? 'in_progress' : 'pending', arrived_at: playing && (first || now) ? '2026-01-20T10:05:00Z' : null, finished_at: null }
     })
+    const pb = bases.map((x, i) => ({ ...x, lat: x.name === 'Fuente' ? null : 4.6, lng: x.name === 'Fuente' ? null : -74.06, sort_order: i }))
+    const legs = pb.flatMap((x, i) => [pb[(i + 1) % pb.length]].map((y) => ({ key: `${x.id}>${y.id}`, from: x, to: y })))
+    const legStored: Record<string, number> = Object.fromEntries(legs.filter((_, i) => i % 2 === 0).map((l, i) => [l.key, 6 + (i % 4)]))
+    const legValues = Object.fromEntries(legs.map((l) => [l.key, legStored[l.key] !== undefined ? String(legStored[l.key]) : '']))
     return (
       <div className="admin tower">
         <AdminNav event={{ id: 'a', name: 'Carrera 2710', code: '2710', phase: playing ? 'started' : 'disabled' }} user={user} onSignOut={noop} />
         <main className="admin-main">
-          <CrucesView eventName="Carrera 2710" teams={teams} bases={bases} matches={matches} restRounds={q.has('vacio') ? [] : [2]} busy={false} error={null} onClearAll={noop} />
+          <CrucesView eventName="Carrera 2710" teams={teams} bases={bases} matches={matches} restRounds={q.has('vacio') ? [] : [2]} legs={<TravelLegsView legs={legs} values={legValues} stored={legStored} walking={{}} defaultMinutes={10} missingCoords={['Fuente']} busy={false} mapReady message={null} error={null} onChange={noop} onDiscard={noop} onFromMap={noop} onSave={noop} />} busy={false} error={null} onClearAll={noop} />
         </main>
       </div>
     )
@@ -937,14 +941,8 @@ export default function Preview() {
     )
   }
 
-  // Configuración (step 1) of a carrera with its schedule: the general time, the legs as a grid and the loader (?vacio = no cruces yet)
+  // Configuración (step 1): the general time and the loader (the time of each leg is in Cruces)
   if (screen === 'carrera-config') {
-    const empty = new URLSearchParams(window.location.search).has('vacio')
-    const names = ['Atrio', 'Biblioteca', 'Cancha de Fútbol', 'Capilla', 'Cafetería Central', 'Edificio Ático', 'Plazoleta', 'Auditorio Félix Restrepo']
-    const pb = names.map((n, i) => ({ id: `b${i}`, name: n, lat: i === 5 ? null : 4.6, lng: i === 5 ? null : -74.06 }))
-    const legs = empty ? [] : pb.flatMap((a, i) => [pb[(i + 1) % pb.length], pb[(i + 3) % pb.length]].map((b) => ({ key: `${a.id}>${b.id}`, from: a, to: b })))
-    const stored: Record<string, number> = Object.fromEntries(legs.filter((_, i) => i % 3 === 0).map((l, i) => [l.key, 6 + (i % 4)]))
-    const values = Object.fromEntries(legs.map((l) => [l.key, stored[l.key] !== undefined ? String(stored[l.key]) : '']))
     const events: EventRow[] = [{ id: 'a', name: 'Carrera 2710', code: '2710', is_test: false, phase: 'disabled', is_active: false, started_at: null, max_travel_minutes: 10 }]
     const ctx = { events, event: events[0], mode: 'live' as const, running: false, setMode: noop, selectEvent: noop, reload: noopAsync }
     return (
@@ -953,11 +951,10 @@ export default function Preview() {
         <main className="admin-main">
           <AdminContext.Provider value={ctx}>
             <PageTitle step={1}>Configuración</PageTitle>
-            <ConfigHero name="Carrera 2710" minutes={10} legs={legs.length} own={Object.keys(stored).length} missingCoords={empty ? [] : ['Edificio Ático']} loaded />
+            <ConfigHero name="Carrera 2710" minutes={10} />
             <section className="config-section">
               <header className="config-section-head"><span className="config-section-icon" aria-hidden="true"><Clock size={20} /></span><h2>Alertas de demora</h2></header>
               <TravelSetting eventId="a" minutes={10} onSaved={noopAsync} />
-              <TravelLegsView legs={legs} values={values} stored={stored} walking={{}} defaultMinutes={10} missingCoords={empty ? [] : ['Edificio Ático']} busy={false} mapReady message={null} error={null} onChange={noop} onDiscard={noop} onFromMap={noop} onSave={noop} />
             </section>
             <section className="config-section">
               <header className="config-section-head"><span className="config-section-icon" aria-hidden="true"><Upload size={20} /></span><h2>Cargar desde un archivo</h2></header>

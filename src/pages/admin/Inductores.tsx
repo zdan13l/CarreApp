@@ -46,6 +46,7 @@ import { useCatalogVersion } from '../../lib/catalogStore'
 import type { PassportSong } from '../../lib/songs'
 import { deleteUser, renameUser, resetPassword } from '../../lib/usersApi'
 import { errMsg, useAdmin } from './AdminContext'
+import { CarreraComitesSection, type Rec } from './CarreraComites'
 import { CarreraInductoresView, type Option } from './CarreraInductoresView'
 
 export interface PersonRow {
@@ -476,6 +477,7 @@ export default function Inductores({ fixedTermId }: { fixedTermId?: string | nul
         busy={busy}
         loading={loading}
         notices={notices}
+        after={<CarreraComitesSection records={people.filter((x) => x.record && !x.record.disabled && stateOf(x) === 'active').map((x): Rec => ({ id: x.record!.id, passport_id: x.passport.id, role: x.record!.role, committee: x.record!.committee ?? null, committee_lead: x.record!.committee_lead ?? false, extra_committees: x.record!.extra_committees ?? [], extra_leads: x.record!.extra_leads ?? [], disabled: false, passports: { full_name: x.passport.full_name, username: x.passport.username, nickname: x.passport.nickname, photo_path: x.passport.photo_path } }))} />}
         onRole={onRole}
         onLink={(x, id) => update(x, x.record?.role === 'base' ? { base_id: id } : { team_id: id })}
         onCommittees={(x, patch) => update(x, patch)}

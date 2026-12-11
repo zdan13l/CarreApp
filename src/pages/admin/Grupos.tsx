@@ -432,9 +432,9 @@ export function TeamCard({
                       />
                     </li>
                   </ul>
-                  {free.length === 0 && <p className="crew-help">Las cuentas de corredor se crean en <Link to="../usuarios">Usuarios</Link> (paso 9).</p>}
+                  {free.length === 0 && <p className="crew-help">Las cuentas de corredor se crean en <Link to="../usuarios">Usuarios</Link> (paso 5).</p>}
                 </Crew>
-                <Crew icon={<Users size={20} />} title="Inductores del grupo" note="Quiénes son, según Inductores (paso 6)." count={people.length}>
+                <Crew icon={<Users size={20} />} title="Inductores del grupo" note="Quiénes son, según Inductores (paso 7)." count={people.length}>
                   <AssignedPeople people={people} what="grupo" />
                 </Crew>
               </div>

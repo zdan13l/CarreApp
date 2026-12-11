@@ -82,7 +82,7 @@ interface Handlers {
 // The inductors of ONE carrera, drawn from its data: the summary on top (counts and what is missing), then one compact card per person
 // (nickname and @) with what they do in this edition: whether they run or staff a base, their group or base and their committees. Every active
 // inductor is here (they get in by themselves); who does not take part is disabled.
-export function CarreraInductoresView({ eventName, people, teams, bases, leftOut, busy, loading = false, notices, ...handlers }: {
+export function CarreraInductoresView({ eventName, people, teams, bases, leftOut, busy, loading = false, notices, after, ...handlers }: {
   eventName: string
   people: PersonRow[] // the active inductors of this carrera (they have a record of its semester)
   teams: Option[]
@@ -91,6 +91,7 @@ export function CarreraInductoresView({ eventName, people, teams, bases, leftOut
   busy: boolean
   loading?: boolean
   notices?: ReactNode // errors and missing migrations
+  after?: ReactNode // at the end: the coordis and committees of the carrera (the same people, seen by committee)
 } & Handlers) {
   const [filters, setFilters] = useState<Filters>(NO_FILTERS)
   const [search, setSearch] = useState('')
@@ -112,7 +113,7 @@ export function CarreraInductoresView({ eventName, people, teams, bases, leftOut
   ]
   return (
     <>
-      <PageTitle step={6}>Inductores</PageTitle>
+      <PageTitle step={7}>Inductores</PageTitle>
       {notices}
       {loading ? (
         <p className="loading">Cargando…</p>
@@ -160,6 +161,7 @@ export function CarreraInductoresView({ eventName, people, teams, bases, leftOut
               ))}
             </ul>
           </section>
+          {after}
         </>
       )}
     </>

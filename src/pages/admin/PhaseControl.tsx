@@ -22,10 +22,12 @@ export const ALLOWED: Record<EventPhase, string> = {
 export default function PhaseControl({
   event,
   canEnable = true,
+  canStart = true,
   onChanged,
 }: {
   event: EventRow
   canEnable?: boolean // false while the checklist still has pending items (the database checks it too)
+  canStart?: boolean // false while there are no cruces: nothing to play (the database checks it too, 0068)
   onChanged: () => Promise<void>
 }) {
   const [busy, setBusy] = useState(false)
@@ -84,7 +86,7 @@ export default function PhaseControl({
         </div>
         <div className="phase-actions">
           {phase === 'disabled' && <button disabled={busy || !canEnable} onClick={() => void ask('enable')}><Power size={18} aria-hidden="true" /> Habilitar carrera</button>}
-          {phase === 'enabled' && <button disabled={busy} onClick={() => void ask('start')}><Play size={18} aria-hidden="true" /> Iniciar carrera</button>}
+          {phase === 'enabled' && <button disabled={busy || !canStart} onClick={() => void ask('start')}><Play size={18} aria-hidden="true" /> Iniciar carrera</button>}
           {phase === 'started' && <button className="ghost danger" disabled={busy} onClick={() => void ask('finish')}><Square size={18} aria-hidden="true" /> Terminar carrera</button>}
           {(phase === 'finished' || canRestart) && <button className="ghost" disabled={busy} onClick={() => void ask('reset')}>Reiniciar</button>}
           {phase === 'finished' && <button disabled={busy} onClick={() => void ask('archive')}>Finalizar carrera</button>}
@@ -93,6 +95,7 @@ export default function PhaseControl({
         </div>
       </div>
       {error && <p className="error" role="alert">{error}</p>}
+      {phase === 'enabled' && !canStart && <p className="muted phase-note">Para iniciarla falta armar los cruces (paso 6): sin cronograma las bases no tienen qué jugar.</p>}
       {phase === 'finished' && <p className="muted phase-note">Reiniciar la deja Habilitada para otra prueba. Finalizar la manda al historial con todos sus datos. Deshabilitar vuelve a la configuración.</p>}
     </section>
   )

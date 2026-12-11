@@ -292,7 +292,7 @@ export function UsuariosView({ eventName, hasEvent, users: all, orphans, teams, 
   const code = eventName.replace(/^carrera\s+/i, '')
   return (
     <>
-      <PageTitle step={9}>Usuarios</PageTitle>
+      <PageTitle step={5}>Usuarios</PageTitle>
       <InfoBox icon={<UserCog size={24} aria-hidden="true" />} title="¿Qué es un usuario de la carrera?">
         <p>Un usuario es el acceso con el que un inductor entra a la app durante la carrera, ya sea como corredor, o como base.</p>
         <p>Cada carrera tiene sus propios usuarios (no se comparten con otras) y se asignan a su grupo o a su base, el pasaporte personal de cada inductor es aparte. Las contraseñas solo se muestran una vez al crearlas, así que cópialas.</p>

@@ -522,7 +522,7 @@ export function BaseCard({
 
             {tab === 'equipo' && (
               <div className="pc-panel" role="tabpanel">
-                <Crew icon={<Users size={20} />} title="Inductores de la base" note="Quiénes son, según Inductores (paso 6)." count={people.length}>
+                <Crew icon={<Users size={20} />} title="Inductores de la base" note="Quiénes son, según Inductores (paso 7)." count={people.length}>
                   <AssignedPeople people={people} what="base" />
                 </Crew>
                 <Crew icon={<Smartphone size={20} />} title="Usuarios de la base" note="La cuenta con la que se entra al celular el día de la carrera." count={base.base_staff.length}>
@@ -550,7 +550,7 @@ export function BaseCard({
                       />
                     </li>
                   </ul>
-                  {available.length === 0 && <p className="crew-help">Las cuentas de base se crean en <Link to="../usuarios">Usuarios</Link> (paso 9).</p>}
+                  {available.length === 0 && <p className="crew-help">Las cuentas de base se crean en <Link to="../usuarios">Usuarios</Link> (paso 5).</p>}
                 </Crew>
               </div>
             )}

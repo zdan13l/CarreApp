@@ -36,7 +36,7 @@ export function useTravelLegs(eventId: string) {
   const [error, setError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
-    if (!supabase) return
+    if (!supabase || !eventId) return
     const [m, b, t] = await Promise.all([
       supabase.from('matches').select('round_number, base_id, team_a, team_b').eq('event_id', eventId),
       supabase.from('bases').select('id, name, lat, lng, sort_order').eq('event_id', eventId),
@@ -154,6 +154,7 @@ export function useTravelLegs(eventId: string) {
     missingCoords,
     busy,
     mapReady: isMapboxConfigured,
+    reload: load,
     message,
     error,
     onChange: (key: string, v: string) => {

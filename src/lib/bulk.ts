@@ -10,7 +10,7 @@
 //
 // In Word each section is a table; in Excel each section is a sheet; a CSV holds one section.
 // Tables are recognised by their column titles, so their order and any text around them is free.
-// Matchups are NOT loaded from a file: the schedule is written in step 5 (Cruces) from round 1. A file that
+// Matchups are NOT loaded from a file: the schedule is written in step 6 (Cruces) from round 1. A file that
 // still brings a Cruces table is recognised only to say so.
 import { generatePassword } from './password'
 import { normalizeUsername, suggestUsername, USERNAME_PATTERN } from './username'
@@ -63,7 +63,7 @@ export interface ParsedFile {
   notes: string[] // tables that were not recognised, etc.
 }
 
-export const NO_CRUCES_NOTE = 'Los cruces ya no se cargan por archivo: se arman en el paso 5, Cruces, desde la ronda 1. Esa tabla no se tiene en cuenta.'
+export const NO_CRUCES_NOTE = 'Los cruces ya no se cargan por archivo: se arman en el paso 6, Cruces, desde la ronda 1. Esa tabla no se tiene en cuenta.'
 
 const emptyFile = (): ParsedFile => ({ carrera: null, grupos: [], bases: [], personas: [], tiempos: [], notes: [] })
 
