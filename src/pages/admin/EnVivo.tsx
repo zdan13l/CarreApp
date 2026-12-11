@@ -13,6 +13,7 @@ import { DEFAULT_ALERT_MESSAGE, lateTeams } from '../../lib/delays'
 import { useRealtimeReload } from '../../lib/realtime'
 import { currentRound, formatTime } from '../../lib/schedule'
 import { supabase } from '../../lib/supabase'
+import { itemsOf, loadRestRounds } from '../../lib/rest'
 import { useTravelTimes } from '../../lib/travel'
 import { useRotationTimes } from '../../lib/rotations'
 import { STATUS_LABEL, type MatchScore, type MatchStatus, type StandingRow } from '../../types'
@@ -61,6 +62,7 @@ export default function EnVivo() {
   const { event, reload } = useAdmin()
   const [teams, setTeams] = useState<Named[]>([])
   const [bases, setBases] = useState<BasePoint[]>([])
+  const [restRounds, setRestRounds] = useState<number[]>([]) // rounds where only the question is played (0067)
   const [matches, setMatches] = useState<LiveMatch[]>([])
   const [standings, setStandings] = useState<StandingRow[]>([])
   const [positions, setPositions] = useState<Position[]>([])
@@ -92,6 +94,7 @@ export default function EnVivo() {
     setAlerts(al.data ?? [])
     setTeams(t.data ?? [])
     await loadBaseSeals(eventId) // the seal each base prints (0060)
+    setRestRounds((await loadRestRounds(eventId)) ?? [])
     registerSealRoster((b.data ?? []).map((x) => x.id), eventId)
     setBases(b.data ?? [])
     setMatches((m.data ?? []) as LiveMatch[])
@@ -196,7 +199,7 @@ export default function EnVivo() {
         </div></div>
       )}
 
-      {matches.length > 0 && <FlightBoard teams={teams} matches={matches} baseName={baseName} codes={codes} lateIds={lateIds} />}
+      {matches.length > 0 && <FlightBoard teams={teams} matches={matches} baseName={baseName} codes={codes} lateIds={lateIds} restRounds={restRounds} />}
       {active && matches.length > 0 && <RotationPanel eventId={event.id} round={round} matches={matches} baseName={baseName} />}
 
       <div className="live-grid">
@@ -238,7 +241,7 @@ export default function EnVivo() {
                         )}
                       </span>
                       <span className="mdetail">
-                        {resolved}/3 etapas{m.arrived_at ? ` · en puerta desde las ${formatTime(m.arrived_at)}` : ''}
+                        {resolved}/{itemsOf(restRounds.includes(m.round_number)).length} {restRounds.includes(m.round_number) ? 'etapa · descanso' : 'etapas'}{m.arrived_at ? ` · en puerta desde las ${formatTime(m.arrived_at)}` : ''}
                       </span>
                     </li>
                   )

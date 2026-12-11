@@ -23,13 +23,13 @@ export default function FlightBoard({
   matches,
   baseName,
   codes,
-  lateIds,
-}: {
+  lateIds, restRounds = [] }: {
   teams: BoardTeam[]
   matches: JourneyMatch[]
   baseName: Map<string, string>
   codes: Map<string, string>
   lateIds: Set<string>
+  restRounds?: number[] // only the question is played in them
 }) {
   const rows = boardRows(teams, matches, lateIds).sort(
     (a, b) => ORDER[a.late ? 'demora' : a.state] - ORDER[b.late ? 'demora' : b.state] || (codes.get(a.teamId) ?? '').localeCompare(codes.get(b.teamId) ?? ''),
@@ -67,7 +67,7 @@ export default function FlightBoard({
                   {r.current ? (
                     <>
                       <b className="mono">{airportCode(name)}</b> {name}
-                      {r.state === 'en-puerta' && <small> · etapa {Math.min(stages + 1, 3)} de 3</small>}
+                      {r.state === 'en-puerta' && <small>{restRounds.includes(r.current.round_number) ? ' · descanso: solo pregunta' : ` · etapa ${Math.min(stages + 1, 3)} de 3`}</small>}
                     </>
                   ) : r.state === 'aterrizado' ? (
                     <span className="muted">Itinerario completo</span>

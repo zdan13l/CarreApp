@@ -62,7 +62,7 @@ describe('the base screen', () => {
   })
 
   it('the rotation card only appears once the three stages of the last match are scored', () => {
-    expect(base).toMatch(/lastFinished\.match_scores\.length >= SCORE_ITEMS\.length/)
+    expect(base).toMatch(/lastFinished\.match_scores\.length >= itemsOf\(restRounds\.includes\(lastFinished\.round_number\)\)\.length/)
   })
 
   it('the location block: the saved note sits under "Cambiar ubicación" and the two helper texts are gone', () => {
@@ -103,7 +103,7 @@ describe('the base screen', () => {
     expect(base).toMatch(/rotationPending && lastFinished \? \(\s*<RotationCard/)
     expect(base).toMatch(/const rotationPending = showRotation && \(!\(rotation && rotated\.has\(rotation\.id\)\) \|\| /)
     // the third step (Sello) is stamped when the groups are let go, so the rotation card carries the three steps
-    expect(base).toMatch(/<DeskFlow arrived scored=\{SCORE_ITEMS\.length\} total=\{SCORE_ITEMS\.length\} released=\{state === 'done'\}/)
+    expect(base).toMatch(/<DeskFlow arrived scored=\{items\.length\} total=\{items\.length\} released=\{state === 'done'\}/)
     // the card with who plays here next is always there (it never goes away)
     expect(base).toMatch(/\{upcoming && <NextRound match=\{upcoming\}/)
   })

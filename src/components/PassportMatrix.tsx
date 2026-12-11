@@ -24,7 +24,7 @@ export default function PassportMatrix({
           <h2>Verificación de sellos</h2>
         </div>
       </header>
-      <p className="muted">Un sello se gana cuando la base califica las tres etapas del destino. Cada celda es un destino de la ronda; son los mismos datos que ven los corredores en su pasaporte.</p>
+      <p className="muted">Un sello se gana cuando la base califica las etapas del destino (en una ronda de descanso, solo la pregunta). Cada celda es un destino de la ronda; son los mismos datos que ven los corredores en su pasaporte.</p>
       <div className="verify">
         <table>
           <thead>

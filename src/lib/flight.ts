@@ -73,10 +73,11 @@ export function flightOf(teamId: string, matches: JourneyMatch[]): Flight {
 
 export type StageState = 'done' | 'active' | 'todo'
 
-/** The three stages of a base (barra, pregunta, minijuego): done once the base has scored it, whoever won or if it was voided. */
-export function stageStates(scores: MatchScore[], atGate: boolean): { item: (typeof SCORE_ITEMS)[number]; state: StageState }[] {
+/** The stages of a base (barra, pregunta, minijuego; only the question in a rest round): done once the base has scored it, whoever won or
+ *  if it was voided. */
+export function stageStates(scores: MatchScore[], atGate: boolean, items = SCORE_ITEMS): { item: (typeof SCORE_ITEMS)[number]; state: StageState }[] {
   let activeSet = false
-  return SCORE_ITEMS.map((item) => {
+  return items.map((item) => {
     if (scores.some((s) => s.item === item)) return { item, state: 'done' as const }
     if (atGate && !activeSet) {
       activeSet = true

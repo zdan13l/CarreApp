@@ -171,7 +171,7 @@ export function BasesView({ eventName, bases, staff, people, sealed, notice, bus
     <>
       <PageTitle step={4}>Bases</PageTitle>
       <InfoBox icon={<MapPin size={24} aria-hidden="true" />} title="¿Qué es una base?">
-        <p>Una base es un puesto del campus donde dos grupos se enfrentan en tres pruebas: la barra, la pregunta y el minijuego. Cada prueba vale un punto.</p>
+        <p>Una base es un puesto del campus donde dos grupos se enfrentan en tres pruebas: la barra, la pregunta y el minijuego. Cada prueba vale un punto. En una ronda de descanso solo se juega la pregunta.</p>
         <p>Cada base tiene su foto del lugar, la información que se da, al menos {MIN_QUESTIONS} preguntas con su respuesta, su ubicación en el mapa y un inductor que la atiende y califica. Su sello en el pasaporte se elige abajo, entre los sellos de la carrera.</p>
         <p>Cada base tiene su código de aeropuerto, que sale de su nombre.</p>
       </InfoBox>

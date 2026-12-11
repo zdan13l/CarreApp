@@ -19,6 +19,7 @@ import { disableSound, useManualAlerts, useNow } from '../lib/alerts'
 import { disablePush } from '../lib/push'
 import { clockText, legInfo, legRemainingSec, type LegInfo, type TimedMatch } from '../lib/delays'
 import { airportCode, flightCodes } from '../lib/flight'
+import { itemsOf, loadRestRounds } from '../lib/rest'
 import { registerSealRoster, sealInkVar } from '../lib/seals'
 import { loadBaseSeals } from '../lib/customSeals'
 import { useTravelTimes } from '../lib/travel'
@@ -27,7 +28,6 @@ import { photoUrl, uploadPhoto } from '../lib/storage'
 import { supabase } from '../lib/supabase'
 import {
   ITEM_LABEL,
-  SCORE_ITEMS,
   STATUS_LABEL,
   infoOf,
   type BaseQuestion,
@@ -100,6 +100,7 @@ export default function BaseHome() {
   const [viewTeam, setViewTeam] = useState<string | null>(null) // the group whose photo is open in big
   const [rotations, setRotations] = useState<{ id: string; round_number: number; created_at: string }[]>([]) // rounds the coordinator said can rotate (0029)
   const [rotated, setRotated] = useState<Set<string>>(new Set()) // the rotations this base already confirmed
+  const [restRounds, setRestRounds] = useState<number[]>([]) // rounds where only the question is played (0067)
   const [rotating, setRotating] = useState(false)
   const [justReleased, setJustReleased] = useState<string | null>(null) // the rotation just confirmed: its card stays a moment with the three steps complete
   const [tour, setTour] = useState<{ from: Tab } | null>(null) // the tutorial is open (and the tab to come back to)
@@ -144,7 +145,7 @@ export default function BaseHome() {
       setBase(null)
       return
     }
-    const [m, t, all, bs, rot, ack] = await Promise.all([
+    const [m, t, all, bs, rot, ack, , rests] = await Promise.all([
       supabase
         .from('matches')
         .select('id, round_number, team_a, team_b, status, arrived_at, match_scores(item, winner_team_id, voided)')
@@ -159,12 +160,14 @@ export default function BaseHome() {
       supabase.from('round_rotations').select('id, round_number, created_at').eq('event_id', b.event_id),
       supabase.from('rotation_acks').select('rotation_id').eq('base_id', b.id),
       loadBaseSeals(b.event_id), // the seal each base prints (0060)
+      loadRestRounds(b.event_id),
     ])
     if (seq !== loadSeq.current) return
     if (m.error || t.error || all.error) return // keep what is on screen on a failed request
     // everything is applied in one go, so the screen never shows a half-updated state (scored but no rotation yet, and so on)
     setLoadFailed(false)
     setBase(b as MyBase)
+    setRestRounds(rests ?? [])
     setEventMatches((all.data ?? []) as TimedMatch[])
     if (!bs.error) registerSealRoster((bs.data ?? []).map((x) => x.id as string), b.event_id)
     if (!bs.error) setBaseNames(new Map((bs.data ?? []).map((x) => [x.id as string, x.name as string])))
@@ -189,7 +192,7 @@ export default function BaseHome() {
   const lastFinished = finished[finished.length - 1]
   const rotation = lastFinished ? rotations.find((r) => r.round_number === lastFinished.round_number) : undefined
   // only once the three stages of that match are scored (a voided one counts: the coordinator decided it was not played)
-  const showRotation = Boolean(lastFinished && lastFinished.match_scores.length >= SCORE_ITEMS.length && current && current.arrived_at === null)
+  const showRotation = Boolean(lastFinished && lastFinished.match_scores.length >= itemsOf(restRounds.includes(lastFinished.round_number)).length && current && current.arrived_at === null)
   // the groups are let go once: until then the rotation button is the ONLY thing on the Ronda tab; right after, the next match starts with its clock
   const rotationPending = showRotation && (!(rotation && rotated.has(rotation.id)) || (rotation !== undefined && justReleased === rotation.id))
   // who plays here next: while the groups are being let go it is the match about to start, otherwise the one after the current
@@ -270,11 +273,12 @@ export default function BaseHome() {
                     locked={locked}
                     error={rotationError}
                     onConfirm={() => void confirmRotation()}
+                    rest={restRounds.includes(lastFinished.round_number)}
                   />
                 ) : (
-                  current && <MatchCard key={current.id} match={current} teams={teams} onSent={load} eventId={base.event_id} base={base} codes={codes} legs={legsOf(current)} baseNames={baseNames} locked={locked} />
+                  current && <MatchCard key={current.id} match={current} teams={teams} onSent={load} eventId={base.event_id} base={base} codes={codes} legs={legsOf(current)} baseNames={baseNames} locked={locked} rest={restRounds.includes(current.round_number)} />
                 )}
-                {upcoming && <NextRound match={upcoming} teams={teams} />}
+                {upcoming && <NextRound match={upcoming} teams={teams} rest={restRounds.includes(upcoming.round_number)} />}
                 {current === undefined && matches.length > 0 && <ClosedDesk name={base.name} sealed={finished.length} />}
               </>
             )}
@@ -300,7 +304,7 @@ export default function BaseHome() {
                   </h2>
                   <div className="card">
                     {finished.length === 0 && <p className="muted">Todavía no has terminado ningún cruce.</p>}
-                    <CrucesList finished={finished} teams={teams} />
+                    <CrucesList finished={finished} teams={teams} restRounds={restRounds} />
                   </div>
                 </section>
               </>
@@ -369,12 +373,12 @@ export function BaseTicket({ name, photoPath, sealed }: { name: string; photoPat
 }
 
 // What comes after the match in front of the officer: the two groups of the next round, as a ticket.
-export function NextRound({ match, teams }: { match: BaseMatch; teams: Map<string, Team> }) {
+export function NextRound({ match, teams, rest = false }: { match: BaseMatch; teams: Map<string, Team>; rest?: boolean }) {
   return (
     <div className="tc-wrap">
       <section className="tc next-ticket" aria-label={`Próxima ronda: ${match.round_number}`}>
         <div className="tc-main">
-          <p className="tc-kicker">Próxima ronda · Puerta {match.round_number}</p>
+          <p className="tc-kicker">Próxima ronda · Puerta {match.round_number}{rest ? ' · Descanso' : ''}</p>
           <div className="nt-rival both">
             {[match.team_a, match.team_b].map((id) => (
               <span key={id}>
@@ -522,7 +526,7 @@ export function BaseGuide({ info, questions: raw }: { info: string | null; quest
 
 // Who won each item of a finished match (what this base scored): "Barra: Dioses Griegos".
 // "Cruces de tu base": one card per finished match with the score, who won and who won each stage.
-export function CrucesList({ finished, teams }: { finished: BaseMatch[]; teams: Map<string, Team> }) {
+export function CrucesList({ finished, teams, restRounds = [] }: { finished: BaseMatch[]; teams: Map<string, Team>; restRounds?: number[] }) {
   return (
     <ul className="cruces">
       {finished.map((m) => {
@@ -542,7 +546,7 @@ export function CrucesList({ finished, teams }: { finished: BaseMatch[]; teams: 
                 </span>
               ))}
             </div>
-            <WonItems match={m} teams={teams} />
+            <WonItems match={m} teams={teams} rest={restRounds.includes(m.round_number)} />
           </li>
         )
       })}
@@ -550,10 +554,10 @@ export function CrucesList({ finished, teams }: { finished: BaseMatch[]; teams: 
   )
 }
 
-export function WonItems({ match, teams }: { match: BaseMatch; teams: Map<string, Team> }) {
+export function WonItems({ match, teams, rest = false }: { match: BaseMatch; teams: Map<string, Team>; rest?: boolean }) {
   return (
     <ul className="won-items">
-      {SCORE_ITEMS.map((item) => {
+      {itemsOf(rest).map((item) => {
         const row = match.match_scores.find((x) => x.item === item)
         return (
           <li key={item}>
@@ -683,10 +687,11 @@ function WalkingGroups({
 }
 
 // "Equipos en rotación": once a match is scored, the groups wait for the coordinator to say every base can rotate; then the base confirms it let them go.
-export function RotationCard({ state, names, busy, locked, error, onConfirm }: { state: 'waiting' | 'ready' | 'done'; names: string[]; busy?: boolean; locked?: boolean; error?: string | null; onConfirm: () => void }) {
+export function RotationCard({ state, names, busy, locked, error, onConfirm, rest = false }: { state: 'waiting' | 'ready' | 'done'; names: string[]; busy?: boolean; locked?: boolean; error?: string | null; onConfirm: () => void; rest?: boolean }) {
+  const items = itemsOf(rest)
   return (
     <section className={`card rotation-card ${state}`} aria-label="Equipos en rotación">
-      <DeskFlow arrived scored={SCORE_ITEMS.length} total={SCORE_ITEMS.length} released={state === 'done'} />
+      <DeskFlow arrived scored={items.length} total={items.length} released={state === 'done'} />
       <h2>
         Equipos en rotación
       </h2>
@@ -739,6 +744,7 @@ export function MatchCard({
   legs,
   baseNames,
   locked = false,
+  rest = false,
 }: {
   match: BaseMatch
   teams: Map<string, Team>
@@ -749,7 +755,9 @@ export function MatchCard({
   legs?: Record<string, LegInfo> // how each group walks to this base (origin and clock); without it the card offers one button for both
   baseNames?: Map<string, string>
   locked?: boolean // the Carrera is not Iniciada: the card shows everything but its buttons are off
+  rest?: boolean // a rest round: only the question is played and scored
 }) {
+  const items = itemsOf(rest)
   const [picks, setPicks] = useState<Partial<Record<ScoreItem, Pick>>>({})
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -759,7 +767,7 @@ export function MatchCard({
   const a = teams.get(match.team_a)
   const b = teams.get(match.team_b)
   const scored = new Map(match.match_scores.map((s) => [s.item, s]))
-  const pendingItems = SCORE_ITEMS.filter((i) => !scored.has(i))
+  const pendingItems = items.filter((i) => !scored.has(i))
   const toSend = pendingItems.filter((i) => picks[i])
   const arrived = match.arrived_at !== null // the database refuses a score from the base before the arrival is confirmed (0022)
   const points = (teamId: string) => match.match_scores.filter((s) => s.winner_team_id === teamId).length
@@ -860,10 +868,11 @@ export function MatchCard({
           </span>
         )}
       </div>
+      {rest && <p className="round-pause">Ronda de descanso: no hay barra ni minijuego, solo la pregunta.</p>}
 
       {!arrived ? (
         <>
-          <DeskFlow arrived={false} scored={0} total={SCORE_ITEMS.length} />
+          <DeskFlow arrived={false} scored={0} total={items.length} />
           <WalkingGroups match={match} teams={teams} legs={legs ?? {}} baseNames={baseNames} codes={codes} busy={busy || locked} started={!locked} coolUntil={coolUntil} onCooling={(n) => void tooSoon(n)} canHurry={Boolean(eventId)} onHurry={(id) => void hurry(id)} />
           {notice && <p className="ok-text">{notice}</p>}
           {error && <p className="error">{error}</p>}
@@ -874,7 +883,7 @@ export function MatchCard({
         </>
       ) : (
         <>
-          <DeskFlow arrived={arrived} scored={scored.size} total={SCORE_ITEMS.length} />
+          <DeskFlow arrived={arrived} scored={scored.size} total={items.length} />
           <div className="versus">
             <TeamFace team={a} code={codes?.get(match.team_a)} state={paxState} />
             <span className="vs num">{points(match.team_a)}–{points(match.team_b)}</span>
@@ -884,7 +893,7 @@ export function MatchCard({
       )}
 
       {arrived &&
-        SCORE_ITEMS.map((item, index) => {
+        items.map((item, index) => {
           const row = scored.get(item)
           return (
             <div key={item} className="item">

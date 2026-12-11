@@ -2,6 +2,7 @@
 // the final standings are downloaded first. `buildResultsCsv` is pure; `exportResults` reads the data and saves the file.
 import { supabase } from './supabase'
 import { ITEM_LABEL, SCORE_ITEMS, type MatchScore } from '../types'
+import { itemsOf, loadRestRounds } from './rest'
 
 interface NamedRow { id: string; name: string }
 export interface ResultMatch {
@@ -17,7 +18,7 @@ const csvCell = (v: string | number) => {
   return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
 }
 
-export function buildResultsCsv(eventName: string, teams: NamedRow[], bases: NamedRow[], matches: ResultMatch[]): string {
+export function buildResultsCsv(eventName: string, teams: NamedRow[], bases: NamedRow[], matches: ResultMatch[], restRounds: number[] = []): string {
   const teamName = new Map(teams.map((t) => [t.id, t.name]))
   const baseName = new Map(bases.map((b) => [b.id, b.name]))
   const points = new Map(teams.map((t) => [t.id, 0]))
@@ -44,7 +45,7 @@ export function buildResultsCsv(eventName: string, teams: NamedRow[], bases: Nam
         teamName.get(m.team_b) ?? '',
         ...SCORE_ITEMS.map((item) => {
           const s = m.match_scores.find((x) => x.item === item)
-          if (!s) return 'Sin jugar'
+          if (!s) return itemsOf(restRounds.includes(m.round_number)).includes(item) ? 'Sin jugar' : 'Descanso'
           return s.voided ? 'Invalidado' : teamName.get(s.winner_team_id ?? '') ?? ''
         }),
       ]),
@@ -70,6 +71,6 @@ export async function exportResults(eventId: string, eventName: string): Promise
   ])
   if (t.error || b.error || m.error) return false
   const safe = eventName.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLowerCase() || 'carrera'
-  saveCsv(`resultados-${safe}.csv`, buildResultsCsv(eventName, t.data ?? [], b.data ?? [], (m.data ?? []) as ResultMatch[]))
+  saveCsv(`resultados-${safe}.csv`, buildResultsCsv(eventName, t.data ?? [], b.data ?? [], (m.data ?? []) as ResultMatch[], (await loadRestRounds(eventId)) ?? []))
   return true
 }

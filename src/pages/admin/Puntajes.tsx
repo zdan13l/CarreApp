@@ -4,9 +4,9 @@ import RoundPager from '../../components/RoundPager'
 import { useRealtimeReload } from '../../lib/realtime'
 import { currentRound, formatTime } from '../../lib/schedule'
 import { supabase } from '../../lib/supabase'
+import { itemsOf, loadRestRounds } from '../../lib/rest'
 import {
   ITEM_LABEL,
-  SCORE_ITEMS,
   STATUS_LABEL,
   type MatchScore,
   type MatchStatus,
@@ -58,6 +58,7 @@ export default function Puntajes() {
   const { event } = useAdmin()
   const [teams, setTeams] = useState<Named[]>([])
   const [bases, setBases] = useState<Named[]>([])
+  const [restRounds, setRestRounds] = useState<number[]>([]) // rounds where only the question is played (0067)
   const [matches, setMatches] = useState<MatchWithScores[]>([])
   const [audit, setAudit] = useState<AuditRow[]>([])
   const [people, setPeople] = useState<Map<string, string>>(new Map())
@@ -83,6 +84,7 @@ export default function Puntajes() {
     ])
     setTeams(t.data ?? [])
     await loadBaseSeals(eventId) // the seal each base prints (0060)
+    setRestRounds((await loadRestRounds(eventId)) ?? [])
     registerSealRoster((b.data ?? []).map((x) => x.id), eventId)
     setBases(b.data ?? [])
     setMatches((m.data ?? []) as MatchWithScores[])
@@ -191,12 +193,12 @@ export default function Puntajes() {
           return (
             <section key={m.id} className="card">
               <div className="match-head">
-                <strong>Ronda {m.round_number} · {baseName.get(m.base_id)}</strong>
+                <strong>Ronda {m.round_number}{restRounds.includes(m.round_number) ? ' (descanso)' : ''} · {baseName.get(m.base_id)}</strong>
                 <span className={`badge ${m.status === 'finished' ? 'ok' : 'idle'}`}>{STATUS_LABEL[m.status]}</span>
               </div>
               <p>{teamName.get(m.team_a)} vs {teamName.get(m.team_b)}</p>
               {m.arrived_at && <p className="muted">Llegaron ambos a las {formatTime(m.arrived_at)}</p>}
-              {SCORE_ITEMS.map((item) => {
+              {itemsOf(restRounds.includes(m.round_number)).map((item) => {
                 const row = scored.get(item)
                 const current = !row ? 'none' : row.voided ? 'void' : (row.winner_team_id ?? 'tie')
                 return (

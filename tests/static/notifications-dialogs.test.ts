@@ -50,6 +50,6 @@ describe('the settings bell and the base history', () => {
     expect(read('src/components/AppShell.tsx')).toMatch(/alerts=\{alerts\}/)
   })
   it('"Cruces de tu base" says who won each item', () => {
-    expect(read('src/pages/BaseHome.tsx')).toMatch(/<WonItems match=\{m\} teams=\{teams\} \/>/)
+    expect(read('src/pages/BaseHome.tsx')).toMatch(/<WonItems match=\{m\} teams=\{teams\} rest=\{restRounds\.includes\(m\.round_number\)\} \/>/)
   })
 })

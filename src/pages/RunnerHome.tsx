@@ -27,6 +27,7 @@ import { photoUrl } from '../lib/storage'
 import { registerSealRoster } from '../lib/seals'
 import { loadBaseSeals } from '../lib/customSeals'
 import { airportCode, flightCodes, stageStates } from '../lib/flight'
+import { itemsOf, loadRestRounds } from '../lib/rest'
 import { stampTime } from '../lib/stamp'
 import { supabase } from '../lib/supabase'
 import {
@@ -95,6 +96,7 @@ export default function RunnerHome() {
   const [loadFailed, setLoadFailed] = useState(false) // the last request failed (network), which is not the same as having no Carrera
   const [moment, setMoment] = useState<RouteMatch | null>(null) // the stamp that has just been earned
   const [contacts, setContacts] = useState<Map<string, string[]>>(new Map()) // team -> the @ of its runners (migration 0021)
+  const [restRounds, setRestRounds] = useState<number[]>([]) // rounds where only the question is played (0067)
   const [viewTeam, setViewTeam] = useState<string | null>(null) // the group whose card is open
   const seen = useRef<Set<string> | null>(null) // matches already finished when the screen opened
 
@@ -116,7 +118,7 @@ export default function RunnerHome() {
     setLoadFailed(false)
     setTeam((t as MyTeam | null) ?? null)
     if (!t) return
-    const [m, tm, bs, ct] = await Promise.all([
+    const [m, tm, bs, ct, , rests] = await Promise.all([
       supabase
         .from('matches')
         .select(
@@ -128,9 +130,11 @@ export default function RunnerHome() {
       supabase.from('bases').select('id, name, lat, lng').eq('event_id', t.event_id),
       supabase.rpc('team_contacts'),
       loadBaseSeals(t.event_id), // the seal each base prints (0060)
+      loadRestRounds(t.event_id),
     ])
     if (m.error || tm.error || bs.error) return // keep what is on screen: an empty list would look like no rounds
     setMatches((m.data ?? []) as unknown as RouteMatch[])
+    setRestRounds(rests ?? [])
     setTeams((tm.data ?? []).map((x) => ({ team_id: x.id, name: x.name, photo_path: x.photo_path })))
     registerSealRoster((bs.data ?? []).map((x) => x.id), t.event_id)
     setBases(bs.data ?? [])
@@ -229,7 +233,7 @@ export default function RunnerHome() {
               {/* Only in Visado: who we are and the group's own points (nobody sees who leads) */}
               <StatusBar name={team.name} photoPath={team.photo_path} points={myPoints} />
               {mine.length === 0 && <p className="warn">El coordi aún no ha programado tus cruces.</p>}
-              {next && <CurrentRound match={next} myId={team.id} teams={teamById} totalRounds={totalRounds} />}
+              {next && <CurrentRound match={next} myId={team.id} teams={teamById} totalRounds={totalRounds} rest={restRounds.includes(next.round_number)} />}
               {!next && mine.length > 0 && (
                 <FinishedCard
                   team={team.name}
@@ -242,7 +246,7 @@ export default function RunnerHome() {
                 />
               )}
               {after && (
-                <AfterCard match={after} myId={team.id} teams={teamById} />
+                <AfterCard match={after} myId={team.id} teams={teamById} rest={restRounds.includes(after.round_number)} />
               )}
             </>
           )}
@@ -255,7 +259,10 @@ export default function RunnerHome() {
               totalRounds={totalRounds}
               nextId={next?.id}
               newId={moment?.id}
-              detail={(m) => <ItemResults match={mine.find((x) => x.id === m.id) ?? mine[0]} teams={teamById} />}
+              detail={(m) => {
+                const of = mine.find((x) => x.id === m.id) ?? mine[0]
+                return <ItemResults match={of} teams={teamById} rest={restRounds.includes(of.round_number)} />
+              }}
             />
           )}
 
@@ -314,7 +321,7 @@ const rivalId = (m: RouteMatch, myId: string) => (m.team_a === myId ? m.team_b :
 
 // "Próximo destino": the match after the current one, as a boarding pass in the navy blue. On the left the destination (its picture, name and
 // gate) and the rival; on the stub the airport code of the destination.
-export function AfterCard({ match, myId, teams }: { match: RouteMatch; myId: string; teams: Map<string, TeamLite> }) {
+export function AfterCard({ match, myId, teams, rest = false }: { match: RouteMatch; myId: string; teams: Map<string, TeamLite>; rest?: boolean }) {
   const rival = teams.get(rivalId(match, myId))
   const url = photoUrl(match.bases?.location_photo_path ?? null)
   const name = match.bases?.name ?? 'Base'
@@ -322,7 +329,7 @@ export function AfterCard({ match, myId, teams }: { match: RouteMatch; myId: str
     <div className="tc-wrap">
       <section className="tc next-ticket" aria-label={`Próximo destino: ${name}`}>
         <div className="tc-main">
-          <p className="tc-kicker">Próximo destino · Puerta {match.round_number}</p>
+          <p className="tc-kicker">Próximo destino · Puerta {match.round_number}{rest ? ' · Descanso' : ''}</p>
           <strong className="tc-name">{name}</strong>
           <div className="nt-row">
             {url ? (
@@ -429,9 +436,9 @@ export function TopTab({ teamId, points, teams, onSelect }: { teamId: string; po
   )
 }
 
-// The three stages of a destination (barra, pregunta, minijuego), live: done once the base has scored it, with who won.
-export function ItemResults({ match, teams, compact = false }: { match: RouteMatch; teams: Map<string, TeamLite>; compact?: boolean }) {
-  const stages = stageStates(match.match_scores, Boolean(match.arrived_at) || match.status === 'in_progress')
+// The stages of a destination (barra, pregunta, minijuego; only the question in a rest round), live: done once the base has scored it, with who won.
+export function ItemResults({ match, teams, compact = false, rest = false }: { match: RouteMatch; teams: Map<string, TeamLite>; compact?: boolean; rest?: boolean }) {
+  const stages = stageStates(match.match_scores, Boolean(match.arrived_at) || match.status === 'in_progress', itemsOf(rest))
   return (
     <ol className={`stages${compact ? ' compact' : ''}`}>
       {stages.map(({ item, state }, i) => {
@@ -461,11 +468,13 @@ export function CurrentRound({
   myId,
   teams,
   totalRounds,
+  rest = false,
 }: {
   match: RouteMatch
   myId: string
   teams: Map<string, TeamLite>
   totalRounds?: number
+  rest?: boolean // only the question is played
 }) {
   const rival = teams.get(rivalId(match, myId))
   const baseUrl = photoUrl(match.bases?.location_photo_path ?? null)
@@ -513,10 +522,11 @@ export function CurrentRound({
             </b>
           )}
         </div>
-        <ItemResults match={match} teams={teams} compact />
+        {rest && <p className="round-pause">Ronda de descanso: no hay barra ni minijuego, solo la pregunta.</p>}
+        <ItemResults match={match} teams={teams} compact rest={rest} />
         <div className="visa-slot">
           <Stamp seed={match.base_id} name={name} photoPath={match.bases?.location_photo_path} round={match.round_number} state="current" atGate={atGate} size={150} />
-          <p>{atGate ? 'Estás en la puerta: se sella al calificar las tres etapas.' : 'Tu sello te espera: se estampa al calificar las tres etapas.'}</p>
+          <p>{atGate ? 'Estás en la puerta: se sella' : 'Tu sello te espera: se estampa'} al calificar {rest ? 'la pregunta' : 'las tres etapas'}.</p>
         </div>
       </div>
     </section>
