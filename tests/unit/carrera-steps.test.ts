@@ -49,15 +49,14 @@ describe('the nine steps', () => {
   })
 
   it('the lists to add things are the gold bar of the other screens', () => {
-    expect(read('src', 'pages', 'admin', 'Grupos.tsx')).toContain('className="card team-card team-new"') // a group is added as the last card of its grid
-    expect(read('src', 'pages', 'admin', 'Bases.tsx')).toContain('className="card base-card base-new"') // a base is added as the last card of its grid
+    for (const f of ['Grupos.tsx', 'Bases.tsx']) expect(read('src', 'pages', 'admin', f), f).toContain('<AddBox') // a group and a base are added from the box above their list
     expect(read('src', 'pages', 'admin', 'CarreraTematica.tsx')).toContain('className="card sub-card sub-add"') // a subtheme is added as the last card of its grid, like the new carrera
     expect(read('src', 'pages', 'admin', 'Usuarios.tsx')).toContain('className="card user-card user-new"') // a user is created from the card on top of the page
   })
 
   it('every list is a grid of cards with a heading and its count, and the cards have the same rules as the other screens', () => {
     const css = read('src', 'index.css')
-    for (const rule of ['.team-grid {', '.round-grid {', '.base-grid {', '.base-editor {', '.user-grid {', '.user-new {', '.culture-grid {']) expect(css, rule).toContain(rule)
+    for (const rule of ['.team-grid {', '.round-grid {', '.base-grid, .team-grid {', '.pc-editor {', '.add-box-fields {', '.user-grid {', '.user-new {', '.culture-grid {']) expect(css, rule).toContain(rule)
     expect(read('src', 'pages', 'admin', 'Grupos.tsx')).toContain('Los grupos')
     expect(read('src', 'pages', 'admin', 'Bases.tsx')).toContain('className="base-grid"')
     expect(read('src', 'pages', 'admin', 'Usuarios.tsx')).toContain('className="user-grid"')
@@ -68,14 +67,20 @@ const team: TeamRow = { id: 't1', name: 'Mangos', photo_path: null, sort_order: 
 const runners = [{ id: 'u1', username: 'prueba.c1', full_name: 'Corredor Mangos', role: 'runner' }, { id: 'u2', username: 'prueba.c8', full_name: 'Otro', role: 'runner' }] as Profile[]
 
 describe('the group card', () => {
-  it('the name, the delete icon and the runners, with the buttons as icons that say what they do', () => {
+  it('shows its flight, what it has and lacks and who walks with it; it is edited in a window', () => {
     const page = html(createElement(TeamCard, { team, runners, free: runners.slice(1), onChange: noopAsync }))
-    expect(page).toMatch(/class="card team-card( short)?"/) // short = it still lacks its photo or a runner
-    expect(page).toContain('aria-label="Eliminar el grupo Mangos"')
-    expect(page).not.toMatch(/>\s*Eliminar grupo\s*</) // the old text button is gone
+    expect(page).toMatch(/class="card team-card( short)?"/) // short = it lacks something that blocks enabling the carrera
+    expect(page).toContain('aria-label="Vuelo JV 200"')
     expect(page).toContain('Corredor Mangos')
     expect(page).toContain('GPS')
-    expect(page).toMatch(/aria-label="Quitar a [^"]+"/) // says who is taken out
+    expect(page).toContain('aria-label="1 corredor: listo. Abrir"')
+    expect(page).toContain('Editar grupo')
+    expect(page).not.toContain('Guardar grupo') // the form is in the window
+    const src = read('src', 'pages', 'admin', 'Grupos.tsx')
+    expect(src).toMatch(/aria-label=\{`Eliminar el grupo \$\{team\.name\}`\}/)
+    expect(src).toMatch(/aria-label=\{`Quitar a \$\{who\}`\}/) // says who is taken out
+    expect(src).toContain('<SealModal className="pc-window"')
+    expect(src).not.toContain('<select')
   })
 })
 
@@ -94,7 +99,7 @@ describe('the base card', () => {
     expect(done).toContain('class="card base-card"')
     expect(done).toContain('aria-label="Destino FAR"')
     expect(done).toContain('Lista: no le falta nada')
-    expect(done).not.toMatch(/base-check is-(bad|warn)/)
+    expect(done).not.toMatch(/pc-check is-(bad|warn)/)
     expect(done).toContain('Editar base')
     expect(done).not.toContain('Guardar base') // the form is in the window of «Editar base»
   })
@@ -102,8 +107,8 @@ describe('the base card', () => {
   it('a base with nothing shows every mark as missing', () => {
     const empty = baseCard(base({ location_photo_path: null, lat: null, lng: null, base_details: null, base_questions: [], base_staff: [] }))
     expect(empty).toContain('Le falta: foto, información, preguntas, mapa, usuario') // what exactly, not «algo»
-    expect(empty.match(/base-check is-bad/g)).toHaveLength(3) // photo, info and questions block enabling the carrera
-    expect(empty.match(/base-check is-warn/g)).toHaveLength(2) // the map and the user of the base are only recommended
+    expect(empty.match(/pc-check is-bad/g)).toHaveLength(3) // photo, info and questions block enabling the carrera
+    expect(empty.match(/pc-check is-warn/g)).toHaveLength(2) // the map and the user of the base are only recommended
     for (const mark of ['Foto', 'Información', 'Preguntas 0/5', 'Mapa', 'Usuario']) expect(empty).toContain(`aria-label="${mark}: falta. Abrir"`)
     expect(baseCard(base({ base_questions: base().base_questions.slice(0, 4) }))).toContain('Preguntas<b>4/5</b>')
   })

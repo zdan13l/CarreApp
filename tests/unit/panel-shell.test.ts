@@ -29,6 +29,7 @@ import { allCommittees } from '../../src/lib/committees'
 import type { BaseRow, MatchRow, Profile } from '../../src/types'
 import type { EventPhase } from '../../src/types'
 import { rootPath } from '../static/helpers'
+import { gapText } from '../../src/lib/gaps'
 
 const read = (p: string) => fs.readFileSync(rootPath(p), 'utf8')
 const event = (phase: EventPhase): NavEvent => ({ id: 'e1', name: 'Carrera 2710', code: '2710', phase })
@@ -218,12 +219,12 @@ describe('Temática (step 2): what is missing on top, subthemes as cards, the gr
   ]
   const groups = [{ id: 'g1', name: 'Sistemas' }, { id: 'g2', name: 'Industrial' }, { id: 'g3', name: 'Civil' }]
   it('says what is missing: a group without one, two sharing one, one nobody uses', () => {
-    expect(themeIssues(subs, groups, { g1: 'nordica', g2: 'nordica' })).toEqual([
+    expect(themeIssues(subs, groups, { g1: 'nordica', g2: 'nordica' }).map(gapText)).toEqual([
       '1 grupo de carreras sin subtemática: Civil.',
-      'Comparten subtemática: Nórdica. Cada grupo debería tener la suya.',
-      '2 subtemáticas no las usa ningún grupo: Griega, China.',
+      '1 subtemática compartida: Nórdica. cada grupo debería tener la suya.',
+      '2 subtemáticas que ningún grupo usa: Griega, China.',
     ])
-    expect(themeIssues([], groups, {})).toEqual(['Todavía no tiene subtemáticas: agrega una por cada grupo de carreras.'])
+    expect(themeIssues([], groups, {}).map(gapText)).toEqual(['Todavía no tiene subtemáticas: agrega una por cada grupo de carreras.'])
     expect(themeIssues(subs, groups, { g1: 'nordica', g2: 'griega', g3: 'china' })).toEqual([])
   })
   it('draws the summary, a card per subtheme with the groups it dresses and the add card last', () => {
@@ -251,20 +252,26 @@ describe('Grupos (step 3): what is missing on top, the groups as cards, the new 
     { id: 't3', name: 'Mangos', photo_path: '/prueba/grupos/mangos.svg', sort_order: 2, team_runners: [] },
   ]
   it('says what blocks (the words of event_problems) apart from what is only recommended', () => {
-    expect(teamIssues(teams, people)).toEqual({
-      blocking: ['1 grupo sin foto: «Pinas».', '1 grupo sin corredor: «Mangos».'],
-      recommended: ['1 grupo no tiene quién transmita el GPS: «Pinas».', '1 corredor sin grupo: Caro.'],
-    })
-    expect(teamIssues([teams[0]], people.slice(0, 1)).blocking).toEqual(['Debe haber al menos 2 grupos (hay 1).'])
+    const { blocking, recommended } = teamIssues(teams, people)
+    expect(blocking.map(gapText)).toEqual(['1 grupo sin foto: Pinas.', '1 grupo sin corredor: Mangos.'])
+    expect(recommended.map(gapText)).toEqual(['1 grupo sin quién transmita el GPS: Pinas.', '1 corredor sin grupo: Caro.'])
+    expect(blocking.every((g) => g.blocking)).toBe(true)
+    expect(recommended.some((g) => g.blocking)).toBe(false)
+    expect(teamIssues([teams[0]], people.slice(0, 1)).blocking.map(gapText)).toEqual(['Debe haber al menos 2 grupos: hay 1.'])
   })
-  it('draws the summary in red while something blocks, a card per group and the new one last', () => {
+  it('draws the summary in red while something blocks, the box to add one first and a card per group', () => {
     const html = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(GruposView, { eventName: 'Carrera 2710', teams, runners: people, busy: false, error: null, onAdd: async () => false, onChange: async () => {} })))
     expect(html).toContain('class="card step-hero short"')
     expect(html).toContain('<dd>2<small>/3</small></dd>') // with photo
     expect(html.match(/class="card team-card( short)?"/g)).toHaveLength(3)
-    expect(html.indexOf('team-new')).toBeGreaterThan(html.lastIndexOf('team-card short'))
-    expect(html).toContain('Falta la foto')
-    expect(html).toContain('Falta un corredor')
+    expect(html.indexOf('add-box')).toBeLessThan(html.indexOf('card team-card')) // adding one comes first
+    expect(html).toContain('Impide habilitar la carrera')
+    expect(html).toContain('Recomendado')
+    expect(html).toContain('<span class="gap-label">grupo sin foto</span><ul class="gap-names"><li>Pinas</li></ul>')
+    expect(html).toContain('Le falta: foto, GPS')
+    expect(html).toContain('Elegir quién camina con el grupo') // Mangos has no runner yet
+    expect(html).toContain('JV 200') // each group has its flight number
+    expect(html).not.toContain('<select')
   })
 })
 
@@ -277,14 +284,13 @@ describe('Bases (step 4): what is missing on top, a card per base saying what it
   const bases = [mk('b1', 'Atrio'), mk('b2', 'Capilla', { location_photo_path: null, base_questions: qs('b2', 3) }), mk('b3', 'Cancha', { lat: null, lng: null, base_staff: [] })]
   const staff = [{ id: 's-b1', username: 'ana', full_name: 'Ana', role: 'base' as const }, { id: 'x', username: 'beto', full_name: 'Beto', role: 'base' as const }]
   it('says what blocks (the words of event_problems) apart from what is only recommended', () => {
-    expect(baseIssues(bases, staff)).toEqual({
-      blocking: ['1 base sin foto del lugar: «Capilla».', '1 base tiene menos de 5 preguntas con su respuesta: «Capilla» (3).'],
-      recommended: ['1 base sin ubicación en el mapa: «Cancha».', '1 base sin usuario de base que la atienda: «Cancha».', '1 usuario de base sin base: Beto.'],
-    })
-    expect(baseIssues([], []).blocking).toEqual(['Debe haber al menos 1 base.'])
+    const { blocking, recommended } = baseIssues(bases, staff)
+    expect(blocking.map(gapText)).toEqual(['1 base sin foto del lugar: Capilla.', '1 base con menos de 5 preguntas con respuesta: Capilla (3).'])
+    expect(recommended.map(gapText)).toEqual(['1 base sin ubicación en el mapa: Cancha.', '1 base sin usuario de base que la atienda: Cancha.', '1 usuario de base sin base: Beto.'])
+    expect(baseIssues([], []).blocking.map(gapText)).toEqual(['Debe haber al menos 1 base.'])
     expect(baseChecks(bases[2]).filter((c) => !c.ok).map((c) => [c.label, c.blocking])).toEqual([['Mapa', false], ['Usuario', false]])
   })
-  it('draws the summary, a card per base with its photo and its colour by what it lacks, and the new one last', () => {
+  it('draws the summary, the box to add one first and a card per base with its photo and its colour by what it lacks', () => {
     const html = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(BasesView, { eventName: 'Carrera 2710', bases, staff, sealed: 2, busy: false, error: null, onAdd: async () => false, onChange: async () => {} })))
     expect(html).toContain('class="card step-hero short"')
     expect(html).toContain('<dd>2<small>/3</small></dd>') // complete (the map and the inductor do not block)
@@ -292,7 +298,7 @@ describe('Bases (step 4): what is missing on top, a card per base saying what it
     expect(html).toContain('--accent:var(--danger)')
     expect(html).toContain('--accent:var(--warn)')
     expect(html).toContain('--accent:var(--ok)')
-    expect(html.indexOf('base-new')).toBeGreaterThan(html.lastIndexOf('Editar base'))
+    expect(html.indexOf('add-box')).toBeLessThan(html.indexOf('card base-card')) // adding one comes first
     expect(html).toContain('alt="Dónde queda Atrio"') // the place is seen on the card
     expect(html).toContain('Sin foto del lugar')
     expect(html).toContain('aria-label="Mapa: falta. Abrir"') // each thing opens the window where it is fixed
@@ -343,10 +349,10 @@ describe('Cruces (step 5): the summary on top, every round as a card, a new roun
     expect(view([])).not.toContain('Recorrido de cada grupo')
   })
   it('reviews the schedule in one line per kind of thing, naming the groups', () => {
-    expect(scheduleIssues([m('1', 1, 'x', 'A', 'B'), m('2', 2, 'x', 'A', 'C')], teams)).toEqual([
-      'D no tiene ningún cruce.',
-      'B y C se quedan sin cruce en alguna ronda.',
-      'A repite base.',
+    expect(scheduleIssues([m('1', 1, 'x', 'A', 'B'), m('2', 2, 'x', 'A', 'C')], teams).map(gapText)).toEqual([
+      '1 grupo no tiene ningún cruce: D.',
+      '2 grupos se quedan sin cruce en alguna ronda: B, C.',
+      '1 grupo repite base: A.',
     ])
     expect(scheduleIssues([m('1', 1, 'x', 'A', 'B'), m('2', 1, 'y', 'C', 'D')], teams)).toEqual([])
   })
@@ -397,10 +403,10 @@ describe('Coordis y comités (step 7): the summary on top, the coordi of the car
   it('says what is worth fixing, and points to Inductores, where it is chosen', () => {
     const shown = shownCommittees(committees, new Set(['carrera', 'meraki', 'clausura']), records)
     expect(withoutCommittee(shown, records).map((r) => r.id)).toEqual(['r3'])
-    expect(committeeIssues(shown, records)).toEqual(['2 comités sin coordi: Clausura, Meraki.', 'Falta asignar 1 inductor a un comité.'])
-    expect(committeeIssues(shown, [rec('r1', 'Ana', 'carrera', true), rec('r2', 'Beto', 'meraki', true), rec('r3', 'Caro', null, false), rec('r4', 'Dani', null, false), rec('r5', 'Eli', 'clausura', true)])).toEqual(['Faltan 2 inductores por asignar a un comité.'])
-    expect(committeeIssues(shown, [rec('r2', 'Beto', 'carrera', false)])).toEqual(['3 comités sin coordi: Clausura, Meraki, Carrera.']) // the carrera counts like any other committee
-    expect(committeeIssues([], [])).toEqual(['Ningún inductor participa todavía en esta carrera.'])
+    expect(committeeIssues(shown, records).map(gapText)).toEqual(['2 comités sin coordi: Clausura, Meraki.', '1 inductor por asignar a un comité.'])
+    expect(committeeIssues(shown, [rec('r1', 'Ana', 'carrera', true), rec('r2', 'Beto', 'meraki', true), rec('r3', 'Caro', null, false), rec('r4', 'Dani', null, false), rec('r5', 'Eli', 'clausura', true)]).map(gapText)).toEqual(['2 inductores por asignar a un comité.'])
+    expect(committeeIssues(shown, [rec('r2', 'Beto', 'carrera', false)]).map(gapText)).toEqual(['3 comités sin coordi: Clausura, Meraki, Carrera.']) // the carrera counts like any other committee
+    expect(committeeIssues([], []).map(gapText)).toEqual(['Ningún inductor participa todavía en esta carrera.'])
     expect(view({ records: [rec('r1', 'Ana', 'carrera', true), rec('r2', 'Beto', 'meraki', true), rec('r5', 'Eli', 'clausura', true)] })).toContain('Completo: cada comité tiene al menos un coordi y todos los inductores están asignados al menos a un comité.')
     expect(stepOfIssue('El comité Carrera no tiene coordi, así que la carrera tampoco: márcalo en Inductores.')).toBe('inductores')
   })
@@ -441,16 +447,16 @@ describe('Inductores (step 6): the summary on top and a compact card per person'
   const view = (over: Partial<Parameters<typeof CarreraInductoresView>[0]> = {}) => renderToStaticMarkup(createElement(MemoryRouter, null, createElement(CarreraInductoresView, { eventName: 'Carrera 2710', people, teams, bases, leftOut: [], busy: false, onRole: noop, onLink: noop, onCommittees: noop, onToggleDisabled: noop, ...over })))
 
   it('says what is worth fixing: who could not get in, who has no group, base or committee; a disabled person and the coordi of the carrera do not run', () => {
-    expect(inductorIssues(people, teams, bases, ['Lucho'])).toEqual([
-      '1 inductor activo no pudo entrar (Lucho): revisa que tengan su carrera y que esa carrera tenga subtemática en Temática.',
+    expect(inductorIssues(people, teams, bases, ['Lucho']).map(gapText)).toEqual([
+      '1 inductor activo no pudo entrar: Lucho. revisa que tengan su carrera y que esa carrera tenga subtemática en Temática.',
       '1 corredor sin grupo.', // only Caro: Fito is the coordi of the carrera
       '1 grupo sin corredores: Aztecas.', // Eva is disabled in this carrera
       '1 base sin inductor: Biblioteca.',
       '1 inductor sin comité.',
     ])
-    expect(inductorIssues([], teams, bases, [])).toEqual(['Ningún inductor participa todavía en esta carrera.'])
+    expect(inductorIssues([], teams, bases, []).map(gapText)).toEqual(['Ningún inductor participa todavía en esta carrera.'])
     const five = ['A', 'B', 'C', 'D', 'E'].map((n) => ({ id: n, name: n }))
-    expect(inductorIssues([person('1', 'Ana', 'runner', { team_id: 'A' })], five, [], [])).toContain('4 grupos sin corredores: B, C, D y 1 más.')
+    expect(inductorIssues([person('1', 'Ana', 'runner', { team_id: 'A' })], five, [], []).map(gapText)).toContain('4 grupos sin corredores: B, C, D, E.') // the screen folds the long lists
     expect(inductorIssues([person('1', 'Ana', 'runner', { team_id: 'A' })], [{ id: 'A', name: 'A' }], [], [])).toEqual([]) // a group of one is fine
   })
 
@@ -543,7 +549,7 @@ describe('Pasaporte (step 8): the words of the passports, each signed by its aut
     expect(shown(slotsOf(COMMITTEES, people, careers, [gone], 't1', '2710').stray)).toEqual(['to_group:x'])
   })
   it('says what is missing, and signs every letter with a nickname', () => {
-    expect(view([])).toContain('Faltan las palabras de los coordis para los pasaportes de esta inducción.')
+    expect(view([])).toContain('Faltan las palabras de los coordis para los pasaportes de esta inducción')
     const html = view([coordis, { term_id: 't1', kind: 'committee', committee: 'caos', coordi_id: 'm', message: 'Fuego.', author_id: 'm', author_name: 'Mayo' }])
     expect(html).not.toContain('Faltan las palabras de los coordis')
     expect(html).not.toContain('sin firma.')
@@ -596,22 +602,23 @@ describe('Usuarios (step 9): the summary and the new user on top, then a card pe
   const noop = () => {}
   const view = (over = {}) => renderToStaticMarkup(createElement(MemoryRouter, null, createElement(UsuariosView, { eventName: 'Carrera 2710', hasEvent: true, users, orphans: [], teams, bases, meId: 'a', photosReady: true, busy: false, error: null, createError: null, creds: null, onCloseCreds: noop, onCreate: () => Promise.resolve(true), onPhoto: noop, onReset: noop, onDelete: noop, onAdopt: noop, ...over })))
   it('says in red what keeps the carrera from being enabled and in amber what is only recommended', () => {
-    expect(userIssues(users, teams, bases, [u('o', 'Otro', 'runner')])).toEqual([
-      { text: '1 grupo sin ningún corredor: Aztecas.', blocking: true },
-      { text: '1 base sin inductor: Biblioteca.', blocking: false },
-      { text: '1 corredor sin grupo: asígnalos en Grupos participantes.', blocking: false },
-      { text: '1 usuario de base sin base: asígnalos en Bases.', blocking: false },
-      { text: '1 usuario sin carrera asignada: asígnalos aquí o elimínalos.', blocking: false },
+    const found = userIssues(users, teams, bases, [u('o', 'Otro', 'runner')])
+    expect(found.map((g) => [gapText(g), Boolean(g.blocking)])).toEqual([
+      ['1 grupo sin ningún corredor: Aztecas.', true],
+      ['1 base sin inductor: Biblioteca.', false],
+      ['1 corredor sin grupo: asígnalos en Grupos participantes.', false],
+      ['1 usuario de base sin base: asígnalos en Bases.', false],
+      ['1 usuario sin carrera asignada: asígnalos aquí o elimínalos.', false],
     ])
     const twice: UserTeam[] = [{ id: 't1', name: 'A', team_runners: [{ user_id: 'r1', is_gps_tracker: false }] }, { id: 't2', name: 'B', team_runners: [{ user_id: 'r1', is_gps_tracker: true }] }]
-    expect(userIssues(users, twice, []).map((x) => x.text)).toEqual(['Ana está en más de un grupo.', '1 grupo sin corredor designado para el GPS: A.', '2 corredores sin grupo: asígnalos en Grupos participantes.', '2 usuarios de base sin base: asígnalos en Bases.'])
+    expect(userIssues(users, twice, []).map(gapText)).toEqual(['Ana está en más de un grupo.', '1 grupo sin corredor designado para el GPS: A.', '2 corredores sin grupo: asígnalos en Grupos participantes.', '2 usuarios de base sin base: asígnalos en Bases.'])
   })
   it('draws the summary in red, the form to create one on top and where each user is', () => {
     const html = view()
     expect(html).toContain('class="card step-hero short"')
     expect(html).toContain('3 corredores · 2 de base')
     expect(html).toContain('<dd>1<small>/2</small></dd>') // groups with a runner, with GPS, bases with an inductor
-    expect(html).toContain('<li class="block">')
+    expect(html).toContain('class="gap-group block"')
     expect(html).toContain('Grupo Vikingos · lleva el GPS')
     expect(html).toContain('Sin grupo: asígnalo en Grupos')
     expect(html).toContain('Sin base: asígnalo en Bases')

@@ -11,6 +11,8 @@ import { careerId, committeePatch, hasFilters, matchesSearch, NO_FILTERS, passes
 import { PASSPORT_ROLE_LABEL, PASSPORT_ROLES, type PassportRecordRow } from '../../lib/passports'
 import PageTitle from './PageTitle'
 import type { PersonRow } from './Inductores'
+import StepGaps from '../../components/StepGaps'
+import { gap, type Gap } from '../../lib/gaps'
 
 export interface Option { id: string; name: string; photo_path?: string | null }
 
@@ -18,8 +20,6 @@ export interface Option { id: string; name: string; photo_path?: string | null }
 export const TEAM_MAX = 3
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
-/** «Atrio, Biblioteca y 3 más»: the names of what is missing, without a list that never ends. */
-const namesOf = (list: string[], max = 3) => (list.length <= max ? list.join(', ') : `${list.slice(0, max).join(', ')} y ${list.length - max} más`)
 const active = (people: PersonRow[]) => people.filter((x) => x.record && !x.record.disabled)
 /** How a person is shown here: by their nickname (the full name only when they have none). */
 const aliasOf = (x: PersonRow) => x.passport.nickname?.trim() || x.passport.full_name
@@ -53,22 +53,22 @@ const READINESS: { value: Readiness; label: string; tone: 'ok' | 'danger' | 'off
 const mrzLine = (...parts: string[]) => parts.join('<').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9<]/g, '<').padEnd(48, '<')
 
 /** What is worth fixing in the inductors of a carrera (none of it blocks enabling it). `leftOut`: active inductors that could not get in. */
-export function inductorIssues(people: PersonRow[], teams: Option[], bases: Option[], leftOut: string[]): string[] {
-  const out: string[] = []
+export function inductorIssues(people: PersonRow[], teams: Option[], bases: Option[], leftOut: string[]): Gap[] {
+  const out: Gap[] = []
   const on = active(people)
-  if (people.length === 0) out.push('Ningún inductor participa todavía en esta carrera.')
-  if (leftOut.length > 0) out.push(`${plural(leftOut.length, 'inductor activo no pudo entrar', 'inductores activos no pudieron entrar')} (${namesOf(leftOut)}): revisa que tengan su carrera y que esa carrera tenga subtemática en Temática.`)
+  if (people.length === 0) out.push({ label: 'Ningún inductor participa todavía en esta carrera' })
+  if (leftOut.length > 0) out.push(gap(leftOut.length, 'inductor activo no pudo entrar', 'inductores activos no pudieron entrar', { names: leftOut, hint: 'revisa que tengan su carrera y que esa carrera tenga subtemática en Temática' }))
   const running = on.filter((x) => !isCarreraCoordi(x.record!))
   const loose = running.filter((x) => x.record!.role === 'runner' && !x.record!.team_id).length
-  if (loose > 0) out.push(`${plural(loose, 'corredor sin grupo', 'corredores sin grupo')}.`)
+  if (loose > 0) out.push(gap(loose, 'corredor sin grupo', 'corredores sin grupo'))
   const noBase = running.filter((x) => x.record!.role === 'base' && !x.record!.base_id).length
-  if (noBase > 0) out.push(`${plural(noBase, 'inductor de base sin base', 'inductores de base sin base')}.`)
+  if (noBase > 0) out.push(gap(noBase, 'inductor de base sin base', 'inductores de base sin base'))
   const empty = teams.filter((t) => !on.some((x) => x.record!.team_id === t.id)).map((t) => t.name)
-  if (on.length > 0 && empty.length) out.push(`${plural(empty.length, 'grupo sin corredores', 'grupos sin corredores')}: ${namesOf(empty)}.`)
+  if (on.length > 0 && empty.length) out.push(gap(empty.length, 'grupo sin corredores', 'grupos sin corredores', { names: empty }))
   const unstaffed = bases.filter((b) => !on.some((x) => x.record!.base_id === b.id)).map((b) => b.name)
-  if (on.length > 0 && unstaffed.length) out.push(`${plural(unstaffed.length, 'base sin inductor', 'bases sin inductor')}: ${namesOf(unstaffed)}.`)
+  if (on.length > 0 && unstaffed.length) out.push(gap(unstaffed.length, 'base sin inductor', 'bases sin inductor', { names: unstaffed }))
   const noCommittee = on.filter((x) => committeesOfRecord(x.record!).length === 0).length
-  if (noCommittee > 0) out.push(`${plural(noCommittee, 'inductor sin comité', 'inductores sin comité')}.`)
+  if (noCommittee > 0) out.push(gap(noCommittee, 'inductor sin comité', 'inductores sin comité'))
   return out
 }
 
@@ -132,7 +132,7 @@ export function CarreraInductoresView({ eventName, people, teams, bases, leftOut
               {issues.length === 0 ? (
                 <p className="step-ok"><CircleCheck size={18} aria-hidden="true" /> Completo: cada corredor tiene grupo, cada base su inductor y todos están en un comité.</p>
               ) : (
-                <ul className="step-issues">{issues.map((x) => <li key={x}><CircleAlert size={17} aria-hidden="true" /> {x}</li>)}</ul>
+                <StepGaps gaps={issues} />
               )}
             </div>
           </section>

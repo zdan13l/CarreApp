@@ -2,7 +2,7 @@ import InfoBox from '../../components/InfoBox'
 import PageTitle from './PageTitle'
 import type { SealKind } from '../../lib/eventSeals'
 import SectionSeals from '../../components/SectionSeals'
-import { Check, CircleAlert, CircleCheck, CircleDashed, Layers, Palette, Plus, Shapes, Trash2 } from 'lucide-react'
+import { Check, CircleCheck, CircleDashed, Layers, Palette, Plus, Shapes, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { CultureSeal } from '../../components/Seals'
 import { loadCatalog } from '../../lib/catalog'
@@ -11,6 +11,8 @@ import { confirmDialog } from '../../lib/dialog'
 import { supabase } from '../../lib/supabase'
 import type { Ornament } from '../../lib/themes'
 import { errMsg, useAdmin } from './AdminContext'
+import StepGaps from '../../components/StepGaps'
+import { gap, type Gap } from '../../lib/gaps'
 
 export interface Sub { key: string; name: string; myth: string | null; ink: number; ornament: Ornament; sort_order: number }
 export interface Group { id: string; name: string }
@@ -121,19 +123,18 @@ export default function CarreraTematica() {
 
 const INK_NAME = ['Azul', 'Rojo', 'Verde', 'Morado', 'Ámbar']
 const ORNAMENT_NAME: Record<Ornament, string> = { plain: 'Liso', runes: 'Runas', meander: 'Greca', steps: 'Escalones', clouds: 'Nubes', lotus: 'Loto' }
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
 /** What is missing for the theme to be complete: a subtheme for every group of careers, and not the same one twice. */
-export function themeIssues(subs: Sub[], groups: Group[], map: Record<string, string>): string[] {
-  const out: string[] = []
-  if (subs.length === 0) out.push('Todavía no tiene subtemáticas: agrega una por cada grupo de carreras.')
+export function themeIssues(subs: Sub[], groups: Group[], map: Record<string, string>): Gap[] {
+  const out: Gap[] = []
+  if (subs.length === 0) out.push({ label: 'Todavía no tiene subtemáticas', hint: 'agrega una por cada grupo de carreras' })
   const without = groups.filter((g) => !map[g.id] || !subs.some((s) => s.key === map[g.id]))
-  if (subs.length > 0 && without.length > 0) out.push(`${plural(without.length, 'grupo de carreras', 'grupos de carreras')} sin subtemática: ${without.map((g) => g.name).join(', ')}.`)
+  if (subs.length > 0 && without.length > 0) out.push(gap(without.length, 'grupo de carreras sin subtemática', 'grupos de carreras sin subtemática', { names: without.map((g) => g.name) }))
   const used = Object.values(map)
   const repeated = subs.filter((s) => used.filter((k) => k === s.key).length > 1)
-  if (repeated.length > 0) out.push(`Comparten subtemática: ${repeated.map((s) => s.name).join(', ')}. Cada grupo debería tener la suya.`)
+  if (repeated.length > 0) out.push(gap(repeated.length, 'subtemática compartida', 'subtemáticas compartidas', { names: repeated.map((s) => s.name), hint: 'cada grupo debería tener la suya' }))
   const idle = subs.filter((s) => !used.includes(s.key))
-  if (idle.length > 0 && subs.length > 0) out.push(`${plural(idle.length, 'subtemática no la usa', 'subtemáticas no las usa')} ningún grupo: ${idle.map((s) => s.name).join(', ')}.`)
+  if (idle.length > 0 && subs.length > 0) out.push(gap(idle.length, 'subtemática que ningún grupo usa', 'subtemáticas que ningún grupo usa', { names: idle.map((s) => s.name) }))
   return out
 }
 
@@ -179,7 +180,7 @@ export function TematicaView({ theme, subs, groups, map, busy, error, onRename, 
           {issues.length === 0 ? (
             <p className="step-ok"><CircleCheck size={18} aria-hidden="true" /> Completa: cada grupo de carreras tiene su propia subtemática.</p>
           ) : (
-            <ul className="step-issues">{issues.map((x) => <li key={x}><CircleAlert size={17} aria-hidden="true" /> {x}</li>)}</ul>
+            <StepGaps gaps={issues} />
           )}
         </div>
       </section>

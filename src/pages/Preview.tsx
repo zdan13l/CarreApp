@@ -1303,7 +1303,7 @@ export default function Preview() {
                 </div>
                 <header className="seal-event-head"><h2>Los grupos</h2><span className="badge">1</span></header>
                 <ul className="team-grid">
-                  <li><TeamCard team={teamRow} runners={profiles} free={profiles.slice(2)} onChange={noopAsync} /></li>
+                  <TeamCard team={teamRow} runners={profiles} free={profiles.slice(2)} onChange={noopAsync} />
                 </ul>
                 <header className="seal-event-head"><h2>Las bases</h2><span className="badge">3</span></header>
                 <ul className="base-grid">

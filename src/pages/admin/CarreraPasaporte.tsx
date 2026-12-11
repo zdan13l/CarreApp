@@ -1,4 +1,4 @@
-import { ArrowRight, CircleAlert, CircleCheck, Contact, Eye, Feather, GraduationCap, HeartHandshake, PenLine, Users } from 'lucide-react'
+import { ArrowRight, CircleCheck, Contact, Eye, Feather, GraduationCap, HeartHandshake, PenLine, Users } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import CommitteeLogo from '../../components/CommitteeLogo'
@@ -19,6 +19,8 @@ import { photoUrl } from '../../lib/storage'
 import { supabase } from '../../lib/supabase'
 import { useAdmin } from './AdminContext'
 import PageTitle from './PageTitle'
+import StepGaps from '../../components/StepGaps'
+import { gap } from '../../lib/gaps'
 
 /** What the coordinator saves of one text. */
 export interface Draft { kind: WordKind; committee: string | null; coordi_id: string | null; message: string; author_id: string | null; author_name: string | null; signature: null }
@@ -256,11 +258,13 @@ export function CarreraPasaporteView({ eventName, termId, termName, words, peopl
               {complete ? (
                 <p className="step-ok"><CircleCheck size={18} aria-hidden="true" /> Completo: todas las palabras están escritas y firmadas.</p>
               ) : (
-                <ul className="step-issues">
-                  {noWelcome && <li><CircleAlert size={17} aria-hidden="true" /> Faltan las palabras de los coordis para los pasaportes de esta inducción.</li>}
-                  {unsigned > 0 && <li><CircleAlert size={17} aria-hidden="true" /> {plural(unsigned, 'texto escrito sin firma', 'textos escritos sin firma')}.</li>}
-                  {texts < all.length && <li><CircleAlert size={17} aria-hidden="true" /> {plural(all.length - texts, 'texto por escribir', 'textos por escribir')}.</li>}
-                </ul>
+                <StepGaps
+                  gaps={[
+                    ...(noWelcome ? [{ label: 'Faltan las palabras de los coordis para los pasaportes de esta inducción' }] : []),
+                    ...(unsigned > 0 ? [gap(unsigned, 'texto escrito sin firma', 'textos escritos sin firma')] : []),
+                    ...(texts < all.length ? [gap(all.length - texts, 'texto por escribir', 'textos por escribir')] : []),
+                  ]}
+                />
               )}
             </div>
           </section>

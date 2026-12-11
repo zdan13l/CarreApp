@@ -17,12 +17,13 @@ import type { Profile, UserRole } from '../../types'
 import { errMsg, useAdmin } from './AdminContext'
 import { confirmDialog } from '../../lib/dialog'
 import { placeUsername, suggestUsers, type Suggestion } from '../../lib/userSuggestions'
+import StepGaps from '../../components/StepGaps'
+import { gap, type Gap } from '../../lib/gaps'
 
 export type { Credentials }
 export interface UserTeam { id: string; name: string; team_runners: { user_id: string; is_gps_tracker: boolean }[] }
 export interface UserBase { id: string; name: string; base_staff: { user_id: string }[] }
 export interface NewUser { full_name: string; username: string; role: UserRole; password: string; photo?: File | null }
-export interface Issue { text: string; blocking: boolean }
 
 export default function Usuarios() {
   const { profile: me } = useAuth()
@@ -222,26 +223,25 @@ export default function Usuarios() {
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 /** «Atrio, Biblioteca y 3 más»: the names of what is missing, without a list that never ends. */
-const namesOf = (list: string[], max = 3) => (list.length <= max ? list.join(', ') : `${list.slice(0, max).join(', ')} y ${list.length - max} más`)
 
 /** What is missing in the users of a carrera: in red what keeps it from being enabled (the words of `event_problems`), in amber what is only recommended. */
-export function userIssues(users: Profile[], teams: UserTeam[], bases: UserBase[], orphans: Profile[] = []): Issue[] {
-  const out: Issue[] = []
+export function userIssues(users: Profile[], teams: UserTeam[], bases: UserBase[], orphans: Profile[] = []): Gap[] {
+  const out: Gap[] = []
   const nameOf = new Map(users.map((u) => [u.id, u.full_name]))
   const empty = teams.filter((t) => t.team_runners.length === 0).map((t) => t.name)
-  if (empty.length) out.push({ text: `${plural(empty.length, 'grupo sin ningún corredor', 'grupos sin ningún corredor')}: ${namesOf(empty)}.`, blocking: true })
+  if (empty.length) out.push(gap(empty.length, 'grupo sin ningún corredor', 'grupos sin ningún corredor', { names: empty, blocking: true }))
   const twice = (ids: string[]) => [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))].map((id) => nameOf.get(id) ?? 'Alguien')
-  for (const name of twice(teams.flatMap((t) => t.team_runners.map((r) => r.user_id)))) out.push({ text: `${name} está en más de un grupo.`, blocking: true })
-  for (const name of twice(bases.flatMap((b) => b.base_staff.map((s) => s.user_id)))) out.push({ text: `${name} está asignado a más de una base.`, blocking: true })
+  for (const name of twice(teams.flatMap((t) => t.team_runners.map((r) => r.user_id)))) out.push({ label: `${name} está en más de un grupo`, blocking: true })
+  for (const name of twice(bases.flatMap((b) => b.base_staff.map((s) => s.user_id)))) out.push({ label: `${name} está asignado a más de una base`, blocking: true })
   const noGps = teams.filter((t) => t.team_runners.length > 0 && !t.team_runners.some((r) => r.is_gps_tracker)).map((t) => t.name)
-  if (noGps.length) out.push({ text: `${plural(noGps.length, 'grupo sin corredor designado', 'grupos sin corredor designado')} para el GPS: ${namesOf(noGps)}.`, blocking: false })
+  if (noGps.length) out.push(gap(noGps.length, 'grupo sin corredor designado para el GPS', 'grupos sin corredor designado para el GPS', { names: noGps }))
   const unstaffed = bases.filter((b) => b.base_staff.length === 0).map((b) => b.name)
-  if (unstaffed.length) out.push({ text: `${plural(unstaffed.length, 'base sin inductor', 'bases sin inductor')}: ${namesOf(unstaffed)}.`, blocking: false })
+  if (unstaffed.length) out.push(gap(unstaffed.length, 'base sin inductor', 'bases sin inductor', { names: unstaffed }))
   const loose = users.filter((u) => u.role === 'runner' && !teams.some((t) => t.team_runners.some((r) => r.user_id === u.id))).length
-  if (loose) out.push({ text: `${plural(loose, 'corredor sin grupo', 'corredores sin grupo')}: asígnalos en Grupos participantes.`, blocking: false })
+  if (loose) out.push(gap(loose, 'corredor sin grupo', 'corredores sin grupo', { hint: 'asígnalos en Grupos participantes' }))
   const idle = users.filter((u) => u.role === 'base' && !bases.some((b) => b.base_staff.some((s) => s.user_id === u.id))).length
-  if (idle) out.push({ text: `${plural(idle, 'usuario de base sin base', 'usuarios de base sin base')}: asígnalos en Bases.`, blocking: false })
-  if (orphans.length) out.push({ text: `${plural(orphans.length, 'usuario sin carrera asignada', 'usuarios sin carrera asignada')}: asígnalos aquí o elimínalos.`, blocking: false })
+  if (idle) out.push(gap(idle, 'usuario de base sin base', 'usuarios de base sin base', { hint: 'asígnalos en Bases' }))
+  if (orphans.length) out.push(gap(orphans.length, 'usuario sin carrera asignada', 'usuarios sin carrera asignada', { hint: 'asígnalos aquí o elimínalos' }))
   return out
 }
 
@@ -313,7 +313,7 @@ export function UsuariosView({ eventName, hasEvent, users: all, orphans, teams, 
           {issues.length === 0 ? (
             <p className="step-ok"><CircleCheck size={18} aria-hidden="true" /> Completo: cada grupo tiene sus corredores y su GPS, y cada base su inductor.</p>
           ) : (
-            <ul className="step-issues">{issues.map((x) => <li key={x.text} className={x.blocking ? 'block' : undefined}><CircleAlert size={17} aria-hidden="true" /> {x.text}</li>)}</ul>
+            <StepGaps gaps={issues} />
           )}
         </div>
       </section>

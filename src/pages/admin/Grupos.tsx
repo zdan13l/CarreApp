@@ -1,12 +1,20 @@
 import PageTitle from './PageTitle'
-import { Check, CircleAlert, CircleCheck, ImagePlus, Plus, Radio, Trash2, Users, X } from 'lucide-react'
+import { Camera, CircleAlert, CircleCheck, ImageOff, ImagePlus, Pencil, Radio, Smartphone, Trash2, UserRound, Users, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import AddBox from '../../components/AddBox'
 import AssignedPeople from '../../components/AssignedPeople'
+import Avatar from '../../components/Avatar'
+import ChoicePicker from '../../components/ChoicePicker'
+import Crew from '../../components/Crew'
+import SealModal from '../../components/SealModal'
+import StepGaps from '../../components/StepGaps'
 import { EMPTY_PEOPLE, loadAssignedPeople, type AssignedPerson, type PeopleByPlace } from '../../lib/assignedPeople'
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react'
 import InfoBox from '../../components/InfoBox'
 import PhotoField from '../../components/PhotoField'
-import { deletePhoto, uploadPhoto } from '../../lib/storage'
+import { flightCodes } from '../../lib/flight'
+import { gap, type Gap } from '../../lib/gaps'
+import { deletePhoto, photoUrl, uploadPhoto } from '../../lib/storage'
 import { supabase } from '../../lib/supabase'
 import type { Profile, TeamRow } from '../../types'
 import { errMsg, useAdmin } from './AdminContext'
@@ -72,27 +80,39 @@ export default function Grupos() {
 }
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
-const names = (list: { name: string }[]) => list.map((t) => `«${t.name}»`).join(', ')
+const names = (list: { name: string }[]) => list.map((t) => t.name)
+const hasTracker = (t: TeamRow) => t.team_runners.some((r) => r.is_gps_tracker)
 
 /** What the groups still lack, in the words of the activation check (`event_problems`): blocking first, then what is only recommended. */
-export function teamIssues(teams: TeamRow[], runners: Profile[]): { blocking: string[]; recommended: string[] } {
-  const blocking: string[] = []
-  const recommended: string[] = []
-  if (teams.length < 2) blocking.push(`Debe haber al menos 2 grupos (hay ${teams.length}).`)
+export function teamIssues(teams: TeamRow[], runners: Profile[]): { blocking: Gap[]; recommended: Gap[] } {
+  const blocking: Gap[] = []
+  const recommended: Gap[] = []
+  const must = { blocking: true }
+  if (teams.length < 2) blocking.push({ label: 'Debe haber al menos 2 grupos', hint: `hay ${teams.length}`, ...must })
   const noPhoto = teams.filter((t) => !t.photo_path)
-  if (noPhoto.length) blocking.push(`${plural(noPhoto.length, 'grupo', 'grupos')} sin foto: ${names(noPhoto)}.`)
+  if (noPhoto.length) blocking.push(gap(noPhoto.length, 'grupo sin foto', 'grupos sin foto', { names: names(noPhoto), ...must }))
   const noRunner = teams.filter((t) => t.team_runners.length === 0)
-  if (noRunner.length) blocking.push(`${plural(noRunner.length, 'grupo', 'grupos')} sin corredor: ${names(noRunner)}.`)
-  const noGps = teams.filter((t) => t.team_runners.length > 0 && !t.team_runners.some((r) => r.is_gps_tracker))
-  if (noGps.length) recommended.push(`${plural(noGps.length, 'grupo no tiene', 'grupos no tienen')} quién transmita el GPS: ${names(noGps)}.`)
+  if (noRunner.length) blocking.push(gap(noRunner.length, 'grupo sin corredor', 'grupos sin corredor', { names: names(noRunner), ...must }))
+  const noGps = teams.filter((t) => t.team_runners.length > 0 && !hasTracker(t))
+  if (noGps.length) recommended.push(gap(noGps.length, 'grupo sin quién transmita el GPS', 'grupos sin quién transmita el GPS', { names: names(noGps) }))
   const assigned = new Set(teams.flatMap((t) => t.team_runners.map((r) => r.user_id)))
   const free = runners.filter((r) => !assigned.has(r.id))
-  if (free.length) recommended.push(`${plural(free.length, 'corredor sin grupo', 'corredores sin grupo')}: ${free.map((r) => r.full_name).join(', ')}.`)
+  if (free.length) recommended.push(gap(free.length, 'corredor sin grupo', 'corredores sin grupo', { names: free.map((r) => r.full_name) }))
   return { blocking, recommended }
 }
 
-// The groups of a carrera, drawn from its data: the summary on top (counts and what is missing), then one card per group in a grid that
-// fills the width, the last card adding a new one.
+/** What one group still lacks: its photo and a runner block enabling the carrera, the GPS is only recommended. */
+export function teamChecks(team: TeamRow): { ok: boolean; label: string; blocking: boolean }[] {
+  const count = team.team_runners.length
+  return [
+    { ok: Boolean(team.photo_path), label: 'Foto', blocking: true },
+    { ok: count > 0, label: count ? plural(count, 'corredor', 'corredores') : 'Corredor', blocking: true },
+    { ok: hasTracker(team), label: 'GPS', blocking: false },
+  ]
+}
+
+// The groups of a carrera, drawn from its data: the summary on top (counts and what is missing), the box to add one, then a card per group
+// with its flight code, its photo, what it has and lacks and who walks with it; each one is edited in a window with tabs.
 export function GruposView({ eventName, teams, runners, people, busy, error, onAdd, onChange }: {
   eventName: string
   teams: TeamRow[]
@@ -108,6 +128,7 @@ export function GruposView({ eventName, teams, runners, people, busy, error, onA
   const { blocking, recommended } = teamIssues(teams, runners)
   const withPhoto = teams.filter((t) => t.photo_path).length
   const withRunner = teams.filter((t) => t.team_runners.length > 0).length
+  const codes = flightCodes(teams)
   const tone = blocking.length ? 'short' : recommended.length ? 'soft' : 'full'
   return (
     <>
@@ -115,7 +136,7 @@ export function GruposView({ eventName, teams, runners, people, busy, error, onA
       <InfoBox icon={<Users size={24} aria-hidden="true" />} title="¿Qué es un grupo participante?">
         <p>Un grupo es un equipo de neos que recorre el campus junto: compite en cada base contra otro grupo y suma puntos.</p>
         <p>Cada grupo lleva un nombre, una foto (obligatoria para habilitar la carrera) y al menos un corredor, un inductor que camina con él y usa la app (la pareja puede compartir un usuario). Si hay dos corredores, uno es el que transmite el GPS.</p>
-        <p>Los grupos son solo de esta carrera.</p>
+        <p>Cada grupo tiene su número de vuelo, y los grupos son solo de esta carrera.</p>
       </InfoBox>
       {error && <p className="error" role="alert">{error}</p>}
 
@@ -133,10 +154,7 @@ export function GruposView({ eventName, teams, runners, people, busy, error, onA
           {blocking.length + recommended.length === 0 ? (
             <p className="step-ok"><CircleCheck size={18} aria-hidden="true" /> Listos: cada grupo tiene su foto y su corredor.</p>
           ) : (
-            <ul className="step-issues">
-              {blocking.map((x) => <li key={x} className="block"><CircleAlert size={17} aria-hidden="true" /> {x}</li>)}
-              {recommended.map((x) => <li key={x}><CircleAlert size={17} aria-hidden="true" /> {x}</li>)}
-            </ul>
+            <StepGaps gaps={[...blocking, ...recommended]} />
           )}
         </div>
       </section>
@@ -147,49 +165,60 @@ export function GruposView({ eventName, teams, runners, people, busy, error, onA
           <h2 id="gr-teams">Los grupos</h2>
           <span className="badge">{teams.length}</span>
         </header>
+        <NewGroup busy={busy} onAdd={onAdd} />
         <ul className="team-grid">
           {teams.map((t) => (
-            <li key={t.id}><TeamCard team={t} runners={runners} free={free} people={people?.get(t.id)} onChange={onChange} /></li>
+            <TeamCard key={t.id} team={t} code={codes.get(t.id)} runners={runners} free={free} people={people?.get(t.id)} onChange={onChange} />
           ))}
-          <li><NewTeamCard busy={busy} onAdd={onAdd} /></li>
         </ul>
       </section>
     </>
   )
 }
 
-function NewTeamCard({ busy, onAdd }: { busy: boolean; onAdd: (name: string, file: File | null) => Promise<boolean> }) {
+function NewGroup({ busy, onAdd }: { busy: boolean; onAdd: (name: string, file: File | null) => Promise<boolean> }) {
   const [name, setName] = useState('')
   const [file, setFile] = useState<File | null>(null)
-  async function submit(e: FormEvent) {
-    e.preventDefault()
+  const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file])
+  useEffect(() => () => {
+    if (preview) URL.revokeObjectURL(preview)
+  }, [preview])
+  const add = async () => {
     if (await onAdd(name, file)) {
       setName('')
       setFile(null)
     }
   }
   return (
-    <form className="card team-card team-new" onSubmit={(e) => void submit(e)}>
-      <span className="sub-add-icon" aria-hidden="true"><Plus size={22} /></span>
-      <strong>Nuevo grupo</strong>
+    <AddBox title="Nuevo grupo" note="La foto es obligatoria para habilitar; los corredores se le ponen después." action={busy ? 'Guardando…' : 'Agregar grupo'} disabled={busy || !name.trim()} onSubmit={() => void add()}>
       <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="Nombre del grupo" aria-label="Nombre del grupo nuevo" disabled={busy} />
-      <label className="btn-like ghost team-photo-pick">
-        <ImagePlus size={16} aria-hidden="true" /> <span>{file ? file.name : 'Foto (obligatoria para habilitar)'}</span>
+      <label className={`btn-like add-box-photo${file ? ' has' : ''}`}>
+        {preview ? <img src={preview} alt="" /> : <ImagePlus size={18} aria-hidden="true" />}
+        <span>{file ? 'Cambiar' : 'Foto'}</span>
         <input type="file" accept="image/*" hidden aria-label="Foto del grupo nuevo" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
       </label>
-      <button type="submit" disabled={busy || !name.trim()}><Plus size={18} aria-hidden="true" /> {busy ? 'Guardando…' : 'Agregar grupo'}</button>
-    </form>
+    </AddBox>
   )
 }
 
+type Tab = 'grupo' | 'equipo'
+
+const CHECKS: { tab: Tab; icon: typeof Camera }[] = [
+  { tab: 'grupo', icon: Camera },
+  { tab: 'equipo', icon: Smartphone },
+  { tab: 'equipo', icon: Radio },
+]
+
 export function TeamCard({
   team,
+  code = flightCodes([team]).get(team.id)!,
   runners,
   free,
   people = [],
   onChange,
 }: {
   team: TeamRow
+  code?: string // its flight number
   runners: Profile[]
   free: Profile[]
   people?: AssignedPerson[]
@@ -198,14 +227,17 @@ export function TeamCard({
   const [name, setName] = useState(team.name)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [pick, setPick] = useState('')
+  const [saved, setSaved] = useState(false)
+  const [tab, setTab] = useState<Tab | null>(null) // the window is open on this tab
 
-  async function run(action: () => Promise<void>) {
+  async function run(action: () => Promise<void>, keepSaved = false) {
     setBusy(true)
     setError(null)
+    setSaved(false)
     try {
       await action()
       await onChange()
+      setSaved(keepSaved)
     } catch (e) {
       setError(errMsg(e))
     } finally {
@@ -219,7 +251,7 @@ export function TeamCard({
     run(async () => {
       const { error: err } = await sb.from('teams').update({ name: name.trim() }).eq('id', team.id)
       if (err) throw new Error('No se pudo guardar el nombre (¿ya existe otro grupo igual?).')
-    })
+    }, true)
 
   const changePhoto = (file: File) =>
     run(async () => {
@@ -232,12 +264,11 @@ export function TeamCard({
       await deletePhoto(team.photo_path)
     })
 
-  const addRunner = () =>
+  const addRunner = (userId: string) =>
     run(async () => {
-      if (!pick) return
-      const { error: err } = await sb.from('team_runners').insert({ team_id: team.id, user_id: pick })
+      if (!userId) return
+      const { error: err } = await sb.from('team_runners').insert({ team_id: team.id, user_id: userId })
       if (err) throw new Error(err.message.includes('ya está en otro') ? 'Ese corredor ya está en otro grupo.' : 'No se pudo agregar el corredor.')
-      setPick('')
     })
 
   const removeRunner = (userId: string) =>
@@ -267,63 +298,159 @@ export function TeamCard({
     })
   }
 
-  const count = team.team_runners.length
-  const missing = [!team.photo_path && 'Falta la foto', count === 0 && 'Falta un corredor'].filter(Boolean) as string[]
-  const hasGps = team.team_runners.some((r) => r.is_gps_tracker)
+  // closing the window with a new name not saved asks first, and then forgets it
+  const dirty = name.trim() !== team.name
+  const close = async () => {
+    if (dirty && !(await confirmDialog({ title: '¿Cerrar sin guardar?', message: 'Se pierde el nombre nuevo del grupo.', confirmLabel: 'Cerrar sin guardar', tone: 'danger' }))) return
+    setName(team.name)
+    setSaved(false)
+    setError(null)
+    setTab(null)
+  }
+
+  const checks = teamChecks(team)
+  const missing = checks.filter((c) => !c.ok)
+  const blocks = missing.some((c) => c.blocking)
+  const note = missing.length === 0 ? 'Listo: no le falta nada' : `Le falta: ${missing.map((c) => (c.label === 'GPS' ? c.label : c.label.toLowerCase())).join(', ')}`
+  const accent = missing.length === 0 ? 'var(--ok)' : blocks ? 'var(--danger)' : 'var(--warn)'
+  const photo = photoUrl(team.photo_path)
+  const crew = team.team_runners.map((r) => ({ ...r, profile: runners.find((x) => x.id === r.user_id) }))
+
   return (
-    <section className={`card team-card${missing.length ? ' short' : ''}`}>
-      <header className="team-head">
-        <PhotoField path={team.photo_path} label={`Foto de ${team.name}`} busy={busy} onPick={(f) => void changePhoto(f)} />
-        <div className="team-name grow">
-          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} aria-label="Nombre del grupo" />
-          <span className="team-status">
-            {missing.length ? (
-              <small className="team-missing"><CircleAlert size={14} aria-hidden="true" /> {missing.join(' · ')}</small>
-            ) : (
-              <small className="team-ready"><CircleCheck size={14} aria-hidden="true" /> Listo</small>
-            )}
-            <span className="row-actions">
-              {name.trim() && name.trim() !== team.name && <button type="button" className="mini" disabled={busy} onClick={() => void saveName()} aria-label={`Guardar el nombre de ${team.name}`} title="Guardar el nombre"><Check size={17} aria-hidden="true" /></button>}
-              <button type="button" className="ghost danger icon-btn" disabled={busy} onClick={remove} aria-label={`Eliminar el grupo ${team.name}`} title="Eliminar el grupo"><Trash2 size={18} aria-hidden="true" /></button>
-            </span>
-          </span>
-        </div>
+    <li className={`card team-card${blocks ? ' short' : ''}`} style={{ '--accent': accent } as CSSProperties}>
+      <header className="pc-head">
+        <span className="pc-code" aria-label={`Vuelo ${code}`}>{code}</span>
+        <h3>{team.name}</h3>
+        {missing.length === 0 ? <CircleCheck size={20} aria-hidden="true" /> : <CircleAlert size={20} aria-hidden="true" />}
       </header>
 
-      <h3>Personas del grupo <span className="badge">{people.length}</span></h3>
-      <AssignedPeople people={people} what="grupo" />
-
-      <h3>Corredores con cuenta <span className="badge">{count}</span></h3>
-      {count === 0 ? (
-        <p className="team-empty">Sin corredores: agrega al menos uno.</p>
-      ) : (
-        <ul className="team-runners">
-          {team.team_runners.map((r) => {
-            const p = runners.find((x) => x.id === r.user_id)
-            return (
-              <li key={r.user_id}>
-                <span className="grow">{p ? p.full_name : 'Usuario'}</span>
-                {r.is_gps_tracker ? (
-                  <span className="badge ok"><Radio size={13} aria-hidden="true" /> GPS</span>
-                ) : (
-                  <button className="ghost mini-text" disabled={busy} onClick={() => void setTracker(r.user_id)} title={hasGps ? 'Pasarle el GPS' : 'Que transmita el GPS'}>Usar GPS</button>
-                )}
-                <button className="ghost icon-btn" disabled={busy} onClick={() => void removeRunner(r.user_id)} aria-label={`Quitar a ${p ? p.full_name : 'este corredor'}`} title="Quitar corredor"><X size={18} /></button>
-              </li>
-            )
-          })}
-        </ul>
-      )}
-      <div className="team-pick">
-        <select value={pick} onChange={(e) => setPick(e.target.value)} aria-label={`Agregar corredor a ${team.name}`}>
-          <option value="">{free.length ? 'Agregar corredor…' : 'No quedan corredores libres'}</option>
-          {free.map((p) => <option key={p.id} value={p.id}>{p.full_name} (@{p.username})</option>)}
-        </select>
-        <button disabled={busy || !pick} onClick={() => void addRunner()} aria-label={`Agregar el corredor elegido a ${team.name}`}><Plus size={17} aria-hidden="true" /></button>
+      <div className="pc-shot">
+        {photo ? <img src={photo} alt={`Foto de ${team.name}`} /> : <span className="pc-shot-empty"><ImageOff size={26} aria-hidden="true" /> Sin foto del grupo</span>}
+        <label className={`btn-like pc-shot-pick${busy ? ' disabled' : ''}`}>
+          <Camera size={16} aria-hidden="true" /> {busy ? 'Subiendo…' : photo ? 'Cambiar foto' : 'Subir foto'}
+          <input
+            type="file"
+            accept="image/*"
+            hidden
+            disabled={busy}
+            onChange={(e) => {
+              const file = e.target.files?.[0]
+              e.target.value = ''
+              if (file) void changePhoto(file)
+            }}
+          />
+        </label>
       </div>
 
-      {free.length === 0 && <p className="muted">Crea las cuentas de corredor en <Link to="../usuarios">Usuarios</Link> (paso 9) y vuelve aquí a asignarlas.</p>}
-      {error && <p className="error" role="alert">{error}</p>}
-    </section>
+      <ul className="pc-checks">
+        {checks.map((c, i) => {
+          const { tab: to, icon: Icon } = CHECKS[i]
+          return (
+            <li key={i}>
+              <button type="button" className={`ghost pc-check ${c.ok ? 'is-ok' : c.blocking ? 'is-bad' : 'is-warn'}`} aria-label={`${c.label}: ${c.ok ? 'listo' : 'falta'}. Abrir`} onClick={() => setTab(to)}>
+                <Icon size={15} aria-hidden="true" />
+                {c.label}
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+      <p className="pc-note">{note}</p>
+
+      {crew.length === 0 ? (
+        <button type="button" className="ghost team-none" onClick={() => setTab('equipo')}><UserRound size={18} aria-hidden="true" /> Elegir quién camina con el grupo</button>
+      ) : (
+        <ul className="team-crew">
+          {crew.map((r) => (
+            <li key={r.user_id}>
+              <Avatar name={r.profile?.full_name ?? 'Usuario'} size={30} />
+              <span className="team-who">{r.profile?.full_name ?? 'Usuario'}</span>
+              {r.is_gps_tracker && <b className="team-gps"><Radio size={12} aria-hidden="true" /> GPS</b>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {people.length > 0 && <small className="base-people"><UserRound size={13} aria-hidden="true" /> {people.map((p) => p.alias).join(', ')}</small>}
+      {error && !tab && <p className="error" role="alert">{error}</p>}
+
+      <button type="button" className="ghost pc-edit" aria-haspopup="dialog" onClick={() => setTab('grupo')}><Pencil size={16} aria-hidden="true" /> Editar grupo</button>
+
+      {tab && (
+        <SealModal className="pc-window" eyebrow={`Vuelo ${code}`} title={team.name} subtitle={note} accent={accent} closeLabel="Cerrar" onClose={() => void close()}>
+          <div className="pc-editor">
+            <div className="pc-tabs two" role="tablist" aria-label="Qué editar del grupo">
+              {([['grupo', 'El grupo', Users], ['equipo', 'Equipo', UserRound]] as const).map(([key, title, Icon]) => (
+                <button key={key} type="button" role="tab" aria-selected={tab === key} className={`ghost pc-tab${tab === key ? ' on' : ''}`} onClick={() => setTab(key)}>
+                  <Icon size={18} aria-hidden="true" /> {title}
+                </button>
+              ))}
+            </div>
+
+            {tab === 'grupo' && (
+              <div className="pc-panel pc-place" role="tabpanel">
+                <PhotoField path={team.photo_path} label={`Foto de ${team.name}`} busy={busy} onPick={(f) => void changePhoto(f)} />
+                <div className="form">
+                  <label>
+                    Nombre
+                    <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} aria-label="Nombre del grupo" />
+                  </label>
+                  <p className="muted">El nombre y la foto los ven las bases y los corredores. Su número de vuelo, {code}, sale solo.</p>
+                </div>
+              </div>
+            )}
+
+            {tab === 'equipo' && (
+              <div className="pc-panel" role="tabpanel">
+                <Crew icon={<Smartphone size={20} />} title="Corredores con cuenta" note="Entran al celular y caminan con el grupo. Uno transmite el GPS." count={team.team_runners.length}>
+                  <ul className="crew-grid">
+                    {crew.map((r) => {
+                      const who = r.profile?.full_name ?? 'este corredor'
+                      return (
+                        <li key={r.user_id} className="crew-card">
+                          <Avatar name={r.profile?.full_name ?? 'Usuario'} size={42} />
+                          <span className="crew-card-text">
+                            <strong>{r.profile?.full_name ?? 'Usuario'}</strong>
+                            {r.profile && <small>@{r.profile.username}</small>}
+                          </span>
+                          <button type="button" className="ghost icon-btn crew-remove" disabled={busy} onClick={() => void removeRunner(r.user_id)} aria-label={`Quitar a ${who}`} title="Quitar corredor"><X size={18} aria-hidden="true" /></button>
+                          <button type="button" className={`ghost crew-gps${r.is_gps_tracker ? ' on' : ''}`} disabled={busy || r.is_gps_tracker} aria-pressed={r.is_gps_tracker} onClick={() => void setTracker(r.user_id)}>
+                            <Radio size={14} aria-hidden="true" /> {r.is_gps_tracker ? 'Transmite el GPS' : 'Pasarle el GPS'}
+                          </button>
+                        </li>
+                      )
+                    })}
+                    <li className="crew-add">
+                      <ChoicePicker
+                        label="Agregar corredor"
+                        eyebrow="Corredor del grupo"
+                        title={team.name}
+                        value=""
+                        empty={free.length ? 'Elige la cuenta' : 'No quedan corredores libres'}
+                        disabled={busy || free.length === 0}
+                        choices={free.map((p) => ({ id: p.id, name: p.full_name, note: `@${p.username}`, art: <Avatar name={p.full_name} size={34} /> }))}
+                        onPick={(id) => void addRunner(id)}
+                      />
+                    </li>
+                  </ul>
+                  {free.length === 0 && <p className="crew-help">Las cuentas de corredor se crean en <Link to="../usuarios">Usuarios</Link> (paso 9).</p>}
+                </Crew>
+                <Crew icon={<Users size={20} />} title="Inductores del grupo" note="Quiénes son, según Inductores (paso 6)." count={people.length}>
+                  <AssignedPeople people={people} what="grupo" />
+                </Crew>
+              </div>
+            )}
+
+            {error && <p className="error pc-error" role="alert">{error}</p>}
+            <div className="seal-actions pc-actions">
+              <button type="button" className="ghost danger seal-reset" disabled={busy} onClick={() => void remove()} aria-label={`Eliminar el grupo ${team.name}`}>
+                <Trash2 size={18} aria-hidden="true" /> Eliminar grupo
+              </button>
+              {saved && !dirty && <span className="ok-text" role="status">Guardado.</span>}
+              <button type="button" className="seal-save" disabled={busy || !name.trim() || !dirty} onClick={() => void saveName()}>Guardar grupo</button>
+            </div>
+          </div>
+        </SealModal>
+      )}
+    </li>
   )
 }

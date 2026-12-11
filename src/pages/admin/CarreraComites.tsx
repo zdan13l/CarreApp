@@ -1,4 +1,4 @@
-import { ArrowRight, CircleAlert, CircleCheck, Contact, Crown, Maximize2, Network, Users } from 'lucide-react'
+import { ArrowRight, CircleCheck, Contact, Crown, Maximize2, Network, Users } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Avatar from '../../components/Avatar'
@@ -10,6 +10,8 @@ import { allCommittees, committeeColour, committeesOfRecord, type Committee } fr
 import { supabase } from '../../lib/supabase'
 import { useAdmin } from './AdminContext'
 import PageTitle from './PageTitle'
+import StepGaps from '../../components/StepGaps'
+import { gap, type Gap } from '../../lib/gaps'
 
 export interface Rec {
   id: string
@@ -80,13 +82,13 @@ export function withoutCommittee(shown: Committee[], records: Rec[]): Rec[] {
 }
 
 /** What is worth fixing in the coordis and committees of a carrera (none of it blocks enabling it): committees with nobody coordinating them and inductors in no committee. */
-export function committeeIssues(shown: Committee[], records: Rec[]): string[] {
-  const out: string[] = []
-  if (records.length === 0) return ['Ningún inductor participa todavía en esta carrera.']
+export function committeeIssues(shown: Committee[], records: Rec[]): Gap[] {
+  const out: Gap[] = []
+  if (records.length === 0) return [{ label: 'Ningún inductor participa todavía en esta carrera' }]
   const noLead = shown.filter((c) => coordisIn(records, c.key).length === 0)
-  if (noLead.length) out.push(`${plural(noLead.length, 'comité', 'comités')} sin coordi: ${noLead.map((c) => c.name).join(', ')}.`)
+  if (noLead.length) out.push(gap(noLead.length, 'comité sin coordi', 'comités sin coordi', { names: noLead.map((c) => c.name) }))
   const loose = withoutCommittee(shown, records).length
-  if (loose) out.push(loose === 1 ? 'Falta asignar 1 inductor a un comité.' : `Faltan ${loose} inductores por asignar a un comité.`)
+  if (loose) out.push(gap(loose, 'inductor por asignar a un comité', 'inductores por asignar a un comité'))
   return out
 }
 
@@ -120,7 +122,7 @@ export function CarreraComitesView({ eventName, records, committees, assigned }:
             <p className="step-ok"><CircleCheck size={18} aria-hidden="true" /> Completo: cada comité tiene al menos un coordi y todos los inductores están asignados al menos a un comité.</p>
           ) : (
             <>
-              <ul className="step-issues">{issues.map((x) => <li key={x}><CircleAlert size={17} aria-hidden="true" /> {x}</li>)}</ul>
+              <StepGaps gaps={issues} />
               <Link className="fix-link" to="../inductores">Arreglarlo en Inductores <ArrowRight size={16} aria-hidden="true" /></Link>
             </>
           )}

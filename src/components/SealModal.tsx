@@ -14,6 +14,7 @@ export default function SealModal({
   subtitle,
   accent,
   compact = false,
+  className,
   closeLabel = 'Cerrar sin guardar',
   onClose,
   children,
@@ -23,6 +24,7 @@ export default function SealModal({
   subtitle?: string
   accent?: string
   compact?: boolean // a narrow window: a seal seen big, not its editor
+  className?: string
   closeLabel?: string
   onClose: () => void
   children: ReactNode
@@ -56,7 +58,7 @@ export default function SealModal({
   // drawn on <body>: inside the panel a parent with its own layer (the floating menu, the page turns) would keep it under the page
   const content = (
     <div ref={backdrop} className="seal-modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={`seal-modal${compact ? ' compact' : ''}`} role="dialog" aria-modal="true" aria-labelledby={`${id}t`} style={accent ? ({ ['--accent' as string]: accent } as CSSProperties) : undefined}>
+      <div className={`seal-modal${compact ? ' compact' : ''}${className ? ` ${className}` : ''}`} role="dialog" aria-modal="true" aria-labelledby={`${id}t`} style={accent ? ({ ['--accent' as string]: accent } as CSSProperties) : undefined}>
         <header className="seal-modal-head">
           <div className="seal-modal-title">
             <span className="seal-modal-eyebrow">{eyebrow}</span>

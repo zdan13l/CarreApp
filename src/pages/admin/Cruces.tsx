@@ -17,6 +17,8 @@ import { supabase } from '../../lib/supabase'
 import { STATUS_LABEL, type MatchRow } from '../../types'
 import { errMsg, useAdmin } from './AdminContext'
 import { confirmDialog } from '../../lib/dialog'
+import StepGaps from '../../components/StepGaps'
+import { gap, type Gap } from '../../lib/gaps'
 
 interface Named {
   id: string
@@ -150,18 +152,18 @@ export const roundCapacity = (teams: number, bases: number) => Math.min(Math.flo
 const listOf = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}` : names.join(''))
 
 /** What is worth reviewing in a schedule, one line per kind of thing (none of it blocks the carrera). */
-export function scheduleIssues(matches: MatchRow[], teams: Named[]): string[] {
-  if (matches.length === 0) return ['Todavía no hay cruces: ármalos abajo desde la ronda 1.']
+export function scheduleIssues(matches: MatchRow[], teams: Named[]): Gap[] {
+  if (matches.length === 0) return [{ label: 'Todavía no hay cruces', hint: 'ármalos abajo desde la ronda 1' }]
   const rounds = matches.reduce((max, m) => Math.max(max, m.round_number), 0)
   const routes = teams.map((t) => ({ name: t.name, stops: routeOf(matches, t.id, rounds) }))
-  const out: string[] = []
+  const out: Gap[] = []
   const say = (list: typeof routes, one: string, many: string) => {
-    if (list.length) out.push(`${listOf(list.map((x) => x.name))} ${list.length === 1 ? one : many}.`)
+    if (list.length) out.push(gap(list.length, one, many, { names: list.map((x) => x.name) }))
   }
   const idle = (r: (typeof routes)[number]) => r.stops.filter((x) => !x.match).length
-  say(routes.filter((r) => idle(r) === rounds), 'no tiene ningún cruce', 'no tienen ningún cruce')
-  say(routes.filter((r) => idle(r) > 0 && idle(r) < rounds), 'se queda sin cruce en alguna ronda', 'se quedan sin cruce en alguna ronda')
-  say(routes.filter((r) => r.stops.some((x) => x.repeated)), 'repite base', 'repiten base')
+  say(routes.filter((r) => idle(r) === rounds), 'grupo no tiene ningún cruce', 'grupos no tienen ningún cruce')
+  say(routes.filter((r) => idle(r) > 0 && idle(r) < rounds), 'grupo se queda sin cruce en alguna ronda', 'grupos se quedan sin cruce en alguna ronda')
+  say(routes.filter((r) => r.stops.some((x) => x.repeated)), 'grupo repite base', 'grupos repiten base')
   return out
 }
 
@@ -191,10 +193,10 @@ export function CrucesView({ eventName, teams, bases, matches, restRounds = null
   const notEnough = teams.length < 2 || bases.length < 1
   const playing = new Set(matches.flatMap((m) => [m.team_a, m.team_b])).size
 
-  const blocking = notEnough ? [`Necesitas al menos 2 grupos y 1 base para armar cruces (hay ${plural(teams.length, 'grupo', 'grupos')} y ${plural(bases.length, 'base', 'bases')}).`] : []
+  const blocking: Gap[] = notEnough ? [{ label: 'Necesitas al menos 2 grupos y 1 base para armar cruces', hint: `hay ${plural(teams.length, 'grupo', 'grupos')} y ${plural(bases.length, 'base', 'bases')}`, blocking: true }] : []
   // the schedule is only written from round 1: while that is not possible, say why instead of asking for it
   const stuck = !notEnough && matches.length === 0 ? ringProblem(teams.length, bases.length) : null
-  if (stuck) blocking.push(stuck)
+  if (stuck) blocking.push({ label: stuck.replace(/\.$/, ''), blocking: true })
   const review = notEnough || stuck ? [] : scheduleIssues(matches, teams)
   const tone = blocking.length ? 'short' : review.length ? 'soft' : 'full'
   const starts: Start[] = matches.filter((m) => m.round_number === 1).map((m) => ({ baseId: m.base_id, clockwise: m.team_a, counter: m.team_b }))
@@ -223,10 +225,7 @@ export function CrucesView({ eventName, teams, bases, matches, restRounds = null
           {blocking.length + review.length === 0 ? (
             <p className="step-ok"><CircleCheck size={18} aria-hidden="true" /> Sin observaciones: todos juegan, no descansan y no repiten base.</p>
           ) : (
-            <ul className="step-issues">
-              {blocking.map((x) => <li key={x} className="block"><CircleAlert size={17} aria-hidden="true" /> {x}</li>)}
-              {review.map((x) => <li key={x}><CircleAlert size={17} aria-hidden="true" /> {x}</li>)}
-            </ul>
+            <StepGaps gaps={[...blocking, ...review]} />
           )}
         </div>
       </section>
