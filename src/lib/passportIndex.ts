@@ -37,6 +37,8 @@ export function pageLabel(spec: PageSpec): string {
       return spec.record.role === 'base' ? 'Tu base' : spec.record.role === 'coordinator' ? 'Tu Carrera' : 'Tu grupo'
     case 'visa':
       return `Sellos · página ${spec.index + 1}`
+    case 'closing':
+      return 'Cierre de la inducción'
     default:
       return 'Páginas en blanco'
   }

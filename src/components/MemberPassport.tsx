@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, List, Star, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Compass, Heart, List, Star, Users, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { ageOf } from '../lib/birthday'
@@ -23,8 +23,11 @@ import { mrzText, stampTime } from '../lib/stamp'
 import { photoUrl } from '../lib/storage'
 import { cultureOf, themeOf, type CultureKey } from '../lib/themes'
 import Avatar from './Avatar'
-import CareerEmblem, { careerKey } from './CareerEmblem'
+import { careerKey } from './CareerEmblem'
 import { medalsOf } from '../lib/careers'
+import GroupLogo from './GroupLogo'
+import { groupLogoOf } from '../lib/groupLogo'
+import { isStampSeen, markStampsSeen } from '../lib/stampSeen'
 import Insignia from './Insignia'
 import InsigniaStory from './InsigniaStory'
 import GenerationSeals from './GenerationSeal'
@@ -45,7 +48,7 @@ import Stamp from './Stamp'
 //   by induction   for every induction they take part in, in its own theme and always in this order: the cover of the induction (its number and
 //             its theme), the words of ALL the coordis, the subtheme they got with the group of their career, the words of the coordi of that
 //             group, then for each committee its page and the words of its coordi, the group they run with or the base they staff (and who
-//             is with them), and the visa pages with the stamps and a small generic message each.
+//             is with them), the visa pages with the stamps and a small generic message each, and the closing page of the induction.
 //   then      blank pages that wait for the inductions to come.
 // Everything is read from what the database already stores; nothing here is invented.
 export interface MemberRecord extends PassportRecordRow {
@@ -115,6 +118,7 @@ export type PageSpec =
   | { kind: 'team'; record: MemberRecord }
   | { kind: 'letter'; record: MemberRecord; letter: Letter }
   | { kind: 'visa'; record: MemberRecord; index: number; slots: VisaSlot[] }
+  | { kind: 'closing'; record: MemberRecord }
   | { kind: 'blank'; n: number }
 
 /** What the reader of the letters is called and the group of their career in that induction. */
@@ -143,6 +147,7 @@ export function pageSpecsOf(data: MemberPassportData): PageSpec[] {
     })
     specs.push({ kind: 'team', record })
     for (let i = 0; i < visaPagesFor(slots.length); i++) specs.push({ kind: 'visa', record, index: i, slots: slots.slice(i * PER_PAGE, (i + 1) * PER_PAGE) })
+    specs.push({ kind: 'closing', record }) // the last page of the induction
   }
   for (let n = 0; n < BLANK_PAGES; n++) specs.push({ kind: 'blank', n })
   return specs
@@ -232,24 +237,30 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
     const medals = medalsOf(career, secondCareer)
     const joined = person.joined_term?.trim()
     const age = ageOf(person.birth_date)
+    const logo = groupLogoOf(career, CAREERS)
     content = (
       <>
         <header className="leaf-head member-head">
-          <CareerEmblem career={career} size={62} className="head-emblem" />
+          <span className="head-logo"><GroupLogo career={career} size={64} /></span>
           <div className="grow">
-            <p className="doc-kicker">Documento de identidad · Inducción</p>
+            <p className="doc-kicker">Documento de identidad</p>
             <h2 className="leaf-title">{person.full_name}</h2>
           </div>
         </header>
-        <div className="leaf-body">
+        <div className="leaf-body dni-body">
           <div className="member-id">
             <figure className="member-photo">
-              <Avatar name={person.full_name} photoPath={person.photo_path} size={132} />
+              <Avatar name={person.full_name} photoPath={person.photo_path} size={108} />
               <figcaption className="mono">Inductor</figcaption>
             </figure>
             <div className="member-alias">
               <p className="alias-label mono">Apodo</p>
               {person.nickname?.trim() ? <p className="alias-name">«{person.nickname.trim()}»</p> : <p className="alias-name empty">Sin apodo</p>}
+              <p className="alias-label mono group-label">Tu grupo de carrera</p>
+              <p className="group-chip" style={{ ['--dot' as string]: logo.colour }}>
+                <i aria-hidden="true" />
+                {logo.name ?? career ?? 'Por definir'}
+              </p>
             </div>
           </div>
           <SongPlayer song={person.song} />
@@ -267,21 +278,21 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
             {(medals.length ? medals : [{ career, other: false }]).map((m) => (
               <li key={m.career} className="slot done career-slot">
                 <button type="button" className="slot-btn" aria-haspopup="dialog" aria-label={m.other ? 'Ver tu otra insignia' : 'Ver tu insignia de la carrera'} onClick={() => setZoom(<InsigniaStory career={m.career} other={m.other} />)}>
-                  <Insignia career={m.career} size={112} other={m.other} />
+                  <Insignia career={m.career} size={92} other={m.other} />
                   <span className="slot-name">{m.other ? 'Tu otra carrera' : 'Tu carrera'}</span>
                 </button>
               </li>
             ))}
             <li className={`slot ${generation ? 'done' : 'rest'}`}>
               <div className="slot-btn">
-                {sealedGenerationsOf(generation).length > 0 ? <GenerationSeals generation={generation} size={104} /> : generation ? <TextSeal center={generation} top="Generación" bottom="Inducción Javeriana" size={104} tilt={-3} /> : <span className="slot-ghost" aria-hidden="true"><b>GENERACIÓN</b></span>}
+                {sealedGenerationsOf(generation).length > 0 ? <GenerationSeals generation={generation} size={86} /> : generation ? <TextSeal center={generation} top="Generación" bottom="Inducción Javeriana" size={86} tilt={-3} /> : <span className="slot-ghost" aria-hidden="true"><b>GENERACIÓN</b></span>}
                 <span className="slot-name">Generación</span>
                 <span className={`flap-mini${generation ? ' done' : ''}`}>{generation || 'Por definir'}</span>
               </div>
             </li>
             <li className={`slot ${joined ? 'done' : 'rest'}`}>
               <div className="slot-btn">
-                {joined ? <TextSeal center={joined} top="Ingresó a inducción" bottom="Pontificia Universidad Javeriana" size={104} tilt={4} /> : <span className="slot-ghost" aria-hidden="true"><b>INGRESO</b></span>}
+                {joined ? <TextSeal center={joined} top="Ingresó a inducción" bottom="Pontificia Universidad Javeriana" size={86} tilt={4} /> : <span className="slot-ghost" aria-hidden="true"><b>INGRESO</b></span>}
                 <span className="slot-name">Ingresó a inducción</span>
                 <span className={`flap-mini${joined ? ' done' : ''}`}>{joined || 'Por definir'}</span>
               </div>
@@ -315,7 +326,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
         </div>
       </>
     )
-  } else if (spec.kind === 'induction' || spec.kind === 'subtheme' || spec.kind === 'committee' || spec.kind === 'team' || spec.kind === 'letter' || spec.kind === 'visa') {
+  } else if (spec.kind === 'induction' || spec.kind === 'subtheme' || spec.kind === 'committee' || spec.kind === 'team' || spec.kind === 'letter' || spec.kind === 'visa' || spec.kind === 'closing') {
     const record = spec.record
     const theme = themeOf(record.term.theme)
     const culture = cultureOf(record.term.theme, record.culture)
@@ -357,15 +368,15 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
               <h2 className="leaf-title">{culture.name}</h2>
             </div>
           </header>
-          <div className="leaf-body">
+          <div className="leaf-body subtheme-page">
             <div className="subtheme-seal">
               <button type="button" className="seal-btn" aria-haspopup="dialog" aria-label="Ver el sello de tu cultura" onClick={() => show('La cultura que te tocó', seal(250, 0), culture.name, culture.myth)}>
-                {seal(190, -3)}
+                {seal(224, -3)}
               </button>
             </div>
             <p className="subtheme-myth">{culture.myth}.</p>
             <div className="pp-group">
-              <Insignia career={record.career} size={78} ribbon={false} />
+              <GroupLogo career={record.career} size={74} />
               <div>
                 <p className="alias-label mono">Tu grupo de carrera</p>
                 <p className="alias-name">{group ?? record.career}</p>
@@ -386,11 +397,11 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
             </div>
             {lead && <span className="flap-mini gold">Coordi</span>}
           </header>
-          <div className="leaf-body">
+          <div className="leaf-body committee-page">
             <div className="committee-seal-row">
               {committee ? (
                 <button type="button" className="seal-btn" aria-haspopup="dialog" aria-label="Ver el sello de tu comité" onClick={() => show(`Comité ${committee.name}`, seal(250), lead ? 'Coordi' : 'Miembro', committee.myth)}>
-                  {seal(168)}
+                  {seal(176)}
                 </button>
               ) : (
                 <span className="slot-ghost big" aria-hidden="true"><b>COMITÉ</b></span>
@@ -398,6 +409,13 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
               {committee && <p className="committee-tagline">{committee.tagline}</p>}
             </div>
             {committee && <p className="subtheme-myth">{committee.myth}</p>}
+            {committee?.description && <p className="pp-about">{committee.description}</p>}
+            {committee && (
+              <p className={`pp-role${lead ? ' gold' : ''}`}>
+                <Star size={16} fill={lead ? 'currentColor' : 'none'} aria-hidden="true" />
+                <span>{lead ? 'Coordinas este comité' : 'Eres parte de este comité'}</span>
+              </p>
+            )}
             {!committee && <p className="muted">Cuando te asignen un comité, aquí estarán sus sellos y sus cartas.</p>}
           </div>
         </>
@@ -422,11 +440,11 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
           <div className="leaf-body team-page">
             {photo ? (
               <button type="button" className="seal-btn team-seal" aria-haspopup="dialog" aria-label={`Ver el sello dorado: ${photo.bottom}`} onClick={() => show(photo.top, photoSeal(250), photo.bottom, role === 'runner' ? 'Es único: el grupo con el que corres.' : 'Es único: tú no corres, tu sello es tu base.')}>
-                {photoSeal(176)}
+                {photoSeal(206)}
               </button>
             ) : role === 'coordinator' && ctx?.event_name ? (
               <span className="team-seal">
-                <CultureSeal culture={culture.key} theme={record.term.theme} top="Carrera coordinada" bottom={ctx.event_name} size={176} tilt={-3} />
+                <CultureSeal culture={culture.key} theme={record.term.theme} top="Carrera coordinada" bottom={ctx.event_name} size={206} tilt={-3} />
               </span>
             ) : (
               <span className="slot-ghost big" aria-hidden="true"><b>{role === 'base' ? 'BASE' : 'GRUPO'}</b></span>
@@ -437,10 +455,10 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
               <div className="team-mates">
                 <p className="alias-label mono">{withWhom}</p>
                 {mates.length ? (
-                  <ul>
+                  <ul className={mates.length > 2 ? 'two' : undefined}>
                     {mates.map((m) => (
                       <li key={m}>
-                        <Avatar name={m} size={40} />
+                        <Avatar name={m} size={44} />
                         <span>{m}</span>
                       </li>
                     ))}
@@ -467,6 +485,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
             </div>
           </header>
           <div className="leaf-body letter-page">
+            {written && <p className="letter-to">{readerOf(data, record).name},</p>}
             <p className={`words-text${written ? '' : ' empty'}`}>{written ? written.message : emptyLetter(kind, of)}</p>
             {written && (
               <div className="letter-signature">
@@ -474,6 +493,52 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
                 <p><small>{signOff(kind, of, group)}</small>{written.author_name && <strong>{written.author_name}</strong>}</p>
               </div>
             )}
+          </div>
+        </>
+      )
+    } else if (spec.kind === 'closing') {
+      const earned = visaSlotsOf(record, data.stamps, data.records).filter((s) => s.kind !== 'entry').length
+      const word = STAMP_WORD[role]
+      const mates = (ctx?.partners ?? []).length
+      const done = !record.term.is_current
+      const name = person.nickname?.trim() || person.full_name.split(' ')[0]
+      content = (
+        <>
+          <header className="leaf-head">
+            <div className="grow">
+              <p className="doc-kicker">Cierre · {record.term.name}</p>
+              <h2 className="leaf-title">{done ? 'Hasta la próxima' : 'Sigue la aventura'}</h2>
+            </div>
+          </header>
+          <div className="leaf-body closing-page">
+            <div className="closing-seal">
+              <TextSeal center={record.term.name} top={done ? 'Inducción completada' : 'Inducción en curso'} bottom="Pontificia Universidad Javeriana" size={132} tilt={-4} />
+            </div>
+            <ul className="closing-stats">
+              <li>
+                <Compass size={20} aria-hidden="true" />
+                <b className="num">{earned}</b>
+                <span>{earned === 1 ? word.one : word.many}</span>
+              </li>
+              <li>
+                <Users size={20} aria-hidden="true" />
+                <b className="num">{mates}</b>
+                <span>{mates === 1 ? 'compañero' : 'compañeros'}</span>
+              </li>
+              <li>
+                <Heart size={20} aria-hidden="true" />
+                <b className="num">{committeesOfRecord(record).length}</b>
+                <span>{committeesOfRecord(record).length === 1 ? 'comité' : 'comités'}</span>
+              </li>
+            </ul>
+            <p className="pp-about closing-text">
+              {done ? 'Gracias por darle vida a la inducción.' : 'Esta inducción todavía está en marcha.'} Cada sello de este pasaporte guarda una historia que ya es tuya: las bases, la gente, las risas del camino.{' '}
+              {done ? 'Esta página queda cerrada hasta que vuelvas a empezar.' : 'Lo que falte por sellar lo irás llenando; esta página se cierra cuando termine.'}
+            </p>
+            <div className="closing-sign">
+              <Signature name={name} />
+              <small>Tu firma · {record.term.name}</small>
+            </div>
           </div>
         </>
       )
@@ -493,20 +558,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
             </p>
           </header>
           <div className="leaf-body">
-            <ul className="slots">
-              {Array.from({ length: PER_PAGE }, (_, i) => spec.slots[i] ?? null).map((s, i) => (
-                <li key={s?.key ?? `blank${spec.record.id}-${spec.index}-${i}`} className={`slot ${s ? 'done' : 'blank'}`}>
-                  {s ? (
-                    <SlotView slot={s} role={role} theme={theme.name} note={visaNote(s, spec.index * PER_PAGE + i, role)} onOpen={(node) => setZoom(node)} />
-                  ) : (
-                    <div className="slot-btn">
-                      <span className="slot-ghost" aria-hidden="true" />
-                      <span className="slot-name">&nbsp;</span>
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ul>
+            <VisaSlots key={`${record.id}-${spec.index}`} spec={spec} role={role} theme={theme.name} onOpen={(node) => setZoom(node)} />
             {earned === 0 && spec.index === 0 && (
               <p className="muted member-hint">
                 {role === 'runner' ? 'Cada base que tu grupo termine deja un sello aquí.' : role === 'base' ? 'Cada cruce que se termine en tu base deja un sello aquí.' : 'Cada Carrera que cierres deja un sello aquí.'} Las páginas en blanco se llenan con el tiempo.
@@ -525,7 +577,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
     )
   }
 
-  const medal = medalsOf(career, secondCareer)[0]?.career ?? career
+  const group = groupLogoOf(career, CAREERS)
   const progress = pages > 1 ? (current / (pages - 1)) * 100 : 100
 
   return (
@@ -536,7 +588,9 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
           <span className="pp-cover-sheen" aria-hidden="true" />
           <span className="pp-cover-top">Pontificia Universidad Javeriana</span>
           <span className="pp-cover-medal">
-            <Insignia career={medal} size={178} />
+            <span className="pp-plate">
+              <GroupLogo career={career} size={132} onDark />
+            </span>
           </span>
           <span className="pp-cover-title">Pasaporte</span>
           <span className="pp-cover-rule" aria-hidden="true">
@@ -546,7 +600,10 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
           </span>
           <span className="pp-cover-sub">Inducción Javeriana</span>
           <span className="pp-cover-name">{person.full_name}</span>
-          <span className="pp-cover-career mono">{career}</span>
+          <span className="pp-cover-career mono" style={{ ['--dot' as string]: group.colour }}>
+            <i aria-hidden="true" />
+            {career}
+          </span>
           <span className="pp-cover-bottom">
             <Mrz lines={footer} />
             <span className="pp-cover-hint">Toca para abrir</span>
@@ -585,6 +642,11 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
             }}
           >
             <article key={page} className={`leaf ${dir === 'next' ? 'turn-next' : 'turn-prev'}${articleClass}`} style={articleStyle}>
+              {spec.kind !== 'blank' && (
+                <span className="leaf-mark" aria-hidden="true">
+                  {spec.kind === 'dni' ? <GroupLogo career={career} size={300} /> : <CultureEmblem culture={ornament} size={300} />}
+                </span>
+              )}
               {spec.kind !== 'blank' && <CultureOrnament culture={ornament} />}
               {content}
               {spec.kind !== 'blank' && <Mrz lines={footer} />}
@@ -635,6 +697,46 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
   )
 }
 
+/** The four slots of a visa page. The stamps this phone has not shown yet are struck one after the other the first time the page is opened. */
+function VisaSlots({ spec, role, theme, onOpen }: { spec: Extract<PageSpec, { kind: 'visa' }>; role: PassportRole; theme: string; onOpen: (detail: ReactNode) => void }) {
+  const [fresh] = useState(() => spec.slots.map((s) => !isStampSeen(s.key)))
+  useEffect(() => {
+    const quiet = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const timers: number[] = []
+    if (!quiet && typeof navigator.vibrate === 'function' && navigator.userActivation?.hasBeenActive !== false) {
+      let n = 0
+      spec.slots.forEach((_, i) => {
+        if (!fresh[i]) return
+        timers.push(window.setTimeout(() => navigator.vibrate?.(14), 420 + n * 320)) // the thud of every stamp, where the phone can
+        n++
+      })
+    }
+    markStampsSeen(spec.slots.filter((_, i) => fresh[i]).map((s) => s.key))
+    return () => timers.forEach((t) => window.clearTimeout(t))
+  }, [spec.slots, fresh])
+  let order = 0
+  return (
+    <ul className="slots">
+      {Array.from({ length: PER_PAGE }, (_, i) => spec.slots[i] ?? null).map((s, i) => {
+        const striking = s !== null && fresh[i]
+        const at = striking ? order++ : 0
+        return (
+          <li key={s?.key ?? `blank${spec.record.id}-${spec.index}-${i}`} className={`slot ${s ? 'done' : 'blank'}${striking ? ' striking' : ''}`} style={striking ? ({ ['--n' as string]: at } as CSSProperties) : undefined}>
+            {s ? (
+              <SlotView slot={s} role={role} theme={theme} note={visaNote(s, spec.index * PER_PAGE + i, role)} onOpen={onOpen} />
+            ) : (
+              <div className="slot-btn">
+                <span className="slot-ghost" aria-hidden="true" />
+                <span className="slot-name">&nbsp;</span>
+              </div>
+            )}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
 function SlotView({ slot, role, theme, note, onOpen }: { slot: VisaSlot; role: PassportRole; theme: string; note: string; onOpen: (detail: ReactNode) => void }) {
   const open = (label: string, children: ReactNode, name: string, flag: string, detail: ReactNode) => (
     <button type="button" className="slot-btn" aria-haspopup="dialog" aria-label={label} onClick={() => onOpen(detail)}>
@@ -646,7 +748,7 @@ function SlotView({ slot, role, theme, note, onOpen }: { slot: VisaSlot; role: P
   )
   if (slot.kind === 'entry') {
     const seal = (size: number, tilt: number) => <CultureSeal culture={slot.culture} theme={slot.theme} top="Visado de entrada" bottom={`${slot.term} · ${theme}`} size={size} tilt={tilt} />
-    return open('Ver el visado de entrada', seal(104, -5), 'Visado de entrada', 'Bienvenida', (
+    return open('Ver el visado de entrada', seal(92, -5), 'Visado de entrada', 'Bienvenida', (
       <>
         <p className="moment-kicker">Visado de entrada</p>
         {seal(250, 0)}
@@ -657,7 +759,7 @@ function SlotView({ slot, role, theme, note, onOpen }: { slot: VisaSlot; role: P
   }
   if (slot.kind === 'coordinated') {
     const seal = (size: number, tilt: number) => <CultureSeal culture={slot.culture} theme={slot.theme} top="Carrera coordinada" bottom={slot.event} size={size} tilt={tilt} />
-    return open(`Ver el sello de ${slot.event}`, seal(104, 4), slot.event, 'Coordinada', (
+    return open(`Ver el sello de ${slot.event}`, seal(92, 4), slot.event, 'Coordinada', (
       <>
         <p className="moment-kicker">Carrera coordinada</p>
         {seal(250, 0)}
@@ -668,7 +770,7 @@ function SlotView({ slot, role, theme, note, onOpen }: { slot: VisaSlot; role: P
   }
   const s = slot.stamp
   const stamp = (size: number, straight = false) => <Stamp seed={s.base_key ?? s.base_name ?? ''} name={s.base_name ?? ''} round={s.round_number} time={stampTime(s.stamped_at)} state="done" size={size} straight={straight} />
-  return open(`Ver el sello de ${s.base_name}`, stamp(104), s.base_name ?? 'Base', role === 'base' ? `Ronda ${s.round_number}` : `${airportCode(s.base_name ?? '')} · R${s.round_number}`, (
+  return open(`Ver el sello de ${s.base_name}`, stamp(92), s.base_name ?? 'Base', role === 'base' ? `Ronda ${s.round_number}` : `${airportCode(s.base_name ?? '')} · R${s.round_number}`, (
     <>
       <p className="moment-kicker">{STAMP_WORD[s.kind === 'hosted' ? 'base' : 'runner'].verb} · ronda {s.round_number}</p>
       {stamp(250, true)}
