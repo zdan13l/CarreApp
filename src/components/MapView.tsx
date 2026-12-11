@@ -14,6 +14,10 @@ export interface MapMarker {
   photo?: string | null
   stale?: boolean // no recent signal
   late?: boolean // walking longer than allowed to its next base
+  code?: string // a team pin as a small pill with this text (the Radar: 22 groups at once); the name only shows when it is selected
+  tone?: 'ok' | 'late' | 'stale' | 'gate' // the colour of that pill
+  selected?: boolean
+  onClick?: () => void // tapping the pin (the Radar focuses it)
 }
 
 export interface MapViewProps {
@@ -24,6 +28,7 @@ export interface MapViewProps {
   lightPreset?: 'day' | 'dusk' | 'night' | 'dawn'
   interactive?: boolean // false: a fixed map to look at (no pan, zoom or rotation)
   recenter?: boolean // a button that brings the view back to the campus (the bases) after the map was moved
+  startFlat?: boolean // opens seen from above (north up) instead of tilted: with many pins at once nothing hides behind a building
 }
 
 // Mapbox paints with WebGL and cannot read CSS variables, so the route takes its colours from them.
@@ -42,15 +47,17 @@ function initialsOf(name: string): string {
   return (words.length === 1 ? words[0].slice(0, 2) : words[0][0] + words[1][0]).toUpperCase()
 }
 
-function buildElement(m: MapMarker): HTMLElement {
+function buildElement(m: MapMarker, onTap: (id: string) => void): HTMLElement {
   const el = document.createElement('div')
-  el.className = `mk mk-${m.kind}${m.stale ? ' stale' : ''}${m.late ? ' late' : ''}`
+  el.className = `mk mk-${m.kind}${m.code ? ` mk-coded tone-${m.tone ?? 'ok'}` : ''}${m.selected ? ' selected' : ''}${m.onClick ? ' clickable' : ''}${m.stale ? ' stale' : ''}${m.late ? ' late' : ''}`
+  if (m.onClick) el.addEventListener('click', () => onTap(m.id))
   const pin = document.createElement('span')
   pin.className = 'mk-pin'
   if (m.kind === 'base' || m.kind === 'target') {
     pin.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${GLYPH[m.kind]}</svg>`
   } else if (m.kind === 'team') {
-    if (m.photo) pin.style.backgroundImage = `url("${m.photo}")`
+    if (m.code) pin.textContent = m.code
+    else if (m.photo) pin.style.backgroundImage = `url("${m.photo}")`
     else pin.textContent = initialsOf(m.label)
   }
   const label = document.createElement('span')
@@ -69,7 +76,7 @@ function declutterLabels(markers: Map<string, mapboxgl.Marker>) {
   els.forEach((el) => el.classList.remove('hide-label'))
   const items = els
     .map((el) => ({ el, rect: el.querySelector('.mk-label')?.getBoundingClientRect(), p: LABEL_PRIORITY[(el.className.match(/mk-(\w+)/)?.[1] ?? 'base') as MapMarker['kind']] ?? 9 }))
-    .filter((x): x is { el: HTMLElement; rect: DOMRect; p: number } => Boolean(x.rect))
+    .filter((x): x is { el: HTMLElement; rect: DOMRect; p: number } => Boolean(x.rect) && x.rect!.width > 0) // a label that is not drawn takes no room
     .sort((a, b) => a.p - b.p)
   const kept: DOMRect[] = []
   for (const it of items) {
@@ -79,7 +86,7 @@ function declutterLabels(markers: Map<string, mapboxgl.Marker>) {
   }
 }
 
-export default function MapView({ markers, route, onPick, height = '360px', lightPreset = 'day', interactive = true, recenter = false }: MapViewProps) {
+export default function MapView({ markers, route, onPick, height = '360px', lightPreset = 'day', interactive = true, recenter = false, startFlat = false }: MapViewProps) {
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<mapboxgl.Map | null>(null)
   const loaded = useRef(false)
@@ -87,9 +94,13 @@ export default function MapView({ markers, route, onPick, height = '360px', ligh
   const routeRef = useRef<LngLat[] | null | undefined>(route)
   const onPickRef = useRef(onPick)
   const lastFit = useRef('')
+  const refit = useRef<(() => void) | null>(null) // frames the markers again; the layout of the page may still be settling when the first fit happens
+  const moved = useRef(false) // the person moved the map: it is no longer framed again by itself
   const markersRef = useRef(markers)
+  const taps = useRef(new Map<string, () => void>())
   useEffect(() => {
     markersRef.current = markers
+    taps.current = new Map(markers.flatMap((m) => (m.onClick ? [[m.id, m.onClick] as [string, () => void]] : [])))
   })
 
   useEffect(() => {
@@ -105,8 +116,8 @@ export default function MapView({ markers, route, onPick, height = '360px', ligh
       style: 'mapbox://styles/mapbox/standard',
       center: CAMPUS_CENTER,
       zoom: 16.2,
-      pitch: 62,
-      bearing: -18,
+      pitch: startFlat ? 0 : 62,
+      bearing: startFlat ? 0 : -18,
       antialias: true,
       interactive,
     })
@@ -146,8 +157,13 @@ export default function MapView({ markers, route, onPick, height = '360px', ligh
       loaded.current = true
     })
     map.on('click', (e) => onPickRef.current?.(e.lngLat.lng, e.lngLat.lat))
+    for (const ev of ['dragstart', 'zoomstart', 'rotatestart', 'pitchstart'] as const) map.on(ev, (e) => { if ((e as { originalEvent?: Event }).originalEvent) moved.current = true })
+    map.on('load', () => { if (!moved.current) refit.current?.() })
 
-    const observer = new ResizeObserver(() => map.resize())
+    const observer = new ResizeObserver(() => {
+      map.resize()
+      if (!moved.current) refit.current?.() // the size changed after framing: frame again, unless the person already moved the map
+    })
     observer.observe(container.current)
     const markersMap = domMarkers.current
 
@@ -156,6 +172,7 @@ export default function MapView({ markers, route, onPick, height = '360px', ligh
       markersMap.forEach((mk) => mk.remove())
       markersMap.clear()
       loaded.current = false
+      lastFit.current = '' // a new map (a remount) has to be framed again
       map.remove()
       mapRef.current = null
     }
@@ -185,15 +202,15 @@ export default function MapView({ markers, route, onPick, height = '360px', ligh
     for (const m of markers) {
       seen.add(m.id)
       const existing = domMarkers.current.get(m.id)
-      const signature = `${m.label}|${m.photo ?? ''}|${m.stale ? 1 : 0}|${m.late ? 1 : 0}|${m.kind}`
+      const signature = `${m.label}|${m.photo ?? ''}|${m.stale ? 1 : 0}|${m.late ? 1 : 0}|${m.kind}|${m.code ?? ''}|${m.tone ?? ''}|${m.selected ? 1 : 0}|${m.onClick ? 1 : 0}`
       if (existing && existing.getElement().dataset.sig === signature) {
         existing.setLngLat([m.lng, m.lat])
         continue
       }
       existing?.remove()
-      const el = buildElement(m)
+      const el = buildElement(m, (id) => taps.current.get(id)?.())
       el.dataset.sig = signature
-      domMarkers.current.set(m.id, new mapboxgl.Marker({ element: el, anchor: 'bottom' }).setLngLat([m.lng, m.lat]).addTo(map))
+      domMarkers.current.set(m.id, new mapboxgl.Marker({ element: el, anchor: m.code ? 'center' : 'bottom' }).setLngLat([m.lng, m.lat]).addTo(map))
     }
     for (const [id, mk] of domMarkers.current) {
       if (!seen.has(id)) {
@@ -206,11 +223,16 @@ export default function MapView({ markers, route, onPick, height = '360px', ligh
     const key = `${markers.map((m) => m.id).sort().join('|')}#${route && route.length > 0 ? 'r' : ''}`
     if (key !== lastFit.current && markers.length > 0) {
       lastFit.current = key
-      const bounds = new mapboxgl.LngLatBounds()
-      markers.forEach((m) => bounds.extend([m.lng, m.lat]))
-      route?.forEach((c) => bounds.extend(c))
-      if (markers.length === 1 && !route?.length) map.easeTo({ center: [markers[0].lng, markers[0].lat], zoom: 17.5, duration: 800 })
-      else map.fitBounds(bounds, { padding: 70, maxZoom: 18, duration: 800 })
+      moved.current = false
+      const fit = (duration: number) => {
+        const bounds = new mapboxgl.LngLatBounds()
+        markers.forEach((m) => bounds.extend([m.lng, m.lat]))
+        route?.forEach((c) => bounds.extend(c))
+        if (markers.length === 1 && !route?.length) map.easeTo({ center: [markers[0].lng, markers[0].lat], zoom: 17.5, duration })
+        else map.fitBounds(bounds, { padding: 70, maxZoom: 18, duration })
+      }
+      refit.current = () => fit(0)
+      fit(800)
     }
     requestAnimationFrame(() => declutterLabels(domMarkers.current))
   }, [markers, route])
@@ -225,7 +247,7 @@ export default function MapView({ markers, route, onPick, height = '360px', ligh
   }, [route])
 
   // Seen from above (flat, north up) or in 3D (tilted, the way it opens).
-  const [flat, setFlat] = useState(false)
+  const [flat, setFlat] = useState(startFlat)
   const toggleView = () => {
     const map = mapRef.current
     if (!map) return

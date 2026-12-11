@@ -40,12 +40,13 @@ function Group({ tone, title, gaps }: { tone: 'block' | 'soft'; title: string; g
 }
 
 /** What a step still lacks, as small tiles: first what keeps the carrera from being enabled (red), then the rest (amber). */
-export default function StepGaps({ gaps }: { gaps: Gap[] }) {
+export default function StepGaps({ gaps, titles }: { gaps: Gap[]; titles?: { block: string; soft: string; softAlone?: string } }) {
   const must = gaps.filter((g) => g.blocking)
+  const words = titles ?? { block: 'Impide habilitar la carrera', soft: 'Recomendado', softAlone: 'Por completar' } // the Radar says other things: its tiles are about what happens now
   return (
     <div className="gaps">
-      <Group tone="block" title="Impide habilitar la carrera" gaps={must} />
-      <Group tone="soft" title={must.length ? 'Recomendado' : 'Por completar'} gaps={gaps.filter((g) => !g.blocking)} />
+      <Group tone="block" title={words.block} gaps={must} />
+      <Group tone="soft" title={must.length ? words.soft : (words.softAlone ?? words.soft)} gaps={gaps.filter((g) => !g.blocking)} />
     </div>
   )
 }
