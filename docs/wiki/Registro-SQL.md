@@ -78,7 +78,7 @@ Historial de **todos los scripts SQL aplicados** en el proyecto de Supabase. Cad
 | 0063 | [`0063_inductores_grupos_coordi_y_subtematicas.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0063_inductores_grupos_coordi_y_subtematicas.sql) | 2026-12-10 | Grupos de hasta tres, quien deja de ser coordi vuelve a correr y la subtemática de cada inductor sigue a Temática |
 | 0064 | [`0064_palabras_con_firma.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0064_palabras_con_firma.sql) | 2026-12-10 | Las palabras del pasaporte, cinco textos por inducción, cada uno con la firma de quien lo escribió |
 | 0065 | [`0065_cartas_por_coordi.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0065_cartas_por_coordi.sql) | 2026-12-10 | Una carta por cada coordi, las de cada coordi con su grupo de carreras y la firma de todos los coordis |
-| 0066 | [`0066_firma_con_apodo.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0066_firma_con_apodo.sql) | _pendiente_ | Las cartas se firman con el apodo y cada persona es de un solo grupo de carreras |
+| 0066 | [`0066_firma_con_apodo.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0066_firma_con_apodo.sql) | 2026-12-10 | Las cartas se firman con el apodo y cada persona es de un solo grupo de carreras |
 | — | [`push_setup.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/push_setup.sql) | _pendiente_ | Guarda la clave del envío y programa la revisión cada 10 s (se corre una vez, con tu clave) |
 | — | [`seed_admin.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/seed_admin.sql) | 2026-11-15 | Crea el primer administrador y la Carrera inicial (no es una migración; se corre una vez) |
 
@@ -968,6 +968,6 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 
 **Verificación.** `select author_name from passport_words limit 5;` muestra apodos. `tests/db/palabras-0065.test.ts`.
 
-**Pendiente de aplicar** (a mano en el SQL Editor de Supabase, después de 0065). Sin ella la carta general sigue firmada con los nombres completos y quien tiene doble programa también lee las cartas del grupo de su segunda carrera.
+**Aplicada en producción el 2026-12-10** (a mano en el SQL Editor de Supabase, confirmado por el mantenedor). Sin ella la carta general seguiría firmada con los nombres completos y quien tiene doble programa también leería las cartas del grupo de su segunda carrera.
 
 **Cómo revertir.** Volver a correr de 0065 las funciones `coordi_names`, `passport_words_sign`, `passport_words_resign`, `career_groups_of` y el trigger `passports_resign`; `drop function public.passport_nick(uuid);`.
