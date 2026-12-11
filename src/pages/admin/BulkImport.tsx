@@ -25,7 +25,7 @@ const TEMPLATES = [
 ]
 
 interface Target {
-  id: string | null // null = a new Carrera will be created
+  id: string
   name: string
 }
 
@@ -58,11 +58,10 @@ const EMPTY: Loaded = { existing: { usernames: new Set(), teams: new Set(), base
 
 // Loads everything a new file has to be checked against. Usernames are global; the rest belongs
 // to the Carrera the file will be loaded into (nothing, when the file creates a new Carrera).
-async function loadExisting(eventId: string | null): Promise<Loaded> {
+async function loadExisting(eventId: string): Promise<Loaded> {
   if (!supabase) throw new Error('Supabase no está configurado.')
   const profiles = await supabase.from('profiles').select('username')
   const usernames = new Set((profiles.data ?? []).map((x) => x.username))
-  if (!eventId) return { ...EMPTY, existing: { ...EMPTY.existing, usernames } }
   const [t, b, tr] = await Promise.all([
     supabase.from('teams').select('id, name').eq('event_id', eventId),
     supabase.from('bases').select('id, name').eq('event_id', eventId),
@@ -78,9 +77,9 @@ async function loadExisting(eventId: string | null): Promise<Loaded> {
   }
 }
 
-// Starts a Carrera from a Word / Excel / CSV file with a fixed format. EVERY section is optional
-// (Carrera, groups, bases, people, travel times). It shows a preview with every problem before creating
-// anything, and lists the usernames and passwords at the end. Matchups are written in step 5 (Cruces).
+// Loads a Word / Excel / CSV file with a fixed format into the carrera that is open (or into another one that already exists, when the file names
+// it): a file never creates a carrera, that is done in «Todas las carreras». EVERY section is optional (groups, bases, people, travel times). It
+// shows a preview with every problem before creating anything, and lists the usernames and passwords at the end. Matchups are written in step 5.
 export default function BulkImport() {
   const { event, events, selectEvent, reload } = useAdmin()
   const input = useRef<HTMLInputElement>(null)
@@ -92,6 +91,7 @@ export default function BulkImport() {
   const [busy, setBusy] = useState(false)
   const [phase, setPhase] = useState('')
   const [report, setReport] = useState<Report | null>(null)
+  const [over, setOver] = useState(false) // a file is being dragged over the drop box
 
   async function onFile(f: File) {
     setError(null)
@@ -103,15 +103,11 @@ export default function BulkImport() {
       if (isEmpty(parsed)) {
         throw new Error(parsed.notes.includes(NO_CRUCES_NOTE) ? NO_CRUCES_NOTE : 'No se encontró ninguna tabla reconocida. Usa la plantilla y no cambies los títulos de las columnas.')
       }
-      // Where does it go? Into the Carrera named in the file (created if new) or the open one.
-      let t: Target | null = null
-      if (parsed.carrera?.name) {
-        const same = events.find((e) => nameKey(e.name) === nameKey(parsed.carrera!.name))
-        t = { id: same?.id ?? null, name: parsed.carrera.name }
-      } else if (event) {
-        t = { id: event.id, name: event.name }
-      }
-      if (!t) throw new Error('Primero crea una carrera (pestaña "Carrera"), o incluye la sección "Carrera" en el archivo.')
+      // Where does it go? Into the carrera named in the file when it exists, else into the open one.
+      const named = parsed.carrera?.name
+      const into = (named ? events.find((e) => nameKey(e.name) === nameKey(named)) : undefined) ?? event
+      if (!into) throw new Error('Primero abre una carrera.')
+      const t: Target = { id: into.id, name: into.name }
       const ld = await loadExisting(t.id)
       setTarget(t)
       setLoaded(ld)
@@ -132,13 +128,7 @@ export default function BulkImport() {
     try {
       // 1) The Carrera
       setPhase('Carrera')
-      let eventId = target.id ?? ''
-      if (!eventId) {
-        const { data, error: err } = await sb.from('events').insert({ name: target.name }).select('id').single()
-        if (err) throw new Error(err.message.includes('duplicate') ? 'Ya existe una carrera con ese nombre.' : 'No se pudo crear la carrera.')
-        eventId = data.id
-        out.done.push(`Carrera "${target.name}" creada (queda en borrador hasta que la actives).`)
-      }
+      const eventId = target.id
       if (file.carrera?.maxMinutes) {
         await sb.from('events').update({ max_travel_minutes: file.carrera.maxMinutes }).eq('id', eventId)
         out.done.push(`Tiempo máximo general: ${file.carrera.maxMinutes} min.`)
@@ -262,55 +252,90 @@ export default function BulkImport() {
     URL.revokeObjectURL(a.href)
   }
 
+  const counts = file
+    ? ([['grupo', 'grupos', file.grupos], ['base', 'bases', file.bases], ['persona', 'personas', file.personas], ['tiempo entre bases', 'tiempos entre bases', file.tiempos]] as const).filter(([, , rows]) => rows.length > 0)
+    : []
+  const named = file?.carrera?.name
+
   return (
     <section className="card bulk-card">
-      <div className="bulk-intro">
-        <p className="muted">
-          Grupos, bases (información, preguntas y ubicación), personas con su usuario y tiempos entre bases, de una vez. Todas las secciones son opcionales y las fotos
-          se suben después en la app; los cruces se arman en el paso 5. Antes de crear nada ves una vista previa con los errores.
-        </p>
-        <div className="bulk-pick">
-        <input
-          ref={input}
-          type="file"
-          hidden
-          accept=".docx,.xlsx,.csv,.txt"
-          onChange={(e) => {
-            const f = e.target.files?.[0]
-            e.target.value = ''
-            if (f) void onFile(f)
-          }}
-        />
-        <button disabled={busy} onClick={() => input.current?.click()}>
-          <Upload size={18} aria-hidden="true" />
-          Elegir archivo
-        </button>
-        {fileName && <span className="muted">{fileName}</span>}
-        </div>
-      </div>
-      <ul className="bulk-templates" aria-label="Plantillas para descargar">
-        {TEMPLATES.map((t) => (
-          <li key={t.href}>
-            <a className="bulk-template" href={t.href} download>
-              <span className="bulk-template-icon" aria-hidden="true">{t.excel ? <FileSpreadsheet size={20} /> : <FileText size={20} />}</span>
-              <span>
-                <strong>{t.title}</strong>
-                <small>{t.sub}</small>
-              </span>
-              <Download size={16} aria-hidden="true" className="bulk-template-go" />
-            </a>
-          </li>
-        ))}
-      </ul>
-      {error && <p className="error">{error}</p>}
+      <ol className="bulk-flow">
+        <li>
+          <h3>Descarga una plantilla</h3>
+          <ul className="bulk-templates" aria-label="Plantillas para descargar">
+            {TEMPLATES.map((t) => (
+              <li key={t.href}>
+                <a className="bulk-template" href={t.href} download>
+                  <span className="bulk-template-icon" aria-hidden="true">{t.excel ? <FileSpreadsheet size={20} /> : <FileText size={20} />}</span>
+                  <span>
+                    <strong>{t.title}</strong>
+                    <small>{t.sub}</small>
+                  </span>
+                  <Download size={16} aria-hidden="true" className="bulk-template-go" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </li>
+        <li>
+          <h3>Súbela llena</h3>
+          <p className="muted">Todas las secciones son opcionales. Las fotos se suben después y los cruces se arman en el paso 5.</p>
+          <input
+            ref={input}
+            type="file"
+            hidden
+            accept=".docx,.xlsx,.csv,.txt"
+            onChange={(e) => {
+              const f = e.target.files?.[0]
+              e.target.value = ''
+              if (f) void onFile(f)
+            }}
+          />
+          <button
+            type="button"
+            className={`ghost bulk-drop${over ? ' over' : ''}`}
+            disabled={busy}
+            onClick={() => input.current?.click()}
+            onDragOver={(e) => { e.preventDefault(); setOver(true) }}
+            onDragLeave={() => setOver(false)}
+            onDrop={(e) => {
+              e.preventDefault()
+              setOver(false)
+              const f = e.dataTransfer.files?.[0]
+              if (f && !busy) void onFile(f)
+            }}
+          >
+            <Upload size={26} aria-hidden="true" />
+            <strong>{fileName || 'Elige el archivo o arrástralo aquí'}</strong>
+            <small>{fileName ? 'Toca para cambiarlo' : 'Word, Excel o CSV'}</small>
+          </button>
+          {error && <p className="error" role="alert">{error}</p>}
+        </li>
+        <li className={file ? undefined : 'waiting'}>
+          <h3>Revisa y carga</h3>
+          {!file && <p className="muted">Antes de crear nada ves aquí lo que trae el archivo y sus errores.</p>}
 
       {file && !report && target && (
         <>
           <p>
-            Se cargará en la carrera <strong>{target.name}</strong>
-            {target.id === null && ' (nueva)'}.
+            Se cargará en la carrera <strong>{target.name}</strong>.
           </p>
+          {named && nameKey(named) !== nameKey(target.name) && <p className="warn">El archivo nombra «{named}», que no existe. Las carreras se crean en «Todas las carreras»: esto se cargaría en {target.name}.</p>}
+          {target.id !== event?.id && <p className="warn">Ojo: el archivo es para «{target.name}», no para la carrera que tienes abierta.</p>}
           {file.notes.map((n) => <p key={n} className="warn">{n}</p>)}
+
+          <ul className="bulk-counts">
+            {counts.map(([one, many, rows]) => {
+              const bad = rows.filter((r) => r.errors.length).length
+              return (
+                <li key={many} className={bad ? 'bad' : undefined}>
+                  <b>{rows.length}</b>
+                  <span>{rows.length === 1 ? one : many}</span>
+                  <small>{bad ? `${bad} con errores` : 'sin errores'}</small>
+                </li>
+              )
+            })}
+          </ul>
 
           {file.carrera && (
             <Section title="Carrera" count={1} errors={file.carrera.errors.length}>
@@ -374,7 +399,7 @@ export default function BulkImport() {
               </ul>
             </div>
           )}
-          <p className="muted">Faltan las fotos de los grupos y de las bases: súbelas en las pestañas Grupos y Bases.</p>
+          <p className="muted">Faltan las fotos de los grupos y de las bases: súbelas en los pasos 3 y 4.</p>
           {credentials.length > 0 && (
             <>
               <h3>Usuarios y contraseñas</h3>
@@ -404,6 +429,8 @@ export default function BulkImport() {
           )}
         </>
       )}
+        </li>
+      </ol>
     </section>
   )
 }
