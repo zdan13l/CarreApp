@@ -71,6 +71,20 @@ export function analyzeSchedule(
   return { warnings, pairsPlanned: matches.length, pairsTotal: (n * (n - 1)) / 2 }
 }
 
+/** One round of a group: its match (null: it rests) and whether it had already played at that base. */
+export interface Stop<M extends PlannedMatch> { round: number; match: M | null; rival: string | null; repeated: boolean }
+
+/** The route of a group through the rounds of the schedule, to see at a glance when it rests and where it repeats. */
+export function routeOf<M extends PlannedMatch>(matches: M[], teamId: string, rounds: number): Stop<M>[] {
+  const seen = new Set<string>()
+  return Array.from({ length: rounds }, (_, i) => {
+    const match = matches.find((m) => m.round_number === i + 1 && (m.team_a === teamId || m.team_b === teamId)) ?? null
+    const repeated = match !== null && seen.has(match.base_id)
+    if (match) seen.add(match.base_id)
+    return { round: i + 1, match, rival: match ? (match.team_a === teamId ? match.team_b : match.team_a) : null, repeated }
+  })
+}
+
 // Turns a database error from the matches table into a clear Spanish message.
 export function matchErrorMessage(message: string): string {
   if (message.includes('matches_no_repeat_pair')) return 'Esos dos grupos ya se enfrentan en otra ronda.'

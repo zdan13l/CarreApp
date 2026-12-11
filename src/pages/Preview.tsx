@@ -847,7 +847,7 @@ export default function Preview() {
   // Cruces (step 5): the summary and every round as a card (?vacio = no cruces yet, ?jugando = the carrera is running)
   if (screen === 'carrera-cruces') {
     const q = new URLSearchParams(window.location.search)
-    const teams = ['Dioses Griegos', 'Vikingos', 'Aztecas', 'Faraones', 'Dragones de Jade', 'Samuráis'].map((name, i) => ({ id: `t${i}`, name }))
+    const teams = ['Dioses Griegos', 'Vikingos', 'Aztecas', 'Faraones', 'Dragones de Jade', 'Samuráis'].map((name, i) => ({ id: `t${i}`, name, photo_path: i < 5 ? `/prueba/grupos/${['cerezas', 'fresas', 'limones', 'mangos', 'papayas'][i]}.svg` : null }))
     const bases = ['Atrio', 'Cancha de Fútbol', 'Biblioteca'].map((name, i) => ({ id: `b${i}`, name }))
     const plan: [number, number, number, number][] = [[1, 0, 0, 1], [1, 1, 2, 3], [1, 2, 4, 5], [2, 1, 0, 2], [2, 2, 1, 4], [2, 0, 3, 5], [3, 2, 0, 3], [3, 0, 1, 5]]
     const playing = q.has('jugando')

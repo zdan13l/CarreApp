@@ -13,7 +13,8 @@ import { GruposView, teamIssues } from '../../src/pages/admin/Grupos'
 import AssignedPeople from '../../src/components/AssignedPeople'
 import { groupAssigned } from '../../src/lib/assignedPeople'
 import { BaseCard, BasesView, baseChecks, baseIssues } from '../../src/pages/admin/Bases'
-import { CrucesView, roundCapacity } from '../../src/pages/admin/Cruces'
+import { CrucesView, roundCapacity, scheduleIssues } from '../../src/pages/admin/Cruces'
+import { routeOf } from '../../src/lib/schedule'
 import { stepOfIssue } from '../../src/components/PrepSteps'
 import { CarreraComitesView, committeeIssues, shownCommittees, withoutCommittee, type Rec } from '../../src/pages/admin/CarreraComites'
 import { UsuariosView, userIssues, type UserBase, type UserTeam } from '../../src/pages/admin/Usuarios'
@@ -315,6 +316,32 @@ describe('Cruces (step 5): the summary on top, every round as a card, a new roun
     expect(html).toContain('En juego')
     expect(html.indexOf('Agregar la ronda 3')).toBeGreaterThan(html.lastIndexOf('round-card'))
     expect(html.match(/>Pendiente</g)).toBeNull() // a cruce that has not started carries no badge
+  })
+  it('draws each cruce face to face and says who has none yet in a round', () => {
+    const html = view([m('1', 1, 'x', 'A', 'B')])
+    expect(html.match(/class="match-side"/g)).toHaveLength(2)
+    expect(html).toContain('Sin cruce todavía: C y D · Base libre: Capilla')
+    // with an odd group and nothing left to add, that group simply rests
+    const odd = view([m('1', 1, 'x', 'A', 'B'), m('2', 1, 'y', 'C', 'D')], [...teams, { id: 'E', name: 'E' }])
+    expect(odd).toContain('Descansa: E')
+  })
+  it('shows the route of each group, with the rounds it rests and the base it repeats', () => {
+    const plan = [m('1', 1, 'x', 'A', 'B'), m('2', 2, 'x', 'A', 'C')]
+    expect(routeOf(plan, 'A', 2).map((x) => [x.rival, x.repeated])).toEqual([['B', false], ['C', true]])
+    expect(routeOf(plan, 'B', 2).map((x) => [x.match?.id ?? null, x.rival])).toEqual([['1', 'A'], [null, null]])
+    const html = view(plan)
+    expect(html).toContain('Recorrido de cada grupo')
+    expect(html).toContain('route-stop repeated')
+    expect(html).toContain('route-stop rest')
+    expect(view([])).not.toContain('Recorrido de cada grupo')
+  })
+  it('reviews the schedule in one line per kind of thing, naming the groups', () => {
+    expect(scheduleIssues([m('1', 1, 'x', 'A', 'B'), m('2', 2, 'x', 'A', 'C')], teams)).toEqual([
+      'D no tiene ningún cruce.',
+      'B y C descansan en alguna ronda.',
+      'A repite base.',
+    ])
+    expect(scheduleIssues([m('1', 1, 'x', 'A', 'B'), m('2', 1, 'y', 'C', 'D')], teams)).toEqual([])
   })
   it('without 2 groups and a base it says so in red and shows no rounds; with nothing planned it asks for the first', () => {
     const blocked = view([], teams.slice(0, 1))

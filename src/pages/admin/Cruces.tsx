@@ -1,9 +1,14 @@
 import PageTitle from './PageTitle'
-import { BellRing, CircleAlert, CircleCheck, Plus, Swords, Trash2 } from 'lucide-react'
+import { ArrowRight, BellRing, CircleAlert, CircleCheck, Coffee, Plus, Route, Swords, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import Crest from '../../components/Crest'
 import InfoBox from '../../components/InfoBox'
+import Stamp from '../../components/Stamp'
 import { sendMatchAlert } from '../../components/DelaysPanel'
-import { analyzeSchedule, currentRound, formatTime, matchErrorMessage } from '../../lib/schedule'
+import { loadBaseSeals, loadCustomSeals } from '../../lib/customSeals'
+import { currentRound, formatTime, matchErrorMessage, routeOf } from '../../lib/schedule'
+import { registerSealRoster } from '../../lib/seals'
 import { useRealtimeReload } from '../../lib/realtime'
 import { DEFAULT_ALERT_MESSAGE } from '../../lib/delays'
 import { supabase } from '../../lib/supabase'
@@ -14,6 +19,7 @@ import { confirmDialog, promptDialog } from '../../lib/dialog'
 interface Named {
   id: string
   name: string
+  photo_path?: string | null // of a group
 }
 
 export default function Cruces() {
@@ -29,7 +35,7 @@ export default function Cruces() {
   const load = useCallback(async () => {
     if (!supabase || !eventId) return
     const [t, b, m] = await Promise.all([
-      supabase.from('teams').select('id, name').eq('event_id', eventId).order('sort_order').order('name'),
+      supabase.from('teams').select('id, name, photo_path').eq('event_id', eventId).order('sort_order').order('name'),
       supabase.from('bases').select('id, name').eq('event_id', eventId).order('sort_order').order('name'),
       supabase
         .from('matches')
@@ -37,6 +43,8 @@ export default function Cruces() {
         .eq('event_id', eventId)
         .order('round_number'),
     ])
+    await Promise.all([loadBaseSeals(eventId), loadCustomSeals()]) // each base is shown with the seal it prints
+    registerSealRoster((b.data ?? []).map((x) => x.id), eventId)
     setTeams(t.data ?? [])
     setBases(b.data ?? [])
     setMatches((m.data ?? []) as MatchRow[])
@@ -75,8 +83,27 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 /** How many cruces fit in one round: every group plays once and every base hosts one at most. */
 export const roundCapacity = (teams: number, bases: number) => Math.min(Math.floor(teams / 2), bases)
 
-// The schedule of a carrera, drawn from its data: the summary on top (counts and what to review), then every round as a card in a grid that
-// fills the width (its cruces and the form to add one), the last card adding a round.
+/** «Aztecas», «Aztecas y Vikingos», «Aztecas, Vikingos y Faraones». */
+const listOf = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}` : names.join(''))
+
+/** What is worth reviewing in a schedule, one line per kind of thing (none of it blocks the carrera). */
+export function scheduleIssues(matches: MatchRow[], teams: Named[]): string[] {
+  if (matches.length === 0) return ['Todavía no hay cruces: en cada ronda elige la base y los dos grupos.']
+  const rounds = matches.reduce((max, m) => Math.max(max, m.round_number), 0)
+  const routes = teams.map((t) => ({ name: t.name, stops: routeOf(matches, t.id, rounds) }))
+  const out: string[] = []
+  const say = (list: typeof routes, one: string, many: string) => {
+    if (list.length) out.push(`${listOf(list.map((x) => x.name))} ${list.length === 1 ? one : many}.`)
+  }
+  const idle = (r: (typeof routes)[number]) => r.stops.filter((x) => !x.match).length
+  say(routes.filter((r) => idle(r) === rounds), 'no tiene ningún cruce', 'no tienen ningún cruce')
+  say(routes.filter((r) => idle(r) > 0 && idle(r) < rounds), 'descansa en alguna ronda', 'descansan en alguna ronda')
+  say(routes.filter((r) => r.stops.some((x) => x.repeated)), 'repite base', 'repiten base')
+  return out
+}
+
+// The schedule of a carrera, drawn from its data: the summary on top (counts and what to review), then every round as a board with its cruces
+// (and the form to add one), and the route of each group through the rounds.
 export function CrucesView({ eventId, eventName, teams, bases, matches, busy, error, onChange, onClearAll }: {
   eventId: string
   eventName: string
@@ -91,7 +118,6 @@ export function CrucesView({ eventId, eventName, teams, bases, matches, busy, er
   const [extraRounds, setExtraRounds] = useState(0)
   const teamName = useMemo(() => new Map(teams.map((t) => [t.id, t.name])), [teams])
   const baseName = useMemo(() => new Map(bases.map((b) => [b.id, b.name])), [bases])
-  const analysis = useMemo(() => analyzeSchedule(matches, teams, bases), [matches, teams, bases])
 
   const maxRound = matches.reduce((max, m) => Math.max(max, m.round_number), 0)
   const roundCount = Math.max(maxRound, extraRounds, 1)
@@ -103,7 +129,7 @@ export function CrucesView({ eventId, eventName, teams, bases, matches, busy, er
   const playing = new Set(matches.flatMap((m) => [m.team_a, m.team_b])).size
 
   const blocking = notEnough ? [`Necesitas al menos 2 grupos y 1 base para armar cruces (hay ${plural(teams.length, 'grupo', 'grupos')} y ${plural(bases.length, 'base', 'bases')}).`] : []
-  const review = notEnough ? [] : matches.length === 0 ? ['Todavía no hay cruces: en cada ronda elige la base y los dos grupos.'] : analysis.warnings
+  const review = notEnough ? [] : scheduleIssues(matches, teams)
   const tone = blocking.length ? 'short' : review.length ? 'soft' : 'full'
 
   return (
@@ -121,7 +147,7 @@ export function CrucesView({ eventId, eventName, teams, bases, matches, busy, er
           <strong className="step-hero-title">{plural(matches.length, 'cruce', 'cruces')} en {plural(maxRound, 'ronda', 'rondas')}</strong>
         </div>
         <dl className="step-hero-stats">
-          <div><dt>Enfrentamientos posibles</dt><dd>{analysis.pairsPlanned}<small>/{analysis.pairsTotal}</small></dd></div>
+          <div><dt>Enfrentamientos posibles</dt><dd>{matches.length}<small>/{(teams.length * (teams.length - 1)) / 2}</small></dd></div>
           <div><dt>Grupos que juegan</dt><dd>{playing}<small>/{teams.length}</small></dd></div>
           <div><dt>Rondas llenas</dt><dd>{fullRounds}<small>/{maxRound}</small></dd></div>
         </dl>
@@ -175,6 +201,54 @@ export function CrucesView({ eventId, eventName, teams, bases, matches, busy, er
           </ul>
         </section>
       )}
+
+      {!notEnough && matches.length > 0 && (
+        <section className="config-section" aria-labelledby="cr-routes">
+          <header className="config-section-head">
+            <span className="config-section-icon" aria-hidden="true"><Route size={20} /></span>
+            <h2 id="cr-routes">Recorrido de cada grupo</h2>
+            <span className="badge">{teams.length}</span>
+          </header>
+          <ul className="route-list">
+            {teams.map((t) => (
+              <li key={t.id} className="card route-card" aria-label={`Recorrido de ${t.name}`}>
+                <div className="route-team">
+                  <Crest name={t.name} photoPath={t.photo_path} />
+                  <strong>{t.name}</strong>
+                </div>
+                <ol className="route-stops">
+                  {routeOf(matches, t.id, maxRound).map((x) => (
+                    <li key={x.round} className={`route-stop${x.match ? (x.repeated ? ' repeated' : '') : ' rest'}`}>
+                      <small>Ronda {x.round}</small>
+                      {x.match ? (
+                        <>
+                          <strong>{baseName.get(x.match.base_id)}</strong>
+                          <span>vs {teamName.get(x.rival!)}</span>
+                          {x.repeated && <em>Repite base</em>}
+                        </>
+                      ) : (
+                        <strong><Coffee size={14} aria-hidden="true" /> Descansa</strong>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <aside className="card seal-more">
+        <span className="seal-more-icon" aria-hidden="true"><Swords size={22} /></span>
+        <div className="seal-more-text">
+          <strong>¿Falta un grupo o una base?</strong>
+          <small>Los grupos y las bases de los cruces son los de los pasos 3 y 4. Agrégalos allá y vuelve a armar las rondas aquí.</small>
+        </div>
+        <div className="seal-more-links">
+          <Link to="../grupos" className="btn-like">Ir a Grupos <ArrowRight size={16} aria-hidden="true" /></Link>
+          <Link to="../bases" className="btn-like">Ir a Bases <ArrowRight size={16} aria-hidden="true" /></Link>
+        </div>
+      </aside>
     </>
   )
 }
@@ -223,6 +297,17 @@ export function RoundCard({
     allMatches.filter((m) => m.team_a === a || m.team_b === a).flatMap((m) => [m.team_a, m.team_b]),
   )
   const rivals = freeTeams.filter((t) => t.id !== a && !played.has(t.id))
+  // who of the two chosen has already been at the chosen base (allowed, but worth knowing before adding it)
+  const again = [a, b].filter((id) => id && baseId && allMatches.some((m) => m.base_id === baseId && (m.team_a === id || m.team_b === id)))
+  const canAdd = freeBases.length > 0 && freeTeams.length >= 2
+  const waiting = canAdd && matches.length > 0 // somebody still without a cruce, and a base free for them
+  const photoOf = (id: string) => teams.find((t) => t.id === id)?.photo_path
+  const side = (id: string) => (
+    <span className="match-side">
+      <Crest name={teamName.get(id)} photoPath={photoOf(id)} size="lg" />
+      <span className="match-names">{teamName.get(id)}</span>
+    </span>
+  )
 
   async function add() {
     if (!supabase || !baseId || !a || !b) return
@@ -265,53 +350,65 @@ export function RoundCard({
 
   return (
     <section className={`card round-card${capacity === undefined ? '' : matches.length >= capacity && capacity > 0 ? ' full' : ' short'}${live ? ' live' : ''}`}>
-      <header className="seal-event-head">
+      <header className="round-head">
         <h2>Ronda {round}</h2>
-        <span className="badge">{capacity === undefined ? (matches.length === 1 ? '1 cruce' : `${matches.length} cruces`) : `${matches.length}/${capacity} cruces`}</span>
         {live && <span className="badge ok live">En juego</span>}
+        <span className="badge">{capacity === undefined ? (matches.length === 1 ? '1 cruce' : `${matches.length} cruces`) : `${matches.length}/${capacity} cruces`}</span>
       </header>
-      {matches.length === 0 && <p className="muted">Sin cruces todavía.</p>}
-      <ul className="list">
+      <ul className="match-grid">
         {matches.map((m) => (
-          <li key={m.id}>
-            <span className="grow">
+          <li key={m.id} className={`match-ticket ${m.status}`}>
+            <div className="match-base">
+              <Stamp seed={m.base_id} name={baseName.get(m.base_id) ?? ''} round={0} state="stamped" size={52} straight />
               <strong>{baseName.get(m.base_id)}</strong>
-              <span className="match-names">
-                {teamName.get(m.team_a)} <span className="muted">vs</span> {teamName.get(m.team_b)}
-              </span>
-              {(m.status !== 'pending' || m.arrived_at) && (
-                <span className="meta">
-                  <span className={`badge ${m.status === 'finished' ? 'ok' : m.status === 'in_progress' ? 'ok live' : ''}`}>
-                    {STATUS_LABEL[m.status]}
-                  </span>
-                  {m.arrived_at && <small className="muted">Llegaron a las {formatTime(m.arrived_at)}</small>}
-                </span>
-              )}
-            </span>
-            <button className="ghost icon-btn" disabled={disabled} onClick={() => void notify(m)} aria-label="Enviar aviso" title="Enviar aviso a los grupos y la base">
-              <BellRing size={18} />
-            </button>
-            <button className="ghost danger icon-btn" disabled={disabled} onClick={() => void remove(m)} aria-label="Borrar cruce" title="Borrar cruce"><Trash2 size={18} /></button>
+              <button className="ghost icon-btn" disabled={disabled} onClick={() => void notify(m)} aria-label="Enviar aviso" title="Enviar aviso a los grupos y la base">
+                <BellRing size={18} />
+              </button>
+              <button className="ghost danger icon-btn" disabled={disabled} onClick={() => void remove(m)} aria-label="Borrar cruce" title="Borrar cruce"><Trash2 size={18} /></button>
+            </div>
+            <div className="match-versus">
+              {side(m.team_a)}
+              <b aria-label="contra">VS</b>
+              {side(m.team_b)}
+            </div>
+            {(m.status !== 'pending' || m.arrived_at) && (
+              <p className="match-state">
+                <span className={`badge ${m.status === 'finished' ? 'ok' : m.status === 'in_progress' ? 'ok live' : ''}`}>{STATUS_LABEL[m.status]}</span>
+                {m.arrived_at && <small className="muted">Llegaron a las {formatTime(m.arrived_at)}</small>}
+              </p>
+            )}
           </li>
         ))}
+        {canAdd && (
+          <li className="match-ticket new">
+            <div className="form add-match">
+              <strong className="add-match-title">Nuevo cruce</strong>
+              <select value={baseId} onChange={(e) => setBaseId(e.target.value)} aria-label="Base">
+                <option value="">Base…</option>
+                {freeBases.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+              </select>
+              <div className="add-match-versus">
+                <select value={a} onChange={(e) => { setA(e.target.value); setB('') }} aria-label="Grupo A">
+                  <option value="">Grupo A…</option>
+                  {freeTeams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                </select>
+                <b aria-hidden="true">VS</b>
+                <select value={b} onChange={(e) => setB(e.target.value)} disabled={!a} aria-label="Grupo B">
+                  <option value="">{a && rivals.length === 0 ? 'Sin rivales nuevos' : 'Grupo B…'}</option>
+                  {rivals.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                </select>
+              </div>
+              {again.length > 0 && <small className="add-match-again" role="status">{listOf(again.map((id) => teamName.get(id) ?? ''))} ya {again.length === 1 ? 'pasó' : 'pasaron'} por {baseName.get(baseId)}.</small>}
+              <button disabled={disabled || !baseId || !a || !b} onClick={() => void add()}><Plus size={16} aria-hidden="true" /> Agregar cruce</button>
+            </div>
+          </li>
+        )}
       </ul>
-
-      {freeBases.length > 0 && freeTeams.length >= 2 && (
-        <div className="form add-match">
-          <select value={baseId} onChange={(e) => setBaseId(e.target.value)} aria-label="Base">
-            <option value="">Base…</option>
-            {freeBases.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
-          </select>
-          <select value={a} onChange={(e) => { setA(e.target.value); setB('') }} aria-label="Grupo A">
-            <option value="">Grupo A…</option>
-            {freeTeams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-          </select>
-          <select value={b} onChange={(e) => setB(e.target.value)} disabled={!a} aria-label="Grupo B">
-            <option value="">{a && rivals.length === 0 ? 'Sin rivales nuevos' : 'Grupo B…'}</option>
-            {rivals.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-          </select>
-          <button disabled={disabled || !baseId || !a || !b} onClick={() => void add()}><Plus size={16} aria-hidden="true" /> Agregar cruce</button>
-        </div>
+      {matches.length > 0 && freeTeams.length > 0 && (
+        <p className="round-rest">
+          <Coffee size={15} aria-hidden="true" /> {waiting ? 'Sin cruce todavía' : freeTeams.length === 1 ? 'Descansa' : 'Descansan'}: {listOf(freeTeams.map((t) => t.name))}
+          {waiting && <> · {freeBases.length === 1 ? 'Base libre' : 'Bases libres'}: {listOf(freeBases.map((x) => x.name))}</>}
+        </p>
       )}
       {notice && <p className="ok-text" role="status">{notice}</p>}
       {error && <p className="error" role="alert">{error}</p>}
