@@ -60,6 +60,14 @@ import CarreraShell from './admin/CarreraShell'
 import { AdminContext } from './admin/AdminContext'
 import BulkImport from './admin/BulkImport'
 import { ConfigHero, TravelSetting } from './admin/Carrera'
+import { RadarScreen } from './admin/Mapa'
+import { NoticePanel } from '../components/NoticeCenter'
+import ClosurePanel from '../components/ClosurePanel'
+import { closureReport, type ClosureMatch } from '../lib/closure'
+import type { NoticeRow } from '../lib/notices'
+import type { RadarFilter } from '../lib/radar'
+import { lateTeams, type TimedMatch } from '../lib/delays'
+import { CAMPUS_CENTER } from '../lib/mapbox'
 import { TravelLegsView } from './admin/TravelTimes'
 import { TematicaView } from './admin/CarreraTematica'
 import type { EventRow } from '../types'
@@ -1342,6 +1350,99 @@ export default function Preview() {
               </section>
             </>
           )}
+        </main>
+      </div>
+    )
+  }
+
+  // Closing panel of a Terminada carrera (?listo=1: everything finished, no ties)
+  if (screen === 'cierre') {
+    const ready = new URLSearchParams(window.location.search).get('listo') === '1'
+    const names = ['Dioses Griegos', 'Vikingos', 'Aztecas', 'Faraones', 'Dragones de Jade', 'Samuráis']
+    const teams = names.map((name, i) => ({ id: `t${i}`, name }))
+    const bases = new Map([['b0', 'Atrio'], ['b1', 'Biblioteca'], ['b2', 'Capilla']])
+    const sc = (item: 'barra' | 'pregunta' | 'minijuego', winner: string | null, voided = false) => ({ item, winner_team_id: winner, voided })
+    const won = (a: string, b: string, aWins: number): ReturnType<typeof sc>[] => (['minijuego', 'pregunta', 'barra'] as const).map((item, i) => sc(item, i < aWins ? a : b))
+    const matches: ClosureMatch[] = [
+      { id: 'm0', round_number: 1, base_id: 'b0', team_a: 't0', team_b: 't1', status: 'finished', match_scores: won('t0', 't1', 3) },
+      { id: 'm1', round_number: 1, base_id: 'b1', team_a: 't2', team_b: 't3', status: 'finished', match_scores: won('t2', 't3', 2) },
+      { id: 'm2', round_number: 1, base_id: 'b2', team_a: 't4', team_b: 't5', status: 'finished', match_scores: [sc('minijuego', 't4'), sc('pregunta', 't5'), sc('barra', null, ready ? false : true)].map((x, i) => (ready && i === 2 ? sc('barra', 't4') : x)) },
+      { id: 'm3', round_number: 2, base_id: 'b0', team_a: 't0', team_b: 't2', status: ready ? 'finished' : 'in_progress', match_scores: ready ? won('t0', 't2', 2) : [sc('minijuego', 't2')] },
+      { id: 'm4', round_number: 2, base_id: 'b1', team_a: 't1', team_b: 't4', status: ready ? 'finished' : 'pending', match_scores: ready ? won('t1', 't4', 1) : [] },
+    ]
+    const report = closureReport({ matches, teams, baseName: bases, restRounds: [], corrections: ready ? 0 : 3 })
+    return (
+      <div className="admin tower">
+        <AdminNav event={{ id: 'a', name: 'Carrera 2710', code: '2710', phase: 'finished' }} user={user} onSignOut={noop} />
+        <main className="admin-main">
+          <ClosurePanel eventId="a" eventName="Carrera 2710" report={report} onExport={noop} />
+        </main>
+      </div>
+    )
+  }
+
+  // Notice centre of the coordinator (?tab=enviados opens the sent ones, ?kind=base the form for one base)
+  if (screen === 'avisos') {
+    const q = new URLSearchParams(window.location.search)
+    const now = Date.now()
+    const ago = (m: number) => new Date(now - m * 60000).toISOString()
+    const bases = ['Atrio', 'Cancha de Fútbol', 'Biblioteca', 'Capilla', 'Coliseo', 'Cafetería Central'].map((name, i) => ({ id: `b${i}`, name }))
+    const teams = ['Dioses Griegos', 'Vikingos', 'Aztecas', 'Faraones', 'Dragones de Jade', 'Samuráis', 'Mayas', 'Incas'].map((name, i) => ({ id: `t${i}`, name }))
+    const names = { bases: new Map(bases.map((b) => [b.id, b.name])), teams: new Map(teams.map((t) => [t.id, t.name])), matchBase: new Map([['m1', 'b2']]) }
+    const notices: NoticeRow[] = [
+      { id: 'n1', match_id: null, message: 'Receso de 5 minutos: no empiecen cruces nuevos.', created_at: ago(2), created_by: 'me', target: 'base', audience: 'all_bases', recipients: 6 },
+      { id: 'n2', match_id: null, message: 'No vemos su ubicación: abran la app y activen el GPS.', created_at: ago(9), created_by: 'me', target: 'groups', team_id: 't4', audience: 'team', recipients: 2 },
+      { id: 'n3', match_id: 'm1', message: 'Llevan más tiempo del permitido: apúrense a su base.', created_at: ago(14), created_by: 'me', target: 'groups', audience: 'match', recipients: 4 },
+      { id: 'n4', match_id: null, message: 'Reanudamos: reciban a los grupos.', created_at: ago(31), created_by: 'me', target: 'base', audience: 'all_bases', recipients: 6 },
+    ]
+    const acks = new Map([['n1', 3], ['n2', 2], ['n3', 1], ['n4', 6]])
+    return (
+      <div className="admin tower">
+        <AdminNav event={{ id: 'a', name: 'Carrera 2710', code: '2710', phase: 'started' }} user={user} onSignOut={noop} />
+        <main className="admin-main"><p className="muted">Pantalla de En carrera</p></main>
+        <NoticePanel bases={bases} teams={teams} notices={notices} acks={acks} names={names} now={now} onSend={noopAsync as never} onClose={noop} startTab={q.get('tab') === 'enviados' ? 'enviados' : 'nuevo'} />
+      </div>
+    )
+  }
+
+  // Radar (En carrera) with 22 groups and 11 bases at once, like a real carrera (?base=3 or ?grupo=5 opens with that one in focus, ?filtro=demora)
+  if (screen === 'radar') {
+    const q = new URLSearchParams(window.location.search)
+    const now = Date.now()
+    const names = ['Dioses Griegos', 'Vikingos', 'Aztecas', 'Faraones', 'Dragones de Jade', 'Samuráis', 'Mayas', 'Incas', 'Espartanos', 'Celtas', 'Romanos', 'Fenicios', 'Persas', 'Muiscas', 'Olmecas', 'Sumerios', 'Mongoles', 'Troyanos', 'Hunos', 'Zulúes', 'Maoríes', 'Tuareg']
+    const places = ['Atrio', 'Cancha de Fútbol', 'Biblioteca', 'Capilla', 'Coliseo', 'Cafetería Central', 'Plazoleta Barón', 'Edificio de Artes', 'Jardín Botánico', 'Parqueadero Norte', 'Fuente']
+    const teams = names.map((name, i) => ({ id: `t${i}`, name, photo_path: null }))
+    const bases = places.map((name, i) => {
+      const a = (i / places.length) * Math.PI * 2
+      return { id: `b${i}`, name, lng: CAMPUS_CENTER[0] + 0.0026 * Math.cos(a), lat: CAMPUS_CENTER[1] + 0.0032 * Math.sin(a) }
+    })
+    const slots = ringSchedule(bases.map((x, i) => ({ baseId: x.id, clockwise: `t${i * 2}`, counter: `t${i * 2 + 1}` })), 3)
+    const matches: TimedMatch[] = slots.map((m, i) => ({
+      ...m,
+      id: `m${i}`,
+      status: m.round_number === 1 ? 'finished' : 'pending',
+      arrived_at: m.round_number === 2 && i % 3 === 0 ? new Date(now - 60000).toISOString() : null,
+      finished_at: m.round_number === 1 ? new Date(now - (i % 5 === 0 ? 14 : 6) * 60000).toISOString() : null,
+    }))
+    const baseOf = new Map(bases.map((b) => [b.id, b]))
+    const locations = new Map<string, { lat: number; lng: number; updated_at: string }>()
+    teams.forEach((t, i) => {
+      if (i % 7 === 3) return // no signal at all
+      const to = matches.find((m) => m.round_number === 2 && (m.team_a === t.id || m.team_b === t.id))
+      const from = matches.find((m) => m.round_number === 1 && (m.team_a === t.id || m.team_b === t.id))
+      const a = from ? baseOf.get(from.base_id) : undefined
+      const b = to ? baseOf.get(to.base_id) : undefined
+      if (!a || !b) return
+      const at = to?.arrived_at ? 1 : 0.15 + ((i * 37) % 70) / 100
+      locations.set(t.id, { lng: a.lng + (b.lng - a.lng) * at + (i % 2 ? 0.00004 : -0.00004), lat: a.lat + (b.lat - a.lat) * at, updated_at: new Date(now - (i % 9 === 4 ? 300000 : 12000 + i * 1500)).toISOString() })
+    })
+    const late = lateTeams(matches, 10, now)
+    const focus = q.get('base') ? { kind: 'base' as const, id: `b${q.get('base')}` } : q.get('grupo') ? { kind: 'team' as const, id: `t${q.get('grupo')}` } : null
+    return (
+      <div className="admin tower">
+        <AdminNav event={{ id: 'a', name: 'Carrera 2710', code: '2710', phase: 'started' }} user={user} onSignOut={noop} />
+        <main className="admin-main">
+          <RadarScreen eventName="Carrera 2710" teams={teams} bases={bases} matches={matches} locations={locations} late={late} now={now} onAlert={noop} startFocus={focus} startFilter={(q.get('filtro') as RadarFilter | null) ?? 'todos'} startView={q.get('vista') === 'mapa' ? 'mapa' : 'circulo'} />
         </main>
       </div>
     )
