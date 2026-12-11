@@ -284,7 +284,7 @@ describe('Bases (step 4): what is missing on top, a card per base saying what it
     expect(baseIssues([], []).blocking).toEqual(['Debe haber al menos 1 base.'])
     expect(baseChecks(bases[2]).filter((c) => !c.ok).map((c) => [c.label, c.blocking])).toEqual([['Mapa', false], ['Usuario', false]])
   })
-  it('draws the summary, a card per base with its colour by what it lacks, and the new one last', () => {
+  it('draws the summary, a card per base with its photo and its colour by what it lacks, and the new one last', () => {
     const html = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(BasesView, { eventName: 'Carrera 2710', bases, staff, sealed: 2, busy: false, error: null, onAdd: async () => false, onChange: async () => {} })))
     expect(html).toContain('class="card step-hero short"')
     expect(html).toContain('<dd>2<small>/3</small></dd>') // complete (the map and the inductor do not block)
@@ -293,6 +293,10 @@ describe('Bases (step 4): what is missing on top, a card per base saying what it
     expect(html).toContain('--accent:var(--warn)')
     expect(html).toContain('--accent:var(--ok)')
     expect(html.indexOf('base-new')).toBeGreaterThan(html.lastIndexOf('Editar base'))
+    expect(html).toContain('alt="Dónde queda Atrio"') // the place is seen on the card
+    expect(html).toContain('Sin foto del lugar')
+    expect(html).toContain('aria-label="Mapa: falta. Abrir"') // each thing opens the window where it is fixed
+    expect(html).not.toContain('<select')
   })
 })
 

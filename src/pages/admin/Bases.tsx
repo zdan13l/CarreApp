@@ -1,26 +1,29 @@
 import PageTitle from './PageTitle'
-import BaseSealPicker, { MissingSealsNotice, sealStanding } from '../../components/BaseSealPicker'
+import BaseSealPicker, { MissingSealsNotice, sealStanding, type PickerBase } from '../../components/BaseSealPicker'
+import Avatar from '../../components/Avatar'
+import ChoicePicker from '../../components/ChoicePicker'
+import SealModal from '../../components/SealModal'
 import SectionSeals from '../../components/SectionSeals'
 import type { SealKind } from '../../lib/eventSeals'
 import { usesMythology } from '../../lib/eventSealStore'
-import { CircleAlert, CircleCheck, MapPin, Plus, Trash2, UserRound, X } from 'lucide-react'
+import { ArrowRight, Camera, CircleAlert, CircleCheck, FileText, ImageOff, MapPin, MessageCircleQuestion, Pencil, Plus, Smartphone, Trash2, UserRound, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import AssignedPeople from '../../components/AssignedPeople'
 import { EMPTY_PEOPLE, loadAssignedPeople, type AssignedPerson, type PeopleByPlace } from '../../lib/assignedPeople'
 import { useCallback, useEffect, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 import BaseLocationEditor from '../../components/BaseLocationEditor'
 import InfoBox from '../../components/InfoBox'
-import SealCard from '../../components/SealCard'
 import PhotoField from '../../components/PhotoField'
 import Stamp from '../../components/Stamp'
 import { airportCode } from '../../lib/flight'
-import { deletePhoto, uploadPhoto } from '../../lib/storage'
+import { deletePhoto, photoUrl, uploadPhoto } from '../../lib/storage'
 import { poolOf, registerSealRoster } from '../../lib/seals'
 import { loadBaseSeals, loadCustomSeals } from '../../lib/customSeals'
 import { supabase } from '../../lib/supabase'
 import { infoOf, MAX_QUESTIONS, MIN_QUESTIONS, type BaseRow, type Profile } from '../../types'
 import { errMsg, useAdmin } from './AdminContext'
 import { confirmDialog } from '../../lib/dialog'
+import { workshopLink } from '../../lib/sealElements'
 
 const SEAL_KINDS: SealKind[] = ['base']
 export default function Bases() {
@@ -98,13 +101,14 @@ export default function Bases() {
       staff={staff}
       people={people.bases}
       sealed={sealKeys ? bases.length - standing.generic : null}
+      seals={sealKeys ? { eventId: event.id, bases: pickerBases, loaded: standing.loaded } : null}
       notice={sealKeys && <MissingSealsNotice eventId={event.id} poolSize={pool.length} generic={standing.generic} unused={standing.unused} />}
       busy={busy}
       error={error}
       onAdd={addBase}
       onChange={load}
     >
-      {sealKeys ? <BaseSealPicker eventId={event.id} bases={pickerBases} onChange={load} /> : <SectionSeals event={event} kinds={SEAL_KINDS} title="Sellos de las bases" />}
+      {!sealKeys && <SectionSeals event={event} kinds={SEAL_KINDS} title="Sellos de las bases" />}
     </BasesView>
   )
 }
@@ -146,14 +150,22 @@ export function baseIssues(bases: BaseRow[], staff: Profile[]): { blocking: stri
   return { blocking, recommended }
 }
 
-// The bases of a carrera, drawn from its data: the summary on top (counts and what is missing), the seal notice, a card per base (its seal,
-// its code, the chips of what is done and what is missing; it opens in place to be edited) and the new one last, then the seals of the bases.
-export function BasesView({ eventName, bases, staff, people, sealed, notice, busy, error, onAdd, onChange, children }: {
+/** The seals of the carrera, as the cards need them to choose one (0060). */
+export interface CardSeals {
+  eventId: string
+  bases: PickerBase[]
+  loaded: number // seals loaded for the carrera in the workshop
+}
+
+// The bases of a carrera, drawn from its data: the summary on top (counts and what is missing), the seal notice, a card per base (the photo of
+// the place, what is done and what is missing, the seal it prints; it is edited in a window with tabs) and the new one last.
+export function BasesView({ eventName, bases, staff, people, sealed, seals, notice, busy, error, onAdd, onChange, children }: {
   eventName: string
   bases: BaseRow[]
   staff: Profile[]
   people?: Map<string, AssignedPerson[]> // who Inductores put in each base
   sealed: number | null // bases with a seal of their own; null before migration 0060
+  seals?: CardSeals | null
   notice?: ReactNode
   busy: boolean
   error: string | null
@@ -172,7 +184,7 @@ export function BasesView({ eventName, bases, staff, people, sealed, notice, bus
       <PageTitle step={4}>Bases</PageTitle>
       <InfoBox icon={<MapPin size={24} aria-hidden="true" />} title="¿Qué es una base?">
         <p>Una base es un puesto del campus donde dos grupos se enfrentan en tres pruebas: la barra, la pregunta y el minijuego. Cada prueba vale un punto. En una ronda de descanso solo se juega la pregunta.</p>
-        <p>Cada base tiene su foto del lugar, la información que se da, al menos {MIN_QUESTIONS} preguntas con su respuesta, su ubicación en el mapa y un inductor que la atiende y califica. Su sello en el pasaporte se elige abajo, entre los sellos de la carrera.</p>
+        <p>Cada base tiene su foto del lugar, la información que se da, al menos {MIN_QUESTIONS} preguntas con su respuesta, su ubicación en el mapa y un inductor que la atiende y califica. Su sello en el pasaporte se elige en su tarjeta, entre los sellos de la carrera.</p>
         <p>Cada base tiene su código de aeropuerto, que sale de su nombre.</p>
       </InfoBox>
       {error && <p className="error" role="alert">{error}</p>}
@@ -205,10 +217,15 @@ export function BasesView({ eventName, bases, staff, people, sealed, notice, bus
           <span className="config-section-icon" aria-hidden="true"><MapPin size={20} /></span>
           <h2 id="bs-bases">Las bases</h2>
           <span className="badge">{bases.length}</span>
+          {seals && (
+            <Link className="fix-link base-seals-link" to={workshopLink('base', seals.eventId)}>
+              {seals.loaded} {seals.loaded === 1 ? 'sello cargado' : 'sellos cargados'} <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          )}
         </header>
-        <ul className="seal-grid base-grid">
+        <ul className="base-grid">
           {bases.map((b) => (
-            <BaseCard key={b.id} base={b} staff={staff} taken={taken} people={people?.get(b.id)} onChange={onChange} />
+            <BaseCard key={b.id} base={b} staff={staff} taken={taken} people={people?.get(b.id)} seals={seals} onChange={onChange} />
           ))}
           <NewBaseCard busy={busy} onAdd={onAdd} />
         </ul>
@@ -225,7 +242,7 @@ function NewBaseCard({ busy, onAdd }: { busy: boolean; onAdd: (name: string) => 
     if (await onAdd(name)) setName('')
   }
   return (
-    <li className="card seal-card base-new">
+    <li className="card base-card base-new">
       <form onSubmit={(e) => void submit(e)}>
         <span className="sub-add-icon" aria-hidden="true"><Plus size={22} /></span>
         <strong>Nueva base</strong>
@@ -237,30 +254,43 @@ function NewBaseCard({ busy, onAdd }: { busy: boolean; onAdd: (name: string) => 
   )
 }
 
+type Tab = 'lugar' | 'preguntas' | 'mapa' | 'equipo'
+
+const CHECKS: { tab: Tab; short: string; icon: typeof Camera }[] = [
+  { tab: 'lugar', short: 'Foto', icon: Camera },
+  { tab: 'lugar', short: 'Información', icon: FileText },
+  { tab: 'preguntas', short: 'Preguntas', icon: MessageCircleQuestion },
+  { tab: 'mapa', short: 'Mapa', icon: MapPin },
+  { tab: 'equipo', short: 'Usuario', icon: Smartphone },
+]
+
+type Pair = { question: string; answer: string }
+const written = (list: Pair[]) => JSON.stringify(list.map((q) => [q.question.trim(), q.answer.trim()]).filter(([q]) => q))
+
 export function BaseCard({
   base,
   staff,
   taken,
   people = [],
+  seals,
   onChange,
 }: {
   base: BaseRow
   staff: Profile[]
   taken: Set<string>
   people?: AssignedPerson[]
+  seals?: CardSeals | null
   onChange: () => Promise<void>
 }) {
   const savedQuestions = [...base.base_questions].sort((x, y) => x.position - y.position).map((q) => ({ question: q.question, answer: q.answer ?? '' }))
-  const initialQuestions = [...savedQuestions, ...Array.from({ length: Math.max(0, MIN_QUESTIONS - savedQuestions.length) }, () => ({ question: '', answer: '' }))]
+  const initialQuestions = () => [...savedQuestions, ...Array.from({ length: Math.max(0, MIN_QUESTIONS - savedQuestions.length) }, () => ({ question: '', answer: '' }))]
   const [name, setName] = useState(base.name)
   const [info, setInfo] = useState(infoOf(base.base_details) ?? '')
-  const [questions, setQuestions] = useState<{ question: string; answer: string }[]>(initialQuestions)
-  const [pick, setPick] = useState('')
+  const [questions, setQuestions] = useState<Pair[]>(initialQuestions)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
-  const [showMap, setShowMap] = useState(false) // a Mapbox map per card would exhaust the browser's WebGL contexts
-  const [open, setOpen] = useState(false) // the card opens in place, over the whole row, to be edited
+  const [tab, setTab] = useState<Tab | null>(null) // the window is open on this tab (the map only mounts on its own)
 
   const sb = supabase!
 
@@ -310,12 +340,11 @@ export function BaseCard({
       await deletePhoto(base.location_photo_path)
     })
 
-  const addStaff = () =>
+  const addStaff = (userId: string) =>
     run(async () => {
-      if (!pick) return
-      const { error: err } = await sb.from('base_staff').insert({ base_id: base.id, user_id: pick })
+      if (!userId) return
+      const { error: err } = await sb.from('base_staff').insert({ base_id: base.id, user_id: userId })
       if (err) throw new Error(err.message.includes('ya está asignado') ? 'Ese inductor ya está asignado a otra base.' : 'No se pudo asignar el inductor.')
-      setPick('')
     })
 
   const removeStaff = (userId: string) =>
@@ -333,129 +362,221 @@ export function BaseCard({
     })
   }
 
+  // closing the window with something written and not saved asks first, and then forgets it
+  const dirty = name.trim() !== base.name || info.trim() !== (infoOf(base.base_details) ?? '').trim() || written(questions) !== written(savedQuestions)
+  const close = async () => {
+    if (dirty && !(await confirmDialog({ title: '¿Cerrar sin guardar?', message: 'Se pierden los cambios del nombre, la información y las preguntas.', confirmLabel: 'Cerrar sin guardar', tone: 'danger' }))) return
+    setName(base.name)
+    setInfo(infoOf(base.base_details) ?? '')
+    setQuestions(initialQuestions())
+    setSaved(false)
+    setError(null)
+    setTab(null)
+  }
+
   const available = staff.filter((p) => !taken.has(p.id))
   // what is done and what is missing, at a glance (the card is closed)
   const checks = baseChecks(base)
   const missing = checks.filter((c) => !c.ok)
   const blocks = missing.some((c) => c.blocking)
   const note = missing.length === 0 ? 'Lista: no le falta nada' : `Le falta: ${missing.map((c) => c.label.replace(/ \d.*$/, '').toLowerCase()).join(', ')}`
+  const code = airportCode(base.name)
+  const accent = missing.length === 0 ? 'var(--ok)' : blocks ? 'var(--danger)' : 'var(--warn)'
+  const photo = photoUrl(base.location_photo_path)
+  const pickBase = seals?.bases.find((b) => b.id === base.id)
+  const answers = questions.filter((q) => q.question.trim() && q.answer.trim()).length
+  const photoInput = (
+    <input
+      type="file"
+      accept="image/*"
+      hidden
+      disabled={busy}
+      onChange={(e) => {
+        const file = e.target.files?.[0]
+        e.target.value = ''
+        if (file) void changePhoto(file)
+      }}
+    />
+  )
 
   return (
-    <SealCard
-      art={<Stamp seed={base.id} name={base.name} photoPath={base.location_photo_path} round={0} state="stamped" size={84} straight />}
-      eyebrow={`Destino ${airportCode(base.name)}`}
-      title={base.name}
-      note={note}
-      accent={{ '--accent': missing.length === 0 ? 'var(--ok)' : blocks ? 'var(--danger)' : 'var(--warn)' } as CSSProperties}
-      extra={<><span className="base-checks">{checks.map((c) => <span key={c.label} className={`badge${c.ok ? ' ok' : c.blocking ? ' danger-tone' : ' warn-tone'}`}>{c.label}</span>)}</span>{people.length > 0 && <small className="base-people"><UserRound size={13} aria-hidden="true" /> {people.map((p) => p.alias).join(', ')}</small>}</>}
-      action={open ? 'Cerrar' : 'Editar base'}
-      open={open}
-      onToggle={() => setOpen((v) => !v)}
-    >
-    <div className="base-editor">
-      <section className="seal-field">
-        <h4>El lugar</h4>
-        <p className="muted">Así es su sello en el pasaporte de los grupos: sale de la foto del lugar.</p>
-      <PhotoField path={base.location_photo_path} label={`Dónde queda ${base.name}`} busy={busy} onPick={(f) => void changePhoto(f)} />
+    <li className="card base-card" style={{ '--accent': accent } as CSSProperties}>
+      <header className="base-head">
+        <span className="base-code" aria-label={`Destino ${code}`}>{code}</span>
+        <h3>{base.name}</h3>
+        {missing.length === 0 ? <CircleCheck size={20} aria-hidden="true" /> : <CircleAlert size={20} aria-hidden="true" />}
+      </header>
 
-      <div className="form">
-        <label>
-          Nombre
-          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
-        </label>
-        <label>
-          Información que se da en la base
-          <textarea value={info} onChange={(e) => setInfo(e.target.value)} rows={4} maxLength={1500} />
+      <div className="base-shot">
+        {photo ? <img src={photo} alt={`Dónde queda ${base.name}`} /> : <span className="base-shot-empty"><ImageOff size={26} aria-hidden="true" /> Sin foto del lugar</span>}
+        <label className={`btn-like base-shot-pick${busy ? ' disabled' : ''}`}>
+          <Camera size={16} aria-hidden="true" /> {busy ? 'Subiendo…' : photo ? 'Cambiar foto' : 'Subir foto'}
+          {photoInput}
         </label>
       </div>
-      </section>
 
-      <section className="seal-field">
-        <h4>Preguntas</h4>
-      <div className="form">
-        <fieldset>
-          <legend>Posibles preguntas (mínimo {MIN_QUESTIONS}, cada una con su respuesta)</legend>
-          {questions.map((q, i) => (
-            <div key={i} className="question-pair">
-              <input
-                value={q.question}
-                placeholder={`Pregunta ${i + 1}`}
-                maxLength={300}
-                aria-label={`Pregunta ${i + 1}`}
-                onChange={(e) => setQuestions(questions.map((x, j) => (j === i ? { ...x, question: e.target.value } : x)))}
-              />
-              <input
-                value={q.answer}
-                placeholder={`Respuesta a la pregunta ${i + 1}`}
-                maxLength={600}
-                aria-label={`Respuesta a la pregunta ${i + 1}`}
-                onChange={(e) => setQuestions(questions.map((x, j) => (j === i ? { ...x, answer: e.target.value } : x)))}
-              />
-            </div>
-          ))}
-          {questions.length < MAX_QUESTIONS && (
-            <button className="ghost" type="button" onClick={() => setQuestions([...questions, { question: '', answer: '' }])}>
-              Agregar una pregunta
-            </button>
-          )}
-          {questions.filter((q) => q.question.trim() && q.answer.trim()).length < MIN_QUESTIONS && (
-            <p className="muted">{(() => { const left = MIN_QUESTIONS - questions.filter((q) => q.question.trim() && q.answer.trim()).length; return left === 1 ? 'Falta 1 pregunta con su respuesta' : `Faltan ${left} preguntas con su respuesta` })()} para poder habilitar la carrera.</p>
-          )}
-        </fieldset>
-      </div>
-      </section>
-
-      <section className="seal-field">
-        <h4>Ubicación en el mapa</h4>
-      <p className="muted">{base.lat !== null && base.lng !== null ? 'Ubicación marcada.' : 'Todavía sin ubicación.'}</p>
-      <button className="ghost" type="button" aria-expanded={showMap} onClick={() => setShowMap((v) => !v)}>
-        <MapPin size={18} aria-hidden="true" />
-        {showMap ? 'Ocultar el mapa' : base.lat !== null ? 'Ver o cambiar en el mapa' : 'Marcar en el mapa'}
-      </button>
-      {showMap && <BaseLocationEditor compact baseId={base.id} name={base.name} lat={base.lat} lng={base.lng} onSaved={onChange} />}
-      </section>
-
-      <section className="seal-field">
-        <h4>Inductores de la base</h4>
-        <p className="muted">Las personas que puso Inductores en esta base.</p>
-        <AssignedPeople people={people} what="base" />
-      </section>
-
-      <section className="seal-field">
-        <h4>Usuarios de la base</h4>
-        <p className="muted">Las cuentas con las que se entra al celular de la base el día de la carrera (se crean en Usuarios).</p>
-      {base.base_staff.length === 0 && <p className="muted">Sin usuarios de base asignados.</p>}
-      <ul className="list">
-        {base.base_staff.map((s) => {
-          const p = staff.find((x) => x.id === s.user_id)
+      <ul className="base-checks">
+        {checks.map((c, i) => {
+          const { tab: to, short, icon: Icon } = CHECKS[i]
+          const count = short === 'Preguntas' ? c.label.replace('Preguntas ', '') : null
           return (
-            <li key={s.user_id}>
-              <span className="grow">{p ? p.full_name : 'Usuario'}</span>
-              <button className="ghost icon-btn" disabled={busy} onClick={() => void removeStaff(s.user_id)} aria-label="Quitar usuario de base" title="Quitar usuario"><X size={18} /></button>
+            <li key={short}>
+              <button type="button" className={`ghost base-check ${c.ok ? 'is-ok' : c.blocking ? 'is-bad' : 'is-warn'}`} aria-label={`${c.label}: ${c.ok ? 'listo' : 'falta'}. Abrir`} title={c.label} onClick={() => setTab(to)}>
+                <Icon size={15} aria-hidden="true" />
+                {short}
+                {count && <b>{count}</b>}
+              </button>
             </li>
           )
         })}
       </ul>
-      <div className="row">
-        <select className="grow" value={pick} onChange={(e) => setPick(e.target.value)} aria-label="Asignar usuario de base">
-          <option value="">{available.length ? 'Asignar usuario…' : 'No hay usuarios de base libres'}</option>
-          {available.map((p) => <option key={p.id} value={p.id}>{p.full_name} (@{p.username})</option>)}
-        </select>
-        <button disabled={busy || !pick} onClick={() => void addStaff()}>Asignar</button>
-      </div>
-      {available.length === 0 && <p className="muted">Crea las cuentas de base en <Link to="../usuarios">Usuarios</Link> (paso 9) y vuelve aquí a asignarlas.</p>}
-      </section>
+      <p className="base-note">{note}</p>
 
-      {error && <p className="error base-error" role="alert">{error}</p>}
-      <div className="seal-actions base-actions">
-        <button disabled={busy || !name.trim()} onClick={() => void save()}>Guardar base</button>
-        {saved && <span className="ok-text">Guardado.</span>}
-        <button className="ghost danger" disabled={busy} onClick={remove}>
-          <Trash2 size={18} aria-hidden="true" />
-          Eliminar base
-        </button>
-      </div>
-    </div>
-    </SealCard>
+      {seals && pickBase ? (
+        <BaseSealPicker eventId={seals.eventId} base={pickBase} bases={seals.bases} onChange={onChange} />
+      ) : (
+        <div className="base-seal static">
+          <Stamp seed={base.id} name={base.name} photoPath={base.location_photo_path} round={0} state="stamped" size={44} straight />
+          <span>Su sello en el pasaporte</span>
+        </div>
+      )}
+      {people.length > 0 && <small className="base-people"><UserRound size={13} aria-hidden="true" /> {people.map((p) => p.alias).join(', ')}</small>}
+      {error && !tab && <p className="error" role="alert">{error}</p>}
+
+      <button type="button" className="ghost base-edit" aria-haspopup="dialog" onClick={() => setTab('lugar')}><Pencil size={16} aria-hidden="true" /> Editar base</button>
+
+      {tab && (
+        <SealModal eyebrow={`Destino ${code}`} title={base.name} subtitle={note} accent={accent} closeLabel="Cerrar" onClose={() => void close()}>
+          <div className="base-editor">
+            <div className="base-tabs" role="tablist" aria-label="Qué editar de la base">
+              {([['lugar', 'El lugar', FileText], ['preguntas', 'Preguntas', MessageCircleQuestion], ['mapa', 'Mapa', MapPin], ['equipo', 'Equipo', UserRound]] as const).map(([key, title, Icon]) => (
+                <button key={key} type="button" role="tab" aria-selected={tab === key} className={`ghost base-tab${tab === key ? ' on' : ''}`} onClick={() => setTab(key)}>
+                  <Icon size={18} aria-hidden="true" /> {title}
+                </button>
+              ))}
+            </div>
+
+            {tab === 'lugar' && (
+              <div className="base-panel base-place" role="tabpanel">
+                <PhotoField path={base.location_photo_path} label={`Dónde queda ${base.name}`} busy={busy} onPick={(f) => void changePhoto(f)} />
+                <div className="form">
+                  <label>
+                    Nombre
+                    <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
+                  </label>
+                  <label>
+                    Información que se da en la base
+                    <textarea value={info} onChange={(e) => setInfo(e.target.value)} rows={8} maxLength={1500} />
+                  </label>
+                </div>
+              </div>
+            )}
+
+            {tab === 'preguntas' && (
+              <div className="base-panel" role="tabpanel">
+                <div className="base-progress">
+                  <strong>{Math.min(answers, MIN_QUESTIONS)} de {MIN_QUESTIONS} con respuesta</strong>
+                  <span className="base-dots" aria-hidden="true">{Array.from({ length: MIN_QUESTIONS }, (_, i) => <i key={i} className={i < answers ? 'on' : ''} />)}</span>
+                  <small className="muted">
+                    {answers >= MIN_QUESTIONS
+                      ? `Ya alcanza para habilitar la carrera (puedes tener hasta ${MAX_QUESTIONS}).`
+                      : `${MIN_QUESTIONS - answers === 1 ? 'Falta 1 pregunta' : `Faltan ${MIN_QUESTIONS - answers} preguntas`} con su respuesta para poder habilitar la carrera.`}
+                  </small>
+                </div>
+                <ol className="question-list">
+                  {questions.map((q, i) => (
+                    <li key={i} className={`question-pair${q.question.trim() && q.answer.trim() ? ' done' : ''}`}>
+                      <b aria-hidden="true">{i + 1}</b>
+                      <div>
+                        <input
+                          value={q.question}
+                          placeholder={`Pregunta ${i + 1}`}
+                          maxLength={300}
+                          aria-label={`Pregunta ${i + 1}`}
+                          onChange={(e) => setQuestions(questions.map((x, j) => (j === i ? { ...x, question: e.target.value } : x)))}
+                        />
+                        <input
+                          className="answer"
+                          value={q.answer}
+                          placeholder="Respuesta"
+                          maxLength={600}
+                          aria-label={`Respuesta a la pregunta ${i + 1}`}
+                          onChange={(e) => setQuestions(questions.map((x, j) => (j === i ? { ...x, answer: e.target.value } : x)))}
+                        />
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+                {questions.length < MAX_QUESTIONS && (
+                  <button className="ghost question-add" type="button" onClick={() => setQuestions([...questions, { question: '', answer: '' }])}>
+                    <Plus size={17} aria-hidden="true" /> Agregar una pregunta
+                  </button>
+                )}
+              </div>
+            )}
+
+            {tab === 'mapa' && (
+              <div className="base-panel" role="tabpanel">
+                <section className="seal-field">
+                  <h4>Ubicación en el mapa</h4>
+                  <p className="muted">{base.lat !== null && base.lng !== null ? 'Ubicación marcada: toca el mapa si hay que moverla.' : 'Todavía sin ubicación: toca el mapa donde queda la base.'}</p>
+                  <BaseLocationEditor compact baseId={base.id} name={base.name} lat={base.lat} lng={base.lng} onSaved={onChange} />
+                </section>
+              </div>
+            )}
+
+            {tab === 'equipo' && (
+              <div className="base-panel base-team" role="tabpanel">
+                <section className="seal-field">
+                  <h4>Inductores de la base</h4>
+                  <p className="muted">Las personas que puso Inductores en esta base.</p>
+                  <AssignedPeople people={people} what="base" />
+                </section>
+                <section className="seal-field">
+                  <h4>Usuarios de la base</h4>
+                  <p className="muted">Las cuentas con las que se entra al celular de la base el día de la carrera (se crean en Usuarios).</p>
+                  {base.base_staff.length === 0 ? (
+                    <p className="muted">Sin usuarios de base asignados.</p>
+                  ) : (
+                    <ul className="base-accounts">
+                      {base.base_staff.map((s) => {
+                        const p = staff.find((x) => x.id === s.user_id)
+                        return (
+                          <li key={s.user_id}>
+                            <Avatar name={p?.full_name ?? 'Usuario'} size={34} />
+                            <span><strong>{p ? p.full_name : 'Usuario'}</strong>{p && <small className="muted">@{p.username}</small>}</span>
+                            <button className="ghost icon-btn" disabled={busy} onClick={() => void removeStaff(s.user_id)} aria-label="Quitar usuario de base" title="Quitar usuario"><X size={18} /></button>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  )}
+                  <ChoicePicker
+                    label="Asignar usuario"
+                    eyebrow="Usuario de la base"
+                    title={base.name}
+                    value=""
+                    empty={available.length ? 'Elige la cuenta' : 'No hay usuarios de base libres'}
+                    disabled={busy || available.length === 0}
+                    choices={available.map((p) => ({ id: p.id, name: p.full_name, note: `@${p.username}`, art: <Avatar name={p.full_name} size={34} /> }))}
+                    onPick={(id) => void addStaff(id)}
+                  />
+                  {available.length === 0 && <p className="muted">Crea las cuentas de base en <Link to="../usuarios">Usuarios</Link> (paso 9) y vuelve aquí a asignarlas.</p>}
+                </section>
+              </div>
+            )}
+
+            {error && <p className="error base-error" role="alert">{error}</p>}
+            <div className="seal-actions base-actions">
+              <button type="button" className="ghost danger seal-reset" disabled={busy} onClick={() => void remove()}>
+                <Trash2 size={18} aria-hidden="true" /> Eliminar base
+              </button>
+              {saved && !dirty && <span className="ok-text" role="status">Guardado.</span>}
+              <button type="button" className="seal-save" disabled={busy || !name.trim()} onClick={() => void save()}>Guardar base</button>
+            </div>
+          </div>
+        </SealModal>
+      )}
+    </li>
   )
 }

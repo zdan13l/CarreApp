@@ -50,16 +50,16 @@ describe('the nine steps', () => {
 
   it('the lists to add things are the gold bar of the other screens', () => {
     expect(read('src', 'pages', 'admin', 'Grupos.tsx')).toContain('className="card team-card team-new"') // a group is added as the last card of its grid
-    expect(read('src', 'pages', 'admin', 'Bases.tsx')).toContain('className="card seal-card base-new"') // a base is added as the last card of its grid
+    expect(read('src', 'pages', 'admin', 'Bases.tsx')).toContain('className="card base-card base-new"') // a base is added as the last card of its grid
     expect(read('src', 'pages', 'admin', 'CarreraTematica.tsx')).toContain('className="card sub-card sub-add"') // a subtheme is added as the last card of its grid, like the new carrera
     expect(read('src', 'pages', 'admin', 'Usuarios.tsx')).toContain('className="card user-card user-new"') // a user is created from the card on top of the page
   })
 
   it('every list is a grid of cards with a heading and its count, and the cards have the same rules as the other screens', () => {
     const css = read('src', 'index.css')
-    for (const rule of ['.team-grid {', '.round-grid {', '.base-editor {', '.user-grid {', '.user-new {', '.culture-grid {']) expect(css, rule).toContain(rule)
+    for (const rule of ['.team-grid {', '.round-grid {', '.base-grid {', '.base-editor {', '.user-grid {', '.user-new {', '.culture-grid {']) expect(css, rule).toContain(rule)
     expect(read('src', 'pages', 'admin', 'Grupos.tsx')).toContain('Los grupos')
-    expect(read('src', 'pages', 'admin', 'Bases.tsx')).toContain('seal-grid base-grid')
+    expect(read('src', 'pages', 'admin', 'Bases.tsx')).toContain('className="base-grid"')
     expect(read('src', 'pages', 'admin', 'Usuarios.tsx')).toContain('className="user-grid"')
   })
 })
@@ -91,28 +91,29 @@ const baseCard = (b: BaseRow) => html(createElement('ul', null, createElement(Ba
 describe('the base card', () => {
   it('closed it says what the base has and what is missing; a complete one says so', () => {
     const done = baseCard(base())
-    expect(done).toContain('class="card seal-card"')
-    expect(done).toContain('Destino FAR')
+    expect(done).toContain('class="card base-card"')
+    expect(done).toContain('aria-label="Destino FAR"')
     expect(done).toContain('Lista: no le falta nada')
-    expect(done).not.toContain('warn-tone')
+    expect(done).not.toMatch(/base-check is-(bad|warn)/)
     expect(done).toContain('Editar base')
-    expect(done).not.toContain('Guardar base') // the form opens with the card
+    expect(done).not.toContain('Guardar base') // the form is in the window of «Editar base»
   })
 
-  it('a base with nothing shows every chip as missing', () => {
+  it('a base with nothing shows every mark as missing', () => {
     const empty = baseCard(base({ location_photo_path: null, lat: null, lng: null, base_details: null, base_questions: [], base_staff: [] }))
     expect(empty).toContain('Le falta: foto, información, preguntas, mapa, usuario') // what exactly, not «algo»
-    expect(empty.match(/badge danger-tone/g)).toHaveLength(3) // photo, info and questions block enabling the carrera
-    expect(empty.match(/badge warn-tone/g)).toHaveLength(2) // the map and the user of the base are only recommended
-    for (const chip of ['Foto', 'Información', 'Preguntas 0/5', 'Mapa', 'Usuario']) expect(empty).toContain(`>${chip}<`)
-    expect(baseCard(base({ base_questions: base().base_questions.slice(0, 4) }))).toContain('Preguntas 4/5')
+    expect(empty.match(/base-check is-bad/g)).toHaveLength(3) // photo, info and questions block enabling the carrera
+    expect(empty.match(/base-check is-warn/g)).toHaveLength(2) // the map and the user of the base are only recommended
+    for (const mark of ['Foto', 'Información', 'Preguntas 0/5', 'Mapa', 'Usuario']) expect(empty).toContain(`aria-label="${mark}: falta. Abrir"`)
+    expect(baseCard(base({ base_questions: base().base_questions.slice(0, 4) }))).toContain('Preguntas<b>4/5</b>')
   })
 
-  it('opens in place over the whole row, with the form in boxes', () => {
-    const css = read('src', 'index.css')
-    expect(css).toMatch(/\.seal-card\.open \{ grid-column: 1 \/ -1/)
+  it('is edited in a window with tabs: the place, its questions, the map and who is there', () => {
     const src = read('src', 'pages', 'admin', 'Bases.tsx')
     for (const section of ['El lugar', 'Preguntas', 'Ubicación en el mapa', 'Inductores de la base', 'Guardar base', 'Eliminar base']) expect(src, section).toContain(section)
+    expect(src).toContain('<SealModal')
+    expect(src).toContain('role="tablist"')
+    expect(src).not.toContain('<select') // the accounts are chosen in a window, like everywhere else
   })
 })
 

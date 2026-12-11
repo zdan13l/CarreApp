@@ -1,11 +1,11 @@
-import { ArrowRight, Stamp as StampIcon, TriangleAlert } from 'lucide-react'
+import { ArrowRight, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import Stamp from './Stamp'
-import { POOL_SIZE } from './CustomSealsManager'
+import ChoicePicker from './ChoicePicker'
+import { POOL_SIZE, SealFace } from './CustomSealsManager'
 import { setBaseSeal } from '../lib/customSeals'
 import { usesMythology } from '../lib/eventSealStore'
-import { poolOf } from '../lib/seals'
+import { genericSeal, poolOf, type MythSeal } from '../lib/seals'
 import { workshopLink } from '../lib/sealElements'
 
 export interface PickerBase {
@@ -37,7 +37,7 @@ export function MissingSealsNotice({ eventId, poolSize, generic, unused = 0 }: {
             ? 'Cárgalos en el taller de sellos (hasta 15). Mientras tanto cada base imprime un sello genérico con su nombre.'
             : `Mientras tanto imprime${generic === 1 ? '' : 'n'} un sello genérico con su nombre. ${
                 pick
-                  ? `Hay ${unused} ${unused === 1 ? 'sello' : 'sellos'} sin usar: elige ${generic === 1 ? 'uno' : 'uno para cada una'} abajo.`
+                  ? `Hay ${unused} ${unused === 1 ? 'sello' : 'sellos'} sin usar: elige ${generic === 1 ? 'uno en su tarjeta' : 'uno en la tarjeta de cada una'}.`
                   : canLoad
                     ? 'Todos los sellos cargados ya tienen base: carga más en el taller.'
                     : 'Los 15 sellos ya tienen base: las que sobran se quedan con el genérico.'
@@ -53,65 +53,46 @@ export function MissingSealsNotice({ eventId, poolSize, generic, unused = 0 }: {
   )
 }
 
-// Inside a carrera (step Bases): which seal each base prints, chosen among the seals loaded for the carrera in the workshop (0060). Taking a
-// seal that another base has swaps them; «Genérico» leaves the base with a seal made of its name.
-export default function BaseSealPicker({ eventId, bases, onChange }: { eventId: string; bases: PickerBase[]; onChange: () => Promise<void> }) {
-  const [busy, setBusy] = useState<string | null>(null)
+const face = (seal: MythSeal) => <SealFace seal={seal} color={seal.color ?? `var(--seal-${seal.key})`} />
+
+/** What one base can print: the generic seal of its name and every seal of the carrera, saying which base has each one (taking it swaps them). */
+export function sealChoices(base: PickerBase, bases: PickerBase[], pool: MythSeal[]): { id: string; name: string; note?: string }[] {
+  const owner = new Map(bases.filter((b) => b.sealKey).map((b) => [b.sealKey as string, b]))
+  return [
+    { id: '', name: 'Genérico, con su nombre' },
+    ...pool.map((s) => {
+      const other = owner.get(s.key)
+      return { id: s.key, name: s.name, note: other && other.id !== base.id ? `Lo tiene ${other.name}: se intercambian` : undefined }
+    }),
+  ]
+}
+
+// Inside a carrera (step Bases), on the card of each base: which seal it prints, chosen in a window among the seals loaded for the carrera in the
+// workshop (0060). Taking a seal that another base has swaps them; «Genérico» leaves the base with a seal made of its name.
+export default function BaseSealPicker({ eventId, base, bases, onChange }: { eventId: string; base: PickerBase; bases: PickerBase[]; onChange: () => Promise<void> }) {
+  const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const pool = poolOf(eventId, usesMythology(eventId))
-  const keys = new Set(pool.map((s) => s.key))
-  const owner = new Map(bases.filter((b) => b.sealKey).map((b) => [b.sealKey as string, b]))
-  const standing = sealStanding(pool.length, bases, keys)
+  const byKey = new Map(pool.map((s) => [s.key, s]))
+  const generic = genericSeal(base.name)
+  const choices = sealChoices(base, bases, pool).map((c) => {
+    const seal = byKey.get(c.id)
+    return { ...c, art: seal ? face(seal) : <SealFace seal={generic} color="var(--text-muted)" /> }
+  })
 
-  async function choose(base: PickerBase, key: string) {
-    setBusy(base.id)
+  async function choose(key: string) {
+    setBusy(true)
     setError(null)
     const err = await setBaseSeal(base.id, key || null)
     if (err) setError(err)
     await onChange()
-    setBusy(null)
+    setBusy(false)
   }
 
   return (
-    <section className="base-seals" aria-label="El sello de cada base">
-      <header className="seal-event-head">
-        <h2><StampIcon size={18} aria-hidden="true" /> El sello de cada base</h2>
-        <span className={`badge${standing.loaded < POOL_SIZE ? ' warn-tone' : ''}`}>{standing.loaded} de {POOL_SIZE} sellos cargados</span>
-        <span className="badge">{standing.used} en uso</span>
-      </header>
+    <div className="base-seal">
+      <ChoicePicker label="Sello del pasaporte" eyebrow="El sello de" title={base.name} value={base.sealKey && byKey.has(base.sealKey) ? base.sealKey : ''} choices={choices} empty="Genérico, con su nombre" disabled={busy || pool.length === 0} onPick={(key) => void choose(key)} />
       {error && <p className="error" role="alert">{error}</p>}
-      {bases.length === 0 ? (
-        <p className="muted">Cuando agregues bases, aquí eliges qué sello imprime cada una.</p>
-      ) : (
-        <ul className="base-seal-list">
-          {bases.map((b) => {
-            const seal = b.sealKey ? pool.find((s) => s.key === b.sealKey) : undefined
-            return (
-              <li key={b.id} className="card base-seal-row">
-                <span className="base-seal-art"><Stamp seed={b.id} name={b.name} round={0} state="stamped" size={64} straight /></span>
-                <span className="base-seal-text">
-                  <strong>{b.name}</strong>
-                  <small>{seal ? seal.name : 'Sello genérico con su nombre'}</small>
-                </span>
-                <select value={seal ? b.sealKey! : ''} disabled={busy !== null || pool.length === 0} onChange={(e) => void choose(b, e.target.value)} aria-label={`Sello de ${b.name}`}>
-                  <option value="">Genérico, con su nombre</option>
-                  {pool.map((s) => {
-                    const other = owner.get(s.key)
-                    return (
-                      <option key={s.key} value={s.key}>
-                        {s.name}{other && other.id !== b.id ? ` · lo tiene ${other.name} (se intercambian)` : ''}
-                      </option>
-                    )
-                  })}
-                </select>
-              </li>
-            )
-          })}
-        </ul>
-      )}
-      <p className="muted base-seals-foot">
-        Los sellos se cargan y se editan en el <Link to={workshopLink('base', eventId)}>taller de sellos</Link>; aquí solo se elige cuál usa cada base.
-      </p>
-    </section>
+    </div>
   )
 }

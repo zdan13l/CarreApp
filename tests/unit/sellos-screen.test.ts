@@ -9,6 +9,7 @@ import { COMMITTEES } from '../../src/lib/committees'
 import type { EventSeal } from '../../src/lib/eventSeals'
 import type { GenerationRow } from '../../src/lib/seals'
 import { eventLabel, SellosView, type EventOption, type SealBlock, type SellosViewProps } from '../../src/pages/admin/Sellos'
+import type { MythSeal } from '../../src/lib/seals'
 
 const read = (...p: string[]) => fs.readFileSync(path.join(__dirname, '..', '..', ...p), 'utf8')
 const ok = () => Promise.resolve(null)
@@ -290,8 +291,8 @@ describe('the workshop, cleaner', () => {
     expect(src).toMatch(/kind: 'seal', ref: editing\.key/) // one of the 15 of the app is edited for the carrera
   })
 
-  it('inside the carrera, Bases chooses the seal of each base among the loaded ones and points to the workshop when some are missing', async () => {
-    const { default: BaseSealPicker, MissingSealsNotice, sealStanding } = await import('../../src/components/BaseSealPicker')
+  it('inside the carrera, Bases chooses the seal of each base, on its card, among the loaded ones and points to the workshop when some are missing', async () => {
+    const { default: BaseSealPicker, MissingSealsNotice, sealChoices, sealStanding } = await import('../../src/components/BaseSealPicker')
     const html = (el: ReturnType<typeof createElement>) => renderToStaticMarkup(createElement(MemoryRouter, null, el))
     const none = html(createElement(MissingSealsNotice, { eventId: 'e3', poolSize: 0, generic: 3 }))
     expect(none).toContain('Esta carrera todavía no tiene sellos de bases')
@@ -300,20 +301,27 @@ describe('the workshop, cleaner', () => {
     expect(short).toContain('2 bases no tienen sello propio')
     expect(short).toContain('Cargar más sellos') // every loaded seal has a base: load more
     const spare = html(createElement(MissingSealsNotice, { eventId: 'e3', poolSize: 9, generic: 1, unused: 3 }))
-    expect(spare).toContain('Hay 3 sellos sin usar: elige uno abajo.') // unused seals: choose one, nothing to upload
+    expect(spare).toContain('Hay 3 sellos sin usar: elige uno en su tarjeta.') // unused seals: choose one, nothing to upload
     expect(spare).not.toContain('Cargar más sellos')
     expect(html(createElement(MissingSealsNotice, { eventId: 'e3', poolSize: 15, generic: 1, unused: 14 }))).not.toContain('Cargar más sellos') // all 15 are loaded: choose one below
     expect(html(createElement(MissingSealsNotice, { eventId: 'e3', poolSize: 4, generic: 0 }))).toBe('') // 4 seals for 4 bases: nothing is missing
     const bases = [{ id: 'b1', name: 'Faro', sealKey: 'horus' }, { id: 'b2', name: 'Mercado', sealKey: null }]
     expect(sealStanding(15, bases, new Set(['horus']))).toEqual({ loaded: 15, used: 1, generic: 1, unused: 14 })
-    const picker = html(createElement(BaseSealPicker, { eventId: 'e3', bases, onChange: () => Promise.resolve() }))
-    expect(picker).toContain('aria-label="Sello de Faro"')
-    expect(picker).toContain('Genérico, con su nombre')
-    expect(picker).toContain('lo tiene Faro (se intercambian)') // in the list of Mercado
-    expect(picker).toContain('Sello genérico con su nombre')
+    const picker = html(createElement(BaseSealPicker, { eventId: 'e3', base: bases[1], bases, onChange: () => Promise.resolve() }))
+    expect(picker).toContain('aria-label="Sello del pasaporte, Mercado: Genérico, con su nombre"')
+    expect(picker).toContain('aria-haspopup="dialog"') // chosen in a window, with the seals drawn
+    expect(picker).not.toContain('<select')
+    const pool = [{ key: 'horus', name: 'Horus' }, { key: 'zeus', name: 'Zeus' }] as MythSeal[]
+    expect(sealChoices(bases[1], bases, pool)).toEqual([
+      { id: '', name: 'Genérico, con su nombre' },
+      { id: 'horus', name: 'Horus', note: 'Lo tiene Faro: se intercambian' },
+      { id: 'zeus', name: 'Zeus', note: undefined },
+    ])
+    expect(sealChoices(bases[0], bases, pool)[1].note).toBeUndefined() // its own seal says nothing
     const bases0 = read('src', 'pages', 'admin', 'Bases.tsx')
     expect(bases0).toContain('<MissingSealsNotice')
     expect(bases0).toContain('<BaseSealPicker')
+    expect(bases0).toContain('workshopLink(\'base\', seals.eventId)') // and the way to the workshop is next to the list
     expect(read('src', 'lib', 'customSeals.ts')).toMatch(/rpc\('set_base_seal'/)
   })
 

@@ -39,7 +39,7 @@ import type { LegInfo } from '../lib/delays'
 import PhaseBanner from '../components/PhaseBanner'
 import PhaseControl from './admin/PhaseControl'
 import Sellos, { SellosView, type SealBlock } from './admin/Sellos'
-import BaseSealPicker, { MissingSealsNotice } from '../components/BaseSealPicker'
+import { MissingSealsNotice } from '../components/BaseSealPicker'
 import type { SealSection } from '../lib/sealElements'
 import type { EventSeal } from '../lib/eventSeals'
 import { committeeLogoSvg, hexOfColour } from '../lib/committeeLogo'
@@ -727,25 +727,6 @@ export default function Preview() {
     return <SellosPreview user={user} />
   }
   if (screen === 'admin-sellos') return <div className="admin tower"><main className="admin-main"><Sellos /></main></div>
-  if (screen === 'bases-sellos') {
-    // inside a carrera, step Bases: the seal of each base, chosen among the seals of the carrera; ?vacio = a carrera without seals yet
-    const empty = new URLSearchParams(window.location.search).has('vacio')
-    const bases = [
-      { id: 'pb1', name: 'Biblioteca', sealKey: empty ? null : 'horus' },
-      { id: 'pb2', name: 'Plaza de los Fundadores', sealKey: empty ? null : 'zeus' },
-      { id: 'pb3', name: 'Cancha de Fútbol', sealKey: null },
-    ]
-    setBaseSeals(bases.map((b) => ({ id: b.id, event_id: 'pe', name: b.name, seal_key: b.sealKey })))
-    return (
-      <div className="admin tower">
-        <AdminNav event={null} user={user} onSignOut={noop} />
-        <main className="admin-main">
-          <MissingSealsNotice eventId="pe" poolSize={empty ? 0 : 15} generic={empty ? 3 : 1} unused={empty ? 0 : 13} />
-          <BaseSealPicker eventId="pe" bases={bases} onChange={() => Promise.resolve()} />
-        </main>
-      </div>
-    )
-  }
 
   // Usuarios (step 9): the summary, a card per user and the new one last (?listos = nothing missing)
   if (screen === 'carrera-usuarios') {
@@ -875,7 +856,8 @@ export default function Preview() {
     )
   }
 
-  // Bases (step 4): the summary, a card per base with what it lacks and the new one last (?listas = nothing missing)
+  // Bases (step 4): the summary, a card per base with its photo, what it lacks and its seal, and the new one last (?listas = nothing missing,
+  // ?sinsellos = a carrera that has not loaded seals yet)
   if (screen === 'carrera-bases') {
     const ready = new URLSearchParams(window.location.search).has('listas')
     const staffPeople = ['Daniel Rodríguez', 'Vanesa Gómez', 'Nicolás Pérez', 'Laura Martínez', 'Santiago Ruiz', 'Camila Torres']
@@ -891,11 +873,16 @@ export default function Preview() {
       full('b4', 'Capilla', 3, ready ? {} : { location_photo_path: null, base_details: null }),
       full('b5', 'Plazoleta', 4, ready ? {} : { base_staff: [] }),
     ]
+    const noSeals = new URLSearchParams(window.location.search).has('sinsellos')
+    const keys = noSeals ? [] : ready ? ['horus', 'zeus', 'dragon', 'jaguar', 'loki'] : ['horus', 'zeus', 'dragon']
+    const sealBases = bases.map((b, i) => ({ id: b.id, name: b.name, sealKey: keys[i] ?? null }))
+    setBaseSeals(sealBases.map((b) => ({ id: b.id, event_id: noSeals ? 'sin' : 'pe', name: b.name, seal_key: b.sealKey })))
+    const generic = sealBases.filter((b) => !b.sealKey).length
     return (
       <div className="admin tower">
         <AdminNav event={{ id: 'a', name: 'Carrera 2710', code: '2710', phase: 'disabled' }} user={user} onSignOut={noop} />
         <main className="admin-main">
-          <BasesView eventName="Carrera 2710" bases={bases} staff={ready ? staffPeople.slice(0, 5) : staffPeople} people={new Map([['b1', [{ id: 'i1', alias: 'Dani', username: 'daniel', photo_path: null }, { id: 'i2', alias: 'Vane', username: 'vanesa', photo_path: null }]], ['b2', [{ id: 'i3', alias: 'Nico', username: 'nicolás', photo_path: null }]]])} sealed={ready ? 5 : 3} busy={false} error={null} onAdd={async () => false} onChange={noopAsync} />
+          <BasesView eventName="Carrera 2710" bases={bases} staff={ready ? staffPeople.slice(0, 5) : staffPeople} people={new Map([['b1', [{ id: 'i1', alias: 'Dani', username: 'daniel', photo_path: null }, { id: 'i2', alias: 'Vane', username: 'vanesa', photo_path: null }]], ['b2', [{ id: 'i3', alias: 'Nico', username: 'nicolás', photo_path: null }]]])} sealed={bases.length - generic} seals={{ eventId: noSeals ? 'sin' : 'pe', bases: sealBases, loaded: noSeals ? 0 : 15 }} notice={<MissingSealsNotice eventId="pe" poolSize={noSeals ? 0 : 15} generic={generic} unused={noSeals ? 0 : 15 - (bases.length - generic)} />} busy={false} error={null} onAdd={async () => false} onChange={noopAsync} />
         </main>
       </div>
     )
@@ -1319,7 +1306,7 @@ export default function Preview() {
                   <li><TeamCard team={teamRow} runners={profiles} free={profiles.slice(2)} onChange={noopAsync} /></li>
                 </ul>
                 <header className="seal-event-head"><h2>Las bases</h2><span className="badge">3</span></header>
-                <ul className="seal-grid base-grid">
+                <ul className="base-grid">
                   <BaseCard base={baseRowA} staff={profiles} taken={new Set()} onChange={noopAsync} />
                   <BaseCard base={{ ...baseRowA, id: 'bb', name: 'Cancha de Fútbol', location_photo_path: null, lat: null, lng: null, base_details: null, base_questions: [], base_staff: [] }} staff={profiles} taken={new Set()} onChange={noopAsync} />
                   <BaseCard base={{ ...baseRowA, id: 'bc', name: 'Biblioteca' }} staff={profiles} taken={new Set()} onChange={noopAsync} />

@@ -29,6 +29,7 @@ export default function SealModal({
 }) {
   const id = useId()
   const close = useRef<HTMLButtonElement>(null)
+  const backdrop = useRef<HTMLDivElement>(null)
   const closeRef = useRef(onClose)
   useEffect(() => {
     closeRef.current = onClose
@@ -40,7 +41,10 @@ export default function SealModal({
     close.current?.focus()
     const onKey = (e: KeyboardEvent) => {
       // a confirmation over this window (DialogHost) takes its own Escape
-      if (e.key === 'Escape' && !document.querySelector('.dialog-backdrop')) closeRef.current()
+      // and only the window on top answers (a picker opened over an editor)
+      if (e.key !== 'Escape' || document.querySelector('.dialog-backdrop')) return
+      const windows = document.querySelectorAll('.seal-modal-backdrop')
+      if (windows[windows.length - 1] === backdrop.current) closeRef.current()
     }
     document.addEventListener('keydown', onKey)
     return () => {
@@ -51,7 +55,7 @@ export default function SealModal({
 
   // drawn on <body>: inside the panel a parent with its own layer (the floating menu, the page turns) would keep it under the page
   const content = (
-    <div className="seal-modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div ref={backdrop} className="seal-modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className={`seal-modal${compact ? ' compact' : ''}`} role="dialog" aria-modal="true" aria-labelledby={`${id}t`} style={accent ? ({ ['--accent' as string]: accent } as CSSProperties) : undefined}>
         <header className="seal-modal-head">
           <div className="seal-modal-title">
