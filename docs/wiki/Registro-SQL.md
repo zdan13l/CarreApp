@@ -82,6 +82,7 @@ Historial de **todos los scripts SQL aplicados** en el proyecto de Supabase. Cad
 | 0067 | [`0067_rondas_de_descanso.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0067_rondas_de_descanso.sql) | 2026-12-11 | Rondas de descanso: en todas las bases solo se juega la pregunta |
 | 0068 | [`0068_iniciar_exige_cruces.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0068_iniciar_exige_cruces.sql) | 2026-12-11 | Una carrera no se puede iniciar sin cruces |
 | 0069 | [`0069_centro_de_avisos.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0069_centro_de_avisos.sql) | 2026-12-11 | Centro de avisos: avisos a todas las bases, todos los grupos, una base o un grupo, y «Entendido» |
+| 0070 | [`0070_tope_de_recordatorios_de_demora.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0070_tope_de_recordatorios_de_demora.sql) | 2026-12-11 | Los avisos de demora se recuerdan cada 2 min, como máximo 4 veces por grupo |
 | — | [`push_setup.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/push_setup.sql) | _pendiente_ | Guarda la clave del envío y programa la revisión cada 10 s (se corre una vez, con tu clave) |
 | — | [`seed_admin.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/seed_admin.sql) | 2026-11-15 | Crea el primer administrador y la Carrera inicial (no es una migración; se corre una vez) |
 
@@ -1010,3 +1011,15 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 **Aplicada en producción:** sí, el 2026-12-11 (la aplicó el mantenedor a mano en el SQL Editor).
 
 **Cómo revertir.** Borrar los avisos con `audience <> 'match'`, `drop table public.alert_acks`, quitar las columnas `audience`, `base_id` y `recipients`, volver a poner `match_id` como `not null` y correr de nuevo `alerts_read`, `alerts_base_insert`, `alerts_team_check` y `alerts_push` de la 0031/0033.
+
+## 0070 — Tope de recordatorios de demora (2026-12-11)
+
+**Qué cambia.** `check_delays()` ya no repite el aviso «Llevas X min en el traslado» en cada corrida (cada 30 s) sin fin: cada grupo atrasado lo recibe al pasarse del tiempo y se le recuerda cada 2 minutos, como máximo 4 veces en total (a los 0, 2, 4 y 6 minutos de retraso); después el teléfono calla. Una tabla nueva, `delay_reminders` (cruce, grupo, cuántos se enviaron, cuándo), lo recuerda; sin políticas de lectura (solo la función la toca). `check_delays()` la limpia sola: borra lo que ya no aplica (el cruce ya no está pendiente, hay llegada confirmada o la carrera no está iniciada, por ejemplo tras un reinicio). La regla de quién está atrasado es la misma de siempre y de `lateTeams()`.
+
+**Por qué.** Si un grupo no se presentaba, la base no podía confirmar la llegada y el grupo que SÍ llegó recibía el aviso (y el sonido) sin parar hasta que el coordi anulaba el cruce. Ahora el coordi ve el caso en la campana de «bases sin confirmar» y decide.
+
+**Verificación.** `select match_id, team_id, sent, last_at from public.delay_reminders;` mientras hay grupos atrasados. `tests/db/edge.test.ts` (tope y reinicio), `tests/db/alerts.test.ts`, `tests/db/delays-paridad-22.test.ts`.
+
+**Aplicada en producción:** pendiente. Sin ella todo funciona como antes (los recordatorios siguen sin tope).
+
+**Cómo revertir.** Volver a correr `check_delays()` de la 0032 y `drop table public.delay_reminders`.

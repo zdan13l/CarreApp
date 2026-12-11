@@ -2,6 +2,19 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Pruebas de 11 bases y 22 grupos y lo que salió de ellas (2026-12-11, migración 0070)
+
+El agente `carreapp-tester` simuló la carrera real (11 bases, 22 grupos, 121 cruces, 11 rondas) contra las migraciones de verdad: todo pasó, y dejó `tests/db/carrera-22-grupos.test.ts` y `tests/db/delays-paridad-22.test.ts` (calendario, fases, rondas de descanso, empates, avisos a 44 teléfonos, GPS, privacidad, y que `check_delays()` y `lateTeams()` nombran siempre los mismos pares). De su informe se arregló:
+
+- **Tope de recordatorios de demora (0070):** `check_delays()` ya no repite «Llevas X min en el traslado» cada 30 s sin fin: cada grupo atrasado lo recibe al pasarse del tiempo y se le recuerda cada 2 minutos, como máximo 4 veces (tabla `delay_reminders`, sin lectura para nadie). En el teléfono del corredor el sonido sigue la misma cuenta (`useRepeatingAlert(…, 120000, 4)`); el cartel queda mientras dure la demora. **Aplicar la 0070 a mano** (sin ella todo sigue como antes).
+- **«Bases sin confirmar llegada» para el coordi** (`UnconfirmedBanner`, `lib/unconfirmed.ts`): una franja arriba de cualquier pantalla del panel mientras la carrera está iniciada. Aparece cuando un grupo lleva más de 2 minutos de más hacia una base que no confirmó la llegada, suena una vez por cada caso nuevo (no en bucle) y ofrece «Avisar a la base» y el camino al Radar.
+- **Notificaciones que no se borran entre sí:** el service worker retira solo los recordatorios de demora anteriores (etiqueta `late-…`); un aviso del coordi («Receso 5 min») queda en la pantalla de bloqueo hasta que la persona lo cierre.
+- **El corredor descarga solo sus cruces** (unos 11 en vez de 121) y el número de rondas aparte.
+- **Avisos masivos:** «Todos los grupos» y «Todas las bases» piden confirmación diciendo a cuántos llegan; el registro de operaciones dice a quién fue cada aviso y a cuántas personas.
+- **Radar:** botón **Pantalla completa** (ventana que ocupa toda la pantalla, con la lista de grupos al lado que se oculta; Esc la cierra; en el teléfono el mapa arriba y la lista abajo); las pastillas del círculo ya no se pisan entre sí ni tapan una base (`spread` en `lib/radarRing.ts`); los chips y botones del Radar y de Avisos miden 44 px.
+- **Sobraba:** una vez iniciada la carrera ni el orden de las bases ni los cruces se pueden cambiar (el botón de borrar y los descansos desaparecen y el círculo se bloquea); antes de iniciar, mover una base con cruces escritos pide confirmar y los borra para volver a armarlos; las fichas de empate del cierre ya no llevan el «1».
+- **Falta** (no se hizo): la prueba con teléfonos reales y la cuota de Realtime de Supabase; y la migración que evita que Finalizar, Reabrir, Finalizar deje dos copias en el historial (la prueba está marcada como fallo esperado).
+
 ## Cierre y validación de la carrera (2026-12-11)
 
 Cuando el coordi pulsa «Terminar carrera» ahora hay una guía para cerrar bien, en el mismo estilo de Preparación (sin migración):

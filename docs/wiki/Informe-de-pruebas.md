@@ -1,5 +1,16 @@
 # Informe de pruebas
 
+## Octava ejecución, 2026-12-11: la carrera real (11 bases y 22 grupos)
+
+Escenario: una carrera con 11 bases, 22 grupos, 121 cruces en 11 rondas, contra las migraciones reales (`tests/db/carrera-22-grupos.test.ts`, 28 pruebas, y `tests/db/delays-paridad-22.test.ts`).
+
+- **Verificado corriendo:** el calendario del anillo (sin pares repetidos, cada grupo y cada base una vez por ronda); el ciclo iniciar, terminar, finalizar, reabrir y reiniciar; una partida de 11 rondas con empate, ítem anulado, corrección, base atrasada y grupo que no llega; rondas de descanso; avisos del coordi a 44 teléfonos y 11 bases con «Entendido»; `check_delays()` contra `lateTeams()` (40 estados al azar, sin deriva); GPS de 22 grupos; privacidad de lectura y escalada de permisos; pantallas a 390 y 1280 px sin desbordes. 11 roturas deliberadas, todas detectadas.
+- **Falla (1):** Finalizar, Reabrir, Finalizar deja dos copias de la carrera en `event_archives` (prueba marcada como fallo esperado; falta una migración).
+- **Arreglado después (migración 0070 y cliente):** los recordatorios de demora no tenían tope (ahora 4, cada 2 minutos); el coordi no se enteraba de una base que no confirma llegada (franja nueva); los recordatorios borraban los avisos del coordi de la pantalla de bloqueo; el corredor descargaba los 121 cruces en cada refresco; los avisos a todos se enviaban sin confirmar; las pastillas del círculo se pisaban; los botones del Radar medían 38 px; se podía mover una base con los cruces escritos o ya iniciada la carrera; la ficha de empate llevaba un «1» sin sentido.
+- **Sin verificar:** teléfonos reales (sonido y push con la pantalla bloqueada), cuota de Realtime de Supabase, y las pantallas En vivo, Puntajes y Mapa con 22 grupos.
+
+## Séptima ejecución (2026-11-29)
+
 Séptima ejecución, 2026-11-29 (migraciones `0052` a `0056`, las pantallas globales del coordi rehechas en un solo estilo, los logos de los comités en tres versiones, los filtros de Inductores desde la dirección y la Carrera de prueba ya cargada). Cada vez que se use el agente `carreapp-tester` este informe se actualiza con la fecha. Las ejecuciones anteriores están resumidas al final.
 
 ## Qué se probó
