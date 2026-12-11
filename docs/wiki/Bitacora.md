@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Sin huecos en los pasos de preparación (2026-12-11)
+
+- Los cuadritos de lo que falta ocupaban solo una parte del ancho: ahora se lo reparten, en los 9 pasos. La última fila de rondas (Cruces) y de «qué le toca a cada grupo» (Temática) también llena el ancho, y en Grupos una tarjeta con menos corredores usa el alto que tiene. Las tarjetas con foto o carné conservan su tamaño.
+- **Pruebas:** `npm run check` completo y revisión en la vista de prueba. Sin migraciones. No probado con una cuenta real.
+
 ## Resumen y control rediseñado (2026-12-11)
 
 - **Preparación:** arriba cuántos de los 9 pasos están listos y los 9 en fila; el control de estado en línea con una caja que dice en cuál está y qué se puede; y una ficha por paso con lo que falta en cuadritos. Antes cada paso salía dos veces, una con las frases completas y otra como ficha.
