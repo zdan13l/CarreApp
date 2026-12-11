@@ -1020,6 +1020,6 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 
 **Verificación.** `select match_id, team_id, sent, last_at from public.delay_reminders;` mientras hay grupos atrasados. `tests/db/edge.test.ts` (tope y reinicio), `tests/db/alerts.test.ts`, `tests/db/delays-paridad-22.test.ts`.
 
-**Aplicada en producción:** pendiente. Sin ella todo funciona como antes (los recordatorios siguen sin tope).
+**Aplicada en producción:** sí, el 2026-12-11 (la aplicó el mantenedor a mano en el SQL Editor). Sin ella todo funcionaba como antes (los recordatorios sin tope).
 
 **Cómo revertir.** Volver a correr `check_delays()` de la 0032 y `drop table public.delay_reminders`.

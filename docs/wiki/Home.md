@@ -34,7 +34,7 @@ Ver la [Bitácora](Bitacora) para el detalle. Hoja de ruta:
 | 4 | Vista de base (calificar) | Código listo, falta probar en campo |
 | 5 | Ranking en vivo y vista del corredor | Hecho, falta probar con corredores reales |
 | 6 | Mapa y GPS | Hecho, falta probar con teléfonos en el campus |
-| 7 | Alertas de demora (con tope de recordatorios, `0070`) y centro de avisos del coordi (`0069`) | Hecho y probado con 11 bases y 22 grupos; falta aplicar `0070` y probar con teléfonos |
+| 7 | Alertas de demora (con tope de recordatorios, `0070`) y centro de avisos del coordi (`0069`) | Hecho y probado con 11 bases y 22 grupos; falta probar con teléfonos |
 | 8 | Carga masiva (plantilla Word/Excel) | Código listo (plantilla completa), falta probar con el archivo real |
 | 9 | Pruebas y ensayo | Pruebas automáticas y agente de pruebas listos; falta el simulacro con teléfonos |
 
