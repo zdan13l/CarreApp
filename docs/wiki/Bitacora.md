@@ -5,6 +5,7 @@ Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 ## Resumen y control rediseñado (2026-12-11)
 
 - **Preparación:** arriba cuántos de los 9 pasos están listos y los 9 en fila; el control de estado en línea con una caja que dice en cuál está y qué se puede; y una ficha por paso con lo que falta en cuadritos. Antes cada paso salía dos veces, una con las frases completas y otra como ficha.
+- **Ajuste:** las fichas en cuadrícula se estiraban al alto de la más larga y quedaban casi vacías. Ahora los pasos con pendientes van a lo ancho, uno por fila, y los listos en fichas pequeñas.
 - **Arreglo:** mientras cargaba podía decir que no faltaba nada y encender «Habilitar carrera» (la base lo rechazaba igual). Ahora espera la respuesta.
 - **Pruebas:** `npm run check` completo y revisión en la vista de prueba a tamaño de computador y de celular. Sin migraciones. No probado con una cuenta real.
 
