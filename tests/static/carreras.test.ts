@@ -35,6 +35,12 @@ describe('a runner only listens to the changes of its own cruces (Realtime, 56 p
     expect(text).toMatch(/table: 'matches', filter: `team_b=eq\.\$\{team\.id\}`/)
     expect(text).not.toMatch(/useRealtimeReload\(\[(?:'\w+', )*'matches'/) // no bare 'matches' among the plain table names
   })
+  it('a base follows the cruces of its own base and the ones that finish, never the whole table', () => {
+    const base = read('src/pages/BaseHome.tsx')
+    expect(base).toMatch(/table: 'matches', filter: `base_id=eq\.\$\{base\.id\}`/)
+    expect(base).toMatch(/table: 'matches', filter: 'status=eq\.finished'/)
+    expect(base).not.toMatch(/useRealtimeReload\(\[(?:'\w+', )*'matches'/)
+  })
   it('the hook accepts a table with its filter and passes it to the channel', () => {
     const hook = read('src/lib/realtime.ts')
     expect(hook).toMatch(/export type RealtimeTable = string \| \{ table: string; filter: string \}/)

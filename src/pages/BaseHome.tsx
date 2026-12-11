@@ -184,7 +184,10 @@ export default function BaseHome() {
   }, [load])
 
   // Live refresh when scores change (another inductor of the same base, or a correction).
-  useRealtimeReload(['match_scores', 'matches', 'bases', 'events', 'round_rotations', 'rotation_acks'], load, 1500)
+  // `matches` is followed through two filters instead of whole: the cruces of THIS base, and every cruce that FINISHES (the groups that walk here start their
+  // clock when their previous match, at another base, ends). A change in a cruce of another base that is not its end no longer reaches this phone (the
+  // 20 s refresh covers it); a filter takes one column, so one entry each.
+  useRealtimeReload(['match_scores', 'bases', 'events', 'round_rotations', 'rotation_acks', ...(base ? [{ table: 'matches', filter: `base_id=eq.${base.id}` }, { table: 'matches', filter: 'status=eq.finished' }] : [])], load, 1500)
 
   const current = useMemo(() => matches.find((m) => m.status !== 'finished'), [matches])
   const finished = matches.filter((m) => m.status === 'finished')
