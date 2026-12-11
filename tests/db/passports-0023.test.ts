@@ -204,6 +204,11 @@ describe('what the passport shows of the Carrera', () => {
     expect(cr.partners).toEqual([]) // she is alone in her group so far
     const [b] = await db.asUser(base).sql<Ctx>(`select * from public.my_passport_context()`)
     expect(b.base_name).toBe('Base 1')
+    expect(b.partners).toEqual([]) // alone in the base so far
+    const base2 = await addPassport(`base2.${++n}`, 'Eli Base')
+    await addRecord(base2, t, 'base', { base: c.bases[0].id }) // 0071: the other inductor of the same base is a partner, like the group mates of a runner
+    expect((await db.asUser(base).sql<Ctx>(`select * from public.my_passport_context()`))[0].partners).toEqual(['Eli Base'])
+    expect((await db.asUser(base2).sql<Ctx>(`select * from public.my_passport_context()`))[0].partners).toEqual(['Dani Base'])
     const [co] = await db.asUser(coord).sql<Ctx>(`select * from public.my_passport_context()`)
     expect(co.team_name).toBeNull()
     expect(co.event_name).toBeTruthy() // the Carrera of his semester
