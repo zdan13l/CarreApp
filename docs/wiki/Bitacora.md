@@ -2,6 +2,12 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Temática rediseñada (2026-12-11)
+
+- **Temática (paso 2):** el sello de la temática en el resumen; la caja «Nueva subtemática» primero; una tarjeta por subtemática con su sello y quién la usa, editada en una ventana; y la subtemática de cada grupo de carreras se elige viendo los sellos, sin listas desplegables.
+- **Menos repetido:** se quitó la lista de sellos del final (cada sello está en su tarjeta) y la opción «borde», que no cambiaba nada en el pasaporte.
+- **Pruebas:** `npm run check` completo y revisión en la vista de prueba a tamaño de computador y de celular. Sin migraciones. No probado con una cuenta real: agregar, guardar, quitar y asignar contra Supabase.
+
 ## Grupos rediseñado y los avisos en cuadritos (2026-12-11)
 
 - **Avisos (todos los pasos):** lo que falta ya no es una lista de frases largas: son cuadritos con la cantidad, de qué y los nombres, separados en lo que impide habilitar y lo recomendado (`StepGaps`).
