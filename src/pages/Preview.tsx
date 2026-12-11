@@ -38,6 +38,7 @@ import { AlertBanner } from '../components/Alerts'
 import type { LegInfo } from '../lib/delays'
 import PhaseBanner from '../components/PhaseBanner'
 import PhaseControl from './admin/PhaseControl'
+import { AppErrorView } from '../components/AppErrorBoundary'
 import Sellos, { SellosView, type SealBlock } from './admin/Sellos'
 import { MissingSealsNotice } from '../components/BaseSealPicker'
 import type { SealSection } from '../lib/sealElements'
@@ -464,6 +465,9 @@ export default function Preview() {
       </AppShell>
     )
   }
+
+  // what replaces a blank page when the app cannot draw
+  if (screen === 'error-app') return <AppErrorView message="Failed to fetch dynamically imported module" onReload={noop} onRepair={noop} />
 
   if (screen === 'sin-carrera' || screen === 'sin-carrera-base') {
     return (

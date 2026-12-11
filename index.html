@@ -20,6 +20,22 @@
         document.documentElement.dataset.theme = 'light'
       }
     </script>
+    <script>
+      // Self-repair: if nothing was drawn 12 s after the page opened (an old copy of the app in the cache, a file that never arrived), the copy kept by
+      // the browser is cleared and the page reloads, once a minute at most. src/lib/selfHeal.ts does the same for the errors the app itself can see.
+      setTimeout(function () {
+        try {
+          var root = document.getElementById('root')
+          var last = Number(sessionStorage.getItem('carreapp.healed') || 0)
+          if (!root || root.childElementCount > 0 || Date.now() - last < 60000) return
+          sessionStorage.setItem('carreapp.healed', String(Date.now()))
+          var jobs = []
+          if (navigator.serviceWorker) jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister() })) }))
+          if (window.caches) jobs.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k) })) }))
+          Promise.all(jobs).then(function () { location.reload() }, function () { location.reload() })
+        } catch (e) {}
+      }, 12000)
+    </script>
     <title>CarreApp</title>
   </head>
   <body>

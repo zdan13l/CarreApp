@@ -4051,3 +4051,13 @@ button.ghost.sub-ink { display: inline-flex; align-items: center; gap: .4rem; mi
 .sub-ink i { width: 16px; height: 16px; border-radius: 50%; background: var(--accent); }
 button.ghost.sub-ink.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); box-shadow: 0 0 0 1px var(--accent); }
 @media (max-width: 640px) { .sub-editor { grid-template-columns: minmax(0, 1fr); } .sub-editor-seal { padding: .9rem; } }
+
+/* the page that replaces a blank one when the app fails to draw (AppErrorBoundary) */
+.app-error { display: grid; place-items: center; min-height: 100dvh; padding: 1.5rem; color: var(--text); background: var(--bg); }
+.app-error-card { display: grid; justify-items: center; gap: .8rem; width: min(100%, 26rem); padding: 1.6rem 1.4rem; text-align: center; background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--danger); border-radius: var(--radius); box-shadow: var(--shadow); }
+.app-error-icon { display: grid; place-items: center; width: 56px; height: 56px; color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, var(--surface)); border-radius: 50%; }
+.app-error-card h1 { margin: 0; font-size: 1.35rem; line-height: 1.2; text-wrap: balance; }
+.app-error-card p { margin: 0; color: var(--text-muted); text-wrap: pretty; }
+.app-error-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; width: 100%; }
+.app-error-actions button { display: inline-flex; flex: 1 1 9rem; align-items: center; justify-content: center; gap: .4rem; min-height: 48px; margin: 0; }
+.app-error-detail { max-width: 100%; color: var(--text-muted); font: .75rem/1.4 ui-monospace, 'SF Mono', Consolas, monospace; overflow-wrap: anywhere; }
