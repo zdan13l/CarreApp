@@ -197,6 +197,13 @@ describe('Resumen y control while the carrera is prepared: what is missing, at h
     const cards = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(PrepSteps, { eventId: 'e1', counts, problems: ['La base "Atrio" no tiene foto del lugar.'] })))
     expect(cards).toContain('<span class="prep-gap block"><b>1</b><span>base sin foto del lugar<small>Atrio</small></span></span>') // in pieces, not in sentences
     expect(cards).not.toContain('no tiene foto del lugar.')
+    // no holes: the steps with something left go first, each across the page; the ready ones go after, small and without a state line
+    const [pending, done] = cards.split('<ol class="prep-done">')
+    expect(pending).toContain('Con pendientes · 5')
+    expect(pending.match(/class="card prep-tile (blocked|review)"/g)).toHaveLength(5)
+    expect(done.match(/class="card prep-tile done"/g)).toHaveLength(4)
+    expect(done).not.toContain('prep-tile-state')
+    expect(read('src/index.css')).toMatch(/\.prep-gap \{[^}]*flex: 1 1 15rem/)
   })
 
   it('counts together the sentences about the same thing', () => {

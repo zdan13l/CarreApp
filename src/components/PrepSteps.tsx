@@ -141,51 +141,71 @@ const stateWords = (s: { state: StepState; blocking: number; review: number }) =
 
 const SHOWN = 3 // names under a thing that is missing
 
-// The nine steps of Preparación as cards, in the order of the menu: each says what it holds, whether it is ready and, in pieces (how many, of
-// what, which), what it lacks; the whole card opens its screen.
+// The nine steps of Preparación, with no holes between them: first the ones with something left, each as wide as the page with what it lacks
+// in pieces (how many, of what, which) filling its width; then the ready ones, small. Both keep the order of the menu and open their screen.
 export default function PrepSteps({ eventId, counts, problems }: { eventId: string; counts: Counts; problems: string[] }) {
   const review = reviewItems(counts)
   const steps = stepStatus(counts, problems, review)
   const lanes = lanesOf(problems, review)
+  const pending = steps.filter((s) => s.state !== 'done')
+  const done = steps.filter((s) => s.state === 'done')
+
+  const card = (s: (typeof steps)[number]) => {
+    const lane = lanes.find((l) => l.path === s.path)
+    const gaps: Gap[] = lane ? [...gapsOfSentences(lane.blocking, true), ...gapsOfSentences(lane.review)] : []
+    return (
+      <li key={s.path}>
+        <Link to={`/admin/carreras/${eventId}/${s.path}`} className={`card prep-tile ${s.state}`}>
+          <span className="prep-tile-head">
+            <b className="step-no" aria-hidden="true">{s.step}</b>
+            <span className="prep-tile-text">
+              <strong>{s.title}</strong>
+              <small>{s.line}</small>
+            </span>
+            {s.state !== 'done' && (
+              <span className="prep-tile-state">
+                {s.state === 'blocked' ? <OctagonAlert size={16} aria-hidden="true" /> : <CircleAlert size={16} aria-hidden="true" />}
+                {stateWords(s)}
+                {s.required && <em>obligatorio</em>}
+              </span>
+            )}
+            <ChevronRight size={18} aria-hidden="true" className="prep-tile-go" />
+          </span>
+          {gaps.length > 0 && (
+            <span className="prep-gaps">
+              {gaps.map((g) => (
+                <span key={g.label} className={`prep-gap ${g.blocking ? 'block' : 'soft'}`}>
+                  <b>{g.count ?? '!'}</b>
+                  <span>
+                    {g.label}
+                    {g.names && <small>{g.names.slice(0, SHOWN).join(', ')}{g.names.length > SHOWN ? ` y ${g.names.length - SHOWN} más` : ''}</small>}
+                  </span>
+                </span>
+              ))}
+            </span>
+          )}
+        </Link>
+      </li>
+    )
+  }
+
   return (
     <section className="prep-steps" aria-label="Pasos de la preparación">
       <h2 className="prep-steps-title">Pasos de la preparación</h2>
-      <ol className="prep-tiles">
-        {steps.map((s) => {
-          const lane = lanes.find((l) => l.path === s.path)
-          const gaps: Gap[] = lane ? [...gapsOfSentences(lane.blocking, true), ...gapsOfSentences(lane.review)] : []
-          return (
-            <li key={s.path}>
-              <Link to={`/admin/carreras/${eventId}/${s.path}`} className={`card prep-tile ${s.state}`}>
-                <span className="prep-tile-head">
-                  <b className="step-no" aria-hidden="true">{s.step}</b>
-                  <strong>{s.title}</strong>
-                  <ChevronRight size={18} aria-hidden="true" className="prep-tile-go" />
-                </span>
-                <span className="prep-tile-line">{s.line}</span>
-                {gaps.length > 0 && (
-                  <span className="prep-gaps">
-                    {gaps.map((g) => (
-                      <span key={g.label} className={`prep-gap ${g.blocking ? 'block' : 'soft'}`}>
-                        <b>{g.count ?? '!'}</b>
-                        <span>
-                          {g.label}
-                          {g.names && <small>{g.names.slice(0, SHOWN).join(', ')}{g.names.length > SHOWN ? ` y ${g.names.length - SHOWN} más` : ''}</small>}
-                        </span>
-                      </span>
-                    ))}
-                  </span>
-                )}
-                <span className="prep-tile-state">
-                  {s.state === 'done' ? <CheckCircle2 size={16} aria-hidden="true" /> : s.state === 'blocked' ? <OctagonAlert size={16} aria-hidden="true" /> : <CircleAlert size={16} aria-hidden="true" />}
-                  {stateWords(s)}
-                  {s.required && <em>obligatorio</em>}
-                </span>
-              </Link>
-            </li>
-          )
-        })}
-      </ol>
+      {pending.length > 0 && (
+        <>
+          <p className="prep-group">Con pendientes · {pending.length}</p>
+          <ol className="prep-list">{pending.map(card)}</ol>
+        </>
+      )}
+      {done.length > 0 && (
+        <>
+          <p className="prep-group">
+            <CheckCircle2 size={16} aria-hidden="true" /> Listos · {done.length}
+          </p>
+          <ol className="prep-done">{done.map(card)}</ol>
+        </>
+      )}
     </section>
   )
 }
