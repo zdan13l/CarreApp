@@ -1,4 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { Download } from 'lucide-react'
+import PageTitle from './PageTitle'
+import { closureReport } from '../../lib/closure'
 import Ranking from '../../components/Ranking'
 import RoundPager from '../../components/RoundPager'
 import { useRealtimeReload } from '../../lib/realtime'
@@ -64,7 +68,11 @@ export default function Puntajes() {
   const [people, setPeople] = useState<Map<string, string>>(new Map())
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const [selected, setSelected] = useState<number | null>(null)
+  const [params] = useSearchParams()
+  const askedRound = Number(params.get('ronda')) || null // the closing panel links to a round and to one cruce
+  const flash = params.get('cruce')
+  const [selected, setSelected] = useState<number | null>(askedRound)
+  const flashed = useRef<string | null>(null)
   const [showAll, setShowAll] = useState(false)
 
   const eventId = event?.id
@@ -101,6 +109,12 @@ export default function Puntajes() {
 
   const teamName = useMemo(() => new Map(teams.map((t) => [t.id, t.name])), [teams])
   const baseName = useMemo(() => new Map(bases.map((x) => [x.id, x.name])), [bases])
+  // arriving from the closing panel: the cruce asked for is brought into view once
+  useEffect(() => {
+    if (!flash || flashed.current === flash || matches.length === 0) return
+    flashed.current = flash
+    document.getElementById(`cruce-${flash}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  }, [flash, matches.length, selected])
   const matchById = useMemo(() => new Map(matches.map((m) => [m.id, m])), [matches])
 
   // Standings are derived from the scores (1 point per item won; voided items give nobody a point).
@@ -119,6 +133,9 @@ export default function Puntajes() {
   const roundMatches = matches.filter((m) => m.round_number === shownRound)
   const visible = showAll ? matches : roundMatches
   const codes = flightCodes(teams)
+  const corrections = audit.filter((a) => a.action === 'update' || a.action === 'delete').length
+  const report = closureReport({ matches, teams, baseName, restRounds, corrections })
+  const given = standings.reduce((n, r) => n + r.points, 0)
 
   async function setScore(m: MatchWithScores, item: ScoreItem, value: string) {
     if (!supabase) return
@@ -153,17 +170,27 @@ export default function Puntajes() {
 
   return (
     <>
-      <header className="page-head">
-        <div>
-          <h1>Puntajes</h1>
+      <PageTitle>Puntajes</PageTitle>
+
+      <section className={`card step-hero ${report.open.length && event.phase !== 'started' ? 'short' : 'full'}`} aria-label="Resumen de los puntajes">
+        <div className="step-hero-name">
+          <span className="step-hero-kicker">Puntajes de {event.name}</span>
+          <strong className="step-hero-title">{report.total === 0 ? 'Aún no hay cruces' : `${report.finished} de ${report.total} cruces terminados`}</strong>
         </div>
-        <div className="head-meta">
-          <button className="ghost" onClick={() => void exportResults(event.id, event.name)}>Descargar resultados</button>
+        <dl className="step-hero-stats">
+          <div><dt>Puntos repartidos</dt><dd>{given}</dd></div>
+          <div><dt>Invalidados</dt><dd>{report.voided.length}</dd></div>
+          <div><dt>Correcciones</dt><dd>{corrections}</dd></div>
+        </dl>
+        <div className="step-hero-status">
+          <p className="muted">
+            Las bases envían los puntos. Aquí el coordi puede corregirlos, borrarlos o <strong>invalidar</strong> un ítem que no se alcance a jugar (nadie suma y la base no lo puede puntuar). Todo queda en el registro.
+          </p>
+          <div className="closure-actions">
+            <button type="button" className="ghost" onClick={() => void exportResults(event.id, event.name)}><Download size={17} aria-hidden="true" /> Descargar resultados</button>
+          </div>
         </div>
-      </header>
-      <p className="muted">
-        Las bases envían los puntos. Aquí el coordi puede corregirlos, borrarlos o <strong>invalidar</strong> un ítem que no se alcance a jugar (nadie suma y la base no lo puede puntuar). Todo queda en el registro.
-      </p>
+      </section>
       {error && <p className="error">{error}</p>}
 
       <PassportMatrix teams={teams} matches={matches} baseName={baseName} codes={codes} />
@@ -191,7 +218,7 @@ export default function Puntajes() {
         {visible.map((m) => {
           const scored = new Map(m.match_scores.map((s) => [s.item, s]))
           return (
-            <section key={m.id} className="card">
+            <section key={m.id} id={`cruce-${m.id}`} className={`card${flash === m.id ? ' flash' : ''}`}>
               <div className="match-head">
                 <strong>Ronda {m.round_number}{restRounds.includes(m.round_number) ? ' (descanso)' : ''} · {baseName.get(m.base_id)}</strong>
                 <span className={`badge ${m.status === 'finished' ? 'ok' : 'idle'}`}>{STATUS_LABEL[m.status]}</span>

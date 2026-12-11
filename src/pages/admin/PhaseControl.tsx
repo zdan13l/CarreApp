@@ -2,6 +2,7 @@ import { Check, Play, Power, Square } from 'lucide-react'
 import { useState } from 'react'
 import { confirmDialog } from '../../lib/dialog'
 import { PHASE_HINT, PHASE_LABEL, PHASE_ORDER } from '../../lib/phase'
+import { openMatchesNote } from '../../lib/closure'
 import { exportResults } from '../../lib/results'
 import { supabase } from '../../lib/supabase'
 import type { EventPhase, EventRow } from '../../types'
@@ -23,11 +24,13 @@ export default function PhaseControl({
   event,
   canEnable = true,
   canStart = true,
+  openMatches = 0,
   onChanged,
 }: {
   event: EventRow
   canEnable?: boolean // false while the checklist still has pending items (the database checks it too)
   canStart?: boolean // false while there are no cruces: nothing to play (the database checks it too, 0068)
+  openMatches?: number // cruces that are not finished: said in the confirmation of Terminar and Finalizar
   onChanged: () => Promise<void>
 }) {
   const [busy, setBusy] = useState(false)
@@ -51,9 +54,9 @@ export default function PhaseControl({
     } else if (action === 'start') {
       if (!(await confirmDialog({ title: `¿Iniciar ${name}?`, message: 'Empieza a correr el tiempo y se activan los botones de las bases.', confirmLabel: 'Iniciar carrera', icon: 'check' }))) return
     } else if (action === 'finish') {
-      if (!(await confirmDialog({ title: `¿Terminar ${name}?`, message: 'Los botones de las bases se bloquean otra vez. Podrás validar los puntajes, el top y todo, y corregir lo que haga falta.', confirmLabel: 'Terminar carrera', tone: 'danger', icon: 'warning' }))) return
+      if (!(await confirmDialog({ title: `¿Terminar ${name}?`, message: `Los botones de las bases se bloquean otra vez. Podrás validar los puntajes, el top y todo, y corregir lo que haga falta. ${openMatchesNote(openMatches)}`.trim(), confirmLabel: 'Terminar carrera', tone: 'danger', icon: 'warning' }))) return
     } else if (action === 'archive') {
-      if (!(await confirmDialog({ title: `¿Finalizar ${name}?`, message: 'Se cierra y pasa al historial CON TODOS SUS DATOS (puntajes, cruces, llegadas). Deja de aparecer como carrera activa. Podrás consultarla y, si hace falta, reabrirla.', confirmLabel: 'Finalizar carrera', tone: 'danger', icon: 'warning' }))) return
+      if (!(await confirmDialog({ title: `¿Finalizar ${name}?`, message: `Se cierra y pasa al historial CON TODOS SUS DATOS (puntajes, cruces, llegadas). Deja de aparecer como carrera activa. Podrás consultarla y, si hace falta, reabrirla. ${openMatchesNote(openMatches)}`.trim(), confirmLabel: 'Finalizar carrera', tone: 'danger', icon: 'warning' }))) return
     } else if (action === 'reopen') {
       if (!(await confirmDialog({ title: `¿Reabrir ${name}?`, message: 'Vuelve a Terminada, con todos sus datos.', confirmLabel: 'Reabrir', icon: 'question' }))) return
     } else if (action === 'reset') {

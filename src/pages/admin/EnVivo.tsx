@@ -23,6 +23,8 @@ import { exportResults } from '../../lib/results'
 import { registerSealRoster } from '../../lib/seals'
 import { loadBaseSeals } from '../../lib/customSeals'
 import PhaseControl from './PhaseControl'
+import ClosurePanel from '../../components/ClosurePanel'
+import { closureReport } from '../../lib/closure'
 import CarreraTicket from '../../components/CarreraTicket'
 import PrepSteps, { PrepBoard } from '../../components/PrepSteps'
 import { usePrepStatus } from '../../lib/prepStatus'
@@ -69,11 +71,13 @@ export default function EnVivo() {
   const [alerts, setAlerts] = useState<{ id: string; match_id: string; message: string; created_at: string }[]>([])
   const [notice, setNotice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [corrections, setCorrections] = useState(0) // scores the coordi changed or deleted (only read once the carrera is Terminada)
   const now = useNow(15000)
 
   const eventId = event?.id
   const active = event?.is_active ?? false
   const preparing = event?.phase === 'disabled' || event?.phase === 'enabled' // nothing runs yet: this page is the checklist, not the tower
+  const finished = event?.phase === 'finished'
   const prep = usePrepStatus(eventId, preparing)
   const travel = useTravelTimes(eventId)
   const rotations = useRotationTimes(eventId)
@@ -99,7 +103,11 @@ export default function EnVivo() {
     setBases(b.data ?? [])
     setMatches((m.data ?? []) as LiveMatch[])
     setStandings(((s.data ?? []) as StandingRow[]).map((r) => ({ ...r, points: Number(r.points) })))
-  }, [eventId])
+    if (finished) {
+      const { count } = await supabase.from('score_audit').select('id', { count: 'exact', head: true }).eq('event_id', eventId).in('action', ['update', 'delete'])
+      setCorrections(count ?? 0)
+    }
+  }, [eventId, finished])
 
   // GPS positions have their own light reload: they arrive every few seconds.
   const loadPositions = useCallback(async () => {
@@ -156,6 +164,8 @@ export default function EnVivo() {
   const enPuerta = flights.filter((f) => f.state === 'en-puerta').length
   const aterrizados = flights.filter((f) => f.state === 'aterrizado').length
 
+  const closure = closureReport({ matches, teams, baseName, restRounds, corrections })
+
   // Operations Log: only things that really happened (a base confirming an arrival, a match finished, an alert sent).
   const sign = (id: string) => codes.get(id) ?? teamName.get(id) ?? '—'
   const ops = buildOpEvents({ matches, alerts, baseName, teamName, codes })
@@ -174,7 +184,9 @@ export default function EnVivo() {
       {/* while it is prepared, what is missing comes first: it is what the button below waits for */}
       {preparing && prep.loaded && <PrepBoard eventId={event.id} counts={prep.counts} problems={prep.problems} phase={event.phase as 'disabled' | 'enabled'} />}
 
-      <PhaseControl key={`p-${event.id}`} event={event} canEnable={prep.loaded && prep.problems.length === 0} canStart={prep.loaded && prep.counts.matches > 0} onChanged={async () => { await reload(); await prep.reload() }} />
+      {finished && <ClosurePanel eventId={event.id} eventName={event.name} report={closure} onExport={() => void exportResults(event.id, event.name)} />}
+
+      <PhaseControl key={`p-${event.id}`} event={event} openMatches={closure.open.length} canEnable={prep.loaded && prep.problems.length === 0} canStart={prep.loaded && prep.counts.matches > 0} onChanged={async () => { await reload(); await prep.reload() }} />
 
       {preparing && prep.loaded && <PrepSteps eventId={event.id} counts={prep.counts} problems={prep.problems} />}
       {!preparing && (
