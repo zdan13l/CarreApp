@@ -39,6 +39,7 @@ describe('the index of the passport', () => {
       'Tu grupo',
       'Sellos · página 1',
       'Sellos · página 2',
+      'Cierre de la inducción',
     ])
   })
 

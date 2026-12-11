@@ -56,8 +56,8 @@ describe('one passport for the whole life in the induction', () => {
 
   it('the cover and the identity page are general: the insignia of the group of the career, never a theme, a committee, a role or a partner', () => {
     const cover = pass.slice(pass.indexOf("{phase !== 'open' && ("), pass.indexOf("{phase === 'open' && createPortal("))
-    expect(cover).toMatch(/<Insignia career=\{medal\}/) // the medal that was made for each group of careers, not the generic mark
-    expect(cover).not.toMatch(/CareerEmblem/)
+    expect(cover).toMatch(/<GroupLogo career=\{career\} size=\{\d+\} onDark \/>/) // the logo made for each group of careers (its colour), not the generic mark
+    expect(cover).not.toMatch(/CareerEmblem|<Insignia/)
     expect(cover).toMatch(/Inducción Javeriana/)
     for (const word of ['theme', 'culture', 'committee', 'role', 'ctx', 'partners']) expect(cover, word).not.toContain(word)
     const dni = pass.slice(pass.indexOf("if (spec.kind === 'dni')"), pass.indexOf("} else if (spec.kind === 'committees'"))
@@ -121,6 +121,49 @@ describe('one passport for the whole life in the induction', () => {
     expect(pass).toMatch(/useScrollLock\(zoom !== null \|\| phase === 'open'\)/) // the page behind does not move
     expect(pass).toMatch(/e\.key === 'Escape'/)
     expect(pass).toMatch(/stopSong\(\)\s*setZoom\(null\)\s*setIndexOpen\(false\)\s*setPhase\('closed'\)/) // closing stops the music and gives the cover back
+  })
+
+  it('draws the logo of the group of careers (its colour) on the cover and the identity page, and loads it with the catalog', () => {
+    const catalog = read('src/lib/catalog.ts')
+    expect(catalog).toMatch(/badgeKey: badge\?\.key \?\? null/)
+    expect(catalog).toMatch(/select\('key, image_path, group_id'\)/)
+    const dni = pass.slice(pass.indexOf("if (spec.kind === 'dni')"), pass.indexOf("} else if (spec.kind === 'committees'"))
+    expect(dni).toMatch(/<GroupLogo career=\{career\} size=\{64\} \/>/)
+    expect(read('src/components/GroupLogo.tsx')).toMatch(/<GroupSeal /) // the same seal as «Carreras y temáticas»
+    expect(read('src/lib/passportPdf.ts')).toMatch(/groupLogoPiece\(ctx, career, 188, 178, 224, true\)/) // and the PDF cover
+  })
+
+  it('has a closing page for every induction, after its visas, in the booklet and in the PDF', () => {
+    expect(pass).toMatch(/specs\.push\(\{ kind: 'closing', record \}\)/)
+    expect(pass.indexOf("kind: 'visa', record, index: i")).toBeLessThan(pass.indexOf("kind: 'closing', record }"))
+    expect(pass).toMatch(/Hasta la próxima/)
+    expect(read('src/lib/passportPdf.ts')).toMatch(/function closingPage\(/)
+  })
+
+  it('strikes each new stamp with its own moment, once, and respects reduced motion', () => {
+    expect(pass).toMatch(/isStampSeen\(s\.key\)/)
+    expect(pass).toMatch(/markStampsSeen\(/)
+    expect(pass).toMatch(/prefers-reduced-motion: reduce/)
+    const css = read('src/index.css')
+    expect(css).toMatch(/\.slot\.striking \.slot-btn > :first-child \{ animation: stamp-slam/)
+    expect(css).toMatch(/@keyframes stamp-slam/)
+    expect(css).toMatch(/\.slot\.striking, \.slot\.striking \.slot-btn > :first-child, \.slot\.striking::after[^{]*\{ animation: none; \}/)
+  })
+
+  it('the paper has texture and the pages stack, the text is justified and the sheets scroll only up and down', () => {
+    const css = read('src/index.css')
+    expect(css).toMatch(/url\(\/papel\.svg\)/)
+    expect(css).toMatch(/\.pp-stage::before, \.pp-stage::after/) // the sheets underneath
+    expect(css).toMatch(/\.pp-screen \.words-text[^{]*\{ text-align: justify;[^}]*hyphens: auto/)
+    expect(css).toMatch(/\.pp-screen \.leaf-body \{ flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden;/) // the body scrolls, it never grows past the sheet
+    expect(css).toMatch(/\.pp-index-body \{[^}]*overflow-x: hidden; overflow-y: auto;/) // the index is fixed: never sideways
+    expect(css).toMatch(/\.pp-index \{[^}]*touch-action: pan-y;/)
+  })
+
+  it('the song is a little record player: a disc that spins, bars and a line that fills', () => {
+    const song = read('src/components/SongPlayer.tsx')
+    for (const piece of ['song-disc', 'song-bars', 'song-line', 'songProgress']) expect(song).toContain(piece)
+    expect(read('src/index.css')).toMatch(/\.playing \.song-disc \{ animation: song-spin/)
   })
 
   it('has an index that turns to any page, and the song has no volume slider', () => {

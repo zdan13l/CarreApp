@@ -101,7 +101,7 @@ describe('the pages of the passport', () => {
 
   it('are the cover, the identity, the three general pages of the committees, then the pages of the induction (cover of the induction, the coordis’ letter, the subtheme, committee and its letter, the group, two visas), then two blank ones', () => {
     const svgs = pages(data())
-    expect(svgs).toHaveLength(15)
+    expect(svgs).toHaveLength(16)
     for (const s of svgs) {
       expect(s.startsWith('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="840"')).toBe(true)
       expect(s.endsWith('</svg>')).toBe(true)
@@ -184,17 +184,17 @@ describe('the pages of the passport', () => {
     const d = data()
     d.records = [{ ...record('runner', { culture: 'general' }, '2720'), term: term('2720', 'casas-de-harry-potter', null) } as never, ...d.records]
     const svgs = pages(d)
-    expect(svgs).toHaveLength(23)
+    expect(svgs).toHaveLength(25)
     expect(svgs[5]).toContain('>2720<')
     expect(svgs[5]).toContain('CASAS DE')
     expect(svgs[5]).not.toContain('Nórdica')
-    expect(svgs[21]).toContain('PÁGINAS PARA TUS PRÓXIMAS INDUCCIONES')
+    expect(svgs[23]).toContain('PÁGINAS PARA TUS PRÓXIMAS INDUCCIONES')
   })
 
   it('grow with the stamps of an induction (six visas per page of the PDF) and never fewer than the empty pages that wait', () => {
     const stamp = (n: number) => ({ record_id: 'r2710', event_id: 'e', event_name: 'Carrera', kind: 'visited' as const, base_name: `Base ${n}`, base_key: `b${n}`, round_number: n, stamped_at: '2026-11-10T10:00:00Z' })
-    expect(pages(data('runner', {}, Array.from({ length: 5 }, (_, i) => stamp(i + 1)))).length).toBe(15) // entry + 5 = 6 visas: one page, plus the empty one
-    expect(pages(data('runner', {}, Array.from({ length: 20 }, (_, i) => stamp(i + 1)))).length).toBe(17) // 21 visas: four pages
+    expect(pages(data('runner', {}, Array.from({ length: 5 }, (_, i) => stamp(i + 1)))).length).toBe(16) // entry + 5 = 6 visas: one page, plus the empty one
+    expect(pages(data('runner', {}, Array.from({ length: 20 }, (_, i) => stamp(i + 1)))).length).toBe(18) // 21 visas: four pages
   })
 
   it('each visa carries a small generic message', () => {

@@ -74,13 +74,13 @@ describe('the pages of the booklet', () => {
 
   it('start with the identity page and the general pages of the committees, then the pages of each induction in the fixed order, then the blank ones', () => {
     const specs = pageSpecsOf(data([record('2710')]))
-    expect(specs.map((s) => s.kind)).toEqual(['dni', 'committees', 'committees', 'committees', 'induction', 'letter', 'subtheme', 'committee', 'team', 'visa', 'visa', 'blank', 'blank', 'blank']) // the only letter is the coordis' one: a person without a committee has no committee letters
+    expect(specs.map((s) => s.kind)).toEqual(['dni', 'committees', 'committees', 'committees', 'induction', 'letter', 'subtheme', 'committee', 'team', 'visa', 'visa', 'closing', 'blank', 'blank', 'blank']) // the only letter is the coordis' one: a person without a committee has no committee letters
     expect(specs.filter((s) => s.kind === 'blank')).toHaveLength(BLANK_PAGES)
   })
 
   it('every induction brings its own pages, the newest first, and the blank ones stay at the end waiting for the next', () => {
     const specs = pageSpecsOf(data([record('2720'), record('2710')]))
-    expect(specs.map((s) => (s.kind === 'induction' ? s.record.term.name : s.kind))).toEqual(['dni', 'committees', 'committees', 'committees', '2720', 'letter', 'subtheme', 'committee', 'team', 'visa', 'visa', '2710', 'letter', 'subtheme', 'committee', 'team', 'visa', 'visa', 'blank', 'blank', 'blank'])
+    expect(specs.map((s) => (s.kind === 'induction' ? s.record.term.name : s.kind))).toEqual(['dni', 'committees', 'committees', 'committees', '2720', 'letter', 'subtheme', 'committee', 'team', 'visa', 'visa', 'closing', '2710', 'letter', 'subtheme', 'committee', 'team', 'visa', 'visa', 'closing', 'blank', 'blank', 'blank'])
   })
 
   it('the visa pages of an induction grow with its stamps and never fall below the empty ones that wait', () => {
