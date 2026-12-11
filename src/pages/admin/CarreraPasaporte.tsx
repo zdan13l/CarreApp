@@ -2,6 +2,7 @@ import { ArrowRight, CircleAlert, CircleCheck, Contact, Eye, Feather, Graduation
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import CommitteeLogo from '../../components/CommitteeLogo'
+import GroupSeal from '../../components/GroupSeal'
 import InfoBox from '../../components/InfoBox'
 import SealModal from '../../components/SealModal'
 import Signature from '../../components/Signature'
@@ -9,10 +10,12 @@ import { loadCatalog } from '../../lib/catalog'
 import { useCatalogVersion } from '../../lib/catalogStore'
 import { allCommittees, committeeColour, committeeOf, committeesOfRecord, type Committee } from '../../lib/committees'
 import { confirmDialog } from '../../lib/dialog'
+import { toneColourOf } from '../../lib/groupTone'
 import {
   authorsFor, careerGroupOf, careerGroupName, COORDIS_SIGNATURE, coordisOf, letterTitle, NEO_COMMITTEE, nickOf, signatureOf, signOff, wordOf, WORDS_MAX,
   type Candidate, type CareerGroup, type Careers, type PassportWord, type WordKind,
 } from '../../lib/passportWords'
+import { photoUrl } from '../../lib/storage'
 import { supabase } from '../../lib/supabase'
 import { useAdmin } from './AdminContext'
 import PageTitle from './PageTitle'
@@ -40,11 +43,12 @@ export default function CarreraPasaporte() {
       if (/coordi_id/.test(w.error.message)) return setMissing(NEEDS_0065)
       return /passport_words/.test(w.error.message) ? setMissing('Falta aplicar las migraciones 0064 y 0065.') : setError('No se pudieron cargar las palabras.')
     }
-    const [t, p, g, c] = await Promise.all([
+    const [t, p, g, c, b] = await Promise.all([
       supabase.from('terms').select('name').eq('id', termId).maybeSingle(),
       supabase.from('passport_records').select('passport_id, career, committee, committee_lead, extra_committees, extra_leads, passports(full_name, username, nickname, joined_term)').eq('term_id', termId).eq('disabled', false),
       supabase.from('career_groups').select('id, name, color').order('sort_order'),
       supabase.from('careers').select('name, group_id'),
+      supabase.from('badges').select('key, group_id, image_path').eq('active', true), // the insignia of each group: its logo
     ])
     if (t.error || p.error || g.error || c.error) return setError('No se pudieron cargar las palabras.')
     await loadCatalog()
@@ -53,7 +57,13 @@ export default function CarreraPasaporte() {
       termName: (t.data?.name as string | undefined) ?? '',
       words: (w.data ?? []) as PassportWord[],
       people: (p.data ?? []) as unknown as Candidate[],
-      careers: { groups: (g.data ?? []) as CareerGroup[], list: (c.data ?? []) as Careers['list'] },
+      careers: {
+        groups: ((g.data ?? []) as CareerGroup[]).map((group) => {
+          const badge = ((b.data ?? []) as { key: string; group_id: string | null; image_path: string | null }[]).find((x) => x.group_id === group.id)
+          return { ...group, badgeKey: badge?.key ?? null, badgeImage: badge?.image_path ? photoUrl(badge.image_path) : null }
+        }),
+        list: (c.data ?? []) as Careers['list'],
+      },
     })
   }, [termId])
   useEffect(() => {
@@ -264,15 +274,17 @@ export function CarreraPasaporteView({ eventName, termId, termName, words, peopl
           </Section>
 
           <Section id="pw-careers" icon={<GraduationCap size={20} />} title="Grupos de carrera">
-            <p className="config-note muted">El coordi de cada grupo es quien coordina un comité y estudia una de sus carreras.</p>
             {slots.groupless.length > 0 && <p className="warn">La carrera de {slots.groupless.join(', ')} no está en ningún grupo: revísala en Inductores o en Carreras y temáticas.</p>}
             <div className="letter-committees">
               {slots.careers.map(({ group, slots: list }) => {
-                const colour = group.color || 'var(--gold)'
+                // the same colour and seal the group has in «Carreras y temáticas»
+                const colour = toneColourOf(careers.groups, group, (id) => careers.groups.find((x) => x.id === id)?.badgeKey)
                 return (
                   <div key={group.id} className="card letter-committee" style={{ ['--accent' as string]: colour }}>
                     <header>
-                      <span className="letter-committee-logo"><GraduationCap size={24} aria-hidden="true" /></span>
+                      <span className="letter-committee-logo group">
+                        <GroupSeal groupKey={group.badgeKey ?? undefined} imageUrl={group.badgeImage} initial={group.name} color="color-mix(in srgb, var(--accent) 82%, var(--pass-navy))" size={56} label={`Logo de ${group.name}`} />
+                      </span>
                       <h3>{group.name}</h3>
                       <span className="letter-committee-count">{list.filter(of).length}/{list.length}</span>
                     </header>

@@ -2291,6 +2291,7 @@ button:disabled:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.accoun
 .letter-committee h3 { flex: 1; min-width: 0; margin: 0; color: inherit; overflow-wrap: anywhere; }
 .letter-committee h3 small { display: block; font-size: .8125rem; font-weight: 600; }
 .letter-committee-logo { display: grid; flex: none; place-items: center; width: 46px; height: 46px; color: var(--pass-navy); background: #fff; border-radius: 50%; }
+.letter-committee-logo.group { width: 60px; height: 60px; }
 .letter-committee-count { flex: none; padding: .15rem .6rem; font-size: .8125rem; font-weight: 800; border: 1px solid rgba(255, 255, 255, .65); border-radius: 999px; }
 .letter-committee > .warn { margin: 0; }
 /* the window where one text is written and signed */

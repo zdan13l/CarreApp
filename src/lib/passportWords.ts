@@ -112,7 +112,8 @@ export interface Candidate {
 }
 
 export interface CareerLike { name: string; group_id: string }
-export interface CareerGroup { id: string; name: string; color?: string | null }
+/** A group of careers; `badgeKey` and `badgeImage` are its insignia, whose drawing (or uploaded logo) is its seal. */
+export interface CareerGroup { id: string; name: string; color?: string | null; badgeKey?: string | null; badgeImage?: string | null }
 /** The groups of careers as the coordinator keeps them, and the careers inside each. */
 export interface Careers { groups: CareerGroup[]; list: CareerLike[] }
 

@@ -804,7 +804,7 @@ export default function Preview() {
       who('p6', 'Sofía Rojas', 'Sofi', 'caos', false, 'Sistemas'),
     ]
     const careers = {
-      groups: [{ id: 'g1', name: 'Tronicas', color: 'var(--ink-1)' }, { id: 'g2', name: 'Sistemas', color: 'var(--ink-2)' }, { id: 'g3', name: 'Industrial', color: 'var(--ink-3)' }, { id: 'g4', name: 'Biomec', color: 'var(--ink-5)' }, { id: 'g5', name: 'Civil', color: 'var(--ink-4)' }],
+      groups: [{ id: 'g1', name: 'Tronicas', badgeKey: 'tronicas' }, { id: 'g2', name: 'Sistemas', badgeKey: 'sistemas' }, { id: 'g3', name: 'Industrial', badgeKey: 'industrial' }, { id: 'g4', name: 'Biomec', badgeKey: 'biomec' }, { id: 'g5', name: 'Civil', badgeKey: 'civil' }],
       list: [{ name: 'Mecatrónica', group_id: 'g1' }, { name: 'Redes', group_id: 'g1' }, { name: 'Sistemas', group_id: 'g2' }, { name: 'Industrial', group_id: 'g3' }, { name: 'Bioingeniería', group_id: 'g4' }, { name: 'Civil', group_id: 'g5' }],
     }
     const words: PassportWord[] = ready

@@ -501,6 +501,8 @@ describe('Pasaporte (step 8): the words of the passports, each signed by its aut
     expect(html).toContain('Coordi de Caos')
     expect(html).toContain('Solo los neoinductores')
     expect(html).toContain('Los inductores de Industrial') // its box is there although nobody coordinates for it yet
+    expect(html).toContain('aria-label="Logo de Industrial"') // each box wears the seal of its group
+    expect(html).not.toContain('El coordi de cada grupo es')
     expect(html).not.toContain('y los neoinductores</h2>') // Bienvenida is one more committee
     expect(html).toContain('Ir a Inductores')
     expect(stepOfIssue('Faltan las palabras de los coordis para los pasaportes de esta inducción.')).toBe('pasaporte')
