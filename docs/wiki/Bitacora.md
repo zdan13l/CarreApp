@@ -2,6 +2,44 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Cierre y validación de la carrera (2026-12-11)
+
+Cuando el coordi pulsa «Terminar carrera» ahora hay una guía para cerrar bien, en el mismo estilo de Preparación (sin migración):
+
+- **Panel «Cierre»** en Resumen y control, arriba del control de estado, mientras la carrera está **Terminada**: «Faltan N cruces por cerrar» o «Todo en orden: ya puedes finalizar», con los números (cruces cerrados, ítems registrados, invalidados, correcciones) y fichas de **lo que falta para cerrar** (cruces sin terminar, con lo que le falta a cada uno: «falta pregunta, barra»), y **para revisar**: empates que tocan el podio (se desempatan en la vida real), ítems invalidados y correcciones del coordi. Debajo, **el podio** tal como quedaría, y botones: *Ir al primer cruce abierto* (abre Puntajes en esa ronda y lo resalta), *Revisar puntajes y correcciones* y *Descargar resultados*. Los botones que cambian el estado siguen siendo solo los de abajo (nada se controla dos veces).
+- **Las confirmaciones** de «Terminar carrera» y «Finalizar carrera» dicen cuántos cruces siguen sin terminar y que sus puntos no cuentan hasta registrarlos o invalidarlos (no impiden hacerlo: el coordi decide).
+- **Puntajes** con el estilo nuevo: título, resumen («12 de 22 cruces terminados», puntos repartidos, invalidados, correcciones) y `?ronda=…&cruce=…` para llegar directo a un cruce.
+- La lógica es pura (`lib/closure.ts`, `tests/unit/closure.test.ts`); `/preview/cierre` dibuja el panel (`?listo=1` con todo cerrado).
+- Arreglo de paso: las fichas de «lo que falta» ya no desbordan en pantallas angostas cuando traen nombres largos.
+
+## El círculo del Radar (2026-12-11)
+
+En el mapa real las bases están cerca y los grupos caen unos sobre otros y sobre las banderas de las bases: con 22 grupos no se leía. Como las bases forman un círculo (su orden en la carrera, en el sentido del reloj) y cada grupo camina de una base a la siguiente, el Radar ahora trae dos vistas y abre en **Círculo**:
+
+- **Círculo:** las bases sobre una circunferencia, siempre en el mismo sitio, y cada grupo **en el tramo que camina**, a la fracción del camino que su GPS en vivo ya recorrió (se mide en el suelo entre la base de la que viene y la base a la que va). Los que van en el sentido del reloj caminan por fuera del anillo y los que van al contrario por dentro; los que esperan en la puerta se agrupan junto a su base; los que caminan **sin posición** no se inventan: quedan en una bandeja debajo («Sin posición para ubicarlos en el círculo»). En el centro, cuántos caminan y cuántos están en demora. Tocar una base o un grupo hace lo mismo que en el mapa: lo resalta y atenúa el resto.
+- **Mapa:** el campus real con el GPS en vivo, como antes (para ver dónde están físicamente).
+- La lógica es pura (`lib/radarRing.ts`, `tests/unit/radar-ring.test.ts`) y se dibuja en SVG (`RadarRing`); `/preview/radar` abre en el círculo (`?vista=mapa` para el mapa).
+
+## El centro de avisos del coordi (2026-12-11, migración 0069)
+
+Antes un aviso siempre iba atado a un cruce: el coordi no podía decir «receso de 5 minutos» a todas las bases ni escribirle a un grupo suelto, y no sabía si se había leído. Ahora, mientras la carrera está **iniciada**, hay una **campana «Avisos» siempre a la mano** (flotante, en cualquier pantalla de la carrera; con un número rojo cuando hay avisos tuyos sin confirmar):
+
+- **Nuevo aviso:** eliges a quién (**todas las bases**, **todos los grupos**, **una base** o **un grupo**, con chips por código de base o número de vuelo), un **mensaje rápido** (distintos para bases y para grupos: «Ya pueden dejar rotar a los grupos», «Receso de 5 minutos», «Revisen que el GPS esté activo»…) o el tuyo (hasta 200 caracteres) y lo envías; llega como notificación y le suena el teléfono.
+- **Enviados:** los avisos de las últimas 3 horas (también los de demora y los que apuran las bases), con a quién fueron, hace cuánto y **cuántos entendieron** («3 de 6 entendieron», barra de avance).
+- **En los teléfonos** el aviso del coordi ahora tiene el botón **Entendido** (antes una X): al tocarlo el coordi lo ve en vivo. Quien tiene la app cerrada lo recibe por notificación.
+- **Base de datos (0069, hay que aplicarla a mano):** `alerts.match_id` es opcional y el aviso tiene destinatario (`alerts.audience`: `match`, `all_teams`, `all_bases`, `team`, `base`) y guarda a cuántos se envió (`recipients`); tabla nueva `alert_acks`. Una base sigue pudiendo avisar solo a los grupos de SU cruce. Hasta que se aplique, los avisos de cruce de siempre funcionan igual, la campana avisa «Falta aplicar la migración 0069» al enviar a todos y los teléfonos no confirman.
+- La lógica está en `lib/notices.ts` (pura, `tests/unit/notices.test.ts`); la base de datos, en `tests/db/centro-de-avisos-0069.test.ts`; `/preview/avisos` dibuja la ventana (`?tab=enviados`).
+
+## El Radar para 22 grupos a la vez (2026-12-11)
+
+Con unos 22 grupos caminando al mismo tiempo un mapa de puntos no se puede leer, así que **En carrera → Radar** se rehízo con el mismo estilo de Preparación (sin migración):
+
+- **Arriba**, el resumen: «N de 22 grupos con GPS», en demora, sin señal, en ruta y en puerta, y debajo, en fichas, quiénes están en demora (con los minutos) y quiénes no mandan posición (su corredor del GPS no la comparte), más las bases sin ubicación. Si no hay nada: «Todo en orden».
+- **Lista ordenada por urgencia** (demora, sin señal, en ruta, en puerta, aterrizados) con filtros con conteo (Todos, En demora, Sin señal, En ruta, En puerta) y una fila por grupo: código de vuelo, nombre, estado y «Hacia ATR Atrio · a 140 m». Los grupos en demora o sin señal traen una **campana** para avisarles al momento (el mismo aviso de siempre al corredor de ese grupo).
+- **Mapa con pines pequeños**: cada grupo es una pastilla con su número de vuelo (213) y el borde del color de su estado (verde en ruta, dorado en puerta, ámbar posición vieja, rojo demora); el nombre solo se ve al elegirlo. El mapa abre **visto desde arriba** y se vuelve a encuadrar solo hasta que la persona lo mueve.
+- **Ver una base**: una fila de chips con el código de cada base y cuántos grupos van para allá; al tocar uno el mapa muestra **solo esa base y los dos grupos que van hacia ella** (y la lista igual). Tocar un grupo (en la lista o en su pin) lo muestra solo, con su base y la línea entre ambos; «Ver todos» vuelve.
+- En el celular el mapa va primero y la lista debajo. La lógica está en `lib/radar.ts` (pura, con `tests/unit/radar.test.ts`); `/preview/radar` dibuja la pantalla con 22 grupos y 11 bases (`?base=3`, `?grupo=5`, `?filtro=demora`).
+
 ## El orden de la preparación: 8 pasos, cada uno después de lo que necesita (2026-12-11)
 
 - **Orden nuevo:** Configuración, Temática, Grupos, Bases, **Usuarios**, **Cruces**, **Inductores**, Pasaporte. Usuarios sube al 5 porque habilitar exige grupos, bases y usuarios: antes quedaba al final, detrás de cuatro pasos opcionales, y se descubría tarde que faltaba.

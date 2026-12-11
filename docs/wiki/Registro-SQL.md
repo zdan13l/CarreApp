@@ -81,6 +81,7 @@ Historial de **todos los scripts SQL aplicados** en el proyecto de Supabase. Cad
 | 0066 | [`0066_firma_con_apodo.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0066_firma_con_apodo.sql) | 2026-12-10 | Las cartas se firman con el apodo y cada persona es de un solo grupo de carreras |
 | 0067 | [`0067_rondas_de_descanso.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0067_rondas_de_descanso.sql) | 2026-12-11 | Rondas de descanso: en todas las bases solo se juega la pregunta |
 | 0068 | [`0068_iniciar_exige_cruces.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0068_iniciar_exige_cruces.sql) | 2026-12-11 | Una carrera no se puede iniciar sin cruces |
+| 0069 | [`0069_centro_de_avisos.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0069_centro_de_avisos.sql) | 2026-12-11 | Centro de avisos: avisos a todas las bases, todos los grupos, una base o un grupo, y «Entendido» |
 | — | [`push_setup.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/push_setup.sql) | _pendiente_ | Guarda la clave del envío y programa la revisión cada 10 s (se corre una vez, con tu clave) |
 | — | [`seed_admin.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/seed_admin.sql) | 2026-11-15 | Crea el primer administrador y la Carrera inicial (no es una migración; se corre una vez) |
 
@@ -997,3 +998,15 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 **Aplicada en producción** (2026-12-11). Sin ella la app funcionaría igual que antes, pero la base de datos no rechazaría iniciar sin cruces (el botón Iniciar sí se apaga en pantalla).
 
 **Cómo revertir.** Volver a correr `event_action` de la 0036.
+
+## 0069 — Centro de avisos (2026-12-11)
+
+**Qué cambia.** `alerts.match_id` deja de ser obligatorio y el aviso gana un destinatario, `alerts.audience`: `match` (el de siempre), `all_teams` (los corredores de todos los grupos), `all_bases` (los inductores de todas las bases), `team` (un grupo, `team_id`) o `base` (una base, `base_id`); una restricción (`alerts_audience_shape`) fija qué campos lleva cada uno. `alerts.recipients` guarda a cuántas personas se envió. Nueva tabla `alert_acks` («Entendido»: una fila por aviso y persona; cada quien lee y escribe solo la suya, el coordi lee todas; entra en Realtime). `alerts_read` lee según el destinatario (helpers `is_runner_in_event` / `is_staff_in_event`), `alerts_base_insert` exige `audience = 'match'` (una base nunca habla a todos), `alerts_team_check` valida que el grupo o la base sean de la carrera y `alerts_push` arma los destinatarios de cada tipo (título «Aviso del coordi»; el de demora de un cruce sigue siendo «Aviso: ¡apúrense!»).
+
+**Por qué.** El coordi solo podía avisar atando el aviso a un cruce: no podía decir «receso de 5 minutos» a todas las bases ni escribirle a un grupo suelto, y no sabía si el mensaje se había leído.
+
+**Verificación.** `select audience, count(*) from public.alerts group by 1;` (los existentes quedan en `match`) y `select count(*) from public.alert_acks;`. `tests/db/centro-de-avisos-0069.test.ts`.
+
+**Aplicada en producción:** pendiente. Hasta que se aplique, la pantalla de avisos del coordi no puede enviar a todos y los teléfonos no podrán confirmar «Entendido» (los avisos de cruce de siempre siguen funcionando).
+
+**Cómo revertir.** Borrar los avisos con `audience <> 'match'`, `drop table public.alert_acks`, quitar las columnas `audience`, `base_id` y `recipients`, volver a poner `match_id` como `not null` y correr de nuevo `alerts_read`, `alerts_base_insert`, `alerts_team_check` y `alerts_push` de la 0031/0033.
