@@ -1,20 +1,22 @@
 import PageTitle from './PageTitle'
-import { ArrowRight, BellRing, CircleAlert, CircleCheck, Coffee, Plus, Route, Swords, Trash2 } from 'lucide-react'
+import { ArrowRight, CircleAlert, CircleCheck, Coffee, Plus, Route, Swords, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import ChoicePicker from '../../components/ChoicePicker'
 import Crest from '../../components/Crest'
 import InfoBox from '../../components/InfoBox'
+import RingBuilder from '../../components/RingBuilder'
 import Stamp from '../../components/Stamp'
-import { sendMatchAlert } from '../../components/DelaysPanel'
 import { loadBaseSeals, loadCustomSeals } from '../../lib/customSeals'
+import { loadRestRounds } from '../../lib/rest'
+import { ringSchedule, type Start } from '../../lib/rotation'
 import { currentRound, formatTime, matchErrorMessage, routeOf } from '../../lib/schedule'
 import { registerSealRoster } from '../../lib/seals'
 import { useRealtimeReload } from '../../lib/realtime'
-import { DEFAULT_ALERT_MESSAGE } from '../../lib/delays'
 import { supabase } from '../../lib/supabase'
 import { STATUS_LABEL, type MatchRow } from '../../types'
 import { errMsg, useAdmin } from './AdminContext'
-import { confirmDialog, promptDialog } from '../../lib/dialog'
+import { confirmDialog } from '../../lib/dialog'
 
 interface Named {
   id: string
@@ -27,6 +29,7 @@ export default function Cruces() {
   const [teams, setTeams] = useState<Named[]>([])
   const [bases, setBases] = useState<Named[]>([])
   const [matches, setMatches] = useState<MatchRow[]>([])
+  const [restRounds, setRestRounds] = useState<number[] | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -43,7 +46,8 @@ export default function Cruces() {
         .eq('event_id', eventId)
         .order('round_number'),
     ])
-    await Promise.all([loadBaseSeals(eventId), loadCustomSeals()]) // each base is shown with the seal it prints
+    const [rest] = await Promise.all([loadRestRounds(eventId), loadBaseSeals(eventId), loadCustomSeals()]) // each base is shown with the seal it prints
+    setRestRounds(rest)
     registerSealRoster((b.data ?? []).map((x) => x.id), eventId)
     setTeams(t.data ?? [])
     setBases(b.data ?? [])
@@ -54,7 +58,7 @@ export default function Cruces() {
     void load()
   }, [load])
 
-  useRealtimeReload(['matches'], load)
+  useRealtimeReload(['matches', 'events'], load)
 
   if (!event) return <p className="warn">Primero crea una carrera en la pestaña "Carrera".</p>
 
@@ -67,6 +71,7 @@ export default function Cruces() {
     try {
       const { error: err } = await supabase.from('matches').delete().eq('event_id', eventId)
       if (err) throw new Error('No se pudieron borrar los cruces.')
+      if (restRounds?.length) await saveRest([]) // the rests belong to the schedule that is gone
       await load()
     } catch (e) {
       setError(errMsg(e))
@@ -75,7 +80,67 @@ export default function Cruces() {
     }
   }
 
-  return <CrucesView eventId={event.id} eventName={event.name} teams={teams} bases={bases} matches={matches} busy={busy} error={error} onChange={load} onClearAll={() => void clearAll()} />
+  async function saveRest(rounds: number[]) {
+    if (!supabase || !eventId) return
+    const { error: err } = await supabase.from('events').update({ rest_rounds: rounds }).eq('id', eventId)
+    if (err) throw new Error(err.message.includes('ya tiene puntos') ? err.message : 'No se pudo guardar el descanso.')
+  }
+
+  /** Runs a change of the schedule, shows what failed and reads everything again. */
+  async function change(run: () => Promise<void>) {
+    setBusy(true)
+    setError(null)
+    try {
+      await run()
+    } catch (e) {
+      setError(errMsg(e))
+    } finally {
+      await load()
+      setBusy(false)
+    }
+  }
+
+  const toggleRest = (round: number) => change(() => saveRest(restRounds?.includes(round) ? restRounds.filter((r) => r !== round) : [...(restRounds ?? []), round].sort((x, y) => x - y)))
+
+  // the order of the circle is the order of the bases
+  const reorder = (ids: string[]) =>
+    change(async () => {
+      if (!supabase) return
+      const done = await Promise.all(ids.map((id, i) => supabase!.from('bases').update({ sort_order: i }).eq('id', id)))
+      if (done.some((x) => x.error)) throw new Error('No se pudo guardar el orden de las bases.')
+    })
+
+  async function build(starts: Start[], rounds: number, rest: number[]) {
+    if (!supabase || !eventId) return
+    const planned = ringSchedule(starts, rounds)
+    if (matches.length > 0 && !(await confirmDialog({ title: '¿Volver a armar el cronograma?', message: `Se borran los ${matches.length} cruces actuales y se escriben ${planned.length} nuevos.`, confirmLabel: 'Volver a armar', tone: 'danger', icon: 'trash' }))) return
+    await change(async () => {
+      if (!supabase) return
+      const gone = await supabase.from('matches').delete().eq('event_id', eventId)
+      if (gone.error) throw new Error('No se pudieron borrar los cruces.')
+      const saved = await supabase.from('matches').insert(planned.map((m) => ({ ...m, event_id: eventId })))
+      if (saved.error) throw new Error(matchErrorMessage(saved.error.message))
+      if (restRounds !== null) await saveRest(rest)
+    })
+  }
+
+  return (
+    <CrucesView
+      eventId={event.id}
+      eventName={event.name}
+      teams={teams}
+      bases={bases}
+      matches={matches}
+      restRounds={restRounds}
+      busy={busy}
+      error={error}
+      onChange={load}
+      onClearAll={() => void clearAll()}
+      onToggleRest={(r) => void toggleRest(r)}
+      onReorder={(ids) => void reorder(ids)}
+      onBuild={(starts, rounds, rest) => void build(starts, rounds, rest)}
+    />
+  )
 }
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
@@ -88,7 +153,7 @@ const listOf = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).jo
 
 /** What is worth reviewing in a schedule, one line per kind of thing (none of it blocks the carrera). */
 export function scheduleIssues(matches: MatchRow[], teams: Named[]): string[] {
-  if (matches.length === 0) return ['Todavía no hay cruces: en cada ronda elige la base y los dos grupos.']
+  if (matches.length === 0) return ['Todavía no hay cruces: ármalos abajo desde la ronda 1.']
   const rounds = matches.reduce((max, m) => Math.max(max, m.round_number), 0)
   const routes = teams.map((t) => ({ name: t.name, stops: routeOf(matches, t.id, rounds) }))
   const out: string[] = []
@@ -97,23 +162,27 @@ export function scheduleIssues(matches: MatchRow[], teams: Named[]): string[] {
   }
   const idle = (r: (typeof routes)[number]) => r.stops.filter((x) => !x.match).length
   say(routes.filter((r) => idle(r) === rounds), 'no tiene ningún cruce', 'no tienen ningún cruce')
-  say(routes.filter((r) => idle(r) > 0 && idle(r) < rounds), 'descansa en alguna ronda', 'descansan en alguna ronda')
+  say(routes.filter((r) => idle(r) > 0 && idle(r) < rounds), 'se queda sin cruce en alguna ronda', 'se quedan sin cruce en alguna ronda')
   say(routes.filter((r) => r.stops.some((x) => x.repeated)), 'repite base', 'repiten base')
   return out
 }
 
-// The schedule of a carrera, drawn from its data: the summary on top (counts and what to review), then every round as a board with its cruces
-// (and the form to add one), and the route of each group through the rounds.
-export function CrucesView({ eventId, eventName, teams, bases, matches, busy, error, onChange, onClearAll }: {
+// The schedule of a carrera, drawn from its data: the summary on top (counts and what to review), the circle from whose round 1 the whole
+// schedule is written, every round as a board with its cruces (and the form to add one), and the route of each group through the rounds.
+export function CrucesView({ eventId, eventName, teams, bases, matches, restRounds = null, busy, error, onChange, onClearAll, onToggleRest, onReorder, onBuild }: {
   eventId: string
   eventName: string
   teams: Named[]
   bases: Named[]
   matches: MatchRow[]
+  restRounds?: number[] | null // null while migration 0067 is not applied
   busy: boolean
   error: string | null
   onChange: () => Promise<void>
   onClearAll: () => void
+  onToggleRest?: (round: number) => void
+  onReorder?: (baseIds: string[]) => void
+  onBuild?: (starts: Start[], rounds: number, rest: number[]) => void
 }) {
   const [extraRounds, setExtraRounds] = useState(0)
   const teamName = useMemo(() => new Map(teams.map((t) => [t.id, t.name])), [teams])
@@ -131,12 +200,15 @@ export function CrucesView({ eventId, eventName, teams, bases, matches, busy, er
   const blocking = notEnough ? [`Necesitas al menos 2 grupos y 1 base para armar cruces (hay ${plural(teams.length, 'grupo', 'grupos')} y ${plural(bases.length, 'base', 'bases')}).`] : []
   const review = notEnough ? [] : scheduleIssues(matches, teams)
   const tone = blocking.length ? 'short' : review.length ? 'soft' : 'full'
+  const starts: Start[] = matches.filter((m) => m.round_number === 1).map((m) => ({ baseId: m.base_id, clockwise: m.team_a, counter: m.team_b }))
+  const locked = matches.some((m) => m.status !== 'pending' || m.arrived_at)
 
   return (
     <>
       <PageTitle step={5}>Cruces</PageTitle>
       <InfoBox icon={<Swords size={24} aria-hidden="true" />} title="¿Qué es un cruce?">
-        <p>Un cruce es un enfrentamiento entre dos grupos en una base, dentro de una ronda. El cronograma completo es la lista de cruces ronda por ronda, y se arma a mano.</p>
+        <p>Un cruce es un enfrentamiento entre dos grupos en una base, dentro de una ronda. Las bases forman un círculo: de cada una salen dos grupos, uno en sentido horario y otro en antihorario, así que con la ronda 1 se arman las demás.</p>
+        <p>En una ronda de descanso no hay barra ni minijuego: en todas las bases solo se juega la pregunta.</p>
         <p>Cada pareja de grupos solo puede enfrentarse una vez, un grupo juega una sola vez por ronda y una base atiende un solo cruce por ronda: la app no deja romper estas reglas.</p>
       </InfoBox>
       {error && <p className="error" role="alert">{error}</p>}
@@ -164,6 +236,23 @@ export function CrucesView({ eventId, eventName, teams, bases, matches, busy, er
       </section>
 
       {!notEnough && (
+        <RingBuilder
+          key={`${bases.map((b) => b.id).sort().join()}|${teams.length}|${starts.map((x) => `${x.baseId}${x.clockwise}${x.counter}`).sort().join()}|${maxRound}|${restRounds?.join()}`}
+          teams={teams}
+          bases={bases}
+          initial={starts}
+          initialRounds={maxRound}
+          initialRest={restRounds ?? []}
+          scheduled={matches.length}
+          canRest={restRounds !== null}
+          locked={locked}
+          busy={busy}
+          onReorder={(ids) => onReorder?.(ids)}
+          onBuild={(at, rounds, rest) => onBuild?.(at, rounds, rest)}
+        />
+      )}
+
+      {!notEnough && (
         <section className="config-section" aria-labelledby="cr-rounds">
           <header className="config-section-head">
             <span className="config-section-icon" aria-hidden="true"><Swords size={20} /></span>
@@ -172,6 +261,7 @@ export function CrucesView({ eventId, eventName, teams, bases, matches, busy, er
             {matches.length > 0 && <button className="ghost danger config-head-action" disabled={busy} onClick={onClearAll}><Trash2 size={16} aria-hidden="true" /> Borrar todos los cruces</button>}
           </header>
           <p className="muted config-note">En cada ronda caben {plural(capacity, 'cruce', 'cruces')}: cada grupo juega una vez y cada base atiende uno.</p>
+          {restRounds === null && <p className="muted config-note">Para marcar rondas de descanso falta aplicar el SQL 0067.</p>}
           <ul className="round-grid">
             {rounds.map((r) => (
               <li key={r}>
@@ -187,6 +277,8 @@ export function CrucesView({ eventId, eventName, teams, bases, matches, busy, er
                   busy={busy}
                   capacity={capacity}
                   live={live === r}
+                  rest={restRounds?.includes(r)}
+                  onToggleRest={restRounds === null ? undefined : () => onToggleRest?.(r)}
                   onChange={onChange}
                 />
               </li>
@@ -218,8 +310,8 @@ export function CrucesView({ eventId, eventName, teams, bases, matches, busy, er
                 </div>
                 <ol className="route-stops">
                   {routeOf(matches, t.id, maxRound).map((x) => (
-                    <li key={x.round} className={`route-stop${x.match ? (x.repeated ? ' repeated' : '') : ' rest'}`}>
-                      <small>Ronda {x.round}</small>
+                    <li key={x.round} className={`route-stop${x.match ? (x.repeated ? ' repeated' : '') : ' idle'}${restRounds?.includes(x.round) ? ' pause' : ''}`}>
+                      <small>Ronda {x.round}{restRounds?.includes(x.round) ? ' · Descanso' : ''}</small>
                       {x.match ? (
                         <>
                           <strong>{baseName.get(x.match.base_id)}</strong>
@@ -227,7 +319,7 @@ export function CrucesView({ eventId, eventName, teams, bases, matches, busy, er
                           {x.repeated && <em>Repite base</em>}
                         </>
                       ) : (
-                        <strong><Coffee size={14} aria-hidden="true" /> Descansa</strong>
+                        <strong>Sin cruce</strong>
                       )}
                     </li>
                   ))}
@@ -265,6 +357,8 @@ export function RoundCard({
   busy: parentBusy,
   capacity,
   live = false,
+  rest = false,
+  onToggleRest,
   onChange,
 }: {
   round: number
@@ -278,6 +372,8 @@ export function RoundCard({
   busy: boolean
   capacity?: number // how many cruces fit in a round; none: not shown
   live?: boolean // the round being played now
+  rest?: boolean // only the question is played in this round
+  onToggleRest?: () => void // none while there is no such thing as a rest (0067 not applied)
   onChange: () => Promise<void>
 }) {
   const [baseId, setBaseId] = useState('')
@@ -285,7 +381,6 @@ export function RoundCard({
   const [b, setB] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
 
   const usedTeams = new Set(matches.flatMap((m) => [m.team_a, m.team_b]))
   const usedBases = new Set(matches.map((m) => m.base_id))
@@ -302,6 +397,7 @@ export function RoundCard({
   const canAdd = freeBases.length > 0 && freeTeams.length >= 2
   const waiting = canAdd && matches.length > 0 // somebody still without a cruce, and a base free for them
   const photoOf = (id: string) => teams.find((t) => t.id === id)?.photo_path
+  const seal = (id: string, name: string, size: number) => <Stamp seed={id} name={name} round={0} state="stamped" size={size} straight />
   const side = (id: string) => (
     <span className="match-side">
       <Crest name={teamName.get(id)} photoPath={photoOf(id)} size="lg" />
@@ -326,16 +422,6 @@ export function RoundCard({
     setBusy(false)
   }
 
-  async function notify(m: MatchRow) {
-    const message = await promptDialog({ title: 'Avisar a los grupos y a la base', message: 'Les llega como notificación y les suena el teléfono.', label: 'Mensaje', defaultValue: DEFAULT_ALERT_MESSAGE, confirmLabel: 'Enviar aviso', icon: 'bell' })
-    if (!message) return
-    setError(null)
-    setNotice(null)
-    const err = await sendMatchAlert(eventId, m.id, message)
-    if (err) setError(err)
-    else setNotice('Aviso enviado a los grupos y a la base.')
-  }
-
   async function remove(m: MatchRow) {
     if (!supabase) return
     if (m.status !== 'pending' && !(await confirmDialog({ title: '¿Borrar este cruce?', message: 'Ya tiene puntos registrados: se borran con él.', confirmLabel: 'Borrar cruce', tone: 'danger', icon: 'trash' }))) return
@@ -349,21 +435,24 @@ export function RoundCard({
   const disabled = busy || parentBusy
 
   return (
-    <section className={`card round-card${capacity === undefined ? '' : matches.length >= capacity && capacity > 0 ? ' full' : ' short'}${live ? ' live' : ''}`}>
+    <section className={`card round-card${capacity === undefined ? '' : matches.length >= capacity && capacity > 0 ? ' full' : ' short'}${live ? ' live' : ''}${rest ? ' rest' : ''}`}>
       <header className="round-head">
         <h2>Ronda {round}</h2>
         {live && <span className="badge ok live">En juego</span>}
         <span className="badge">{capacity === undefined ? (matches.length === 1 ? '1 cruce' : `${matches.length} cruces`) : `${matches.length}/${capacity} cruces`}</span>
+        {onToggleRest && (
+          <button type="button" className="chip-btn round-rest-toggle" disabled={disabled} aria-pressed={rest} onClick={onToggleRest}>
+            <Coffee size={15} aria-hidden="true" /> {rest ? 'Descanso' : 'Marcar descanso'}
+          </button>
+        )}
       </header>
+      {rest && <p className="round-pause">Ronda de descanso: en todas las bases solo se juega la pregunta.</p>}
       <ul className="match-grid">
         {matches.map((m) => (
           <li key={m.id} className={`match-ticket ${m.status}`}>
             <div className="match-base">
-              <Stamp seed={m.base_id} name={baseName.get(m.base_id) ?? ''} round={0} state="stamped" size={52} straight />
+              {seal(m.base_id, baseName.get(m.base_id) ?? '', 52)}
               <strong>{baseName.get(m.base_id)}</strong>
-              <button className="ghost icon-btn" disabled={disabled} onClick={() => void notify(m)} aria-label="Enviar aviso" title="Enviar aviso a los grupos y la base">
-                <BellRing size={18} />
-              </button>
               <button className="ghost danger icon-btn" disabled={disabled} onClick={() => void remove(m)} aria-label="Borrar cruce" title="Borrar cruce"><Trash2 size={18} /></button>
             </div>
             <div className="match-versus">
@@ -381,23 +470,11 @@ export function RoundCard({
         ))}
         {canAdd && (
           <li className="match-ticket new">
-            <div className="form add-match">
+            <div className="add-match">
               <strong className="add-match-title">Nuevo cruce</strong>
-              <select value={baseId} onChange={(e) => setBaseId(e.target.value)} aria-label="Base">
-                <option value="">Base…</option>
-                {freeBases.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
-              </select>
-              <div className="add-match-versus">
-                <select value={a} onChange={(e) => { setA(e.target.value); setB('') }} aria-label="Grupo A">
-                  <option value="">Grupo A…</option>
-                  {freeTeams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-                </select>
-                <b aria-hidden="true">VS</b>
-                <select value={b} onChange={(e) => setB(e.target.value)} disabled={!a} aria-label="Grupo B">
-                  <option value="">{a && rivals.length === 0 ? 'Sin rivales nuevos' : 'Grupo B…'}</option>
-                  {rivals.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-                </select>
-              </div>
+              <ChoicePicker label="Base" eyebrow={`Ronda ${round}`} title="Nuevo cruce" value={baseId} empty="Elige la base" disabled={disabled} choices={freeBases.map((x) => ({ id: x.id, name: x.name, art: seal(x.id, x.name, 40) }))} onPick={setBaseId} />
+              <ChoicePicker label="Primer grupo" eyebrow={`Ronda ${round}`} title="Nuevo cruce" value={a} empty="Elige el grupo" disabled={disabled} choices={freeTeams.map((t) => ({ id: t.id, name: t.name, art: <Crest name={t.name} photoPath={t.photo_path} /> }))} onPick={(id) => { setA(id); setB('') }} />
+              <ChoicePicker label="Rival" eyebrow={`Ronda ${round}`} title="Nuevo cruce" value={b} empty={!a ? 'Primero el otro grupo' : rivals.length === 0 ? 'Sin rivales nuevos' : 'Elige el rival'} disabled={disabled || !a} choices={freeTeams.filter((t) => t.id !== a).map((t) => ({ id: t.id, name: t.name, art: <Crest name={t.name} photoPath={t.photo_path} />, note: played.has(t.id) ? 'Ya se enfrentaron' : undefined, disabled: played.has(t.id) }))} onPick={setB} />
               {again.length > 0 && <small className="add-match-again" role="status">{listOf(again.map((id) => teamName.get(id) ?? ''))} ya {again.length === 1 ? 'pasó' : 'pasaron'} por {baseName.get(baseId)}.</small>}
               <button disabled={disabled || !baseId || !a || !b} onClick={() => void add()}><Plus size={16} aria-hidden="true" /> Agregar cruce</button>
             </div>
@@ -406,11 +483,10 @@ export function RoundCard({
       </ul>
       {matches.length > 0 && freeTeams.length > 0 && (
         <p className="round-rest">
-          <Coffee size={15} aria-hidden="true" /> {waiting ? 'Sin cruce todavía' : freeTeams.length === 1 ? 'Descansa' : 'Descansan'}: {listOf(freeTeams.map((t) => t.name))}
+          <CircleAlert size={15} aria-hidden="true" /> {waiting ? 'Sin cruce todavía' : 'Sin cruce en esta ronda'}: {listOf(freeTeams.map((t) => t.name))}
           {waiting && <> · {freeBases.length === 1 ? 'Base libre' : 'Bases libres'}: {listOf(freeBases.map((x) => x.name))}</>}
         </p>
       )}
-      {notice && <p className="ok-text" role="status">{notice}</p>}
       {error && <p className="error" role="alert">{error}</p>}
     </section>
   )

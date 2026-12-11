@@ -74,7 +74,7 @@ describe('base: the visa counter (identity of the inductor)', () => {
 })
 
 describe('the coordinator screens', () => {
-  it('the schedule is made by hand: no automatic proposal', () => {
+  it('the schedule is not proposed by the app: it is written from the round 1 the coordinator picks (lib/rotation)', () => {
     expect(read('src/pages/admin/Cruces.tsx')).not.toMatch(/generateSchedule|Generar propuesta/)
   })
   it('En vivo can alert the groups or the base of a match', () => {

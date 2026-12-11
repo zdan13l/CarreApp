@@ -35,7 +35,7 @@ export function stepOfIssue(text: string): PrepPath {
 export function reviewItems(counts: Counts): string[] {
   const out = [...counts.warnings]
   if (counts.theme === null) out.push('La carrera no tiene temática propia.')
-  if (counts.matches === 0) out.push('Todavía no hay cruces: arma el cronograma ronda por ronda.')
+  if (counts.matches === 0) out.push('Todavía no hay cruces: arma el cronograma desde la ronda 1.')
   const generic = counts.sealed === undefined ? 0 : counts.bases - counts.sealed
   if (generic > 0) out.push(`${generic} ${generic === 1 ? 'base imprime' : 'bases imprimen'} el sello genérico: elígele${generic === 1 ? '' : 's'} un sello.`)
   if (counts.coordinator === false) out.push('El comité Carrera no tiene coordi, así que la carrera tampoco: márcalo en Inductores.')

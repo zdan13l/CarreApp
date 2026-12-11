@@ -685,7 +685,6 @@ button.route-row:hover:not(:disabled) { background: var(--surface-3); }
 .pager-nav button { min-height: 52px; }
 .pager-title { grid-column: 1 / -1; order: -1; display: grid; text-align: center; line-height: 1.25; padding-bottom: .25rem; }
 .pager-title strong { font-stretch: 76%; font-weight: 800; font-size: 1.25rem; text-transform: uppercase; letter-spacing: .02em; }
-.add-match { margin-top: 1rem; }
 .proposal { margin-top: 1rem; }
 .proposal .list { margin: .25rem 0 1rem; }
 
@@ -2736,15 +2735,49 @@ button.map-recenter.ghost.icon { width: 44px; min-width: 44px; padding: 0; justi
 .match-versus { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: .35rem; flex: 1; }
 .match-side { display: grid; justify-items: center; gap: .35rem; text-align: center; }
 .match-names { font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
-.match-versus > b, .add-match-versus > b { align-self: center; color: var(--gold-ink); font: 800 .875rem/1 ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .08em; }
+.match-versus > b { align-self: center; color: var(--gold-ink); font: 800 .875rem/1 ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .08em; }
 .match-state { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .4rem; margin: 0; }
 .match-ticket.new { justify-content: center; background: color-mix(in srgb, var(--gold) 5%, var(--surface)); border: 1.5px dashed color-mix(in srgb, var(--gold) 45%, var(--border)); }
-.round-card .add-match { display: grid; gap: .45rem; margin: 0; }
+.add-match { display: grid; gap: .45rem; margin: 0; }
 .add-match-title { font-size: .875rem; }
-.add-match-versus { display: grid; justify-items: stretch; gap: .25rem; text-align: center; } /* one under the other: group names are long */
 .add-match-again { color: var(--warn); font-weight: 700; }
 .round-rest { display: flex; align-items: flex-start; gap: .45rem; color: var(--text-muted); font-size: .875rem; font-weight: 600; }
 .round-rest svg { flex: none; margin-top: .15rem; }
+.round-head .round-rest-toggle { display: inline-flex; align-items: center; gap: .35rem; width: auto; min-height: 34px; margin: 0; padding: 0 .7rem; color: #fff; background: transparent; border: 1px solid rgba(255, 255, 255, .55); border-radius: 999px; font-size: .8125rem; font-weight: 700; cursor: pointer; }
+.round-head .round-rest-toggle[aria-pressed='true'] { color: var(--pass-navy); background: var(--pass-gold); border-color: var(--pass-gold); }
+.round-pause { margin: 0; padding: .45rem .65rem; font-size: .875rem; font-weight: 700; background: color-mix(in srgb, var(--gold) 16%, var(--surface)); border: 1px solid color-mix(in srgb, var(--gold) 55%, var(--border)); border-radius: var(--radius-sm); }
+.route-stop.pause { background: color-mix(in srgb, var(--gold) 12%, var(--surface)); }
+.ring-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); align-items: stretch; gap: .75rem; margin: .6rem 0 .75rem; padding: 0; list-style: none; }
+.card.ring-base { display: flex; flex-direction: column; gap: .55rem; min-width: 0; margin: 0; padding: 0 .65rem .7rem; overflow: hidden; }
+.ring-base > * { margin: 0; }
+.ring-base > .ring-base-head { display: flex; align-items: center; gap: .45rem; margin: 0 -.65rem; padding: .5rem .55rem .5rem .75rem; color: #fff; background: var(--pass-navy); border-bottom: 4px solid var(--pass-gold); }
+.ring-base-head strong { flex: 1; min-width: 0; line-height: 1.2; overflow-wrap: anywhere; }
+.ring-number { display: grid; flex: none; place-items: center; width: 28px; height: 28px; color: var(--pass-navy); background: var(--pass-gold); border-radius: 50%; font-size: .875rem; font-weight: 800; }
+.ring-base-head .ring-move { display: grid; flex: none; place-items: center; width: 34px; min-width: 34px; height: 34px; min-height: 34px; margin: 0; padding: 0; color: #fff; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .3); border-radius: 10px; box-shadow: none; cursor: pointer; }
+.ring-base-head .ring-move:disabled { opacity: .35; cursor: default; }
+.ring-picks { display: grid; gap: .45rem; }
+.ring-seal { display: grid; justify-content: center; }
+button.ghost.place-trigger.slot .place-text small { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; }
+.card.ring-plan { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem 2rem; margin: 0 0 1rem; }
+.ring-plan > * { margin: 0; }
+.ring-field { display: grid; gap: .4rem; min-width: 0; font-weight: 700; }
+.ring-stepper { display: flex; align-items: center; gap: .5rem; }
+.ring-stepper output { display: grid; justify-items: center; min-width: 7.5rem; line-height: 1.1; }
+.ring-stepper output b { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.ring-stepper output small { color: var(--text-muted); font-size: .75rem; font-weight: 600; }
+.ring-stepper .ring-step { display: grid; place-items: center; width: 40px; min-width: 40px; height: 40px; min-height: 40px; margin: 0; padding: 0; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 50%; box-shadow: none; cursor: pointer; }
+.ring-stepper .ring-step:disabled { opacity: .4; cursor: default; }
+.ring-rest { display: flex; flex-wrap: wrap; gap: .35rem; }
+.ring-rest .ring-chip { display: inline-flex; align-items: center; gap: .3rem; width: auto; min-height: 40px; margin: 0; padding: 0 .8rem; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 999px; box-shadow: none; font-size: .8125rem; font-weight: 700; cursor: pointer; }
+.ring-rest .ring-chip.on { color: var(--pass-navy); background: var(--pass-gold); border-color: var(--pass-gold); }
+.ring-go { display: grid; justify-items: start; gap: .35rem; margin-left: auto; }
+.ring-go button { width: auto; margin: 0; }
+@media (max-width: 640px) {
+  .ring-go { justify-items: stretch; width: 100%; margin-left: 0; }
+  .ring-go button { width: 100%; }
+  .ring-seal { display: none; } /* one card under another: the name of the base is enough */
+  [aria-labelledby='cr-ring'] > .config-section-head, [aria-labelledby='cr-rounds'] > .config-section-head { flex-wrap: wrap; }
+}
 .route-list { display: grid; gap: .65rem; margin: .6rem 0 1rem; padding: 0; list-style: none; }
 .card.route-card { display: grid; grid-template-columns: minmax(8rem, 11rem) minmax(0, 1fr); align-items: center; gap: .75rem; margin: 0; padding: .75rem; }
 .route-team { display: flex; align-items: center; gap: .55rem; min-width: 0; }

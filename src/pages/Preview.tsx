@@ -27,6 +27,7 @@ import PrepSteps, { PrepBoard } from '../components/PrepSteps'
 import { GruposView, TeamCard } from './admin/Grupos'
 import { BaseCard, BasesView } from './admin/Bases'
 import { CrucesView, RoundCard } from './admin/Cruces'
+import { ringSchedule } from '../lib/rotation'
 import { CarreraComitesView } from './admin/CarreraComites'
 import BaseSealCard from '../components/BaseSealCard'
 import { CrucesList, BaseGuide, BaseTicket, BaseWhere, ClosedDesk, MatchCard, NextRound, RotationCard, type BaseMatch, type Team } from './BaseHome'
@@ -495,7 +496,7 @@ export default function Preview() {
     return (
       <AppShell title="Mi grupo" user={user}>
         <StatusBar name="Dioses Griegos" photoPath={null} points={3} />
-        <CurrentRound match={routeMatches[1]} myId="t0" teams={teamById} totalRounds={5} />
+        <CurrentRound match={routeMatches[1]} myId="t0" teams={teamById} totalRounds={5} rest={new URLSearchParams(window.location.search).has('descanso')} />
         <StampMoment seed="x2" name="Biblioteca Alfonso Borrero" photoPath="/campus-800.jpg" round={2} time="12:04" onClose={noop} />
       </AppShell>
     )
@@ -618,7 +619,7 @@ export default function Preview() {
         {tab === 'ronda' && (
           <>
             <StatusBar name="Dioses Griegos" photoPath={null} points={7} />
-            <CurrentRound match={routeMatches[1]} myId="t0" teams={teamById} totalRounds={5} />
+            <CurrentRound match={routeMatches[1]} myId="t0" teams={teamById} totalRounds={5} rest={new URLSearchParams(window.location.search).has('descanso')} />
             <AfterCard match={routeMatches.find((m) => m.round_number === 4)!} myId="t0" teams={teamById} />
           </>
         )}
@@ -844,23 +845,27 @@ export default function Preview() {
     )
   }
 
-  // Cruces (step 5): the summary and every round as a card (?vacio = no cruces yet, ?jugando = the carrera is running)
+  // Cruces (step 5): the circle written from round 1, with round 2 as a rest (?mano = a hand-made schedule with things to review,
+  // ?vacio = no cruces yet, ?jugando = the carrera is running)
   if (screen === 'carrera-cruces') {
     const q = new URLSearchParams(window.location.search)
     const teams = ['Dioses Griegos', 'Vikingos', 'Aztecas', 'Faraones', 'Dragones de Jade', 'Samuráis'].map((name, i) => ({ id: `t${i}`, name, photo_path: i < 5 ? `/prueba/grupos/${['cerezas', 'fresas', 'limones', 'mangos', 'papayas'][i]}.svg` : null }))
     const bases = ['Atrio', 'Cancha de Fútbol', 'Biblioteca'].map((name, i) => ({ id: `b${i}`, name }))
     const plan: [number, number, number, number][] = [[1, 0, 0, 1], [1, 1, 2, 3], [1, 2, 4, 5], [2, 1, 0, 2], [2, 2, 1, 4], [2, 0, 3, 5], [3, 2, 0, 3], [3, 0, 1, 5]]
     const playing = q.has('jugando')
-    const matches: MatchRow[] = q.has('vacio') ? [] : plan.map(([round, base, a, b], i) => ({
-      id: `m${i}`, round_number: round, base_id: `b${base}`, team_a: `t${a}`, team_b: `t${b}`,
-      status: playing ? (round === 1 ? 'finished' : round === 2 && base === 1 ? 'in_progress' : 'pending') : 'pending',
-      arrived_at: playing && round <= 2 && (round === 1 || base === 1) ? '2026-01-20T10:05:00Z' : null, finished_at: null,
-    }))
+    const slots = q.has('mano')
+      ? plan.map(([round, base, a, b]) => ({ round_number: round, base_id: `b${base}`, team_a: `t${a}`, team_b: `t${b}` }))
+      : ringSchedule([0, 1, 2].map((i) => ({ baseId: `b${i}`, clockwise: `t${i * 2}`, counter: `t${i * 2 + 1}` })), 3)
+    const matches: MatchRow[] = q.has('vacio') ? [] : slots.map((m, i) => {
+      const first = m.round_number === 1
+      const now = m.round_number === 2 && m.base_id === 'b1'
+      return { ...m, id: `m${i}`, status: playing && first ? 'finished' : playing && now ? 'in_progress' : 'pending', arrived_at: playing && (first || now) ? '2026-01-20T10:05:00Z' : null, finished_at: null }
+    })
     return (
       <div className="admin tower">
         <AdminNav event={{ id: 'a', name: 'Carrera 2710', code: '2710', phase: playing ? 'started' : 'disabled' }} user={user} onSignOut={noop} />
         <main className="admin-main">
-          <CrucesView eventId="a" eventName="Carrera 2710" teams={teams} bases={bases} matches={matches} busy={false} error={null} onChange={noopAsync} onClearAll={noop} />
+          <CrucesView eventId="a" eventName="Carrera 2710" teams={teams} bases={bases} matches={matches} restRounds={q.has('vacio') ? [] : [2]} busy={false} error={null} onChange={noopAsync} onClearAll={noop} />
         </main>
       </div>
     )
@@ -1026,7 +1031,7 @@ export default function Preview() {
         ) : (
           <>
             <BaseTicket name="Atrio" photoPath="/campus-800.jpg" sealed={screen === 'base-fin' ? 5 : 1} />
-            {screen === 'base' && <MatchCard match={baseMatchPlaying} teams={teams} onSent={noopAsync} eventId="e1" base={previewBase} codes={baseCodes} />}
+            {screen === 'base' && <MatchCard match={baseMatchPlaying} teams={teams} onSent={noopAsync} eventId="e1" base={previewBase} codes={baseCodes} rest={new URLSearchParams(window.location.search).has('descanso')} />}
             {screen === 'base-llegada' && <MatchCard match={baseMatchPending} teams={teams} onSent={noopAsync} eventId="e1" base={previewBase} codes={baseCodes} legs={previewLegs} baseNames={previewBaseNames} />}
             {screen === 'base' && <NextRound match={baseMatchPending} teams={teams} />}
             {screen === 'base-fin' && <ClosedDesk name="Atrio" sealed={5} />}
