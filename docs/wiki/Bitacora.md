@@ -2,6 +2,10 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El corredor solo escucha sus cruces (2026-12-11)
+
+Con 22 grupos, cada cambio en un cruce de la carrera llegaba a todos los teléfonos (Postgres Changes cuenta un mensaje por oyente), y al cerrar varias bases a la vez eso podía pasar de los 100 mensajes por segundo del plan gratis. `useRealtimeReload` ahora acepta una tabla con su filtro (`{ table, filter }`) y la pantalla del corredor sigue `matches` solo con `team_a=eq.<su grupo>` y `team_b=eq.<su grupo>`: recibe los cambios de sus propios cruces. Los puntajes ya le llegaban solo de sus cruces (RLS). Los borrados no pasan por un filtro: los cubre el refresco de 20 s. Sin cambios en la base de datos. La pantalla de la base sigue escuchando `matches` entera (son 11 teléfonos); se puede filtrar por `base_id` si en el simulacro el pico se ve apretado.
+
 ## Pruebas de 11 bases y 22 grupos y lo que salió de ellas (2026-12-11, migración 0070)
 
 El agente `carreapp-tester` simuló la carrera real (11 bases, 22 grupos, 121 cruces, 11 rondas) contra las migraciones de verdad: todo pasó, y dejó `tests/db/carrera-22-grupos.test.ts` y `tests/db/delays-paridad-22.test.ts` (calendario, fases, rondas de descanso, empates, avisos a 44 teléfonos, GPS, privacidad, y que `check_delays()` y `lateTeams()` nombran siempre los mismos pares). De su informe se arregló:
