@@ -58,7 +58,7 @@ describe('a coordi and their group of careers', () => {
     await add(t, 'to_group', null, coordi, 'a los de mi carrera')
     await add(t, 'from_group', null, coordi, 'de tu carrera')
     expect(await readBy(sameGroup, t)).toEqual(['to_group a los de mi carrera'])
-    expect(await readBy(double, t)).toEqual(['to_group a los de mi carrera'])
+    expect(await readBy(double, t)).toEqual([]) // one group each since 0066: the other career of a double program does not count
     expect(await readBy(other, t)).toEqual([])
     expect(await readBy(coordi, t)).toEqual(['from_group de tu carrera', 'to_group a los de mi carrera'])
     const outsider = await person(await newTerm(), 'Otra inducción', { career: 'Redes' })
@@ -90,6 +90,24 @@ describe('the letter of all the coordis', () => {
     expect((await signedBy(t)).author_name).toBe('Zoe · Ana · Beatriz')
     await db.sql(`update public.passport_records set committee_lead = false where passport_id = $1`, [zoe])
     expect((await signedBy(t)).author_name).toBe('Ana · Beatriz')
+  })
+})
+
+describe('signing with the nickname (0066)', () => {
+  const rows = (t: string) => db.sql<{ kind: string; author_name: string }>(`select kind, author_name from public.passport_words where term_id = $1 order by kind`, [t])
+  const nickname = async (id: string, value: string | null) => db.asUser(await getAdmin(db)).sql(`update public.passports set nickname = $2 where id = $1`, [id, value])
+
+  it('writes the nickname of the author and of the coordis, and follows it', async () => {
+    const t = await newTerm()
+    const ana = await person(t, 'Ana María Torres', { committee: 'caos', lead: true })
+    await nickname(ana, 'Anita')
+    await db.sql(`insert into public.passport_words (term_id, kind, committee, coordi_id, message, author_id, author_name) values ($1, 'committee', 'caos', $2, 'Hola', $2, 'Ana María Torres')`, [t, ana])
+    await add(t, 'coordis', null, null)
+    expect(await rows(t)).toEqual([{ kind: 'committee', author_name: 'Anita' }, { kind: 'coordis', author_name: 'Anita' }])
+    await nickname(ana, 'Nani')
+    expect((await rows(t)).map((r) => r.author_name)).toEqual(['Nani', 'Nani'])
+    await nickname(ana, null)
+    expect((await rows(t)).map((r) => r.author_name)).toEqual(['Ana María Torres', 'Ana María Torres'])
   })
 })
 
