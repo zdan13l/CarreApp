@@ -123,7 +123,7 @@ erDiagram
     text committee
     text message "hasta 700"
     uuid author_id
-    text signature "PNG de la firma subida"
+    text author_name "apodo con el que firma"
   }
   term_committees {
     uuid term_id PK

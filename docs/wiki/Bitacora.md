@@ -2,6 +2,14 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Pasaporte: firma con el apodo, cinco grupos de carrera y «Palabras de … para …» (2026-12-10)
+
+- La firma ya no es una foto: es el apodo de quien firma, en letra cursiva (Great Vibes, en la app y en el PDF). La general dice «Los coordis».
+- Cada carta termina diciendo en nombre de quién se escribe («En representación del comité…», «…de la carrera…») o de qué es coordi quien la escribe.
+- Los títulos dicen «Palabras de Fulano para tal» en vez de usar flechas.
+- Grupos de carrera: un recuadro por cada grupo que exista (hoy cinco), sin juntar carreras; el doble programa no mete a nadie en un segundo grupo (0066). El coordi de un grupo es quien coordina un comité y estudia ahí.
+- Bienvenida va en «Comités», como los demás.
+
 ## Pasaporte: una carta por coordi, grupos de carrera y firma subida (2026-12-10)
 
 - Un comité con dos coordis tiene una carta de cada uno, y el comité le escribe a cada uno (migración 0065).
