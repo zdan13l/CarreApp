@@ -9,6 +9,7 @@ Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 - Las bases ahora se pueden reordenar (es el orden del círculo).
 - La salida de cada base es una fila de tarjetas siempre visible, sin desplegables: grupos y bases se eligen en una ventana con su foto o sello.
 - Se quitaron los avisos de Cruces: es una pantalla de preparación.
+- Ya no se crea nada a mano en Cruces (ni cruce, ni ronda): todo sale de *armar rondas*. Salió la cifra de enfrentamientos posibles; la tarjeta de rondas tiene una casilla por ronda (cabe con 11 bases), los botones de llenar y borrar son nuevos y el recorrido se ve de un grupo a la vez.
 
 ## Cruces: rondas como tableros y el recorrido de cada grupo (2026-12-10)
 
