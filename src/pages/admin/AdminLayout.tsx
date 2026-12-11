@@ -7,6 +7,7 @@ import type { EventRow } from '../../types'
 import { AdminContext, type AdminCtx } from './AdminContext'
 import ConnectionBanner from '../../components/ConnectionBanner'
 import NoticeCenter from '../../components/NoticeCenter'
+import UnconfirmedBanner from '../../components/UnconfirmedBanner'
 import AdminNav, { AdminTopbar } from './AdminNav'
 import { confirmDialog } from '../../lib/dialog'
 
@@ -70,6 +71,7 @@ export default function AdminLayout() {
       <main className="admin-main">
         <ConnectionBanner />
         <AdminTopbar user={profile ?? undefined} onSignOut={askSignOut} />
+        {opened?.phase === 'started' && <UnconfirmedBanner key={opened.id} eventId={opened.id} maxMinutes={opened.max_travel_minutes ?? 10} />}
         {loading ? (
           <p className="loading">Cargando…</p>
         ) : (

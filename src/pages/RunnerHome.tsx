@@ -97,6 +97,7 @@ export default function RunnerHome() {
   const [moment, setMoment] = useState<RouteMatch | null>(null) // the stamp that has just been earned
   const [contacts, setContacts] = useState<Map<string, string[]>>(new Map()) // team -> the @ of its runners (migration 0021)
   const [restRounds, setRestRounds] = useState<number[]>([]) // rounds where only the question is played (0067)
+  const [totalRounds, setTotalRounds] = useState(0) // rounds of the whole Carrera (the phone only downloads ITS OWN matches)
   const [viewTeam, setViewTeam] = useState<string | null>(null) // the group whose card is open
   const seen = useRef<Set<string> | null>(null) // matches already finished when the screen opened
 
@@ -118,23 +119,28 @@ export default function RunnerHome() {
     setLoadFailed(false)
     setTeam((t as MyTeam | null) ?? null)
     if (!t) return
-    const [m, tm, bs, ct, , rests] = await Promise.all([
+    // Only THIS group's matches (about one per round) and, apart, the number of rounds: with 22 groups the whole schedule is 121 matches,
+    // and every phone downloaded all of them with their base on every refresh.
+    const [m, tm, bs, ct, , rests, last] = await Promise.all([
       supabase
         .from('matches')
         .select(
           'id, round_number, base_id, team_a, team_b, status, arrived_at, finished_at, bases(name, location_photo_path, lat, lng), match_scores(item, winner_team_id, voided)',
         )
         .eq('event_id', t.event_id)
+        .or(`team_a.eq.${t.id},team_b.eq.${t.id}`)
         .order('round_number'),
       supabase.from('teams').select('id, name, photo_path').eq('event_id', t.event_id),
       supabase.from('bases').select('id, name, lat, lng').eq('event_id', t.event_id),
       supabase.rpc('team_contacts'),
       loadBaseSeals(t.event_id), // the seal each base prints (0060)
       loadRestRounds(t.event_id),
+      supabase.from('matches').select('round_number').eq('event_id', t.event_id).order('round_number', { ascending: false }).limit(1),
     ])
     if (m.error || tm.error || bs.error) return // keep what is on screen: an empty list would look like no rounds
     setMatches((m.data ?? []) as unknown as RouteMatch[])
     setRestRounds(rests ?? [])
+    if (!last.error) setTotalRounds(last.data?.[0]?.round_number ?? 0)
     setTeams((tm.data ?? []).map((x) => ({ team_id: x.id, name: x.name, photo_path: x.photo_path })))
     registerSealRoster((bs.data ?? []).map((x) => x.id), t.event_id)
     setBases(bs.data ?? [])
@@ -157,7 +163,6 @@ export default function RunnerHome() {
   const next = mine.find((m) => m.status !== 'finished')
   const upcoming = mine.filter((m) => m.status !== 'finished')
   const after = upcoming[1] // the match that follows the current one
-  const totalRounds = matches.reduce((max, m) => Math.max(max, m.round_number), 0)
   // The group's own points, counted from its own matches (the database shows a runner no other score).
   const myPoints = mine.reduce((n, m) => n + m.match_scores.filter((x) => x.winner_team_id === team?.id).length, 0)
   const isTracker = Boolean(team?.team_runners.some((r) => r.is_gps_tracker))
@@ -176,7 +181,7 @@ export default function RunnerHome() {
   const rotations = useRotationTimes(team?.event_id)
   const myLate = team && phase === 'started' ? lateTeams(matches, maxMinutes, now, travel, rotations).filter((l) => l.teamId === team.id) : []
   const manual = useManualAlerts(mine.map((m) => m.id), 'groups', team?.id, phase === 'started')
-  useRepeatingAlert(myLate.length > 0) // every 30 s while the delay lasts
+  useRepeatingAlert(myLate.length > 0, 120_000, 4) // 4 times, 2 min apart (the same cap as the push, 0070); the banner stays while the delay lasts
   const closeMoment = useCallback(() => setMoment(null), [])
   const flight = team ? flightCodes(teams.map((t) => ({ id: t.team_id, name: t.name }))).get(team.id) ?? 'JV 200' : ''
 

@@ -7,9 +7,10 @@ const read = (p: string) => fs.readFileSync(rootPath(p), 'utf8')
 
 describe('push notifications', () => {
   const sw = read('src/sw.ts')
-  it('every alert is a brand new notification: older ones are taken down first and the tag is unique', () => {
+  it('every alert is a brand new notification: older delay reminders are taken down first and the tag is unique', () => {
     expect(sw).toMatch(/getNotifications\(\)/)
-    expect(sw).toMatch(/previous\.forEach\(\(n\) => n\.close\(\)\)/)
+    expect(sw).toMatch(/previous\.filter\(\(n\) => n\.tag\.startsWith\('late-'\)\)\.forEach\(\(n\) => n\.close\(\)\)/)
+    expect(sw).not.toMatch(/previous\.forEach/) // a notice of the coordinator is never swept away by a reminder
     expect(sw).toMatch(/tag: `\$\{data\.tag \?\? 'carreapp'\}-\$\{Date\.now\(\)\}`/)
     expect(sw).not.toMatch(/renotify/)
   })

@@ -152,14 +152,20 @@ export function useSoundEnabled(): boolean {
   return on
 }
 
-// Sounds right away when `active` turns on and then every `everyMs` while it stays on.
-export function useRepeatingAlert(active: boolean, everyMs = ALERT_REPEAT_MS) {
+// Sounds right away when `active` turns on and then every `everyMs` while it stays on, `maxTimes` in all (the delay alert of the runners
+// follows the server's cap, 0070: a group is reminded 4 times, 2 minutes apart, and then the phone stays quiet; the banner stays).
+export function useRepeatingAlert(active: boolean, everyMs = ALERT_REPEAT_MS, maxTimes = Infinity) {
   useEffect(() => {
     if (!active) return
+    let rung = 1
     playAlertSound()
-    const id = setInterval(playAlertSound, everyMs)
+    if (maxTimes <= 1) return
+    const id = setInterval(() => {
+      playAlertSound()
+      if (++rung >= maxTimes) clearInterval(id)
+    }, everyMs)
     return () => clearInterval(id)
-  }, [active, everyMs])
+  }, [active, everyMs, maxTimes])
 }
 
 export interface ManualAlert {
