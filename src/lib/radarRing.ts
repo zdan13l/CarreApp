@@ -138,5 +138,49 @@ export function ringLayout(input: { teams: RadarTeam[]; bases: RadarBase[]; filt
     })
   }
 
+  spread(placed, nodes)
   return { nodes, teams: placed, tray, done }
+}
+
+// A group is a pill of PILL_W x PILL_H; two pills may not overlap and none may cover the circle of a base.
+export const PILL_W = 48
+export const PILL_H = 28
+const GAP = 4
+const NODE_R = 27
+const EDGE = 30 // keep the pills inside the drawing
+
+// candidate offsets around a spot, nearest first (built once)
+let offsetCache: { dx: number; dy: number }[] | null = null
+function nearestOffsets() {
+  if (offsetCache) return offsetCache
+  const step = 6
+  const all: { dx: number; dy: number; d: number }[] = []
+  for (let ix = -40; ix <= 40; ix++) for (let iy = -40; iy <= 40; iy++) all.push({ dx: ix * step, dy: iy * step, d: Math.hypot(ix, iy) })
+  offsetCache = all.sort((a, b) => a.d - b.d)
+  return offsetCache
+}
+
+/** Gives every pill a place of its own: the ones in demora (and the selected one) keep the spot their position gives them; each of the others goes to the
+ *  free spot nearest to its own (not touching another pill nor the circle of a base, inside the drawing). Deterministic, and with 22 groups there is
+ *  always room. Changes `teams` in place. */
+export function spread(teams: RingTeam[], nodes: RingNode[]): void {
+  const minX = PILL_W + GAP
+  const minY = PILL_H + GAP
+  const need = NODE_R + PILL_W / 2 // the pill is wider than tall: the circle plus half of it
+  const free = (x: number, y: number, others: { x: number; y: number }[]) =>
+    x >= EDGE && x <= RING_SIZE - EDGE && y >= EDGE && y <= RING_SIZE - EDGE &&
+    nodes.every((n) => Math.hypot(x - n.x, y - n.y) >= need) &&
+    others.every((o) => Math.abs(x - o.x) >= minX || Math.abs(y - o.y) >= minY)
+  const offsets = nearestOffsets()
+  const order = teams.map((t, index) => ({ t, index })).sort((a, b) => Number(b.t.late || b.t.selected) - Number(a.t.late || a.t.selected) || a.index - b.index)
+  const placed: { x: number; y: number }[] = []
+  for (const { t } of order) {
+    const home = { x: t.x, y: t.y }
+    const spot = offsets.find((o) => free(home.x + o.dx, home.y + o.dy, placed))
+    if (spot) {
+      t.x = home.x + spot.dx
+      t.y = home.y + spot.dy
+    }
+    placed.push({ x: t.x, y: t.y })
+  }
 }

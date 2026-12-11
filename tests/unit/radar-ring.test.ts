@@ -84,3 +84,30 @@ describe('Radar circle', () => {
     expect(ring.nodes.filter((n) => !n.dim).map((n) => n.id)).toEqual(['b2'])
   })
 })
+
+describe('ringLayout does not let the pills overlap (22 groups)', () => {
+  it('no two pills overlap and none covers the circle of a base, even with every group at the same gate or on the same leg', async () => {
+    const { ringLayout, PILL_W, PILL_H } = await import('../../src/lib/radarRing')
+    const bases = Array.from({ length: 11 }, (_, i) => ({ id: `b${i}`, code: `B${i}`, name: `Base ${i}`, lat: 4.6 + i * 0.001, lng: -74.06 + i * 0.001, heading: [] as string[] }))
+    const mk = (i: number, state: 'en-ruta' | 'en-puerta'): RadarTeam => ({
+      id: `t${i}`, name: `Grupo ${i}`, code: `JV${200 + i}`, short: `G${i}`, state, signal: 'ok', fromId: 'b0', destId: i < 11 ? 'b1' : 'b2', matchId: `m${i}`,
+      lat: 4.6 + 0.0005, lng: -74.06 + 0.0005 + i * 1e-6, meters: 100, lateMin: 0, ago: '', photo: null,
+    } as unknown as RadarTeam)
+    // everyone on almost the same spot of the same two legs, then everyone at the same gate
+    for (const state of ['en-ruta', 'en-puerta'] as const) {
+      const teams = Array.from({ length: 22 }, (_, i) => mk(i, state))
+      bases[1].heading = teams.filter((t) => t.destId === 'b1').map((t) => t.id)
+      const layout = ringLayout({ teams, bases, filter: 'todos', focus: null })
+      expect(layout.teams.length + layout.tray.length).toBeGreaterThan(0)
+      for (let i = 0; i < layout.teams.length; i++) {
+        for (let j = i + 1; j < layout.teams.length; j++) {
+          const a = layout.teams[i]
+          const b = layout.teams[j]
+          const overlap = Math.abs(a.x - b.x) < PILL_W && Math.abs(a.y - b.y) < PILL_H
+          expect(overlap, `${a.short} and ${b.short} overlap (${state})`).toBe(false)
+        }
+        for (const n of layout.nodes) expect(Math.hypot(layout.teams[i].x - n.x, layout.teams[i].y - n.y), `${layout.teams[i].short} covers ${n.code}`).toBeGreaterThanOrEqual(27)
+      }
+    }
+  })
+})

@@ -1,4 +1,4 @@
-import { BellRing, CircleCheck, CircleDashed, Map as MapIcon, Radar, X } from 'lucide-react'
+import { BellRing, CircleCheck, CircleDashed, Map as MapIcon, Maximize2, Minimize2, Radar, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import LazyMap, { type MapMarker } from '../../components/LazyMap'
 import RadarRing from '../../components/RadarRing'
@@ -66,6 +66,10 @@ export function radarGaps(teams: RadarTeam[], withoutLocation: string[]): Gap[] 
   return out
 }
 
+// The map is a slot so this view can be drawn without Mapbox; in the full-screen window it is asked to fill it (`full`).
+type MapSlot = ReactNode | ((full: boolean) => ReactNode)
+const slot = (m: MapSlot, full: boolean) => (typeof m === 'function' ? m(full) : m)
+
 function stateChip(t: RadarTeam): { text: string; tone: '' | 'win' | 'lose' } {
   if (t.state === 'late') return { text: `Demora · ${t.lateMin} min`, tone: 'lose' }
   if (t.state === 'aterrizado' || t.state === 'sin-itinerario') return { text: FLIGHT_LABEL[t.state], tone: '' }
@@ -77,7 +81,7 @@ function stateChip(t: RadarTeam): { text: string; tone: '' | 'win' | 'lose' } {
 // The Radar drawn from its data: the summary on top (how many groups, how many in demora or without signal, and who), then ONE side with the
 // groups ordered by urgency (filters, a strip of bases and a row per group) next to the map. A group or a base can be chosen: the map then shows
 // only it, so 22 pins never have to be read at once. `map` is the map itself (it is a slot so this view can be drawn without Mapbox).
-export function RadarView({ eventName, teams, bases, filter, onFilter, focus, onFocus, map, view = 'circulo', onView, onAlert, notices, withoutLocation = [] }: {
+export function RadarView({ eventName, teams, bases, filter, onFilter, focus, onFocus, map, view = 'circulo', onView, onAlert, notices, withoutLocation = [], startFull = false }: {
   eventName: string
   teams: RadarTeam[]
   bases: RadarBase[]
@@ -85,7 +89,8 @@ export function RadarView({ eventName, teams, bases, filter, onFilter, focus, on
   onFilter: (f: RadarFilter) => void
   focus: Focus
   onFocus: (f: Focus) => void
-  map: ReactNode
+  map: MapSlot
+  startFull?: boolean // opens already in the full-screen window (the preview)
   view?: RadarViewMode // the circle of the bases (default) or the real map
   onView?: (v: RadarViewMode) => void
   onAlert?: (t: RadarTeam) => void
@@ -100,6 +105,124 @@ export function RadarView({ eventName, teams, bases, filter, onFilter, focus, on
   const focusTeam = focus?.kind === 'team' ? teams.find((t) => t.id === focus.id) : null
   const destOf = (t: RadarTeam) => bases.find((b) => b.id === t.destId)
   const busyBases = bases.filter((b) => b.heading.length > 0)
+  const [full, setFull] = useState(startFull)
+  const [listOpen, setListOpen] = useState(true) // the list of groups beside the map in the full-screen window
+  useEffect(() => {
+    if (!full) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setFull(false)
+    window.addEventListener('keydown', onKey)
+    document.body.classList.add('radar-lock')
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.classList.remove('radar-lock')
+    }
+  }, [full])
+  const side = (
+  <aside className="card radar-side" aria-label="Los grupos">
+    <div className="radar-filters" role="group" aria-label="Filtrar los grupos">
+      {FILTERS.map((f) => (
+        <button key={f.value} type="button" className={`chip-btn${filter === f.value && !focusBase ? ' active' : ''}`} aria-pressed={filter === f.value && !focusBase} disabled={Boolean(focusBase)} onClick={() => onFilter(f.value)}>
+          {f.label} <b>{counts[f.value]}</b>
+        </button>
+      ))}
+    </div>
+
+    {busyBases.length > 0 && (
+      <div className="radar-bases" role="group" aria-label="Ver una base">
+        <span className="radar-bases-label">Ver una base</span>
+        {busyBases.map((b) => (
+          <button key={b.id} type="button" className={`chip-btn mono${focusBase?.id === b.id ? ' active' : ''}`} aria-pressed={focusBase?.id === b.id} title={b.name} onClick={() => onFocus(focusBase?.id === b.id ? null : { kind: 'base', id: b.id })}>
+            {b.code} <b>{b.heading.length}</b>
+          </button>
+        ))}
+      </div>
+    )}
+
+    {rows.length === 0 ? (
+      <p className="muted radar-empty">{teams.length === 0 ? 'Todavía no hay grupos.' : 'Ningún grupo en este filtro.'}</p>
+    ) : (
+      <ul className="radar-teams">
+        {rows.map((t) => {
+          const chip = stateChip(t)
+          const dest = destOf(t)
+          const selected = focus?.kind === 'team' && focus.id === t.id
+          const needsAlert = (t.state === 'late' || (t.signal !== 'ok' && (t.state === 'en-ruta' || t.state === 'en-puerta'))) && t.matchId
+          return (
+            <li key={t.id} className={`radar-row ${t.state}${selected ? ' selected' : ''}`}>
+              <button type="button" className="radar-row-main" aria-pressed={selected} onClick={() => onFocus(selected ? null : { kind: 'team', id: t.id })}>
+                <span className="radar-code mono">{t.code}</span>
+                <span className="radar-row-text">
+                  <strong>{t.name}</strong>
+                  <span className="radar-row-meta">
+                  <span className={`chip ${chip.tone}`}>{chip.text}</span>
+                  <small>
+                    {dest ? <>{t.state === 'en-puerta' ? 'En' : 'Hacia'} <b className="mono">{dest.code}</b> {dest.name}{t.meters !== null && t.state !== 'en-puerta' ? ` · a ${formatDistance(t.meters)}` : ''}</> : t.state === 'aterrizado' ? 'Terminó todos sus cruces' : 'Sin itinerario'}
+                  </small>
+                  </span>
+                </span>
+              </button>
+              {onAlert && needsAlert && (
+                <button type="button" className="ghost icon-btn radar-alert" onClick={() => onAlert(t)} aria-label={`Avisar a ${t.name}`} title={`Avisar a ${t.name}`}>
+                  <BellRing size={18} aria-hidden="true" />
+                </button>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    )}
+  </aside>
+  )
+  const mapPanel = (full: boolean) => (
+  <section className={`card map-card radar-map${full ? ' radar-map-full' : ''}`} aria-label="El mapa">
+    {(focusBase || focusTeam) && (
+      <div className="radar-focus" role="status">
+        <Radar size={16} aria-hidden="true" />
+        <span>
+          {focusBase ? <>Solo <b>{focusBase.code} · {focusBase.name}</b>: {plural(focusBase.heading.length, 'grupo va', 'grupos van')} para allá</> : <>Solo <b>{focusTeam!.code} · {focusTeam!.name}</b> y su base</>}
+        </span>
+        <button type="button" className="ghost radar-focus-x" onClick={() => onFocus(null)}><X size={16} aria-hidden="true" /> Ver todos</button>
+      </div>
+    )}
+    <div className="radar-views" role="group" aria-label="Cómo ver los grupos">
+      <button type="button" className={`chip-btn${view === 'circulo' ? ' active' : ''}`} aria-pressed={view === 'circulo'} onClick={() => onView?.('circulo')}><CircleDashed size={16} aria-hidden="true" /> Círculo</button>
+      <button type="button" className={`chip-btn${view === 'mapa' ? ' active' : ''}`} aria-pressed={view === 'mapa'} onClick={() => onView?.('mapa')}><MapIcon size={16} aria-hidden="true" /> Mapa</button>
+      {!full && <button type="button" className="chip-btn radar-expand" aria-expanded={false} onClick={() => setFull(true)}><Maximize2 size={16} aria-hidden="true" /> Pantalla completa</button>}
+          <small>{view === 'circulo' ? 'Las bases en su orden; cada grupo, en su tramo, según su GPS en vivo' : 'El campus real, con el GPS en vivo'}</small>
+    </div>
+    {view === 'circulo' ? (
+      <RadarRing teams={teams} bases={bases} filter={filter} focus={focus} onFocus={onFocus} />
+    ) : (
+      <div className="radar-frame">
+        {slot(map, full)}
+        <div className="radar-sweep" aria-hidden="true" />
+      </div>
+    )}
+    <ul className="radar-legend" aria-label="Qué significa cada color">
+      <li className="ok">En ruta</li>
+      <li className="gate">En puerta</li>
+      <li className="stale">Posición vieja</li>
+      <li className="late">En demora</li>
+    </ul>
+  </section>
+  )
+  if (full) {
+    return (
+      <div className="radar-full" role="dialog" aria-modal="true" aria-label="Radar en pantalla completa">
+        <header className="radar-full-head">
+          <Radar size={20} aria-hidden="true" />
+          <strong>Radar · {eventName}</strong>
+          <span className="radar-full-stats"><b>{counts.demora}</b> en demora · <b>{counts['sin-senal']}</b> sin señal · <b>{counts['en-ruta']}</b> en ruta · <b>{counts['en-puerta']}</b> en puerta</span>
+          <button type="button" className="ghost radar-full-list" aria-pressed={listOpen} onClick={() => setListOpen((v) => !v)}>{listOpen ? 'Ocultar lista' : 'Ver lista'}</button>
+          <button type="button" className="ghost radar-full-close" onClick={() => setFull(false)}><Minimize2 size={17} aria-hidden="true" /> Cerrar</button>
+        </header>
+        <div className={`radar-full-body${listOpen ? '' : ' no-list'}`}>
+          {listOpen && side}
+          {mapPanel(true)}
+        </div>
+      </div>
+    )
+  }
   return (
     <>
       <PageTitle>Radar</PageTitle>
@@ -122,98 +245,15 @@ export function RadarView({ eventName, teams, bases, filter, onFilter, focus, on
       </section>
 
       <div className="radar-board">
-        <aside className="card radar-side" aria-label="Los grupos">
-          <div className="radar-filters" role="group" aria-label="Filtrar los grupos">
-            {FILTERS.map((f) => (
-              <button key={f.value} type="button" className={`chip-btn${filter === f.value && !focusBase ? ' active' : ''}`} aria-pressed={filter === f.value && !focusBase} disabled={Boolean(focusBase)} onClick={() => onFilter(f.value)}>
-                {f.label} <b>{counts[f.value]}</b>
-              </button>
-            ))}
-          </div>
-
-          {busyBases.length > 0 && (
-            <div className="radar-bases" role="group" aria-label="Ver una base">
-              <span className="radar-bases-label">Ver una base</span>
-              {busyBases.map((b) => (
-                <button key={b.id} type="button" className={`chip-btn mono${focusBase?.id === b.id ? ' active' : ''}`} aria-pressed={focusBase?.id === b.id} title={b.name} onClick={() => onFocus(focusBase?.id === b.id ? null : { kind: 'base', id: b.id })}>
-                  {b.code} <b>{b.heading.length}</b>
-                </button>
-              ))}
-            </div>
-          )}
-
-          {rows.length === 0 ? (
-            <p className="muted radar-empty">{teams.length === 0 ? 'Todavía no hay grupos.' : 'Ningún grupo en este filtro.'}</p>
-          ) : (
-            <ul className="radar-teams">
-              {rows.map((t) => {
-                const chip = stateChip(t)
-                const dest = destOf(t)
-                const selected = focus?.kind === 'team' && focus.id === t.id
-                const needsAlert = (t.state === 'late' || (t.signal !== 'ok' && (t.state === 'en-ruta' || t.state === 'en-puerta'))) && t.matchId
-                return (
-                  <li key={t.id} className={`radar-row ${t.state}${selected ? ' selected' : ''}`}>
-                    <button type="button" className="radar-row-main" aria-pressed={selected} onClick={() => onFocus(selected ? null : { kind: 'team', id: t.id })}>
-                      <span className="radar-code mono">{t.code}</span>
-                      <span className="radar-row-text">
-                        <strong>{t.name}</strong>
-                        <span className="radar-row-meta">
-                        <span className={`chip ${chip.tone}`}>{chip.text}</span>
-                        <small>
-                          {dest ? <>{t.state === 'en-puerta' ? 'En' : 'Hacia'} <b className="mono">{dest.code}</b> {dest.name}{t.meters !== null && t.state !== 'en-puerta' ? ` · a ${formatDistance(t.meters)}` : ''}</> : t.state === 'aterrizado' ? 'Terminó todos sus cruces' : 'Sin itinerario'}
-                        </small>
-                        </span>
-                      </span>
-                    </button>
-                    {onAlert && needsAlert && (
-                      <button type="button" className="ghost icon-btn radar-alert" onClick={() => onAlert(t)} aria-label={`Avisar a ${t.name}`} title={`Avisar a ${t.name}`}>
-                        <BellRing size={18} aria-hidden="true" />
-                      </button>
-                    )}
-                  </li>
-                )
-              })}
-            </ul>
-          )}
-        </aside>
-
-        <section className="card map-card radar-map" aria-label="El mapa">
-          {(focusBase || focusTeam) && (
-            <div className="radar-focus" role="status">
-              <Radar size={16} aria-hidden="true" />
-              <span>
-                {focusBase ? <>Solo <b>{focusBase.code} · {focusBase.name}</b>: {plural(focusBase.heading.length, 'grupo va', 'grupos van')} para allá</> : <>Solo <b>{focusTeam!.code} · {focusTeam!.name}</b> y su base</>}
-              </span>
-              <button type="button" className="ghost radar-focus-x" onClick={() => onFocus(null)}><X size={16} aria-hidden="true" /> Ver todos</button>
-            </div>
-          )}
-          <div className="radar-views" role="group" aria-label="Cómo ver los grupos">
-            <button type="button" className={`chip-btn${view === 'circulo' ? ' active' : ''}`} aria-pressed={view === 'circulo'} onClick={() => onView?.('circulo')}><CircleDashed size={16} aria-hidden="true" /> Círculo</button>
-            <button type="button" className={`chip-btn${view === 'mapa' ? ' active' : ''}`} aria-pressed={view === 'mapa'} onClick={() => onView?.('mapa')}><MapIcon size={16} aria-hidden="true" /> Mapa</button>
-            <small>{view === 'circulo' ? 'Las bases en su orden; cada grupo, en su tramo, según su GPS en vivo' : 'El campus real, con el GPS en vivo'}</small>
-          </div>
-          {view === 'circulo' ? (
-            <RadarRing teams={teams} bases={bases} filter={filter} focus={focus} onFocus={onFocus} />
-          ) : (
-            <div className="radar-frame">
-              {map}
-              <div className="radar-sweep" aria-hidden="true" />
-            </div>
-          )}
-          <ul className="radar-legend" aria-label="Qué significa cada color">
-            <li className="ok">En ruta</li>
-            <li className="gate">En puerta</li>
-            <li className="stale">Posición vieja</li>
-            <li className="late">En demora</li>
-          </ul>
-        </section>
+        {side}
+        {mapPanel(false)}
       </div>
     </>
   )
 }
 
 /** The Radar with its state (the group or base in focus and the filter) and its map, from the raw data. The screen and the preview use it. */
-export function RadarScreen({ eventName, teams, bases, matches, locations, late, now, onAlert, notices, startFocus = null, startFilter = 'todos', startView = 'circulo' }: {
+export function RadarScreen({ eventName, teams, bases, matches, locations, late, now, onAlert, notices, startFocus = null, startFilter = 'todos', startView = 'circulo', startFull = false }: {
   eventName: string
   teams: TeamInfo[]
   bases: BasePoint[]
@@ -226,6 +266,7 @@ export function RadarScreen({ eventName, teams, bases, matches, locations, late,
   startFocus?: Focus
   startFilter?: RadarFilter
   startView?: RadarViewMode
+  startFull?: boolean
 }) {
   const [focus, setFocus] = useState<Focus>(startFocus)
   const [filter, setFilter] = useState<RadarFilter>(startFilter)
@@ -247,10 +288,11 @@ export function RadarScreen({ eventName, teams, bases, matches, locations, late,
       onFocus={setFocus}
       view={view}
       onView={setView}
+      startFull={startFull}
       onAlert={onAlert}
       notices={notices}
       withoutLocation={withoutLocation}
-      map={<LazyMap markers={mapMarkers} route={route} height="clamp(340px, 66vh, 680px)" lightPreset="night" recenter startFlat />}
+      map={(full) => <LazyMap markers={mapMarkers} route={route} height={full ? 'calc(100dvh - 8.5rem)' : 'clamp(340px, 66vh, 680px)'} lightPreset="night" recenter startFlat />}
     />
   )
 }
