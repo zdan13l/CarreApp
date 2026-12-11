@@ -2,6 +2,12 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Bases: la foto en la tarjeta y la edición en una ventana (2026-12-11)
+
+- **Qué cambió (paso 4):** cada base es una tarjeta con la foto del lugar, lo que tiene y lo que le falta como marcas que se tocan, y el sello que imprime. *Editar base* abre una ventana con cuatro pestañas (El lugar, Preguntas, Mapa, Equipo) en vez de estirar la tarjeta en un formulario muy largo; los usuarios se asignan en una ventana, sin listas desplegables, y la lista aparte «El sello de cada base» desaparece porque el sello se elige en la tarjeta.
+- **Detalle:** cerrar la ventana con cambios sin guardar pregunta antes, y Escape cierra solo la ventana de encima.
+- **Pruebas:** `npm run check` completo (1285) y revisión en la vista de prueba a tamaño de computador y de celular. Sin migraciones. No probado con una cuenta real: guardar, subir foto, asignar usuario y cambiar sello contra Supabase.
+
 ## Cronograma desde la ronda 1 y rondas de descanso (2026-12-11)
 
 - Las bases forman un círculo y de cada una salen dos grupos en sentidos contrarios: en Cruces se ordenan las bases, se elige la ronda 1 y la app escribe las demás (con bases impares nadie repite rival en la vuelta).
