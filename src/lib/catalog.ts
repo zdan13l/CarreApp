@@ -27,14 +27,25 @@ export async function loadCatalog(): Promise<void> {
     sb.from('generations').select('key, name, term, sort_order, kind, ink, source_file, shape, color, image_path'),
   ])
   if (!ge.error && ge.data) setGenerations(ge.data as GenerationRow[], (p) => photoUrl(p) ?? '') // the generations and their seals (migration 0039)
-  const bd = await sb.from('badges').select('key, image_path') // the pictures inside the medals of the insignias
-  if (!bd.error) setBadgePictures((bd.data ?? []) as { key: string; image_path: string | null }[], (p) => photoUrl(p))
+  let bd = await sb.from('badges').select('key, image_path, group_id') // the pictures inside the medals of the insignias, and the group each one belongs to (0055)
+  if (bd.error) bd = (await sb.from('badges').select('key, image_path')) as unknown as typeof bd // before migration 0055 there is no group_id
+  const badges = (bd.error ? [] : bd.data ?? []) as { key: string; image_path: string | null; group_id?: string | null }[]
+  if (!bd.error) setBadgePictures(badges, (p) => photoUrl(p))
   let committees = com
   if (com.error) committees = (await sb.from('committees').select('key, name, tagline, myth, ink, active, sort_order, description, general_phrase, color').order('sort_order')) as unknown as typeof com // before migration 0053
   if (committees.error) committees = (await sb.from('committees').select('key, name, tagline, myth, ink, active, sort_order, description, general_phrase').order('sort_order')) as unknown as typeof com // before migration 0052
   if (committees.error) committees = (await sb.from('committees').select('key, name, tagline, myth, ink, active, sort_order').order('sort_order')) as unknown as typeof com // before migration 0051
   if (!committees.error && committees.data) setCommittees(committees.data as Parameters<typeof setCommittees>[0])
-  if (!gr.error && !ca.error) setCareers((gr.data ?? []) as GroupRow[], (ca.data ?? []) as CareerRow[]) // the letters of each group of careers say its name
+  if (!gr.error && !ca.error) {
+    // the letters of each group of careers say its name, and the passport draws its logo (the seal of its insignia, in the colour of the group)
+    setCareers(
+      ((gr.data ?? []) as GroupRow[]).map((g) => {
+        const badge = badges.find((b) => b.group_id === g.id)
+        return { ...g, badgeKey: badge?.key ?? null, badgeImage: badge?.image_path ? photoUrl(badge.image_path) : null }
+      }),
+      (ca.data ?? []) as CareerRow[],
+    )
+  }
   if (!th.error && !cu.error && !gr.error && !ca.error && !gc.error) {
     setThemes({
       themes: (th.data ?? []) as ThemeRows['themes'],
