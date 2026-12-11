@@ -22,6 +22,7 @@ const EMPTY: Counts = { teams: 0, bases: 0, users: 0, matches: 0, warnings: [] }
 export function usePrepStatus(eventId: string | undefined, enabled = true) {
   const [problems, setProblems] = useState<string[]>([])
   const [counts, setCounts] = useState<Counts>(EMPTY)
+  const [loadedFor, setLoadedFor] = useState<string | null>(null) // the carrera the answers are about: until then nothing is claimed
 
   const check = useCallback(async () => {
     if (!supabase || !eventId || !enabled) return
@@ -70,11 +71,12 @@ export function usePrepStatus(eventId: string | undefined, enabled = true) {
       inductors: inductors?.count ?? 0,
       words: words && !words.error ? (words.count ?? 0) > 0 : undefined,
     })
+    setLoadedFor(eventId)
   }, [eventId, enabled])
 
   useEffect(() => {
     void check()
   }, [check])
 
-  return { problems, counts, reload: check }
+  return { problems, counts, loaded: loadedFor !== null && loadedFor === eventId, reload: check }
 }

@@ -167,16 +167,16 @@ export default function EnVivo() {
         code={event.code ?? null}
         isTest={Boolean(event.is_test)}
         phase={event.phase}
-        line={preparing ? `Preparación · ${prep.counts.teams} grupos · ${prep.counts.bases} bases` : matches.length > 0 ? `Ronda ${round} de ${totalRounds} · ${teams.length} vuelos` : `${teams.length} vuelos`}
+        line={preparing ? (prep.loaded ? `Preparación · ${prep.counts.teams} grupos · ${prep.counts.bases} bases` : 'Preparación') : matches.length > 0 ? `Ronda ${round} de ${totalRounds} · ${teams.length} vuelos` : `${teams.length} vuelos`}
         onExport={!preparing && matches.length > 0 ? () => void exportResults(event.id, event.name) : undefined}
       />
 
       {/* while it is prepared, what is missing comes first: it is what the button below waits for */}
-      {preparing && <PrepBoard eventId={event.id} counts={prep.counts} problems={prep.problems} phase={event.phase as 'disabled' | 'enabled'} />}
+      {preparing && prep.loaded && <PrepBoard eventId={event.id} counts={prep.counts} problems={prep.problems} phase={event.phase as 'disabled' | 'enabled'} />}
 
-      <PhaseControl key={`p-${event.id}`} event={event} canEnable={prep.problems.length === 0} onChanged={async () => { await reload(); await prep.reload() }} />
+      <PhaseControl key={`p-${event.id}`} event={event} canEnable={prep.loaded && prep.problems.length === 0} onChanged={async () => { await reload(); await prep.reload() }} />
 
-      {preparing && <PrepSteps eventId={event.id} counts={prep.counts} problems={prep.problems} />}
+      {preparing && prep.loaded && <PrepSteps eventId={event.id} counts={prep.counts} problems={prep.problems} />}
       {!preparing && (
         <>
 

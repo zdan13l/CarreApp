@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react'
+import { Check, Play, Power, Square } from 'lucide-react'
 import { useState } from 'react'
 import { confirmDialog } from '../../lib/dialog'
 import { PHASE_HINT, PHASE_LABEL, PHASE_ORDER } from '../../lib/phase'
@@ -8,7 +8,7 @@ import type { EventPhase, EventRow } from '../../types'
 
 type Action = 'enable' | 'start' | 'finish' | 'archive' | 'reopen' | 'disable' | 'reset'
 
-// What the coordi can do in each state (shown above the buttons, so it is always clear what is allowed now).
+// What the coordi can do in each state (shown beside the buttons, so it is always clear what is allowed now).
 export const ALLOWED: Record<EventPhase, string> = {
   disabled: 'Configuración abierta: grupos, bases, cruces y variables se pueden cambiar.',
   enabled: 'Los usuarios entran pero no pueden actuar; la configuración sigue abierta con cuidado.',
@@ -72,24 +72,28 @@ export default function PhaseControl({
       <ol className="phase-steps">
         {PHASE_ORDER.map((p, i) => (
           <li key={p} className={i < at ? 'done' : i === at ? 'now' : 'todo'} aria-current={i === at ? 'step' : undefined}>
-            <span className="phase-dot" aria-hidden="true">{i < at ? <Check size={13} strokeWidth={3} /> : i + 1}</span>
-            {PHASE_LABEL[p]}
+            <span className="phase-dot" aria-hidden="true">{i < at ? <Check size={15} strokeWidth={3} /> : i + 1}</span>
+            <span className="phase-name">{PHASE_LABEL[p]}</span>
           </li>
         ))}
       </ol>
-      <p className="muted">{PHASE_HINT[phase]}</p>
-      <p className="allowed"><strong>Ahora se puede:</strong> {ALLOWED[phase]}</p>
-      {error && <p className="error">{error}</p>}
-      <div className="row">
-        {phase === 'disabled' && <button disabled={busy || !canEnable} onClick={() => void ask('enable')}>Habilitar carrera</button>}
-        {phase === 'enabled' && <button disabled={busy} onClick={() => void ask('start')}>Iniciar carrera</button>}
-        {phase === 'started' && <button className="ghost danger" disabled={busy} onClick={() => void ask('finish')}>Terminar carrera</button>}
-        {(phase === 'finished' || canRestart) && <button className="ghost" disabled={busy} onClick={() => void ask('reset')}>Reiniciar</button>}
-        {phase === 'finished' && <button disabled={busy} onClick={() => void ask('archive')}>Finalizar carrera</button>}
-        {phase === 'archived' && <button disabled={busy} onClick={() => void ask('reopen')}>Reabrir</button>}
-        {(phase === 'enabled' || phase === 'finished') && <button className="ghost danger" disabled={busy} onClick={() => void ask('disable')}>Deshabilitar</button>}
+      <div className="phase-now">
+        <div className="phase-now-text">
+          <strong>La carrera está {PHASE_LABEL[phase]}</strong>
+          <p title={PHASE_HINT[phase]}>{ALLOWED[phase]}</p>
+        </div>
+        <div className="phase-actions">
+          {phase === 'disabled' && <button disabled={busy || !canEnable} onClick={() => void ask('enable')}><Power size={18} aria-hidden="true" /> Habilitar carrera</button>}
+          {phase === 'enabled' && <button disabled={busy} onClick={() => void ask('start')}><Play size={18} aria-hidden="true" /> Iniciar carrera</button>}
+          {phase === 'started' && <button className="ghost danger" disabled={busy} onClick={() => void ask('finish')}><Square size={18} aria-hidden="true" /> Terminar carrera</button>}
+          {(phase === 'finished' || canRestart) && <button className="ghost" disabled={busy} onClick={() => void ask('reset')}>Reiniciar</button>}
+          {phase === 'finished' && <button disabled={busy} onClick={() => void ask('archive')}>Finalizar carrera</button>}
+          {phase === 'archived' && <button disabled={busy} onClick={() => void ask('reopen')}>Reabrir</button>}
+          {(phase === 'enabled' || phase === 'finished') && <button className="ghost danger" disabled={busy} onClick={() => void ask('disable')}>Deshabilitar</button>}
+        </div>
       </div>
-      {phase === 'finished' && <p className="muted">Reiniciar la deja Habilitada para otra prueba. Finalizar la manda al historial con todos sus datos. Deshabilitar vuelve a la configuración.</p>}
+      {error && <p className="error" role="alert">{error}</p>}
+      {phase === 'finished' && <p className="muted phase-note">Reiniciar la deja Habilitada para otra prueba. Finalizar la manda al historial con todos sus datos. Deshabilitar vuelve a la configuración.</p>}
     </section>
   )
 }

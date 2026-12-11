@@ -1,6 +1,7 @@
-import { ArrowRight, CheckCircle2, ChevronRight, CircleAlert, OctagonAlert, PartyPopper } from 'lucide-react'
+import { Check, CheckCircle2, ChevronRight, CircleAlert, OctagonAlert, PartyPopper } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
+import { gapsOfSentences, type Gap } from '../lib/gaps'
 import type { Counts } from '../lib/prepStatus'
 
 /** The steps of Preparación, with the SAME numbers and order as the side menu. */
@@ -61,15 +62,13 @@ export function lanesOf(problems: string[], review: string[]): Lane[] {
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
-// Resumen y control while the carrera is being prepared: at the top, what is MISSING, always at hand: how many steps are ready, what blocks enabling
-// and what is only worth checking, grouped by the step where it is fixed, each with its link.
+// Resumen y control while the carrera is being prepared: at the top, how far it is, in one glance: how many steps are ready and the nine of
+// them in a row, each a link coloured by its state. What each one lacks is on its card below.
 export function PrepBoard({ eventId, counts, problems, phase }: { eventId: string; counts: Counts; problems: string[]; phase: 'disabled' | 'enabled' }) {
   const review = reviewItems(counts)
-  const lanes = lanesOf(problems, review)
   const status = stepStatus(counts, problems, review)
   const ready = status.filter((s) => s.state === 'done').length
   const blocking = problems.length
-  const to = (path: string) => `/admin/carreras/${eventId}/${path}`
   const title =
     blocking > 0
       ? `${plural(blocking, 'cosa falta', 'cosas faltan')} para ${phase === 'enabled' ? 'iniciarla' : 'habilitarla'}`
@@ -78,7 +77,7 @@ export function PrepBoard({ eventId, counts, problems, phase }: { eventId: strin
         : 'Lista para habilitar'
   const sub =
     blocking > 0
-      ? 'Arregla lo marcado en rojo en su paso; el botón de habilitar se enciende solo cuando no falta nada.'
+      ? 'Está en rojo en su paso. El botón de habilitar se enciende cuando no falte nada.'
       : review.length > 0
         ? `Nada la bloquea. Quedan ${plural(review.length, 'detalle recomendado', 'detalles recomendados')} por revisar.`
         : phase === 'enabled'
@@ -98,25 +97,16 @@ export function PrepBoard({ eventId, counts, problems, phase }: { eventId: strin
         </div>
         <span className="prep-board-icon" aria-hidden="true">{blocking > 0 ? <OctagonAlert size={30} /> : review.length > 0 ? <CircleAlert size={30} /> : <PartyPopper size={30} />}</span>
       </header>
-      {lanes.length > 0 && (
-        <ul className="prep-lanes">
-          {lanes.map((l) => (
-            <li key={l.path} className={`prep-lane${l.blocking.length > 0 ? ' blocking' : ''}`}>
-              <div className="prep-lane-head">
-                <b className="step-no" aria-hidden="true">{l.step}</b>
-                <strong>{l.title}</strong>
-                {l.blocking.length > 0 && <span className="badge off">{plural(l.blocking.length, 'bloquea', 'bloquean')}</span>}
-                {l.review.length > 0 && <span className="badge warn-tone">{plural(l.review.length, 'por revisar', 'por revisar')}</span>}
-              </div>
-              <ul className="prep-lane-items">
-                {l.blocking.map((p) => <li key={p} className="blocking">{p}</li>)}
-                {l.review.map((w) => <li key={w}>{w}</li>)}
-              </ul>
-              <Link to={to(l.path)} className="prep-lane-go">Ir a {l.title} <ArrowRight size={15} aria-hidden="true" /></Link>
-            </li>
-          ))}
-        </ul>
-      )}
+      <ol className="prep-rail" aria-label="Estado de cada paso">
+        {status.map((s) => (
+          <li key={s.path}>
+            <Link to={`/admin/carreras/${eventId}/${s.path}`} className={`prep-dot ${s.state}`} aria-label={`Paso ${s.step}, ${s.title}: ${stateWords(s)}`} title={`${s.title}: ${stateWords(s)}`}>
+              <b aria-hidden="true">{s.state === 'done' ? <Check size={16} strokeWidth={3} /> : s.step}</b>
+              <small aria-hidden="true">{s.title}</small>
+            </Link>
+          </li>
+        ))}
+      </ol>
     </section>
   )
 }
@@ -146,35 +136,55 @@ export function stepStatus(counts: Counts, problems: string[], review: string[])
   })
 }
 
-// The nine steps of Preparación as tiles, in the order of the menu: each says what it holds and whether it is ready, and opens its screen.
+const stateWords = (s: { state: StepState; blocking: number; review: number }) =>
+  s.state === 'done' ? 'Listo' : s.state === 'blocked' ? plural(s.blocking, 'falta', 'faltan') : s.review > 0 ? 'Revisar' : 'Pendiente'
+
+const SHOWN = 3 // names under a thing that is missing
+
+// The nine steps of Preparación as cards, in the order of the menu: each says what it holds, whether it is ready and, in pieces (how many, of
+// what, which), what it lacks; the whole card opens its screen.
 export default function PrepSteps({ eventId, counts, problems }: { eventId: string; counts: Counts; problems: string[] }) {
-  const steps = stepStatus(counts, problems, reviewItems(counts))
+  const review = reviewItems(counts)
+  const steps = stepStatus(counts, problems, review)
+  const lanes = lanesOf(problems, review)
   return (
     <section className="prep-steps" aria-label="Pasos de la preparación">
       <h2 className="prep-steps-title">Pasos de la preparación</h2>
       <ol className="prep-tiles">
-        {steps.map((s) => (
-          <li key={s.path}>
-            <Link to={`/admin/carreras/${eventId}/${s.path}`} className={`card prep-tile ${s.state}`}>
-              <b className="step-no" aria-hidden="true">{s.step}</b>
-              <span className="prep-tile-text">
-                <strong>{s.title}</strong>
-                <small>{s.line}</small>
-              </span>
-              <span className="prep-tile-state">
-                {s.state === 'done' ? (
-                  <><CheckCircle2 size={16} aria-hidden="true" /> Listo</>
-                ) : s.state === 'blocked' ? (
-                  <><OctagonAlert size={16} aria-hidden="true" /> {plural(s.blocking, 'falta', 'faltan')}</>
-                ) : (
-                  <><CircleAlert size={16} aria-hidden="true" /> {s.review > 0 ? 'Revisar' : 'Pendiente'}</>
+        {steps.map((s) => {
+          const lane = lanes.find((l) => l.path === s.path)
+          const gaps: Gap[] = lane ? [...gapsOfSentences(lane.blocking, true), ...gapsOfSentences(lane.review)] : []
+          return (
+            <li key={s.path}>
+              <Link to={`/admin/carreras/${eventId}/${s.path}`} className={`card prep-tile ${s.state}`}>
+                <span className="prep-tile-head">
+                  <b className="step-no" aria-hidden="true">{s.step}</b>
+                  <strong>{s.title}</strong>
+                  <ChevronRight size={18} aria-hidden="true" className="prep-tile-go" />
+                </span>
+                <span className="prep-tile-line">{s.line}</span>
+                {gaps.length > 0 && (
+                  <span className="prep-gaps">
+                    {gaps.map((g) => (
+                      <span key={g.label} className={`prep-gap ${g.blocking ? 'block' : 'soft'}`}>
+                        <b>{g.count ?? '!'}</b>
+                        <span>
+                          {g.label}
+                          {g.names && <small>{g.names.slice(0, SHOWN).join(', ')}{g.names.length > SHOWN ? ` y ${g.names.length - SHOWN} más` : ''}</small>}
+                        </span>
+                      </span>
+                    ))}
+                  </span>
                 )}
-                {s.required && <em>obligatorio</em>}
-              </span>
-              <ChevronRight size={18} aria-hidden="true" className="prep-tile-go" />
-            </Link>
-          </li>
-        ))}
+                <span className="prep-tile-state">
+                  {s.state === 'done' ? <CheckCircle2 size={16} aria-hidden="true" /> : s.state === 'blocked' ? <OctagonAlert size={16} aria-hidden="true" /> : <CircleAlert size={16} aria-hidden="true" />}
+                  {stateWords(s)}
+                  {s.required && <em>obligatorio</em>}
+                </span>
+              </Link>
+            </li>
+          )
+        })}
       </ol>
     </section>
   )

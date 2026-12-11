@@ -30,7 +30,7 @@ import { allCommittees } from '../../src/lib/committees'
 import type { BaseRow, MatchRow, Profile } from '../../src/types'
 import type { EventPhase } from '../../src/types'
 import { rootPath } from '../static/helpers'
-import { gapText } from '../../src/lib/gaps'
+import { gapsOfSentences, gapText } from '../../src/lib/gaps'
 
 const read = (p: string) => fs.readFileSync(rootPath(p), 'utf8')
 const event = (phase: EventPhase): NavEvent => ({ id: 'e1', name: 'Carrera 2710', code: '2710', phase })
@@ -95,7 +95,7 @@ describe('what each screen holds in each moment', () => {
     const src = read('src/pages/admin/EnVivo.tsx')
     expect(src).toMatch(/const preparing = event\?\.phase === 'disabled' \|\| event\?\.phase === 'enabled'/)
     // what is missing first (it is what the button waits for), then the phase control, then the eight steps
-    expect(src).toMatch(/\{preparing && <PrepBoard [^]*<PhaseControl [^]*\{preparing && <PrepSteps /)
+    expect(src).toMatch(/\{preparing && prep\.loaded && <PrepBoard [^]*<PhaseControl [^]*\{preparing && prep\.loaded && <PrepSteps /) // nothing is claimed before the answers arrive
     expect(src).toMatch(/\{!preparing && \(\s*<>/)
     // the tower modules are all inside the not-preparing branch
     const tower = src.slice(src.indexOf('{!preparing && ('))
@@ -159,7 +159,7 @@ describe('the seal workshop: seals are made in one place, for something, and (ex
 
 describe('Resumen y control while the carrera is prepared: what is missing, at hand', () => {
   it('groups what is missing by the step where it is fixed, with the steps of the menu', async () => {
-    const { PREP_STEPS, stepOfIssue, lanesOf, reviewItems, stepStatus, PrepBoard } = await import('../../src/components/PrepSteps')
+    const { default: PrepSteps, PREP_STEPS, stepOfIssue, lanesOf, reviewItems, stepStatus, PrepBoard } = await import('../../src/components/PrepSteps')
     expect(PREP_STEPS.map((s) => s.path)).toEqual(CARRERA_TABS.filter((t) => t.group === 'prep').map((t) => t.path)) // same order as the menu
     expect(stepOfIssue('El grupo "Samuráis" no tiene foto.')).toBe('grupos')
     expect(stepOfIssue('El grupo "Vikingos" no tiene ningún corredor (usuario) asignado.')).toBe('usuarios')
@@ -191,7 +191,25 @@ describe('Resumen y control while the carrera is prepared: what is missing, at h
     const ready = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(PrepBoard, { eventId: 'e1', counts: full, problems: [], phase: 'disabled' })))
     expect(ready).toContain('Lista para habilitar')
     expect(ready).toContain('9 de 9 pasos listos')
-    expect(ready).not.toContain('prep-lanes')
+    expect(ready).not.toContain('prep-gap')
+    expect(board.match(/class="prep-dot /g)).toHaveLength(9) // the nine steps in a row
+    expect(board).toContain('aria-label="Paso 4, Bases: 1 falta"')
+    const cards = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(PrepSteps, { eventId: 'e1', counts, problems: ['La base "Atrio" no tiene foto del lugar.'] })))
+    expect(cards).toContain('<span class="prep-gap block"><b>1</b><span>base sin foto del lugar<small>Atrio</small></span></span>') // in pieces, not in sentences
+    expect(cards).not.toContain('no tiene foto del lugar.')
+  })
+
+  it('counts together the sentences about the same thing', () => {
+    expect(gapsOfSentences(['El grupo "A" no tiene foto.', 'La base "Capilla" tiene 3 de 5 preguntas con su respuesta (mínimo).', 'El grupo "B" no tiene foto.'], true).map((g) => [gapText(g), g.blocking])).toEqual([
+      ['2 grupos sin foto: A, B.', true],
+      ['1 base con menos de 5 preguntas: Capilla (3).', true],
+    ])
+    expect(gapsOfSentences(['La base "Atrio" no tiene inductores asignados.', '2 bases imprimen el sello genérico: elígeles un sello.', 'Todavía no hay cruces: arma el cronograma desde la ronda 1.', 'Debe haber al menos 2 grupos.']).map(gapText)).toEqual([
+      '1 base sin usuario que la atienda: Atrio.',
+      '2 bases sin sello propio.',
+      'Todavía no hay cruces.',
+      'Debe haber al menos 2 grupos.',
+    ])
   })
 
   it('the side menu scrolls without a grey scrollbar over the navy desk', () => {

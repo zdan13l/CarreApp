@@ -992,6 +992,7 @@ export default function Preview() {
   if (screen === 'admin-estado') {
     return (
       <div className="admin tower">
+        <AdminNav event={{ id: 'e1', name: 'Carrera 2710', code: '2710', phase: 'enabled' }} user={user} onSignOut={noop} />
         <main className="admin-main">
           {(['disabled', 'enabled', 'started', 'finished', 'archived'] as const).map((phase) => (
             <PhaseControl key={phase} event={{ id: 'e1', name: 'Carrera 2710', is_active: phase !== 'disabled', phase, started_at: null, code: '2710', is_test: false, max_travel_minutes: 10 }} onChanged={noopAsync} />
