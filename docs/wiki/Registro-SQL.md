@@ -1007,6 +1007,6 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 
 **Verificación.** `select audience, count(*) from public.alerts group by 1;` (los existentes quedan en `match`) y `select count(*) from public.alert_acks;`. `tests/db/centro-de-avisos-0069.test.ts`.
 
-**Aplicada en producción:** pendiente. Hasta que se aplique, la pantalla de avisos del coordi no puede enviar a todos y los teléfonos no podrán confirmar «Entendido» (los avisos de cruce de siempre siguen funcionando).
+**Aplicada en producción:** sí, el 2026-12-11 (la aplicó el mantenedor a mano en el SQL Editor).
 
 **Cómo revertir.** Borrar los avisos con `audience <> 'match'`, `drop table public.alert_acks`, quitar las columnas `audience`, `base_id` y `recipients`, volver a poner `match_id` como `not null` y correr de nuevo `alerts_read`, `alerts_base_insert`, `alerts_team_check` y `alerts_push` de la 0031/0033.
