@@ -57,7 +57,7 @@ export function inductorIssues(people: PersonRow[], teams: Option[], bases: Opti
   const out: Gap[] = []
   const on = active(people)
   if (people.length === 0) out.push({ label: 'Ningún inductor participa todavía en esta carrera' })
-  if (leftOut.length > 0) out.push(gap(leftOut.length, 'inductor activo no pudo entrar', 'inductores activos no pudieron entrar', { names: leftOut, hint: 'revisa que tengan su carrera y que esa carrera tenga subtemática en Temática' }))
+  if (leftOut.length > 0) out.push(gap(leftOut.length, 'inductor activo no pudo entrar', 'inductores activos no pudieron entrar', { names: leftOut, hint: 'revisa su carrera y su subtemática en Temática' }))
   const running = on.filter((x) => !isCarreraCoordi(x.record!))
   const loose = running.filter((x) => x.record!.role === 'runner' && !x.record!.team_id).length
   if (loose > 0) out.push(gap(loose, 'corredor sin grupo', 'corredores sin grupo'))

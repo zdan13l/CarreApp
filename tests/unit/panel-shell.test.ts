@@ -219,6 +219,15 @@ describe('Resumen y control while the carrera is prepared: what is missing, at h
     ])
   })
 
+  it('no step leaves holes: what is missing shares the whole width, and so do the last rounds and the last group of careers', () => {
+    const css = read('src/index.css')
+    expect(css).toMatch(/\.gap-tile \{ flex: 1 1 15rem;/)
+    expect(css).toMatch(/\.gap-tiles \{ display: flex; flex-wrap: wrap;/)
+    expect(css).toMatch(/\.round-grid > li \{[^}]*flex: 1 1 21rem/)
+    expect(css).toMatch(/\.group-sub-grid > li \{ flex: 1 1 18rem/)
+    expect(css).toMatch(/button\.ghost\.team-none \{ flex: 1;/)
+  })
+
   it('the side menu scrolls without a grey scrollbar over the navy desk', () => {
     const css = read('src/index.css')
     expect(css).toMatch(/\.nav-desktop \{[^}]*scrollbar-width: none/)
@@ -499,7 +508,7 @@ describe('Inductores (step 6): the summary on top and a compact card per person'
 
   it('says what is worth fixing: who could not get in, who has no group, base or committee; a disabled person and the coordi of the carrera do not run', () => {
     expect(inductorIssues(people, teams, bases, ['Lucho']).map(gapText)).toEqual([
-      '1 inductor activo no pudo entrar: Lucho. revisa que tengan su carrera y que esa carrera tenga subtemática en Temática.',
+      '1 inductor activo no pudo entrar: Lucho. revisa su carrera y su subtemática en Temática.',
       '1 corredor sin grupo.', // only Caro: Fito is the coordi of the carrera
       '1 grupo sin corredores: Aztecas.', // Eva is disabled in this carrera
       '1 base sin inductor: Biblioteca.',

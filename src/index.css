@@ -876,9 +876,10 @@ button.ghost.bulk-drop:hover:not(:disabled), button.ghost.bulk-drop.over { backg
 .step-ok { display: flex; align-items: flex-start; gap: .45rem; margin: 0; color: var(--ok); font-weight: 700; text-wrap: pretty; }
 .step-ok svg { flex: none; margin-top: .2rem; }
 @media (max-width: 760px) { .step-hero { grid-template-columns: minmax(0, 1fr); } .step-hero-stats > div { flex: 1; min-width: 0; } }
-.sub-grid, .group-sub-grid { display: grid; gap: 1rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.sub-grid { display: grid; gap: 1rem; margin: 0 0 1rem; padding: 0; list-style: none; }
 .sub-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
-.group-sub-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: .6rem; }
+.group-sub-grid { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.group-sub-grid > li { flex: 1 1 18rem; min-width: 0; }
 .hurry { margin-top: .6rem; }
 
 /* Tablas de datos (carga masiva) */
@@ -2740,8 +2741,8 @@ button.map-recenter.ghost.icon { width: 44px; min-width: 44px; padding: 0; justi
 .career-chips select { width: auto; max-width: 9rem; }
 /* Bases: la tarjeta cerrada dice qué tiene y qué le falta; abierta ocupa la fila con su formulario en recuadros */
 .base-add { align-items: center; }
-.round-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); align-items: start; gap: 1rem; margin: .6rem 0 1rem; padding: 0; list-style: none; }
-.round-grid > li { display: grid; min-width: 0; }
+.round-grid { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1rem; margin: .6rem 0 1rem; padding: 0; list-style: none; }
+.round-grid > li { display: grid; flex: 1 1 21rem; min-width: 0; }
 .round-card { --round: var(--gold); display: flex; flex-direction: column; gap: .75rem; margin-top: 0; padding: 0 .75rem .8rem; overflow: hidden; }
 .round-card > * { margin-top: 0; margin-bottom: 0; }
 .round-card.full { --round: var(--on-hero-ok); }
@@ -3982,8 +3983,8 @@ button.ghost.question-add { display: inline-flex; align-items: center; justify-c
 .gap-group { --gap-tone: var(--warn); display: grid; gap: .45rem; }
 .gap-group.block { --gap-tone: var(--danger); }
 .gap-title { display: flex; align-items: center; gap: .4rem; margin: 0; color: var(--gap-tone); font-size: .75rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
-.gap-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: .55rem; margin: 0; padding: 0; list-style: none; }
-.gap-tile { display: flex; align-items: flex-start; gap: .65rem; padding: .6rem .7rem; background: color-mix(in srgb, var(--gap-tone) 6%, var(--surface)); border: 1px solid color-mix(in srgb, var(--gap-tone) 28%, var(--border)); border-radius: 14px; }
+.gap-tiles { display: flex; flex-wrap: wrap; gap: .55rem; margin: 0; padding: 0; list-style: none; }
+.gap-tile { flex: 1 1 15rem; min-width: 0; display: flex; align-items: center; gap: .65rem; padding: .6rem .7rem; background: color-mix(in srgb, var(--gap-tone) 6%, var(--surface)); border: 1px solid color-mix(in srgb, var(--gap-tone) 28%, var(--border)); border-radius: 14px; }
 .gap-count { display: grid; place-items: center; flex: none; min-width: 36px; height: 36px; padding: 0 .3rem; color: var(--gap-tone); background: var(--surface); border: 2px solid color-mix(in srgb, var(--gap-tone) 60%, transparent); border-radius: 99px; font-size: 1.05rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .gap-body { display: grid; align-content: center; gap: .3rem; min-width: 0; min-height: 36px; }
 .gap-label { font-size: .875rem; font-weight: 700; line-height: 1.25; text-wrap: pretty; }
@@ -4013,11 +4014,11 @@ button.ghost.crew-gps.on, button.ghost.crew-gps.on:disabled { color: var(--ok); 
 .crew-help { margin: 0; color: var(--text-muted); font-size: .8125rem; }
 
 /* ---------- Grupos (step 3): who walks with the group, on its card ---------- */
-.team-crew { display: grid; gap: .35rem; padding: 0; list-style: none; }
+.team-crew { display: grid; flex: 1; align-content: center; gap: .35rem; padding: 0; list-style: none; }
 .team-crew li { display: flex; align-items: center; gap: .55rem; padding: .3rem .6rem .3rem .35rem; background: var(--surface-2); border-radius: 99px; font-size: .875rem; font-weight: 700; }
 .team-who { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .team-gps { display: inline-flex; align-items: center; gap: .25rem; padding: .1rem .45rem; color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--surface)); border-radius: 99px; font-size: .75rem; }
-button.ghost.team-none { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 42px; color: var(--text-muted); border: 1.5px dashed color-mix(in srgb, var(--danger) 50%, var(--border)); font-size: .875rem; }
+button.ghost.team-none { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 42px; color: var(--text-muted); border: 1.5px dashed color-mix(in srgb, var(--danger) 50%, var(--border)); font-size: .875rem; }
 .card:is(.base-card, .team-card) > button.pc-edit { margin-top: auto; }
 
 /* ---------- Temática (step 2): the seal of the theme in the summary, a card per subtheme with its seal and the groups it dresses, and a pick per group of careers ---------- */
