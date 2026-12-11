@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Pasaporte: cada grupo de carrera con su sello y su color (2026-12-10)
+
+- En el paso 8 cada recuadro de grupo de carrera lleva el sello del grupo (el mismo de «Carreras y temáticas») en vez del birrete, y su color: el elegido por el coordi o, si no eligió, el del grupo.
+- Se quitó la nota que explicaba quién es el coordi de cada grupo.
+
 ## Pasaporte: firma con el apodo, cinco grupos de carrera y «Palabras de … para …» (2026-12-10)
 
 - La firma ya no es una foto: es el apodo de quien firma, en letra cursiva (Great Vibes, en la app y en el PDF). La general dice «Los coordis».
