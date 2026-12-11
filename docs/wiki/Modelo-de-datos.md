@@ -212,6 +212,8 @@ Se edita desde el panel (Administración global) y lo lee toda la app; solo el c
 | Al desactivar, los puntajes se guardan en el historial (`event_archives`, con nombres) antes del reinicio | Trigger `events_archive_scores` (0028, antes de `events_archive_stamps` y `events_reset_on_deactivate`) |
 
 ## Ranking
+**Rondas de descanso (0067):** `events.rest_rounds` guarda los números de ronda en los que en todas las bases solo se juega la pregunta: `validate_score` rechaza barra y minijuego, el cruce termina con un ítem y una ronda con puntos no cambia (`events_rest_rounds_guard`).
+
 La vista `team_standings` suma los puntos de cada grupo (cada `match_scores` ganado = 1 punto). Es `security_invoker`, o sea que respeta los permisos de quien consulta.
 
 ## Cosas que **aún no** valida la base de datos (se validarán en la app)

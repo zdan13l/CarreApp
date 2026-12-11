@@ -2,6 +2,14 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Cronograma desde la ronda 1 y rondas de descanso (2026-12-11)
+
+- Las bases forman un círculo y de cada una salen dos grupos en sentidos contrarios: en Cruces se ordenan las bases, se elige la ronda 1 y la app escribe las demás (con bases impares nadie repite rival en la vuelta).
+- Rondas de descanso (migración 0067): en todas las bases solo se juega la pregunta y con ese punto termina el cruce. La base, el corredor, En vivo, Puntajes y el CSV lo muestran.
+- Las bases ahora se pueden reordenar (es el orden del círculo).
+- La salida de cada base es una fila de tarjetas siempre visible, sin desplegables: grupos y bases se eligen en una ventana con su foto o sello.
+- Se quitaron los avisos de Cruces: es una pantalla de preparación.
+
 ## Cruces: rondas como tableros y el recorrido de cada grupo (2026-12-10)
 
 - Cada ronda ocupa su fila y cada cruce es una ficha: sello y nombre de la base, y los dos grupos con su foto frente a frente.
