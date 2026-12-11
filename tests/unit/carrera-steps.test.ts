@@ -117,14 +117,14 @@ describe('the base card', () => {
 })
 
 describe('the round card', () => {
-  it('a card per round with its count, and the buttons of each match as icons', () => {
+  it('only shows the round: its count and its cruces, nothing to add or delete by hand', () => {
     const match = { id: 'm1', round_number: 1, base_id: 'b1', team_a: 'a', team_b: 'b', status: 'pending', arrived_at: null } as MatchRow
-    const page = html(createElement(RoundCard, { round: 1, matches: [match], allMatches: [match], teams: [{ id: 'a', name: 'Mangos' }, { id: 'b', name: 'Fresas' }, { id: 'c', name: 'Uvas' }, { id: 'd', name: 'Limones' }], bases: [{ id: 'b1', name: 'Faro' }, { id: 'b2', name: 'Mercado' }], teamName: new Map([['a', 'Mangos'], ['b', 'Fresas']]), baseName: new Map([['b1', 'Faro']]), eventId: 'e', busy: false, onChange: noopAsync }))
+    const page = html(createElement(RoundCard, { round: 1, matches: [match], teams: [{ id: 'a', name: 'Mangos' }, { id: 'b', name: 'Fresas' }], teamName: new Map([['a', 'Mangos'], ['b', 'Fresas']]), baseName: new Map([['b1', 'Faro']]) }))
     expect(page).toContain('class="card round-card"')
     expect(page).toContain('<h2>Ronda 1</h2>')
     expect(page).toContain('1 cruce<')
     expect(page).toContain('Mangos')
-    expect(page).toContain('aria-label="Borrar cruce"')
-    expect(page).toContain('Agregar cruce')
+    expect(page).not.toContain('Borrar cruce')
+    expect(page).not.toContain('Agregar cruce')
   })
 })

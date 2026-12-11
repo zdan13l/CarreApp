@@ -300,13 +300,13 @@ describe('Cruces (step 5): the summary on top, every round as a card, a new roun
   const teams = ['A', 'B', 'C', 'D'].map((name) => ({ id: name, name }))
   const bases = [{ id: 'x', name: 'Atrio' }, { id: 'y', name: 'Capilla' }]
   const m = (id: string, round: number, base: string, a: string, b: string, status: MatchRow['status'] = 'pending'): MatchRow => ({ id, round_number: round, base_id: base, team_a: a, team_b: b, status, arrived_at: null, finished_at: null })
-  const view = (matches: MatchRow[], t = teams) => renderToStaticMarkup(createElement(MemoryRouter, null, createElement(CrucesView, { eventId: 'e', eventName: 'Carrera 2710', teams: t, bases, matches, busy: false, error: null, onChange: async () => {}, onClearAll: () => {} })))
+  const view = (matches: MatchRow[], t = teams) => renderToStaticMarkup(createElement(MemoryRouter, null, createElement(CrucesView, { eventName: 'Carrera 2710', teams: t, bases, matches, busy: false, error: null, onClearAll: () => {} })))
   it('a round holds as many cruces as groups in pairs and bases allow', () => {
     expect(roundCapacity(4, 2)).toBe(2)
     expect(roundCapacity(7, 5)).toBe(3)
     expect(roundCapacity(10, 3)).toBe(3)
   })
-  it('shows every round at once (no pager), the full ones in green and the others in amber, the add card last', () => {
+  it('shows every round at once (no pager), the full ones in green and the others in amber, and nothing to add by hand', () => {
     const html = view([m('1', 1, 'x', 'A', 'B', 'finished'), m('2', 1, 'y', 'C', 'D', 'in_progress'), m('3', 2, 'x', 'A', 'C')])
     expect(read('src/pages/admin/Cruces.tsx')).not.toContain('RoundPager')
     expect(html).toContain('3 cruces en 2 rondas')
@@ -314,25 +314,28 @@ describe('Cruces (step 5): the summary on top, every round as a card, a new roun
     expect(html).toContain('class="card round-card short"')
     expect(html).toContain('1/2 cruces')
     expect(html).toContain('En juego')
-    expect(html.indexOf('Agregar la ronda 3')).toBeGreaterThan(html.lastIndexOf('round-card'))
+    expect(html).not.toMatch(/Agregar|Nuevo cruce|Borrar cruce|Enfrentamientos posibles/)
     expect(html.match(/>Pendiente</g)).toBeNull() // a cruce that has not started carries no badge
   })
-  it('draws each cruce face to face and says who has none yet in a round', () => {
+  it('draws each cruce face to face and says who has none in a round', () => {
     const html = view([m('1', 1, 'x', 'A', 'B')])
     expect(html.match(/class="match-side"/g)).toHaveLength(2)
-    expect(html).toContain('Sin cruce todavía: C y D · Base libre: Capilla')
+    expect(html).toContain('Sin cruce en esta ronda: C y D')
     // with an odd group and nothing left to add, that group simply rests
     const odd = view([m('1', 1, 'x', 'A', 'B'), m('2', 1, 'y', 'C', 'D')], [...teams, { id: 'E', name: 'E' }])
     expect(odd).toContain('Sin cruce en esta ronda: E')
   })
-  it('shows the route of each group, with the rounds without a cruce and the base it repeats', () => {
+  it('shows the route of one group at a time, picked among all, with the rounds without a cruce and the base it repeats', () => {
     const plan = [m('1', 1, 'x', 'A', 'B'), m('2', 2, 'x', 'A', 'C')]
     expect(routeOf(plan, 'A', 2).map((x) => [x.rival, x.repeated])).toEqual([['B', false], ['C', true]])
     expect(routeOf(plan, 'B', 2).map((x) => [x.match?.id ?? null, x.rival])).toEqual([['1', 'A'], [null, null]])
     const html = view(plan)
     expect(html).toContain('Recorrido de cada grupo')
+    expect(html.match(/class="ghost route-team/g)).toHaveLength(4) // every group to pick from
+    expect(html.match(/class="card route-card"/g)).toHaveLength(1) // but one route at a time
+    expect(html).toContain('aria-label="Recorrido de A"')
     expect(html).toContain('route-stop repeated')
-    expect(html).toContain('route-stop idle')
+    expect(view([m('1', 1, 'x', 'B', 'C'), m('2', 2, 'y', 'A', 'B')])).toContain('route-stop idle')
     expect(view([])).not.toContain('Recorrido de cada grupo')
   })
   it('reviews the schedule in one line per kind of thing, naming the groups', () => {
@@ -346,7 +349,7 @@ describe('Cruces (step 5): the summary on top, every round as a card, a new roun
   it('shows who starts at each base of the circle, and sends no alerts: this is preparation', () => {
     const six = ['A', 'B', 'C', 'D', 'E', 'F'].map((name) => ({ id: name, name }))
     const three = [...bases, { id: 'z', name: 'Faro' }]
-    const html = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(CrucesView, { eventId: 'e', eventName: 'Carrera 2710', teams: six, bases: three, matches: [m('1', 1, 'x', 'A', 'B')], restRounds: [], busy: false, error: null, onChange: async () => {}, onClearAll: () => {} })))
+    const html = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(CrucesView, { eventName: 'Carrera 2710', teams: six, bases: three, matches: [m('1', 1, 'x', 'A', 'B')], restRounds: [], busy: false, error: null, onClearAll: () => {} })))
     expect(html).toContain('Salida de cada base')
     expect(html).toContain('aria-label="Horario, Atrio: A"')
     expect(html).toContain('aria-label="Antihorario, Atrio: B"')
@@ -354,14 +357,17 @@ describe('Cruces (step 5): the summary on top, every round as a card, a new roun
     expect(html).toContain('Faltan 4 puestos por elegir.')
     expect(html).not.toContain('<select')
     expect(html).not.toContain('Enviar aviso')
-    expect(view([])).toContain('las bases deben ser impares') // two bases: the circle cannot be written, the rounds are made by hand
+    expect(view([])).toContain('las bases deben ser impares') // two bases: the circle cannot be written, and it says why
     expect(read('src/pages/admin/Cruces.tsx')).not.toMatch(/sendMatchAlert|promptDialog/)
   })
-  it('without 2 groups and a base it says so in red and shows no rounds; with nothing planned it asks for the first', () => {
+  it('without 2 groups and a base it says so in red and shows no rounds; with nothing planned it points to the round 1', () => {
     const blocked = view([], teams.slice(0, 1))
     expect(blocked).toContain('class="card step-hero short"')
     expect(blocked).not.toContain('round-grid')
-    expect(view([])).toContain('Todavía no hay cruces')
+    const three = [...bases, { id: 'z', name: 'Faro' }]
+    const empty = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(CrucesView, { eventName: 'Carrera 2710', teams: ['A', 'B', 'C', 'D', 'E', 'F'].map((name) => ({ id: name, name })), bases: three, matches: [], restRounds: [], busy: false, error: null, onClearAll: () => {} })))
+    expect(empty).toContain('Todavía no hay cruces')
+    expect(empty).toContain('Todavía no hay rondas: ármalas arriba')
   })
 })
 

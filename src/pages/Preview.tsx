@@ -849,13 +849,17 @@ export default function Preview() {
   // ?vacio = no cruces yet, ?jugando = the carrera is running)
   if (screen === 'carrera-cruces') {
     const q = new URLSearchParams(window.location.search)
-    const teams = ['Dioses Griegos', 'Vikingos', 'Aztecas', 'Faraones', 'Dragones de Jade', 'Samuráis'].map((name, i) => ({ id: `t${i}`, name, photo_path: i < 5 ? `/prueba/grupos/${['cerezas', 'fresas', 'limones', 'mangos', 'papayas'][i]}.svg` : null }))
-    const bases = ['Atrio', 'Cancha de Fútbol', 'Biblioteca'].map((name, i) => ({ id: `b${i}`, name }))
+    const big = q.has('grande') // 11 bases and 22 groups, like a real carrera
+    const pics = ['cerezas', 'fresas', 'limones', 'mangos', 'papayas', 'pinas', 'uvas']
+    const names = ['Dioses Griegos', 'Vikingos', 'Aztecas', 'Faraones', 'Dragones de Jade', 'Samuráis', 'Mayas', 'Incas', 'Espartanos', 'Celtas', 'Romanos', 'Fenicios', 'Persas', 'Muiscas', 'Olmecas', 'Sumerios', 'Mongoles', 'Troyanos', 'Atlantes', 'Amazonas', 'Titanes', 'Argonautas']
+    const places = ['Atrio', 'Cancha de Fútbol', 'Biblioteca', 'Capilla', 'Coliseo', 'Cafetería Central', 'Plazoleta Barón', 'Edificio de Artes', 'Jardín Botánico', 'Parqueadero Norte', 'Fuente']
+    const teams = names.slice(0, big ? 22 : 6).map((name, i) => ({ id: `t${i}`, name, photo_path: i % 8 === 5 ? null : `/prueba/grupos/${pics[i % 7]}.svg` }))
+    const bases = places.slice(0, big ? 11 : 3).map((name, i) => ({ id: `b${i}`, name }))
     const plan: [number, number, number, number][] = [[1, 0, 0, 1], [1, 1, 2, 3], [1, 2, 4, 5], [2, 1, 0, 2], [2, 2, 1, 4], [2, 0, 3, 5], [3, 2, 0, 3], [3, 0, 1, 5]]
     const playing = q.has('jugando')
     const slots = q.has('mano')
       ? plan.map(([round, base, a, b]) => ({ round_number: round, base_id: `b${base}`, team_a: `t${a}`, team_b: `t${b}` }))
-      : ringSchedule([0, 1, 2].map((i) => ({ baseId: `b${i}`, clockwise: `t${i * 2}`, counter: `t${i * 2 + 1}` })), 3)
+      : ringSchedule(bases.map((x, i) => ({ baseId: x.id, clockwise: `t${i * 2}`, counter: `t${i * 2 + 1}` })), bases.length)
     const matches: MatchRow[] = q.has('vacio') ? [] : slots.map((m, i) => {
       const first = m.round_number === 1
       const now = m.round_number === 2 && m.base_id === 'b1'
@@ -865,7 +869,7 @@ export default function Preview() {
       <div className="admin tower">
         <AdminNav event={{ id: 'a', name: 'Carrera 2710', code: '2710', phase: playing ? 'started' : 'disabled' }} user={user} onSignOut={noop} />
         <main className="admin-main">
-          <CrucesView eventId="a" eventName="Carrera 2710" teams={teams} bases={bases} matches={matches} restRounds={q.has('vacio') ? [] : [2]} busy={false} error={null} onChange={noopAsync} onClearAll={noop} />
+          <CrucesView eventName="Carrera 2710" teams={teams} bases={bases} matches={matches} restRounds={q.has('vacio') ? [] : [2]} busy={false} error={null} onClearAll={noop} />
         </main>
       </div>
     )
@@ -1304,14 +1308,10 @@ export default function Preview() {
                   <RoundCard
                     round={1}
                     matches={adminMatches}
-                    allMatches={adminMatches}
                     teams={standings.map((r) => ({ id: r.team_id, name: r.name }))}
-                    bases={[{ id: 'x1', name: 'Atrio' }, { id: 'x2', name: 'Cancha de Fútbol' }, { id: 'x3', name: 'Biblioteca' }]}
                     teamName={new Map(standings.map((r) => [r.team_id, r.name]))}
                     baseName={new Map([['x1', 'Atrio'], ['x2', 'Cancha de Fútbol']])}
-                    eventId="e1"
                     busy={false}
-                    onChange={noopAsync}
                   />
                 </div>
                 <header className="seal-event-head"><h2>Los grupos</h2><span className="badge">1</span></header>
