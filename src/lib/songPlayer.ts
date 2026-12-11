@@ -1,25 +1,15 @@
 import { useSyncExternalStore } from 'react'
 
-// ONE player for the whole app (a passport never plays two songs at once): the 30 s preview in a loop, with pause and volume.
+// ONE player for the whole app (a passport never plays two songs at once): the 30 s preview in a loop, with play and pause. The volume is the one of the phone (no slider).
 // The browser only lets sound start after a tap, so `playSong` is called from a tap (opening the cover of the passport, a play button).
 interface State {
   src: string | null
   playing: boolean
-  volume: number
   failed: boolean
-}
-const KEY = 'carreapp.songVolume'
-const readVolume = () => {
-  try {
-    const v = Number(localStorage.getItem(KEY))
-    return Number.isFinite(v) && v >= 0 && v <= 1 && localStorage.getItem(KEY) !== null ? v : 0.8
-  } catch {
-    return 0.8
-  }
 }
 
 let audio: HTMLAudioElement | null = null
-let state: State = { src: null, playing: false, volume: readVolume(), failed: false }
+let state: State = { src: null, playing: false, failed: false }
 const listeners = new Set<() => void>()
 const set = (patch: Partial<State>) => {
   state = { ...state, ...patch }
@@ -31,7 +21,6 @@ function ensure(): HTMLAudioElement {
     audio = new Audio()
     audio.loop = true
     audio.preload = 'none'
-    audio.volume = state.volume
     audio.addEventListener('play', () => set({ playing: true, failed: false }))
     audio.addEventListener('pause', () => set({ playing: false }))
     audio.addEventListener('error', () => set({ playing: false, failed: true }))
@@ -65,31 +54,6 @@ export function toggleSong(src: string) {
 
 export function stopSong() {
   audio?.pause()
-}
-
-export function setSongVolume(v: number) {
-  const volume = Math.min(1, Math.max(0, v))
-  if (audio) audio.volume = volume
-  try {
-    localStorage.setItem(KEY, String(volume))
-  } catch {
-    // the volume is a convenience: it works without saving it
-  }
-  set({ volume })
-}
-
-/** iPhones ignore the volume of a web page (the buttons of the phone are the volume): there the slider is hidden. */
-export function canSetVolume(): boolean {
-  try {
-    const a = ensure()
-    const before = a.volume
-    a.volume = before > 0.5 ? 0.4 : 0.9
-    const ok = Math.abs(a.volume - (before > 0.5 ? 0.4 : 0.9)) < 0.01
-    a.volume = state.volume
-    return ok
-  } catch {
-    return false
-  }
 }
 
 export function useSongPlayer(): State {

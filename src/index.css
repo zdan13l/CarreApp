@@ -2244,19 +2244,6 @@ button:disabled:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.accoun
 
 /* la cubierta del pasaporte personal: la tinta de la cultura sobre el azul de la portada */
 .member .cover-inner.member-cover { position: relative; gap: .4rem; }
-.member .cover-top { color: var(--on-hero-muted); font: 700 .75rem/1.2 ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .16em; text-transform: uppercase; }
-.member .cover-emblem { color: var(--on-hero-gold); --emblem-paper: var(--hero-b); margin: .6rem 0 .9rem; filter: drop-shadow(0 6px 18px rgba(0, 0, 0, .35)); }
-.member .cover-rule { display: flex; align-items: center; gap: .6rem; width: 12rem; color: var(--on-hero-gold); }
-.member .cover-rule i { flex: 1; height: 1px; background: currentColor; opacity: .6; }
-.member .cover { height: 100%; }
-.member .cover-sub { letter-spacing: .1em; }
-.member .cover-team { margin-top: 1rem; font-size: 1.55rem; }
-.member .cover-bottom { position: absolute; left: 0; right: 0; bottom: 1.4rem; }
-.member .cover-corner { position: absolute; width: 22px; height: 22px; border: 0 solid var(--on-hero-gold); opacity: .8; }
-.member .cover-corner.tl { left: 22px; top: 22px; border-width: 2px 0 0 2px; }
-.member .cover-corner.tr { right: 22px; top: 22px; border-width: 2px 2px 0 0; }
-.member .cover-corner.bl { left: 22px; bottom: 22px; border-width: 0 0 2px 2px; }
-.member .cover-corner.br { right: 22px; bottom: 22px; border-width: 0 2px 2px 0; }
 
 
 /* Inductores (coordi) */
@@ -3215,8 +3202,6 @@ html:has(.tower), body:has(.tower) { background: #fff url(/login-pattern.svg) 0 
 .song-label { color: var(--text-faint); font: 700 .75rem/1.2 ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .12em; text-transform: uppercase; }
 button.song-play { display: grid; place-items: center; width: 46px; height: 46px; min-height: 0; padding: 0; color: #fff; background: var(--pass-navy); background-image: none; border-radius: 50%; }
 button.song-play:hover:not(:disabled) { background: var(--pass-navy-2); }
-.song-volume { grid-column: 1 / -1; display: flex; align-items: center; gap: .5rem; color: var(--text-muted); }
-.song-volume input { flex: 1; accent-color: var(--pass-navy); }
 .song-note { grid-column: 1 / -1; margin: 0; color: var(--text-faint); font-size: .8125rem; }
 .song-note a { color: var(--text); font-weight: 600; }
 .song-empty { margin: 0 0 1rem; color: var(--text-faint); font-size: .9rem; }
@@ -4264,3 +4249,141 @@ body.radar-lock { overflow: hidden; }
   .radar-map-full .radar-views small { display: none; }
 }
 
+/* =====================================================================
+   Pasaporte personal: la portada del tamaño del teléfono y, al abrirlo, el pasaporte ocupa TODA la pantalla (hay que cerrarlo para salir),
+   con índice, una hoja por tema y un papel con más detalle. El fondo es siempre azul de noche; el papel sigue el modo claro u oscuro.
+   ===================================================================== */
+.pp { display: grid; justify-items: center; margin-top: .4rem; }
+
+/* la portada, cerrada */
+button.pp-cover.ghost {
+  position: relative; display: grid; grid-template-rows: auto auto auto auto auto auto auto 1fr; justify-items: center; align-content: start; gap: .4rem;
+  width: min(100%, 430px); height: clamp(520px, calc(100dvh - 13.5rem), 780px); min-height: 0; padding: 2.1rem 1.5rem 1.2rem; overflow: hidden; isolation: isolate;
+  color: var(--on-hero); text-align: center; border: 0; border-radius: 24px;
+  background: radial-gradient(130% 70% at 50% -6%, var(--hero-a) 0%, var(--hero-b) 74%);
+  box-shadow: 0 34px 60px -30px rgba(3, 29, 68, .85), inset 0 0 0 1px rgba(255, 255, 255, .08);
+  transform-origin: left center; transition: transform .72s cubic-bezier(.45, .05, .2, 1), opacity .72s ease;
+}
+button.pp-cover.ghost:hover:not(:disabled) { background: radial-gradient(130% 70% at 50% -6%, var(--hero-a) 0%, var(--hero-b) 74%); border-color: transparent; }
+button.pp-cover.ghost.opening { transform: perspective(1400px) rotateY(-96deg); opacity: 0; pointer-events: none; }
+button.pp-cover.ghost::before { content: ''; position: absolute; inset: 0; z-index: -1; background: url(/login-pattern.svg) 0 0 / 340px 340px; mix-blend-mode: soft-light; opacity: .32; pointer-events: none; }
+.pp-cover > * { position: relative; }
+.pp-cover-frame { position: absolute !important; inset: 12px; border: 1.5px solid color-mix(in srgb, var(--on-hero-gold) 82%, transparent); border-radius: 16px; pointer-events: none; }
+.pp-cover-frame::before { content: ''; position: absolute; inset: 6px; border: 1px solid color-mix(in srgb, var(--on-hero-gold) 40%, transparent); border-radius: 11px; }
+.pp-cover-frame::after { content: ''; position: absolute; left: 50%; bottom: -5px; width: 46px; height: 9px; transform: translateX(-50%); background: var(--hero-b); border-radius: 6px; box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--on-hero-gold) 82%, transparent) inset; opacity: 0; }
+.pp-cover-sheen { position: absolute !important; inset: 0; background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .16) 50%, transparent 62%); transform: translateX(-120%); animation: pp-sheen 6s ease-in-out 1.2s infinite; pointer-events: none; }
+@keyframes pp-sheen { 0%, 70%, 100% { transform: translateX(-120%); } 90% { transform: translateX(120%); } }
+.pp-cover-top { margin-top: .45rem; color: var(--on-hero-gold); font: 700 .75rem/1.3 ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .2em; text-transform: uppercase; }
+.pp-cover-medal { display: grid; margin: .8rem 0 .1rem; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .4)); }
+.pp-cover-title { font-stretch: 76%; font-weight: 800; font-size: 3.1rem; line-height: .95; letter-spacing: .03em; text-transform: uppercase; color: transparent; background: var(--foil); -webkit-background-clip: text; background-clip: text; }
+.pp-cover-rule { display: flex; align-items: center; gap: .6rem; width: 12rem; color: var(--on-hero-gold); }
+.pp-cover-rule i { flex: 1; height: 1px; background: currentColor; opacity: .6; }
+.pp-cover-sub { color: var(--on-hero-muted); font: 700 .8125rem/1.2 ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .42em; text-indent: .42em; text-transform: uppercase; }
+.pp-cover-name { margin: .8rem 0 .2rem; max-width: 100%; font-stretch: 76%; font-weight: 800; font-size: 1.4rem; line-height: 1.1; text-transform: uppercase; text-wrap: balance; overflow-wrap: anywhere; }
+.pp-cover-career { max-width: 100%; padding: .3rem .75rem; color: var(--on-hero-gold); border: 1px solid var(--hero-line); border-radius: 8px; font-size: .8125rem; font-weight: 700; letter-spacing: .08em; overflow-wrap: anywhere; }
+.pp-cover-bottom { align-self: end; display: grid; justify-items: center; gap: .7rem; width: 100%; }
+.pp-cover .mrz { margin: 0; color: var(--on-hero-muted); font: 700 .75rem/1.35 ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .08em; text-align: center; opacity: .75; }
+.pp-cover-hint { padding: .45rem 1.1rem; color: var(--on-hero); border: 1px solid color-mix(in srgb, var(--on-hero-gold) 70%, transparent); border-radius: 999px; font-size: .9rem; font-weight: 700; animation: breathe 2.2s ease-in-out infinite; }
+
+/* el pasaporte abierto: toda la pantalla */
+.pp-screen {
+  position: fixed; inset: 0; z-index: 100; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; overflow: hidden; isolation: isolate;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); color: var(--on-hero);
+  background: radial-gradient(120% 80% at 50% 0%, var(--pass-navy-2), var(--pass-navy) 72%);
+  animation: pp-in .42s cubic-bezier(.2, .8, .2, 1) both;
+}
+.pp-screen::before { content: ''; position: absolute; inset: 0; z-index: -1; background: url(/login-pattern-dark.svg) 0 0 / 380px 380px; mix-blend-mode: soft-light; opacity: .5; pointer-events: none; }
+@keyframes pp-in { from { opacity: 0; transform: scale(.96); } }
+button.pp-icon-btn.ghost { display: grid; place-items: center; flex: none; width: 44px; height: 44px; min-height: 44px; padding: 0; color: var(--on-hero); background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .22); border-radius: 50%; }
+button.pp-icon-btn.ghost:hover:not(:disabled) { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .4); }
+button.pp-icon-btn.ghost:disabled { opacity: .35; }
+.pp-bar { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: .75rem; width: min(100%, 460px); padding: .65rem .9rem .5rem; }
+.pp-bar-title { display: grid; min-width: 0; margin: 0; text-align: center; line-height: 1.2; }
+.pp-bar-title small { color: var(--on-hero-gold); font: 700 .75rem/1.2 ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .16em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-bar-title strong { overflow: hidden; font-size: 1rem; text-overflow: ellipsis; white-space: nowrap; }
+.pp-stage { width: min(100%, 460px); min-height: 0; padding: 0 .75rem; perspective: 1700px; touch-action: pan-y; }
+.pp-foot { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto 44px; align-items: center; gap: .7rem; width: min(100%, 460px); padding: .65rem .9rem .85rem; }
+.pp-progress { height: 6px; overflow: hidden; background: rgba(255, 255, 255, .16); border-radius: 3px; }
+.pp-progress i { display: block; height: 100%; background: var(--foil); border-radius: 3px; transition: width .35s cubic-bezier(.2, .8, .2, 1); }
+.pp-count { min-width: 3.4rem; color: var(--on-hero-gold); font-size: .8125rem; font-weight: 700; letter-spacing: .08em; text-align: right; }
+
+/* la hoja: papel con cinta de lámina, marco doble y una luz cálida arriba */
+.pp-screen .leaf {
+  height: 100%; min-height: 0; padding: 1.2rem 1.15rem .75rem; color: var(--text); border: 0; border-radius: 8px 22px 22px 8px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--pass-gold) 9%, var(--surface)), var(--surface) 34%);
+  box-shadow: 0 28px 48px -22px rgba(0, 0, 0, .7), inset 14px 0 16px -14px rgba(5, 10, 40, .45);
+}
+.pp-screen .leaf::before { content: ''; display: block; position: absolute; inset: 0 0 auto 0; z-index: 2; height: 6px; background: var(--foil); }
+.pp-screen .leaf::after { inset: 8px; z-index: 0; border: 1px solid color-mix(in srgb, var(--pass-gold) 55%, transparent); border-radius: 4px 16px 16px 4px; }
+.pp-screen .leaf-head { padding-bottom: .8rem; border-bottom: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--pass-gold) 70%, transparent), transparent) bottom / 100% 1px no-repeat; }
+.pp-screen .leaf-title { color: var(--culture-ink); }
+.pp-screen .leaf-body { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none; padding: .8rem .1rem 1.2rem; -webkit-mask-image: linear-gradient(#000 calc(100% - 18px), transparent); mask-image: linear-gradient(#000 calc(100% - 18px), transparent); }
+.pp-screen .leaf-body::-webkit-scrollbar { display: none; }
+.pp-screen .leaf-body > * { flex-shrink: 0; } /* the body scrolls: its children never squash to fit */
+.pp-screen .leaf .mrz { margin-top: .35rem; color: var(--text-faint); }
+.pp-screen .page-no { margin: .2rem 0 0; }
+.pp-screen .slot-btn { background: color-mix(in srgb, var(--surface-2) 90%, transparent); }
+
+/* portada de la inducción (la temática) */
+.pp-screen .theme-cover { align-items: center; justify-content: center; gap: .3rem; padding-top: .4rem; text-align: center; }
+.theme-kicker { margin: 0; color: var(--text-faint); font-size: .8125rem; font-weight: 700; letter-spacing: .5em; text-indent: .5em; text-transform: uppercase; }
+.theme-number { margin: 0; color: var(--culture-ink); font-stretch: 76%; font-weight: 800; font-size: 4.8rem; line-height: .9; letter-spacing: .02em; }
+.theme-rule { display: flex; align-items: center; gap: .6rem; width: 11rem; margin: .35rem 0; color: var(--gold-ink); }
+.theme-rule i { flex: 1; height: 1px; background: currentColor; opacity: .55; }
+.theme-medallion { display: grid; place-items: center; margin: .5rem 0 .3rem; color: var(--culture-ink); filter: drop-shadow(0 12px 14px rgba(3, 29, 68, .22)); }
+.theme-label { margin: .2rem 0 0; color: var(--text-faint); font-size: .8125rem; font-weight: 700; letter-spacing: .4em; text-indent: .4em; text-transform: uppercase; }
+.theme-name { margin: 0; font-stretch: 76%; font-weight: 800; font-size: 2.35rem; line-height: 1; letter-spacing: .02em; text-transform: uppercase; overflow-wrap: anywhere; }
+.theme-role { max-width: 100%; margin: .9rem 0 0; padding-top: .7rem; color: var(--text-muted); border-top: 1px dashed var(--border-strong); font-size: .8125rem; letter-spacing: .1em; text-transform: uppercase; }
+
+/* subtemática y grupo de carrera */
+.subtheme-seal { display: grid; place-items: center; margin: .3rem 0 .2rem; }
+.subtheme-myth { margin: .5rem .4rem 1rem; color: var(--text-muted); font-style: italic; text-align: center; line-height: 1.4; }
+.pp-group { display: flex; align-items: center; gap: .9rem; padding: .8rem .9rem; background: var(--surface-2); border: 1px solid var(--border); border-left: 3px solid var(--culture-ink); border-radius: 12px; }
+.pp-group > svg { flex: none; }
+.pp-group .alias-name { margin: .1rem 0; }
+.pp-group p { margin: 0; }
+
+/* tu grupo o tu base, y con quién */
+.pp-screen .team-page { align-items: center; gap: 1rem; text-align: center; }
+.team-seal { display: grid; place-items: center; margin-top: .3rem; }
+.team-note { max-width: 24rem; margin: 0; }
+.team-mates { width: 100%; text-align: left; }
+.team-mates ul { display: grid; gap: .5rem; margin: .5rem 0 0; padding: 0; list-style: none; }
+.team-mates li { display: flex; align-items: center; gap: .7rem; padding: .5rem .7rem; font-weight: 700; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; }
+.team-mates li span { min-width: 0; overflow-wrap: anywhere; }
+
+/* un mensaje pequeño y genérico bajo cada sello */
+.slot-note { max-width: 100%; color: var(--text-muted); font-size: .8125rem; font-weight: 600; line-height: 1.25; text-align: center; text-wrap: balance; }
+
+/* cartas: la primera letra, grande y del color de la cultura */
+.pp-screen .letter-page .words-text:not(.empty)::first-letter { float: left; margin: .06em .1em 0 0; color: var(--culture-ink); font-stretch: 76%; font-weight: 800; font-size: 3.3em; line-height: .82; }
+
+/* el índice */
+.pp-index { position: absolute; inset: 0; z-index: 5; display: grid; grid-template-rows: auto minmax(0, 1fr); justify-items: center; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); background: color-mix(in srgb, var(--pass-navy) 97%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); animation: pp-sheet .3s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes pp-sheet { from { opacity: 0; transform: translateY(18px); } }
+.pp-index-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: min(100%, 460px); padding: .9rem 1rem .6rem; }
+.pp-index-head h2 { margin: 0; font-stretch: 76%; font-size: 2rem; letter-spacing: .03em; text-transform: uppercase; color: var(--on-hero); }
+.pp-index-kicker { margin: 0; color: var(--on-hero-gold); font-size: .75rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+.pp-index-body { width: min(100%, 460px); overflow-y: auto; overscroll-behavior: contain; padding: .4rem 1rem 2rem; }
+.pp-chapter { margin-top: 1.2rem; }
+.pp-chapter h3 { display: flex; align-items: flex-start; gap: .8rem; margin: 0; color: var(--on-hero); font-size: 1.1rem; line-height: 1.2; }
+.pp-chapter h3 small { display: block; margin-top: .15rem; color: var(--on-hero-muted); font-size: .8125rem; font-weight: 600; }
+.pp-chapter-no { padding-top: .2rem; color: var(--on-hero-gold); font-size: .8125rem; font-weight: 700; letter-spacing: .1em; }
+.pp-chapter ol { display: grid; gap: .1rem; margin: .4rem 0 0 2.1rem; padding: 0; list-style: none; }
+.pp-chapter button.ghost { display: flex; align-items: center; justify-content: flex-start; gap: .5rem; width: 100%; min-height: 44px; padding: 0 .7rem; color: var(--on-hero); text-align: left; background: transparent; border-color: transparent; font-weight: 600; }
+.pp-chapter button.ghost:hover:not(:disabled) { background: rgba(255, 255, 255, .08); border-color: transparent; }
+.pp-chapter button.ghost.on { background: rgba(255, 255, 255, .1); border-color: var(--on-hero-gold); }
+.pp-entry-label { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-chapter button.ghost i { flex: 1; min-width: 12px; height: 1px; margin-top: .9rem; border-bottom: 1px dotted rgba(255, 255, 255, .35); }
+.pp-entry-page { flex: none; color: var(--on-hero-gold); font-size: .8125rem; font-weight: 700; }
+
+@media (max-height: 700px) {
+  .pp-cover-medal svg { width: 138px; height: auto; }
+  .pp-cover-title { font-size: 2.6rem; }
+  .theme-number { font-size: 3.8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pp-screen, .pp-index, .pp-cover-sheen, .pp-cover-hint { animation: none; }
+  button.pp-cover.ghost { transition: opacity .3s; }
+  button.pp-cover.ghost.opening { transform: none; }
+}

@@ -27,12 +27,14 @@ import {
   contextOf,
   photoSealOf,
   STAMP_WORD,
+  visaNote,
   visaSlotsOf,
   type MemberPassportData,
   type MemberRecord,
   type VisaSlot,
   readerOf,
 } from '../components/MemberPassport'
+import MythologySeal from '../components/MythologySeal'
 import { CultureSeal, PhotoSeal, TextSeal } from '../components/Seals'
 import Stamp from '../components/Stamp'
 
@@ -325,36 +327,82 @@ function look(ctx: PageContext, record: MemberRecord): PageLook & { ink: string 
   }
 }
 
+/** The cover of an induction: its number and its theme (the same for everybody who took part). */
 function induction(ctx: PageContext, record: MemberRecord, no: number, total: number): string {
   const theme = themeOf(record.term.theme)
-  const culture = cultureOf(record.term.theme, record.culture)
   const l = look(ctx, record)
-  const c = contextOf(ctx.data, record)
   const { piece } = pieces(ctx)
-  const facts: [string, string][] = [
-    ['PAPEL', PASSPORT_ROLE_LONG[record.role]],
-    ['CARRERA', record.career],
-    ...(record.role === 'runner' ? ([['GRUPO', c?.team_name ?? 'Sin grupo todavía'], ['CON QUIÉN CORRES', c?.partners?.length ? c.partners.join(' y ') : c?.team_name ? 'Todavía nadie más' : '—']] as [string, string][]) : []),
-    ...(record.role === 'base' ? ([['BASE', c?.base_name ?? 'Sin base todavía']] as [string, string][]) : []),
-  ]
-  const grid = facts.map(([k, v], i) => `${text(56 + (i % 2) * 258, 590 + Math.floor(i / 2) * 54, k, { size: 9.5, mono: true, spacing: 2, fill: FAINT })}${lines(56 + (i % 2) * 258, 609 + Math.floor(i / 2) * 54, wrap(v, 26).slice(0, 2), 17, { size: 15, weight: 800 })}`).join('')
+  const medallion = theme.key === 'mitologias' ? createElement(MythologySeal, { size: 240, color: l.ink }) : createElement(CultureEmblem, { culture: 'general', size: 200 })
   const body = `
-    ${piece(createElement(CultureEmblem, { culture: culture.key, size: 64 }), 52, 62, 70, 70, 0, l.ink)}
-    ${text(136, 82, `INDUCCIÓN ${record.term.name}`.toUpperCase(), { size: 12, mono: true, spacing: 3, fill: FAINT })}
-    ${lines(136, 116, wrap(`Temática ${theme.name}`, 20).slice(0, 2), 34, { size: 34, weight: 800, fill: l.ink, stretch: true })}
-    <path d="M56 148H544" stroke="${LINE}" stroke-dasharray="3 4"/>
-    ${piece(createElement(CultureSeal, { culture: culture.key, theme: record.term.theme, top: `Cultura ${culture.name}`, bottom: `Te tocó · ${record.term.name}`, size: 240, tilt: 0 }), 180, 180, 240, 240, -4, l.ink, PAPER)}
-    ${text(300, 456, 'TE TOCÓ', { size: 10, mono: true, spacing: 2.4, fill: FAINT, anchor: 'middle' })}${text(300, 496, culture.name, { size: 36, weight: 800, fill: l.ink, stretch: true, anchor: 'middle' })}${lines(300, 522, wrap(`${culture.myth}.`, 52), 17, { size: 13, fill: MUTED, anchor: 'middle' })}
-    ${grid}`
+    ${text(300, 140, 'INDUCCIÓN', { size: 14, mono: true, spacing: 9, fill: FAINT, anchor: 'middle' })}
+    ${text(300, 242, record.term.name, { size: 104, weight: 800, fill: l.ink, stretch: true, anchor: 'middle' })}
+    <path d="M190 276H278M322 276H410" stroke="${LINE}" stroke-width="1.2"/><path d="M300 268l2.6 5.2 5.8.8-4.2 4 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.2-4 5.8-.8z" fill="${GOLD}"/>
+    ${piece(medallion, 170, 306, 260, 260, 0, l.ink, PAPER)}
+    ${text(300, 620, 'TEMÁTICA', { size: 13, mono: true, spacing: 7, fill: FAINT, anchor: 'middle' })}
+    ${lines(300, 684, wrap(theme.name.toUpperCase(), 14).slice(0, 2), 56, { size: 52, weight: 800, anchor: 'middle', stretch: true })}
+    <path d="M120 730H480" stroke="${LINE}" stroke-dasharray="3 4"/>
+    ${text(300, 756, `${PASSPORT_ROLE_LONG[record.role]} · ${record.career}`.toUpperCase().slice(0, 52), { size: 10.5, mono: true, spacing: 2, fill: MUTED, anchor: 'middle' })}`
   return page(ctx, l, body, no, total, l.ink)
 }
 
-function committeePage(ctx: PageContext, record: MemberRecord, which: { key: string | null; lead: boolean; first: boolean }, no: number, total: number): string {
-  const committee = committeeOf(which.key)
+/** The subtheme (culture) they got, with the group of their career. */
+function subthemePage(ctx: PageContext, record: MemberRecord, no: number, total: number): string {
+  const culture = cultureOf(record.term.theme, record.culture)
+  const l = look(ctx, record)
+  const { piece } = pieces(ctx)
+  const group = readerOf(ctx.data, record).group ?? record.career
+  const body = `
+    ${piece(createElement(CultureEmblem, { culture: culture.key, size: 64 }), 52, 62, 70, 70, 0, l.ink)}
+    ${text(136, 82, `TU SUBTEMÁTICA · ${record.term.name}`.toUpperCase(), { size: 12, mono: true, spacing: 3, fill: FAINT })}
+    ${lines(136, 120, wrap(culture.name, 20).slice(0, 2), 38, { size: 38, weight: 800, fill: l.ink, stretch: true })}
+    <path d="M56 148H544" stroke="${LINE}" stroke-dasharray="3 4"/>
+    ${piece(createElement(CultureSeal, { culture: culture.key, theme: record.term.theme, top: `Cultura ${culture.name}`, bottom: `Te tocó · ${record.term.name}`, size: 250, tilt: 0 }), 175, 172, 250, 250, -3, l.ink, PAPER)}
+    ${lines(300, 462, wrap(`${culture.myth}.`, 52).slice(0, 2), 19, { size: 14, italic: true, fill: MUTED, anchor: 'middle' })}
+    <rect x="56" y="520" width="488" height="150" rx="14" fill="#eef1fb" stroke="${LINE}"/><rect x="56" y="520" width="5" height="150" fill="${l.ink}"/>
+    ${piece(createElement(Insignia, { career: record.career, size: 92, ribbon: false }), 84, 551, 92, 92, 0)}
+    ${text(204, 568, 'TU GRUPO DE CARRERA', { size: 10, mono: true, spacing: 2.4, fill: FAINT })}
+    ${lines(204, 604, wrap(group, 20).slice(0, 2), 30, { size: 28, weight: 800, fill: l.ink, stretch: true })}
+    ${text(204, 650, `Con tu grupo te tocó la cultura ${culture.name}.`.slice(0, 46), { size: 12.5, fill: MUTED })}`
+  return page(ctx, l, body, no, total, l.ink)
+}
+
+/** The group a runner runs with or the base an inductor staffs, and who is with them. */
+function teamPage(ctx: PageContext, record: MemberRecord, no: number, total: number): string {
   const l = look(ctx, record)
   const c = contextOf(ctx.data, record)
   const { piece } = pieces(ctx)
-  const photo = which.first ? photoSealOf(record, c) : null
+  const role = record.role
+  const photo = photoSealOf(record, c)
+  const mates = c?.partners ?? []
+  const kicker = role === 'runner' ? 'TU GRUPO' : role === 'base' ? 'TU BASE' : 'TU CARRERA'
+  const name = (role === 'runner' ? c?.team_name : role === 'base' ? c?.base_name : c?.event_name) ?? (role === 'runner' ? 'Sin grupo todavía' : role === 'base' ? 'Sin base todavía' : 'Sin Carrera todavía')
+  const withWhom = role === 'base' ? 'CON QUIÉN ESTÁS EN LA BASE' : 'CON QUIÉN CORRES'
+  const alone = role === 'base' ? 'Nadie más contigo en esta base todavía.' : 'Todavía nadie más en tu grupo.'
+  const seal = photo
+    ? piece(createElement(PhotoSeal, { url: photo.path ? (ctx.assets.photos?.[photo.path] ?? null) : null, top: photo.top, bottom: photo.bottom, size: 230, tilt: 0 }), 185, 176, 230, 230, 3)
+    : role === 'coordinator' && c?.event_name
+      ? piece(createElement(CultureSeal, { culture: cultureOf(record.term.theme, record.culture).key, theme: record.term.theme, top: 'Carrera coordinada', bottom: c.event_name, size: 230, tilt: 0 }), 185, 176, 230, 230, -3, l.ink, PAPER)
+      : `<circle cx="300" cy="290" r="100" fill="none" stroke="${LINE}" stroke-width="2" stroke-dasharray="6 6"/>`
+  const people =
+    role === 'coordinator'
+      ? lines(300, 480, wrap('Tú coordinas: esta Carrera queda en tu historia de la inducción.', 46), 20, { size: 14, fill: MUTED, anchor: 'middle' })
+      : `${text(56, 460, withWhom, { size: 10.5, mono: true, spacing: 2.4, fill: FAINT })}${
+          mates.length
+            ? mates.slice(0, 5).map((m, i) => `<rect x="56" y="${478 + i * 56}" width="488" height="46" rx="12" fill="#eef1fb" stroke="${LINE}"/><circle cx="84" cy="${501 + i * 56}" r="15" fill="${NAVY[0]}"/>${text(84, 506 + i * 56, (m.trim()[0] ?? '?').toUpperCase(), { size: 14, weight: 800, fill: '#ffffff', anchor: 'middle' })}${text(112, 507 + i * 56, m.slice(0, 40), { size: 16, weight: 800 })}`).join('')
+            : text(56, 498, alone, { size: 14, fill: MUTED })
+        }`
+  const body = `
+    ${text(56, 82, `${kicker} · ${record.term.name}`, { size: 12, mono: true, spacing: 3, fill: FAINT })}
+    ${lines(56, 124, wrap(name, 22).slice(0, 2), 40, { size: 40, weight: 800, fill: l.ink, stretch: true })}
+    <path d="M56 148H544" stroke="${LINE}" stroke-dasharray="3 4"/>
+    ${seal}
+    ${people}`
+  return page(ctx, l, body, no, total, l.ink)
+}
+
+function committeePage(ctx: PageContext, record: MemberRecord, which: { key: string | null; lead: boolean }, no: number, total: number): string {
+  const committee = committeeOf(which.key)
+  const l = look(ctx, record)
   const body = `
     ${text(56, 82, `TU COMITÉ · ${record.term.name}`.toUpperCase(), { size: 12, mono: true, spacing: 3, fill: FAINT })}
     ${text(56, 124, committee ? committee.name : 'Sin comité todavía', { size: 40, weight: 800, fill: l.ink, stretch: true })}
@@ -362,8 +410,7 @@ function committeePage(ctx: PageContext, record: MemberRecord, which: { key: str
     <path d="M56 148H544" stroke="${LINE}" stroke-dasharray="3 4"/>
     ${committee ? logoImage(ctx, committee.key, which.lead, 56, 172, 220) : `<circle cx="166" cy="282" r="100" fill="none" stroke="${LINE}" stroke-width="2" stroke-dasharray="6 6"/>${text(166, 288, 'COMITÉ', { size: 15, mono: true, spacing: 2, fill: FAINT, anchor: 'middle' })}`}
     ${committee ? lines(310, 250, wrap(committee.tagline, 18), 34, { size: 30, weight: 800, fill: l.ink, stretch: true }) : ''}
-    ${committee ? lines(310, 330, wrap(committee.myth, 34), 17, { size: 13, italic: true, fill: MUTED }) : ''}
-    ${photo ? `${piece(createElement(PhotoSeal, { url: photo.path ? (ctx.assets.photos?.[photo.path] ?? null) : null, top: photo.top, bottom: photo.bottom, size: 150, tilt: 0 }), 56, 480, 150, 150, 3)}${text(236, 530, photo.top.toUpperCase(), { size: 10, mono: true, spacing: 2.4, fill: FAINT })}${text(236, 570, photo.bottom.slice(0, 22), { size: 30, weight: 800, fill: '#a47c28', stretch: true })}${text(236, 594, record.role === 'runner' ? 'El grupo con el que corres.' : 'Tú no corres: tu sello es tu base.', { size: 13, fill: MUTED })}` : ''}`
+    ${committee ? lines(310, 330, wrap(committee.myth, 34), 17, { size: 13, italic: true, fill: MUTED }) : ''}`
   return page(ctx, l, body, no, total, l.ink)
 }
 
@@ -393,7 +440,7 @@ function visaPageSvg(ctx: PageContext, record: MemberRecord, index: number, slot
   const l = look(ctx, record)
   const theme = themeOf(record.term.theme)
   const { piece } = pieces(ctx)
-  const cells = Array.from({ length: PER_PAGE_PDF }, (_, i) => {
+  const cellOf = (i: number): string => {
     const slot = slots[i]
     const x = 85 + (i % 2) * 235
     const y = 128 + Math.floor(i / 2) * 215
@@ -407,6 +454,12 @@ function visaPageSvg(ctx: PageContext, record: MemberRecord, index: number, slot
     const top = slot.kind === 'entry' ? 'Visado de entrada' : 'Carrera coordinada'
     const bottom = slot.kind === 'entry' ? `${slot.term} · ${theme.name}` : slot.event
     return `${piece(createElement(CultureSeal, { culture: slot.culture, theme: slot.theme, top, bottom, size: 150, tilt: 0 }), x, y, 150, 150, i % 2 ? 4 : -5, l.ink, PAPER)}${text(x + 75, y + 172, slot.kind === 'entry' ? 'Visado de entrada' : slot.event, { size: 14, weight: 800, anchor: 'middle', stretch: true })}${text(x + 75, y + 188, slot.kind === 'entry' ? 'BIENVENIDA' : 'COORDINADA', { size: 9.5, mono: true, spacing: 1.6, fill: FAINT, anchor: 'middle' })}`
+  }
+  // a small generic message under each visa (the same words as the booklet of the screen)
+  const cells = Array.from({ length: PER_PAGE_PDF }, (_, i) => {
+    const slot = slots[i]
+    const note = slot ? text(85 + (i % 2) * 235 + 75, 128 + Math.floor(i / 2) * 215 + 205, visaNote(slot, index * PER_PAGE_PDF + i, record.role).slice(0, 40), { size: 10.5, weight: 600, fill: MUTED, anchor: 'middle' }) : ''
+    return cellOf(i) + note
   }).join('')
   const earned = visaSlotsOf(record, ctx.data.stamps, ctx.data.records).filter((s) => s.kind !== 'entry').length
   const word = STAMP_WORD[record.role]
@@ -421,9 +474,9 @@ function blankPage(ctx: PageContext, n: number, no: number, total: number): stri
 
 /** Every page of the passport as an SVG document (before it becomes a picture). */
 /** One page for each committee of a record (a person with none gets the page that waits for it). */
-function committeePagesOf(record: MemberRecord): { key: string | null; lead: boolean; first: boolean }[] {
+function committeePagesOf(record: MemberRecord): { key: string | null; lead: boolean }[] {
   const mine = committeesOfRecord(record)
-  return mine.length === 0 ? [{ key: null, lead: false, first: true }] : mine.map((m, i) => ({ key: m.key, lead: m.lead, first: i === 0 }))
+  return mine.length === 0 ? [{ key: null, lead: false }] : mine.map((m) => ({ key: m.key, lead: m.lead }))
 }
 
 export function passportPageSvgs(ctx: PageContext): string[] {
@@ -432,18 +485,24 @@ export function passportPageSvgs(ctx: PageContext): string[] {
   const intro = committeeIntroPages()
   const lettersFor = (r: MemberRecord) => lettersOf(r, ctx.data.person.joined_term, ctx.data.words ?? [], readerOf(ctx.data, r))
   const letterCount = (r: MemberRecord) => lettersFor(r).general.length + Object.values(lettersFor(r).byCommittee).reduce((n, list) => n + list.length, 0)
-  const total = 2 + intro.length + records.reduce((n, r) => n + 1 + letterCount(r) + committeePagesOf(r).length + visaCount(r), 0) + BLANK_PAGES_PDF
+  // per induction: the cover, the subtheme and the team page, plus the letters, the committee pages and the visas
+  const total = 2 + intro.length + records.reduce((n, r) => n + 3 + letterCount(r) + committeePagesOf(r).length + visaCount(r), 0) + BLANK_PAGES_PDF
   const svgs = [cover(ctx), identity(ctx, 2, total)]
   let no = 3
   intro.forEach((items, i) => svgs.push(committeesIntro(ctx, items, i, intro.length, no++, total)))
+  // the same order as the booklet of the screen: the cover of the induction, the words of all the coordis, the subtheme with the group of the career,
+  // the words of the coordi of that group, each committee with its words, the group or base they run with or staff, and the visas
   for (const r of records) {
     svgs.push(induction(ctx, r, no++, total))
     const letters = lettersFor(r)
-    for (const letter of letters.general) svgs.push(letterPage(ctx, r, letter, no++, total))
+    for (const letter of letters.general.filter((x) => x.kind === 'coordis' || x.kind === 'to_neos')) svgs.push(letterPage(ctx, r, letter, no++, total))
+    svgs.push(subthemePage(ctx, r, no++, total))
+    for (const letter of letters.general.filter((x) => x.kind === 'to_group' || x.kind === 'from_group')) svgs.push(letterPage(ctx, r, letter, no++, total))
     for (const w of committeePagesOf(r)) {
       svgs.push(committeePage(ctx, r, w, no++, total))
       for (const letter of (w.key ? letters.byCommittee[w.key] : undefined) ?? []) svgs.push(letterPage(ctx, r, letter, no++, total))
     }
+    svgs.push(teamPage(ctx, r, no++, total))
     const slots = visaSlotsOf(r, stamps, records)
     for (let i = 0; i < visaCount(r); i++) svgs.push(visaPageSvg(ctx, r, i, slots.slice(i * PER_PAGE_PDF, (i + 1) * PER_PAGE_PDF), no++, total))
   }

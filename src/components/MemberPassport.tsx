@@ -1,5 +1,5 @@
-import { Star } from 'lucide-react'
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { ChevronLeft, ChevronRight, List, Star, X } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { ageOf } from '../lib/birthday'
 import { airportCode } from '../lib/flight'
@@ -18,6 +18,7 @@ import {
 import { useCatalogVersion } from '../lib/catalogStore'
 import { CAREERS, careerGroupName, emptyLetter, lettersOf, signatureOf, signOff, type Careers, type Letter, type PassportWord } from '../lib/passportWords'
 import { useScrollLock } from '../lib/scrollLock'
+import { indexOf, pageLabel, chapterOf } from '../lib/passportIndex'
 import { mrzText, stampTime } from '../lib/stamp'
 import { photoUrl } from '../lib/storage'
 import { cultureOf, themeOf, type CultureKey } from '../lib/themes'
@@ -30,6 +31,8 @@ import GenerationSeals from './GenerationSeal'
 import CommitteeLogo from './CommitteeLogo'
 import CultureEmblem, { CultureOrnament } from './CultureEmblem'
 import Mrz from './Mrz'
+import MythologySeal from './MythologySeal'
+import PassportIndex from './PassportIndex'
 import Signature from './Signature'
 import { CultureSeal, PhotoSeal, TextSeal } from './Seals'
 import SongPlayer from './SongPlayer'
@@ -39,9 +42,10 @@ import Stamp from './Stamp'
 // The passport of an inductor is the passport of THEIR LIFE IN THE INDUCTION, so it is built in two layers:
 //   general   the cover and the identity page (the DNI): name, photo, nickname, song, career and its mark, entry and generation.
 //             Nothing of any theme, committee, role or partner is there: it is the same for ever.
-//   by induction   for every induction they take part in, in its own theme: the page of the induction ("Inducción 2710 · Temática
-//             Mitologías", the culture that was assigned), the letters written to them (each with the signature of its author), the page of
-//             the committee (its stamp, and the golden stamp with the photo of their group or of their base) and the visa pages with stamps.
+//   by induction   for every induction they take part in, in its own theme and always in this order: the cover of the induction (its number and
+//             its theme), the words of ALL the coordis, the subtheme they got with the group of their career, the words of the coordi of that
+//             group, then for each committee its page and the words of its coordi, the group they run with or the base they staff (and who
+//             is with them), and the visa pages with the stamps and a small generic message each.
 //   then      blank pages that wait for the inductions to come.
 // Everything is read from what the database already stores; nothing here is invented.
 export interface MemberRecord extends PassportRecordRow {
@@ -92,11 +96,23 @@ export function visaSlotsOf(record: MemberRecord, stamps: PassportStampRow[], re
 /** How many visa pages an induction has: the ones its stamps need, and never fewer than the empty ones that wait. */
 export const visaPagesFor = (slots: number, per = PER_PAGE, min = MIN_VISA_PAGES) => Math.max(min, Math.ceil(slots / per))
 
+/** A small generic message under each visa: the same for everybody, so it says nothing about the person, only what the stamp means. */
+const RUN_NOTES = ['Primera base: ya rompiste el hielo', 'Tu grupo le va cogiendo el ritmo', 'Cada base suma a la historia', 'Ya vas por buen camino', 'La meta se siente cerca', 'Una más para la colección']
+const BASE_NOTES = ['Tu primer cruce: bienvenida al juego', 'Los grupos ya te conocen', 'Cada cruce deja una historia', 'Atendiendo como los grandes', 'Una más para la colección']
+export function visaNote(slot: VisaSlot, position: number, role: PassportRole): string {
+  if (slot.kind === 'entry') return 'Atrio · tu primera llegada'
+  if (slot.kind === 'coordinated') return 'Una Carrera más a tu nombre'
+  const list = role === 'base' ? BASE_NOTES : RUN_NOTES
+  return list[Math.min(Math.max(position - 1, 0), list.length - 1)]
+}
+
 export type PageSpec =
   | { kind: 'dni' }
   | { kind: 'committees'; items: Committee[]; index: number }
   | { kind: 'induction'; record: MemberRecord }
-  | { kind: 'committee'; record: MemberRecord; committee: string | null; lead: boolean; first: boolean }
+  | { kind: 'subtheme'; record: MemberRecord }
+  | { kind: 'committee'; record: MemberRecord; committee: string | null; lead: boolean }
+  | { kind: 'team'; record: MemberRecord }
   | { kind: 'letter'; record: MemberRecord; letter: Letter }
   | { kind: 'visa'; record: MemberRecord; index: number; slots: VisaSlot[] }
   | { kind: 'blank'; n: number }
@@ -116,13 +132,16 @@ export function pageSpecsOf(data: MemberPassportData): PageSpec[] {
     specs.push({ kind: 'induction', record })
     const letters = lettersOf(record, data.person.joined_term, data.words ?? [], readerOf(data, record))
     const write = (list: Letter[]) => list.forEach((letter) => specs.push({ kind: 'letter', record, letter }))
-    write(letters.general)
+    write(letters.general.filter((l) => l.kind === 'coordis' || l.kind === 'to_neos')) // the words of all the coordis (and the welcome of the neoinductores)
+    specs.push({ kind: 'subtheme', record })
+    write(letters.general.filter((l) => l.kind === 'to_group' || l.kind === 'from_group')) // the words of the coordi of their group of careers
     const mine = committeesOfRecord(record)
-    if (mine.length === 0) specs.push({ kind: 'committee', record, committee: null, lead: false, first: true })
-    mine.forEach((m, i) => {
-      specs.push({ kind: 'committee', record, committee: m.key, lead: m.lead, first: i === 0 })
+    if (mine.length === 0) specs.push({ kind: 'committee', record, committee: null, lead: false })
+    mine.forEach((m) => {
+      specs.push({ kind: 'committee', record, committee: m.key, lead: m.lead })
       write(letters.byCommittee[m.key] ?? [])
     })
+    specs.push({ kind: 'team', record })
     for (let i = 0; i < visaPagesFor(slots.length); i++) specs.push({ kind: 'visa', record, index: i, slots: slots.slice(i * PER_PAGE, (i + 1) * PER_PAGE) })
   }
   for (let n = 0; n < BLANK_PAGES; n++) specs.push({ kind: 'blank', n })
@@ -143,17 +162,19 @@ const inkOf = (culture: { ink: number }) => ({ '--culture-ink': `var(--ink-${cul
 export default function MemberPassport({ data, startOpen = false, startPage = 0 }: { data: MemberPassportData; startOpen?: boolean; startPage?: number }) {
   useCatalogVersion() // the names of the committees and of the groups of careers arrive with the catalog
   const { person } = data
+  // closed: the cover waits in the page · opening: the cover turns · open: the passport takes the WHOLE screen until it is closed again
   const [phase, setPhase] = useState<'closed' | 'opening' | 'open'>(startOpen ? 'open' : 'closed')
   const [page, setPage] = useState(startPage)
   const [dir, setDir] = useState<'next' | 'prev'>('next')
   const [zoom, setZoom] = useState<ReactNode | null>(null)
+  const [indexOpen, setIndexOpen] = useState(false)
   useEffect(() => () => stopSong(), []) // the song stops when the passport is closed
   const swipe = useRef<number | null>(null)
-  useScrollLock(zoom !== null)
+  useScrollLock(zoom !== null || phase === 'open')
 
   useEffect(() => {
     if (phase === 'opening') {
-      const t = window.setTimeout(() => setPhase('open'), 1050)
+      const t = window.setTimeout(() => setPhase('open'), 720)
       return () => window.clearTimeout(t)
     }
   }, [phase])
@@ -173,6 +194,30 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
     setPage(next)
     setZoom(null)
   }
+  const close = useCallback(() => {
+    stopSong()
+    setZoom(null)
+    setIndexOpen(false)
+    setPhase('closed')
+  }, [])
+  const sections = indexOf(specs)
+  const current = Math.min(page, pages - 1)
+  const chapter = chapterOf(spec)
+
+  // Esc: closes what is on top (the stamp, the index, then the passport); the arrows turn the page
+  useEffect(() => {
+    if (phase !== 'open') return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (zoom !== null) setZoom(null)
+        else if (indexOpen) setIndexOpen(false)
+        else close()
+      } else if (!indexOpen && zoom === null && e.key === 'ArrowRight') go(page + 1)
+      else if (!indexOpen && zoom === null && e.key === 'ArrowLeft') go(page - 1)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
   const show = (kicker: string, seal: ReactNode, title: string, note?: string) => setZoom(<><p className="moment-kicker">{kicker}</p>{seal}<h2>{title}</h2>{note && <p className="muted">{note}</p>}</>)
 
   // ---- the pages ----
@@ -270,7 +315,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
         </div>
       </>
     )
-  } else if (spec.kind === 'induction' || spec.kind === 'committee' || spec.kind === 'letter' || spec.kind === 'visa') {
+  } else if (spec.kind === 'induction' || spec.kind === 'subtheme' || spec.kind === 'committee' || spec.kind === 'team' || spec.kind === 'letter' || spec.kind === 'visa') {
     const record = spec.record
     const theme = themeOf(record.term.theme)
     const culture = cultureOf(record.term.theme, record.culture)
@@ -283,42 +328,55 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
     ornament = culture.key
     footer = [`P<PUJ<<${mrzText(person.full_name, 23)}`, `${mrzText(record.term.name, 8).replace(/<+$/, '')}<<${mrzText(theme.name, 10).replace(/<+$/, '')}`.padEnd(30, '<').slice(0, 30)]
     if (spec.kind === 'induction') {
+      // the cover of the induction: its number and its theme, the same for everybody who took part
+      articleClass += ' theme-page'
+      content = (
+        <div className="leaf-body theme-cover">
+          <p className="theme-kicker mono">Inducción</p>
+          <p className="theme-number">{record.term.name}</p>
+          <span className="theme-rule" aria-hidden="true">
+            <i />
+            <Star size={12} fill="currentColor" />
+            <i />
+          </span>
+          <div className="theme-medallion">{theme.key === 'mitologias' ? <MythologySeal size={196} color="var(--culture-ink)" /> : <CultureEmblem culture="general" size={150} />}</div>
+          <p className="theme-label mono">Temática</p>
+          <h2 className="theme-name">{theme.name}</h2>
+          <p className="theme-role mono">{PASSPORT_ROLE_LONG[role]} · {record.career}</p>
+        </div>
+      )
+    } else if (spec.kind === 'subtheme') {
+      const group = readerOf(data, record).group
       const seal = (size: number, tilt: number) => <CultureSeal culture={culture.key} theme={record.term.theme} top={`Cultura ${culture.name}`} bottom={`Te tocó · ${record.term.name}`} size={size} tilt={tilt} />
       content = (
         <>
           <header className="leaf-head member-head">
             <CultureEmblem culture={culture.key} size={62} className="head-emblem" />
             <div className="grow">
-              <p className="doc-kicker">Inducción {record.term.name}</p>
-              <h2 className="leaf-title">Temática {theme.name}</h2>
+              <p className="doc-kicker">Tu subtemática · {record.term.name}</p>
+              <h2 className="leaf-title">{culture.name}</h2>
             </div>
           </header>
           <div className="leaf-body">
-            <div className="induction-culture">
+            <div className="subtheme-seal">
               <button type="button" className="seal-btn" aria-haspopup="dialog" aria-label="Ver el sello de tu cultura" onClick={() => show('La cultura que te tocó', seal(250, 0), culture.name, culture.myth)}>
-                {seal(112, -4)}
+                {seal(190, -3)}
               </button>
+            </div>
+            <p className="subtheme-myth">{culture.myth}.</p>
+            <div className="pp-group">
+              <Insignia career={record.career} size={78} ribbon={false} />
               <div>
-                <p className="alias-label mono">Te tocó</p>
-                <p className="alias-name">{culture.name}</p>
-                <p className="muted">{culture.myth}.</p>
+                <p className="alias-label mono">Tu grupo de carrera</p>
+                <p className="alias-name">{group ?? record.career}</p>
+                <p className="muted">Con tu grupo te tocó la cultura {culture.name}.</p>
               </div>
             </div>
-            <dl className="member-grid">
-              <div><dt>Papel</dt><dd>{PASSPORT_ROLE_LONG[role]}</dd></div>
-              <div><dt>Carrera</dt><dd>{record.career}</dd></div>
-              {role === 'runner' && <div><dt>Grupo</dt><dd>{ctx?.team_name ?? 'Sin grupo todavía'}</dd></div>}
-              {role === 'runner' && <div><dt>Con quién corres</dt><dd>{ctx?.partners?.length ? ctx.partners.join(' y ') : ctx?.team_name ? 'Todavía nadie más' : '—'}</dd></div>}
-              {role === 'base' && <div className="wide"><dt>Base</dt><dd>{ctx?.base_name ?? 'Sin base todavía'}</dd></div>}
-              {role === 'coordinator' && <div className="wide"><dt>Carrera</dt><dd>{ctx?.event_name ?? 'Sin Carrera todavía'}</dd></div>}
-            </dl>
           </div>
         </>
       )
     } else if (spec.kind === 'committee') {
-      const photo = spec.kind === 'committee' && spec.first ? photoSealOf(record, ctx) : null
       const seal = (size: number) => (committee ? <CommitteeLogo committee={committee.key} gold={lead} size={size} label={`Logo del comité ${committee.name}${lead ? ', dorado: lo coordinas' : ''}`} /> : null)
-      const photoSeal = (size: number) => photo && <PhotoSeal url={photoUrl(photo.path)} top={photo.top} bottom={photo.bottom} size={size} tilt={3} />
       content = (
         <>
           <header className="leaf-head">
@@ -332,25 +390,67 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
             <div className="committee-seal-row">
               {committee ? (
                 <button type="button" className="seal-btn" aria-haspopup="dialog" aria-label="Ver el sello de tu comité" onClick={() => show(`Comité ${committee.name}`, seal(250), lead ? 'Coordi' : 'Miembro', committee.myth)}>
-                  {seal(150)}
+                  {seal(168)}
                 </button>
               ) : (
                 <span className="slot-ghost big" aria-hidden="true"><b>COMITÉ</b></span>
               )}
               {committee && <p className="committee-tagline">{committee.tagline}</p>}
             </div>
+            {committee && <p className="subtheme-myth">{committee.myth}</p>}
             {!committee && <p className="muted">Cuando te asignen un comité, aquí estarán sus sellos y sus cartas.</p>}
-            {photo && (
-              <div className="photo-seal-row">
-                <button type="button" className="seal-btn" aria-haspopup="dialog" aria-label={`Ver el sello dorado: ${photo.bottom}`} onClick={() => show(photo.top, photoSeal(250), photo.bottom, role === 'runner' ? 'Es único: el grupo con el que corres.' : 'Es único: tú no corres, tu sello es tu base.')}>
-                  {photoSeal(112)}
-                </button>
-                <div>
-                  <p className="alias-label mono">{photo.top}</p>
-                  <p className="alias-name gold">{photo.bottom}</p>
-                  <p className="muted">{role === 'runner' ? 'El grupo con el que corres.' : 'Tú no corres: tu sello es tu base.'}</p>
-                </div>
+          </div>
+        </>
+      )
+    } else if (spec.kind === 'team') {
+      const photo = photoSealOf(record, ctx)
+      const photoSeal = (size: number) => photo && <PhotoSeal url={photoUrl(photo.path)} top={photo.top} bottom={photo.bottom} size={size} tilt={3} />
+      const mates = ctx?.partners ?? []
+      const kicker = role === 'runner' ? 'Tu grupo' : role === 'base' ? 'Tu base' : 'Tu Carrera'
+      const name = role === 'runner' ? ctx?.team_name : role === 'base' ? ctx?.base_name : ctx?.event_name
+      const waiting = role === 'runner' ? 'Sin grupo todavía' : role === 'base' ? 'Sin base todavía' : 'Sin Carrera todavía'
+      const withWhom = role === 'base' ? 'Con quién estás en la base' : 'Con quién corres'
+      const alone = role === 'base' ? 'Nadie más contigo en esta base todavía.' : 'Todavía nadie más en tu grupo.'
+      content = (
+        <>
+          <header className="leaf-head">
+            <div className="grow">
+              <p className="doc-kicker">{kicker} · {record.term.name}</p>
+              <h2 className="leaf-title">{name ?? waiting}</h2>
+            </div>
+          </header>
+          <div className="leaf-body team-page">
+            {photo ? (
+              <button type="button" className="seal-btn team-seal" aria-haspopup="dialog" aria-label={`Ver el sello dorado: ${photo.bottom}`} onClick={() => show(photo.top, photoSeal(250), photo.bottom, role === 'runner' ? 'Es único: el grupo con el que corres.' : 'Es único: tú no corres, tu sello es tu base.')}>
+                {photoSeal(176)}
+              </button>
+            ) : role === 'coordinator' && ctx?.event_name ? (
+              <span className="team-seal">
+                <CultureSeal culture={culture.key} theme={record.term.theme} top="Carrera coordinada" bottom={ctx.event_name} size={176} tilt={-3} />
+              </span>
+            ) : (
+              <span className="slot-ghost big" aria-hidden="true"><b>{role === 'base' ? 'BASE' : 'GRUPO'}</b></span>
+            )}
+            {role === 'coordinator' ? (
+              <p className="muted team-note">Tú coordinas: esta Carrera queda en tu historia de la inducción.</p>
+            ) : name ? (
+              <div className="team-mates">
+                <p className="alias-label mono">{withWhom}</p>
+                {mates.length ? (
+                  <ul>
+                    {mates.map((m) => (
+                      <li key={m}>
+                        <Avatar name={m} size={40} />
+                        <span>{m}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="muted">{alone}</p>
+                )}
               </div>
+            ) : (
+              <p className="muted team-note">Cuando el coordi te asigne {role === 'base' ? 'una base' : 'un grupo'}, aquí estará con su sello y sus compañeros.</p>
             )}
           </div>
         </>
@@ -384,7 +484,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
         <>
           <header className="leaf-head">
             <div className="grow">
-              <p className="doc-kicker">Visados · {record.term.name}</p>
+              <p className="doc-kicker">Sellos · {record.term.name}</p>
               <h2 className="leaf-title">Página {spec.index + 1}</h2>
             </div>
             <p className="stamp-total" aria-label={`${earned} ${earned === 1 ? word.one : word.many}`}>
@@ -397,7 +497,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
               {Array.from({ length: PER_PAGE }, (_, i) => spec.slots[i] ?? null).map((s, i) => (
                 <li key={s?.key ?? `blank${spec.record.id}-${spec.index}-${i}`} className={`slot ${s ? 'done' : 'blank'}`}>
                   {s ? (
-                    <SlotView slot={s} role={role} theme={theme.name} onOpen={(node) => setZoom(node)} />
+                    <SlotView slot={s} role={role} theme={theme.name} note={visaNote(s, spec.index * PER_PAGE + i, role)} onOpen={(node) => setZoom(node)} />
                   ) : (
                     <div className="slot-btn">
                       <span className="slot-ghost" aria-hidden="true" />
@@ -425,31 +525,102 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
     )
   }
 
+  const medal = medalsOf(career, secondCareer)[0]?.career ?? career
+  const progress = pages > 1 ? (current / (pages - 1)) * 100 : 100
+
   return (
-    <section className="booklet member" aria-label={`Pasaporte de ${person.full_name}`}>
-      <div
-        className="leaf-wrap"
-        onPointerDown={(e) => {
-          swipe.current = e.clientX
-        }}
-        onPointerCancel={() => {
-          swipe.current = null
-        }}
-        onPointerUp={(e) => {
-          if (swipe.current === null) return
-          const dx = e.clientX - swipe.current
-          swipe.current = null
-          if (Math.abs(dx) > 60) go(page + (dx < 0 ? 1 : -1))
-        }}
-      >
-        <article key={page} className={`leaf ${dir === 'next' ? 'turn-next' : 'turn-prev'}${articleClass}`} style={articleStyle}>
-          {spec.kind !== 'blank' && <CultureOrnament culture={ornament} />}
-          {content}
-          {spec.kind !== 'blank' && <Mrz lines={footer} />}
-          <p className="page-no mono" aria-hidden="true">{Math.min(page, pages - 1) + 1} / {pages}</p>
-          {spec.kind !== 'blank' && <CultureOrnament culture={ornament} />}
-        </article>
-      </div>
+    <section className="pp" aria-label={`Pasaporte de ${person.full_name}`}>
+      {phase !== 'open' && (
+        <button type="button" className={`pp-cover ghost${phase === 'opening' ? ' opening' : ''}`} onClick={() => { if (person.song) void playSong(person.song.preview); setPhase('opening') }} aria-label="Abrir el pasaporte">
+          <span className="pp-cover-frame" aria-hidden="true" />
+          <span className="pp-cover-sheen" aria-hidden="true" />
+          <span className="pp-cover-top">Pontificia Universidad Javeriana</span>
+          <span className="pp-cover-medal">
+            <Insignia career={medal} size={178} />
+          </span>
+          <span className="pp-cover-title">Pasaporte</span>
+          <span className="pp-cover-rule" aria-hidden="true">
+            <i />
+            <Star size={12} fill="currentColor" />
+            <i />
+          </span>
+          <span className="pp-cover-sub">Inducción Javeriana</span>
+          <span className="pp-cover-name">{person.full_name}</span>
+          <span className="pp-cover-career mono">{career}</span>
+          <span className="pp-cover-bottom">
+            <Mrz lines={footer} />
+            <span className="pp-cover-hint">Toca para abrir</span>
+          </span>
+        </button>
+      )}
+
+      {phase === 'open' && createPortal(
+        <div className="pp-screen member" role="dialog" aria-modal="true" aria-label={`Pasaporte de ${person.full_name}`} style={articleStyle}>
+          <header className="pp-bar">
+            <button type="button" className="pp-icon-btn ghost" onClick={close} aria-label="Cerrar el pasaporte">
+              <X size={22} aria-hidden="true" />
+            </button>
+            <p className="pp-bar-title">
+              <small className="mono">{chapter.title}</small>
+              <strong>{pageLabel(spec)}</strong>
+            </p>
+            <button type="button" className="pp-icon-btn ghost" onClick={() => setIndexOpen(true)} aria-label="Abrir el índice del pasaporte" aria-haspopup="dialog">
+              <List size={22} aria-hidden="true" />
+            </button>
+          </header>
+
+          <div
+            className="pp-stage"
+            onPointerDown={(e) => {
+              swipe.current = e.clientX
+            }}
+            onPointerCancel={() => {
+              swipe.current = null
+            }}
+            onPointerUp={(e) => {
+              if (swipe.current === null) return
+              const dx = e.clientX - swipe.current
+              swipe.current = null
+              if (Math.abs(dx) > 60) go(page + (dx < 0 ? 1 : -1))
+            }}
+          >
+            <article key={page} className={`leaf ${dir === 'next' ? 'turn-next' : 'turn-prev'}${articleClass}`} style={articleStyle}>
+              {spec.kind !== 'blank' && <CultureOrnament culture={ornament} />}
+              {content}
+              {spec.kind !== 'blank' && <Mrz lines={footer} />}
+              <p className="page-no mono" aria-hidden="true">{current + 1} / {pages}</p>
+              {spec.kind !== 'blank' && <CultureOrnament culture={ornament} />}
+            </article>
+          </div>
+
+          <nav className="pp-foot" aria-label="Páginas del pasaporte">
+            <button type="button" className="pp-icon-btn ghost" onClick={() => go(page - 1)} disabled={current === 0} aria-label="Página anterior">
+              <ChevronLeft size={22} aria-hidden="true" />
+            </button>
+            <div className="pp-progress" aria-hidden="true">
+              <i style={{ width: `${progress}%` }} />
+            </div>
+            <span className="pp-count mono">{current + 1} / {pages}</span>
+            <button type="button" className="pp-icon-btn ghost" onClick={() => go(page + 1)} disabled={current === pages - 1} aria-label="Página siguiente">
+              <ChevronRight size={22} aria-hidden="true" />
+            </button>
+            <span className="sr-only">Página {current + 1} de {pages}. Desliza a los lados para cambiar de página.</span>
+          </nav>
+
+          {indexOpen && (
+            <PassportIndex
+              sections={sections}
+              page={current}
+              onGo={(to) => {
+                go(to)
+                setIndexOpen(false)
+              }}
+              onClose={() => setIndexOpen(false)}
+            />
+          )}
+        </div>,
+        document.body,
+      )}
 
       {zoom && createPortal(
         <div className="moment zoom member-zoom" style={articleStyle} role="dialog" aria-modal="true" aria-label="Sello" onClick={() => setZoom(null)}>
@@ -460,50 +631,17 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
         </div>,
         document.body,
       )}
-
-      <nav className="leaf-nav" aria-label="Páginas del pasaporte">
-        <span className="leaf-dots" aria-hidden="true">
-          {Array.from({ length: pages }, (_, i) => (
-            <i key={i} className={i === page ? 'on' : undefined} />
-          ))}
-        </span>
-        <span className="sr-only">Página {page + 1} de {pages}. Desliza a los lados para cambiar de página.</span>
-      </nav>
-
-      {phase !== 'open' && (
-        <button type="button" className={`cover${phase === 'opening' ? ' opening' : ''}`} onClick={() => { if (person.song) void playSong(person.song.preview); setPhase('opening') }} aria-label="Abrir el pasaporte">
-          <span className="cover-inner member-cover">
-            <span className="cover-corner tl" aria-hidden="true" />
-            <span className="cover-corner tr" aria-hidden="true" />
-            <span className="cover-corner bl" aria-hidden="true" />
-            <span className="cover-corner br" aria-hidden="true" />
-            <span className="cover-top">Pontificia Universidad Javeriana</span>
-            <CareerEmblem career={career} size={150} className="cover-emblem" />
-            <span className="cover-title">Pasaporte</span>
-            <span className="cover-rule" aria-hidden="true">
-              <i />
-              <Star size={12} fill="currentColor" />
-              <i />
-            </span>
-            <span className="cover-sub">Inducción Javeriana</span>
-            <span className="cover-team">{person.full_name}</span>
-            <span className="cover-flight mono">{career}</span>
-            <span className="cover-bottom">
-              <span className="cover-hint">Toca para abrir</span>
-            </span>
-          </span>
-        </button>
-      )}
     </section>
   )
 }
 
-function SlotView({ slot, role, theme, onOpen }: { slot: VisaSlot; role: PassportRole; theme: string; onOpen: (detail: ReactNode) => void }) {
+function SlotView({ slot, role, theme, note, onOpen }: { slot: VisaSlot; role: PassportRole; theme: string; note: string; onOpen: (detail: ReactNode) => void }) {
   const open = (label: string, children: ReactNode, name: string, flag: string, detail: ReactNode) => (
     <button type="button" className="slot-btn" aria-haspopup="dialog" aria-label={label} onClick={() => onOpen(detail)}>
       {children}
       <span className="slot-name">{name}</span>
       <span className="flap-mini done">{flag}</span>
+      <span className="slot-note">{note}</span>
     </button>
   )
   if (slot.kind === 'entry') {

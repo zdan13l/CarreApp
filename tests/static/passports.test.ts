@@ -54,9 +54,10 @@ describe('one passport for the whole life in the induction', () => {
   const page = read('src/components/MemberPage.tsx')
   const css = read('src/index.css')
 
-  it('the cover and the identity page are general: the mark of the career, never a theme, a committee, a role or a partner', () => {
-    const cover = pass.slice(pass.indexOf('<button type="button" className={`cover'), pass.indexOf('function SlotView'))
-    expect(cover).toMatch(/<CareerEmblem career=\{career\}/)
+  it('the cover and the identity page are general: the insignia of the group of the career, never a theme, a committee, a role or a partner', () => {
+    const cover = pass.slice(pass.indexOf("{phase !== 'open' && ("), pass.indexOf("{phase === 'open' && createPortal("))
+    expect(cover).toMatch(/<Insignia career=\{medal\}/) // the medal that was made for each group of careers, not the generic mark
+    expect(cover).not.toMatch(/CareerEmblem/)
     expect(cover).toMatch(/Inducción Javeriana/)
     for (const word of ['theme', 'culture', 'committee', 'role', 'ctx', 'partners']) expect(cover, word).not.toContain(word)
     const dni = pass.slice(pass.indexOf("if (spec.kind === 'dni')"), pass.indexOf("} else if (spec.kind === 'committees'"))
@@ -66,7 +67,7 @@ describe('one passport for the whole life in the induction', () => {
   })
 
   it('it looks the same for everyone: no version per role and no control tower', () => {
-    expect(pass).toMatch(/<section className="booklet member"/)
+    expect(pass).toMatch(/<section className="pp"/)
     expect(css).not.toMatch(/\.member\.role-/)
     expect(page).not.toMatch(/tower/)
     expect(read('src/index.css')).not.toMatch(/\.member-tower/)
@@ -76,9 +77,20 @@ describe('one passport for the whole life in the induction', () => {
     expect(pass).toMatch(/specs\.push\(\{ kind: 'induction', record \}\)/)
     expect(pass).toMatch(/specs\.push\(\{ kind: 'committee', record, committee: m\.key/) // one page for each committee of the person
     expect(pass).toMatch(/export const BLANK_PAGES = 3/)
-    expect(pass).toMatch(/Inducción \{record\.term\.name\}/)
-    expect(pass).toMatch(/Temática \{theme\.name\}/)
+    expect(pass).toMatch(/className="theme-number">\{record\.term\.name\}/) // the cover of the induction: its number...
+    expect(pass).toMatch(/\{theme\.name\}<\/h2>/) // ...and its theme
     expect(pass).toMatch(/lettersOf\(record, data\.person\.joined_term/) // the letters written to this person, each with its signature
+  })
+
+  it('the pages of an induction come in ONE order: cover, words of all the coordis, subtheme, words of the coordi of the group, committee and its words, group or base, visas', () => {
+    const order = ["kind: 'induction', record }", "l.kind === 'coordis'", "kind: 'subtheme', record }", "l.kind === 'to_group'", "kind: 'committee', record, committee: m.key", "kind: 'team', record }", "kind: 'visa', record"]
+    const at = order.map((piece) => pass.indexOf(piece, pass.indexOf('export function pageSpecsOf')))
+    expect(at.every((i) => i > 0)).toBe(true)
+    expect([...at].sort((a, b) => a - b)).toEqual(at)
+    expect(pass).toMatch(/Tu subtemática · /)
+    expect(pass).toMatch(/Tu grupo de carrera/)
+    expect(pass).toMatch(/Con quién estás en la base/)
+    expect(pass).toMatch(/Con quién corres/)
   })
 
   it('the golden stamp with a photo: the group of a runner, the base of a base inductor', () => {
@@ -101,8 +113,24 @@ describe('one passport for the whole life in the induction', () => {
     for (const o of ['griega', 'nordica', 'mexicana', 'china', 'general']) expect(emblem).toMatch(new RegExp(`culture === '${o}'`))
   })
 
-  it('the cover leaves nothing of the page showing under it (it is as tall as the booklet)', () => {
-    expect(css).toMatch(/\.member \.cover \{ height: 100%; \}/)
+  it('the cover is the size of the phone and, once open, the passport takes the WHOLE screen until it is closed', () => {
+    expect(css).toMatch(/button\.pp-cover\.ghost \{[^}]*height: clamp\(520px, calc\(100dvh - 13\.5rem\), 780px\)/)
+    expect(css).toMatch(/\.pp-screen \{\s*position: fixed; inset: 0;/)
+    expect(pass).toMatch(/createPortal\(\s*<div className="pp-screen member"/)
+    expect(pass).toMatch(/aria-label="Cerrar el pasaporte"/)
+    expect(pass).toMatch(/useScrollLock\(zoom !== null \|\| phase === 'open'\)/) // the page behind does not move
+    expect(pass).toMatch(/e\.key === 'Escape'/)
+    expect(pass).toMatch(/stopSong\(\)\s*setZoom\(null\)\s*setIndexOpen\(false\)\s*setPhase\('closed'\)/) // closing stops the music and gives the cover back
+  })
+
+  it('has an index that turns to any page, and the song has no volume slider', () => {
+    expect(pass).toMatch(/<PassportIndex/)
+    expect(pass).toMatch(/aria-label="Abrir el índice del pasaporte"/)
+    expect(read('src/components/PassportIndex.tsx')).toMatch(/onClick=\{\(\) => onGo\(e\.page\)\}/)
+    const song = read('src/components/SongPlayer.tsx')
+    expect(song).not.toMatch(/type="range"|Volume2|song-volume/)
+    expect(read('src/lib/songPlayer.ts')).not.toMatch(/setSongVolume|canSetVolume/)
+    expect(read('src/index.css')).not.toMatch(/\.song-volume/)
   })
 
   it('a theme this version does not know (the next induction) gets a neutral page, never another theme\'s cultures', () => {
