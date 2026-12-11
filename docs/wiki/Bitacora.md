@@ -2,6 +2,13 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Cruces: rondas como tableros y el recorrido de cada grupo (2026-12-10)
+
+- Cada ronda ocupa su fila y cada cruce es una ficha: sello y nombre de la base, y los dos grupos con su foto frente a frente.
+- Al armar un cruce avisa si alguno de los dos grupos ya pasó por esa base; al pie de la ronda se ve quién queda sin cruce y qué bases quedan libres.
+- Sección nueva, «Recorrido de cada grupo»: dónde y contra quién juega en cada ronda, cuándo descansa y dónde repite base.
+- La revisión de arriba pasó de una línea por grupo a una línea por tema, con los grupos nombrados.
+
 ## Pasaporte: cada grupo de carrera con su sello y su color (2026-12-10)
 
 - En el paso 8 cada recuadro de grupo de carrera lleva el sello del grupo (el mismo de «Carreras y temáticas») en vez del birrete, y su color: el elegido por el coordi o, si no eligió, el del grupo.
