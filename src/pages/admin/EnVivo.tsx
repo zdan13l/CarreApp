@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import DelaysPanel, { sendMatchAlert } from '../../components/DelaysPanel'
 import FlightBoard from '../../components/FlightBoard'
-import OpsLog, { buildOpEvents } from '../../components/OpsLog'
+import OpsLog, { buildOpEvents, type OpAlert } from '../../components/OpsLog'
 import Kpi from '../../components/Kpi'
 import RotationPanel from '../../components/RotationPanel'
 import Ranking from '../../components/Ranking'
@@ -68,7 +68,7 @@ export default function EnVivo() {
   const [matches, setMatches] = useState<LiveMatch[]>([])
   const [standings, setStandings] = useState<StandingRow[]>([])
   const [positions, setPositions] = useState<Position[]>([])
-  const [alerts, setAlerts] = useState<{ id: string; match_id: string; message: string; created_at: string }[]>([])
+  const [alerts, setAlerts] = useState<OpAlert[]>([])
   const [notice, setNotice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [corrections, setCorrections] = useState(0) // scores the coordi changed or deleted (only read once the carrera is Terminada)
@@ -93,9 +93,9 @@ export default function EnVivo() {
         .eq('event_id', eventId)
         .order('round_number'),
       supabase.from('team_standings').select('team_id, name, photo_path, points').eq('event_id', eventId),
-      supabase.from('alerts').select('id, match_id, message, created_at').eq('event_id', eventId).order('created_at', { ascending: false }).limit(20),
+      supabase.from('alerts').select('id, match_id, message, created_at, audience, base_id, team_id, target, recipients').eq('event_id', eventId).order('created_at', { ascending: false }).limit(20),
     ])
-    setAlerts(al.data ?? [])
+    setAlerts((al.data ?? []) as OpAlert[])
     setTeams(t.data ?? [])
     await loadBaseSeals(eventId) // the seal each base prints (0060)
     setRestRounds((await loadRestRounds(eventId)) ?? [])

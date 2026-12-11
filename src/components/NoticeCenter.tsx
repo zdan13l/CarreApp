@@ -1,6 +1,7 @@
 import { BellRing, CircleCheck, History, Send } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNow } from '../lib/alerts'
+import { confirmDialog } from '../lib/dialog'
 import { useAuth } from '../lib/auth'
 import { serverNow } from '../lib/clock'
 import { airportCode, flightCodes } from '../lib/flight'
@@ -53,6 +54,12 @@ export function NoticePanel({ bases, teams, notices, acks, names, now, onSend, o
 
   async function send() {
     if (!target || !message.trim()) return
+    // a notice to everybody reaches every phone of the carrera at once and cannot be taken back: ask first, saying how many people it is
+    if (target.kind === 'all_teams' || target.kind === 'all_bases') {
+      const everyone = target.kind === 'all_teams' ? `los corredores de los ${teams.length} grupos` : `los inductores de las ${bases.length} bases`
+      const ok = await confirmDialog({ title: target.kind === 'all_teams' ? '¿Avisar a todos los grupos?' : '¿Avisar a todas las bases?', message: `Le suena el teléfono a ${everyone}: «${message.trim()}»`, confirmLabel: 'Enviar a todos', icon: 'bell' })
+      if (!ok) return
+    }
     setBusy(true)
     setError(null)
     const err = await onSend(target, message)
