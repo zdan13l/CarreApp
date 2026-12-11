@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## La app se repara sola (2026-12-11)
+
+- Un navegador quedó en blanco para siempre (otros no) tras recargar muchas veces mientras se instalaba una versión nueva: guardaba una copia vieja o a medias de la app. Ahora, si un archivo de la app no carga, borra esa copia (service worker y caché) y se recarga sola, como mucho una vez por minuto; la sesión no se toca. Si nada se dibuja a los 12 s, la propia página hace lo mismo. Y si algo falla al dibujar, sale una pantalla con el motivo y los botones Recargar y Reparar en vez de una página en blanco.
+- **Pruebas:** `npm run check` completo; en la vista de prueba (`/preview/error-app`, computador y celular) y probando que borra la caché, recarga y no entra en bucle. No probado en un navegador con la copia vieja real.
+
 ## Sin huecos en los pasos de preparación (2026-12-11)
 
 - Los cuadritos de lo que falta ocupaban solo una parte del ancho: ahora se lo reparten, en los 9 pasos. La última fila de rondas (Cruces) y de «qué le toca a cada grupo» (Temática) también llena el ancho, y en Grupos una tarjeta con menos corredores usa el alto que tiene. Las tarjetas con foto o carné conservan su tamaño.
