@@ -63,6 +63,8 @@ import { ConfigHero, TravelSetting } from './admin/Carrera'
 import { RadarScreen } from './admin/Mapa'
 import { NoticePanel } from '../components/NoticeCenter'
 import ClosurePanel from '../components/ClosurePanel'
+import { UnconfirmedView } from '../components/UnconfirmedBanner'
+import type { UnconfirmedBase } from '../lib/unconfirmed'
 import { closureReport, type ClosureMatch } from '../lib/closure'
 import type { NoticeRow } from '../lib/notices'
 import type { RadarFilter } from '../lib/radar'
@@ -1381,6 +1383,25 @@ export default function Preview() {
     )
   }
 
+  // Strip of the coordinator: bases that have not confirmed an arrival
+  if (screen === 'sin-confirmar') {
+    const bases = new Map([['b0', 'Atrio'], ['b1', 'Biblioteca'], ['b2', 'Capilla']])
+    const teams = new Map([['t0', 'Dioses Griegos'], ['t1', 'Vikingos'], ['t2', 'Aztecas'], ['t3', 'Faraones']])
+    const items: UnconfirmedBase[] = [
+      { matchId: 'm1', baseId: 'b1', round: 4, overMin: 5, teams: [{ matchId: 'm1', teamId: 't0', elapsedMin: 15, overMin: 5, maxMin: 10 }, { matchId: 'm1', teamId: 't1', elapsedMin: 14, overMin: 4, maxMin: 10 }] },
+      { matchId: 'm2', baseId: 'b2', round: 4, overMin: 3, teams: [{ matchId: 'm2', teamId: 't3', elapsedMin: 13, overMin: 3, maxMin: 10 }] },
+    ]
+    return (
+      <div className="admin tower">
+        <AdminNav event={{ id: 'a', name: 'Carrera 2710', code: '2710', phase: 'started' }} user={user} onSignOut={noop} />
+        <main className="admin-main">
+          <AdminTopbar user={user} onSignOut={noop} />
+          <UnconfirmedView items={items} baseName={(id) => bases.get(id) ?? ''} teamName={(id) => teams.get(id) ?? ''} onNotify={noop} radarHref="#" notified={new Set(['m2'])} />
+        </main>
+      </div>
+    )
+  }
+
   // Notice centre of the coordinator (?tab=enviados opens the sent ones, ?kind=base the form for one base)
   if (screen === 'avisos') {
     const q = new URLSearchParams(window.location.search)
@@ -1442,7 +1463,7 @@ export default function Preview() {
       <div className="admin tower">
         <AdminNav event={{ id: 'a', name: 'Carrera 2710', code: '2710', phase: 'started' }} user={user} onSignOut={noop} />
         <main className="admin-main">
-          <RadarScreen eventName="Carrera 2710" teams={teams} bases={bases} matches={matches} locations={locations} late={late} now={now} onAlert={noop} startFocus={focus} startFilter={(q.get('filtro') as RadarFilter | null) ?? 'todos'} startView={q.get('vista') === 'mapa' ? 'mapa' : 'circulo'} />
+          <RadarScreen eventName="Carrera 2710" teams={teams} bases={bases} matches={matches} locations={locations} late={late} now={now} onAlert={noop} startFocus={focus} startFilter={(q.get('filtro') as RadarFilter | null) ?? 'todos'} startView={q.get('vista') === 'mapa' ? 'mapa' : 'circulo'} startFull={q.get('pantalla') === '1'} />
         </main>
       </div>
     )
