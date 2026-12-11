@@ -2,6 +2,13 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Grupos rediseñado y los avisos en cuadritos (2026-12-11)
+
+- **Avisos (todos los pasos):** lo que falta ya no es una lista de frases largas: son cuadritos con la cantidad, de qué y los nombres, separados en lo que impide habilitar y lo recomendado (`StepGaps`).
+- **Grupos (paso 3):** la caja «Nuevo grupo» va primero; cada grupo es una tarjeta con su número de vuelo, la foto, lo que le falta y sus corredores, y se edita en una ventana con las pestañas *El grupo* y *Equipo*, sin listas desplegables.
+- **Bases (paso 4):** la caja «Nueva base» pasa al inicio, la ventana tiene siempre el mismo tamaño y la pestaña *Equipo* son tarjetas por persona.
+- **Pruebas:** `npm run check` completo (1285) y revisión en la vista de prueba a tamaño de computador y de celular. Sin migraciones. No probado con una cuenta real: guardar, subir fotos y asignar o quitar corredores y usuarios contra Supabase.
+
 ## Bases: la foto en la tarjeta y la edición en una ventana (2026-12-11)
 
 - **Qué cambió (paso 4):** cada base es una tarjeta con la foto del lugar, lo que tiene y lo que le falta como marcas que se tocan, y el sello que imprime. *Editar base* abre una ventana con cuatro pestañas (El lugar, Preguntas, Mapa, Equipo) en vez de estirar la tarjeta en un formulario muy largo; los usuarios se asignan en una ventana, sin listas desplegables, y la lista aparte «El sello de cada base» desaparece porque el sello se elige en la tarjeta.
