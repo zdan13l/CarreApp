@@ -2,6 +2,14 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El orden de la preparación: 8 pasos, cada uno después de lo que necesita (2026-12-11)
+
+- **Orden nuevo:** Configuración, Temática, Grupos, Bases, **Usuarios**, **Cruces**, **Inductores**, Pasaporte. Usuarios sube al 5 porque habilitar exige grupos, bases y usuarios: antes quedaba al final, detrás de cuatro pasos opcionales, y se descubría tarde que faltaba.
+- **Tiempo de cada tramo → Cruces.** Los tramos salen del cronograma, así que Configuración (paso 1) esperaba algo de un paso posterior. Configuración queda con el tiempo general y la carga por archivo, y siempre puede estar lista; Cruces cierra con «Alertas de demora» (el tiempo de cada tramo).
+- **Coordis y comités → final de Inductores.** No tenía nada que llenar: solo mostraba lo que se decide en Inductores. Ahora es una sección al final de esa pantalla (con las mismas personas, así que un cambio se ve al instante) y la dirección vieja `/comites` abre Inductores. Quedan 8 pasos.
+- **Iniciar exige cruces (migración 0068):** la base de datos rechaza iniciar una carrera sin cruces y el botón Iniciar queda apagado con una nota. Habilitar sigue igual.
+- **Pruebas:** `npm run check` completo; vistas de prueba en computador y celular. La 0068 ya está aplicada en producción.
+
 ## La app se repara sola (2026-12-11)
 
 - Un navegador quedó en blanco para siempre (otros no) tras recargar muchas veces mientras se instalaba una versión nueva: guardaba una copia vieja o a medias de la app. Ahora, si un archivo de la app no carga, borra esa copia (service worker y caché) y se recarga sola, como mucho una vez por minuto; la sesión no se toca. Si nada se dibuja a los 12 s, la propia página hace lo mismo. Y si algo falla al dibujar, sale una pantalla con el motivo y los botones Recargar y Reparar en vez de una página en blanco.

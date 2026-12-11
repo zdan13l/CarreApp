@@ -80,6 +80,7 @@ Historial de **todos los scripts SQL aplicados** en el proyecto de Supabase. Cad
 | 0065 | [`0065_cartas_por_coordi.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0065_cartas_por_coordi.sql) | 2026-12-10 | Una carta por cada coordi, las de cada coordi con su grupo de carreras y la firma de todos los coordis |
 | 0066 | [`0066_firma_con_apodo.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0066_firma_con_apodo.sql) | 2026-12-10 | Las cartas se firman con el apodo y cada persona es de un solo grupo de carreras |
 | 0067 | [`0067_rondas_de_descanso.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0067_rondas_de_descanso.sql) | 2026-12-11 | Rondas de descanso: en todas las bases solo se juega la pregunta |
+| 0068 | [`0068_iniciar_exige_cruces.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0068_iniciar_exige_cruces.sql) | 2026-12-11 | Una carrera no se puede iniciar sin cruces |
 | — | [`push_setup.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/push_setup.sql) | _pendiente_ | Guarda la clave del envío y programa la revisión cada 10 s (se corre una vez, con tu clave) |
 | — | [`seed_admin.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/seed_admin.sql) | 2026-11-15 | Crea el primer administrador y la Carrera inicial (no es una migración; se corre una vez) |
 
@@ -984,3 +985,15 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 **Aplicada en producción** (comprobado el 2026-12-11: `events.rest_rounds` ya existe). Sin ella la app funcionaría igual que antes y la pantalla de Cruces avisaría que falta para marcar descansos.
 
 **Cómo revertir.** Volver a correr `validate_score` de 0022 y `after_score_change` de 0019; `drop trigger events_rest_rounds_guard on public.events; drop function public.rest_rounds_guard(); alter table public.events drop column rest_rounds;`.
+
+## 0068 — Iniciar exige cruces (2026-12-11)
+
+**Qué cambia.** `event_action('start')` rechaza iniciar una carrera que no tiene ningún cruce: «Arma los cruces antes de iniciar la carrera». Habilitar sigue igual (el cronograma se arma después de las cuentas). El resto de `event_action` es el de la 0036.
+
+**Por qué.** La base de datos dejaba iniciar sin cronograma y la pantalla solo avisaba; las bases quedaban sin nada que jugar con el reloj corriendo.
+
+**Verificación.** `select pg_get_functiondef('public.event_action(uuid,text)'::regprocedure);` contiene `Arma los cruces antes de iniciar`. `tests/db/iniciar-exige-cruces-0068.test.ts`.
+
+**Aplicada en producción** (2026-12-11). Sin ella la app funcionaría igual que antes, pero la base de datos no rechazaría iniciar sin cruces (el botón Iniciar sí se apaga en pantalla).
+
+**Cómo revertir.** Volver a correr `event_action` de la 0036.
