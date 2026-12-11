@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest'
 import AdminNav, { CARRERA_TABS, GLOBAL_TABS, groupOpenIn, type NavEvent } from '../../src/pages/admin/AdminNav'
 import { SECTIONS, sectionOf, workshopLink } from '../../src/lib/sealElements'
 import { TravelLegsView } from '../../src/pages/admin/TravelTimes'
+import { configGaps } from '../../src/pages/admin/Carrera'
 import { TematicaView, themeIssues } from '../../src/pages/admin/CarreraTematica'
 import { GruposView, teamIssues } from '../../src/pages/admin/Grupos'
 import AssignedPeople from '../../src/components/AssignedPeople'
@@ -200,7 +201,7 @@ describe('Resumen y control while the carrera is prepared: what is missing, at h
   })
 })
 
-describe('Configuración (step 1): no empty column beside a long list', () => {
+describe('Configuración (step 1): the summary, the general time and the legs by base, then the file', () => {
   it('two full-width sections; the legs are a grid that fills the width, the templates tiles', () => {
     const page = read('src/pages/admin/Carrera.tsx')
     expect(page).not.toMatch(/live-grid|config-grid/) // no two columns
@@ -209,9 +210,26 @@ describe('Configuración (step 1): no empty column beside a long list', () => {
     const css = read('src/index.css')
     expect(css).toMatch(/\.leg-grid \{ display: grid; grid-template-columns: repeat\(auto-fill/)
     expect(css).toMatch(/\.bulk-templates \{ display: grid; grid-template-columns: repeat\(auto-fit/)
-    const legs = renderToStaticMarkup(createElement(TravelLegsView, { legs: [], values: {}, stored: {}, walking: {}, defaultMinutes: 10, missingCoords: [], busy: false, mapReady: true, message: null, error: null, onChange: () => {}, onFromMap: () => {}, onSave: () => {} }))
+    const legs = renderToStaticMarkup(createElement(TravelLegsView, { legs: [], values: {}, stored: {}, walking: {}, defaultMinutes: 10, missingCoords: [], busy: false, mapReady: true, message: null, error: null, onChange: () => {}, onDiscard: () => {}, onFromMap: () => {}, onSave: () => {} }))
     expect(legs).toContain('Cuando armes los cruces')
     expect(legs).not.toContain('Guardar tiempos')
+  })
+  it('says what is missing and offers to save only while something changed', () => {
+    expect(configGaps(0, []).map(gapText)).toEqual(['Todavía no hay tramos: salen de los cruces (paso 5).'])
+    expect(configGaps(4, ['Capilla']).map(gapText)).toEqual(['1 base sin ubicación en el mapa: Capilla. márcala en Bases para calcular con el mapa.'])
+    expect(configGaps(4, [])).toEqual([])
+    const a = { id: 'a', name: 'Atrio', lat: 1, lng: 1 }
+    const b = { id: 'b', name: 'Capilla', lat: 1, lng: 1 }
+    const view = (values: Record<string, string>) => renderToStaticMarkup(createElement(TravelLegsView, { legs: [{ key: 'a>b', from: a, to: b }, { key: 'b>a', from: b, to: a }], values, stored: { 'a>b': 7 }, walking: {}, defaultMinutes: 10, missingCoords: [], busy: false, mapReady: true, message: null, error: null, onChange: () => {}, onDiscard: () => {}, onFromMap: () => {}, onSave: () => {} }))
+    const clean = view({ 'a>b': '7', 'b>a': '' })
+    expect(clean.match(/class="card leg-card"/g)).toHaveLength(2) // one card per base they leave from
+    expect(clean).toContain('aria-label="Minutos de Atrio a Capilla"')
+    expect(clean).toContain('placeholder="10"')
+    expect(clean).not.toContain('sin guardar')
+    expect(view({ 'a>b': '9', 'b>a': '' })).toContain('1 cambio sin guardar')
+  })
+  it('a file never creates a carrera: that is done in «Todas las carreras»', () => {
+    expect(read('src/pages/admin/BulkImport.tsx')).not.toMatch(/from\('events'\)\.insert/)
   })
 })
 

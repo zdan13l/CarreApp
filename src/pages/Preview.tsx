@@ -58,7 +58,7 @@ import { hslToHex } from '../lib/color'
 import CarreraShell from './admin/CarreraShell'
 import { AdminContext } from './admin/AdminContext'
 import BulkImport from './admin/BulkImport'
-import { TravelSetting } from './admin/Carrera'
+import { ConfigHero, TravelSetting } from './admin/Carrera'
 import { TravelLegsView } from './admin/TravelTimes'
 import { TematicaView } from './admin/CarreraTematica'
 import type { EventRow } from '../types'
@@ -949,10 +949,11 @@ export default function Preview() {
         <main className="admin-main">
           <AdminContext.Provider value={ctx}>
             <PageTitle step={1}>Configuración</PageTitle>
+            <ConfigHero name="Carrera 2710" minutes={10} legs={legs.length} own={Object.keys(stored).length} missingCoords={empty ? [] : ['Edificio Ático']} loaded />
             <section className="config-section">
               <header className="config-section-head"><span className="config-section-icon" aria-hidden="true"><Clock size={20} /></span><h2>Alertas de demora</h2></header>
               <TravelSetting eventId="a" minutes={10} onSaved={noopAsync} />
-              <TravelLegsView legs={legs} values={values} stored={stored} walking={{}} defaultMinutes={10} missingCoords={empty ? [] : ['Edificio Ático']} busy={false} mapReady message={null} error={null} onChange={noop} onFromMap={noop} onSave={noop} />
+              <TravelLegsView legs={legs} values={values} stored={stored} walking={{}} defaultMinutes={10} missingCoords={empty ? [] : ['Edificio Ático']} busy={false} mapReady message={null} error={null} onChange={noop} onDiscard={noop} onFromMap={noop} onSave={noop} />
             </section>
             <section className="config-section">
               <header className="config-section-head"><span className="config-section-icon" aria-hidden="true"><Upload size={20} /></span><h2>Cargar desde un archivo</h2></header>
