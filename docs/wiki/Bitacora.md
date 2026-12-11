@@ -2,6 +2,19 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El pasaporte, segunda mano: logo de cada grupo, hoja con textura, cierre y sellos que se estampan (2026-12-11)
+
+- **El logo del grupo de carrera.** La portada y la página de identidad dejan de usar la marca genérica: dibujan el logo que se hizo en «Carreras y temáticas» (el sello de la insignia del grupo, del color del grupo: Sistemas naranja, Biomec verde, Tronicas rojo, Industrial amarillo, Civil azul, o el que escogió el coordi). En la portada va sobre una placa azul de noche con anillos dorados. `lib/groupLogo.ts` (`groupLogoOf`) lo resuelve y `loadCatalog` ahora lee también `badges.group_id` (sin la 0055 sigue funcionando con el dibujo de la carrera). Está en el PDF también.
+- **Lo que se desbordaba.** La causa era una sola: un `.leaf-body { flex: 1 0 auto }` más viejo hacía crecer el cuerpo de la hoja y lo de abajo quedaba cortado y sin scroll (por eso faltaban la doble carrera y la insignia con la Cruz San Pedro Claver de la identidad). Ahora el cuerpo es `flex: 1 1 0; min-height: 0`, se desplaza solo hacia arriba y abajo y su barrita dorada vive en el margen, no sobre el texto. Los sellos de la identidad caben en tres columnas; la portada se mide con su propio alto para que «Toca para abrir» nunca toque el marco.
+- **Texto justificado** con guiones en cartas, comités, descripciones y notas; sin choques con los márgenes.
+- **Índice fijo:** ya no se mueve hacia los lados (`overflow-x: hidden`, `touch-action: pan-y`).
+- **Aprovechar el espacio.** La hoja de la subtemática, del comité, del grupo o base y del cierre reparte su alto; los comités traen su descripción y una tarjeta «Coordinas / Eres parte»; las cartas tienen renglones de cuaderno en toda la hoja, el saludo con el apodo en letra cursiva y la firma al pie; marca de agua grande de la cultura (o del logo del grupo en la identidad).
+- **Papel con textura y sombras:** grano de papel (`public/papel.svg`), hojas apiladas debajo a la derecha, sombra del lomo y luz cálida arriba.
+- **La tarjeta de la canción** es un tocadiscos: el disco gira mientras suena, barras que bailan y una línea que se llena con los 30 s.
+- **Página de cierre** al final de cada inducción (en la pantalla y en el PDF): «Hasta la próxima» (o «Sigue la aventura» si la inducción sigue), su sello, cuántos sellos, compañeros y comités, un mensaje y la firma de la persona.
+- **El momento de estampado:** cada sello nuevo cae grande, golpea la hoja (y vibra el teléfono donde se puede) y deja un anillo de tinta, una sola vez por teléfono (`lib/stampSeen.ts`); al tocar un sello, el grande vuelve a caer. Respeta «reducir movimiento».
+- Pruebas nuevas: `group-logo.test.ts` y guardas estáticas de la portada, el cierre, el estampado, el papel y la tarjeta de la canción.
+
 ## El pasaporte, rediseñado: pantalla completa, índice y un orden fijo por inducción (2026-12-11)
 
 - **Portada.** Cerrado, el pasaporte es solo la portada, del tamaño del teléfono, con la insignia del grupo de la carrera de la persona (la medalla que se hizo para cada grupo, con su logo si el coordi lo subió), no la marca genérica. Marco doble dorado, patrón, brillo que la cruza y el MRZ abajo.
