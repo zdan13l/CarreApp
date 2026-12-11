@@ -256,7 +256,7 @@ export default function BaseHome() {
         <div className="base-view" style={inkStyle(base.id)}>
           <PhaseBanner phase={phase} onTutorial={tab === 'ronda' ? () => setTour({ from: tab }) : undefined} compact={tab !== 'ronda'} />
           {fromCoordinator.alerts.map((a) => (
-            <AlertBanner key={a.id} title="Aviso del coordi" onDismiss={() => fromCoordinator.dismiss(a.id)}>
+            <AlertBanner key={a.id} title="Aviso del coordi" dismissLabel="Entendido" onDismiss={() => fromCoordinator.dismiss(a.id)}>
               {a.message}
             </AlertBanner>
           ))}

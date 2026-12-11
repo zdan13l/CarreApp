@@ -215,7 +215,7 @@ export default function RunnerHome() {
         <>
           <PhaseBanner phase={phase} onTutorial={() => setTour({ from: tab })} />
           {manual.alerts.map((a) => (
-            <AlertBanner key={a.id} title="Aviso del coordi" onDismiss={() => manual.dismiss(a.id)}>
+            <AlertBanner key={a.id} title="Aviso del coordi" dismissLabel="Entendido" onDismiss={() => manual.dismiss(a.id)}>
               {a.message}
             </AlertBanner>
           ))}

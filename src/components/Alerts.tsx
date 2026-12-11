@@ -8,11 +8,13 @@ export function AlertBanner({
   title,
   children,
   onDismiss,
+  dismissLabel,
   action,
 }: {
   title: string
   children?: ReactNode
   onDismiss?: () => void
+  dismissLabel?: string // a labelled button («Entendido», which the coordinator sees) instead of the little X
   action?: ReactNode // a button under the text (e.g. "Apurar a los grupos" on the base's delay banner)
 }) {
   return (
@@ -23,7 +25,10 @@ export function AlertBanner({
         {children && <p>{children}</p>}
         {action && <div className="banner-actions">{action}</div>}
       </div>
-      {onDismiss && (
+      {onDismiss && dismissLabel && (
+        <button type="button" className="banner-ack" onClick={onDismiss}>{dismissLabel}</button>
+      )}
+      {onDismiss && !dismissLabel && (
         <button className="ghost icon-btn" onClick={onDismiss} aria-label="Cerrar aviso" title="Cerrar aviso">
           <X size={18} />
         </button>

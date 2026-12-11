@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from './supabase'
 import { serverNow, syncClock } from './clock'
+import { ackNotices } from './notices'
 
 // ---------- Sound and vibration ----------
 // Browsers (and iOS especially) only allow sound after a tap, and they suspend it again when the
@@ -163,7 +164,7 @@ export function useRepeatingAlert(active: boolean, everyMs = ALERT_REPEAT_MS) {
 
 export interface ManualAlert {
   id: string
-  match_id: string
+  match_id: string | null // null: a notice of the coordinator to everybody, a group or a base (0069)
   message: string
   created_at: string
   target?: 'groups' | 'base' // 0019; rows from before it are for the groups
@@ -191,7 +192,8 @@ function saveDismissed(ids: Set<string>) {
 const RECENT_MS = 20 * 60 * 1000 // alerts stay visible for 20 minutes
 const FRESH_MS = 90 * 1000 // and sound repeatedly (every 30 s) during their first minute and a half
 
-// Manual alerts sent by the coordinator for the given matches. They arrive live, and the list is
+// Manual alerts for the given matches AND the notices of the coordinator to everybody, to a group or to a base (0069: the database only lets this
+// person read the ones meant for them). They arrive live, and the list is
 // also refreshed every 10 s and whenever the app comes back to the foreground (a locked phone
 // drops the live connection), so an alert is never missed.
 // `enabled` false (the Carrera is not Iniciada): nothing is shown and nothing rings.
@@ -204,6 +206,9 @@ export function useManualAlerts(matchIds: string[], target: 'groups' | 'base' = 
   const forMe = (a: ManualAlert) => !a.team_id || !teamId || a.team_id === teamId // an alert for the other group of the match is not mine
   const forMeRef = useRef(forMe)
   forMeRef.current = forMe
+  const ownMatch = (a: ManualAlert) => !a.match_id || idsRef.current.has(a.match_id) // the alert of a match is for my matches; a notice has no match
+  const ownMatchRef = useRef(ownMatch)
+  ownMatchRef.current = ownMatch
 
   useEffect(() => {
     idsRef.current = new Set(matchIds)
@@ -212,7 +217,7 @@ export function useManualAlerts(matchIds: string[], target: 'groups' | 'base' = 
   }, [idsKey])
 
   useEffect(() => {
-    if (!supabase || matchIds.length === 0) return
+    if (!supabase) return
     const client = supabase
     let cancelled = false
     const refresh = async () => {
@@ -220,10 +225,9 @@ export function useManualAlerts(matchIds: string[], target: 'groups' | 'base' = 
       const { data } = await client
         .from('alerts')
         .select('*')
-        .in('match_id', matchIds)
         .gte('created_at', since)
         .order('created_at', { ascending: false })
-      if (!cancelled && data) setAlerts((data as ManualAlert[]).filter((a) => (a.target ?? 'groups') === target && forMe(a)))
+      if (!cancelled && data) setAlerts((data as ManualAlert[]).filter((a) => ownMatch(a) && (a.target ?? 'groups') === target && forMe(a)))
     }
     void refresh()
     const poll = setInterval(() => void refresh(), 10_000)
@@ -236,7 +240,7 @@ export function useManualAlerts(matchIds: string[], target: 'groups' | 'base' = 
       .channel(`alerts-${crypto.randomUUID()}`)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'alerts' }, (payload) => {
         const row = payload.new as ManualAlert
-        if (!idsRef.current.has(row.match_id) || (row.target ?? 'groups') !== target || !forMeRef.current(row)) return
+        if (!ownMatchRef.current(row) || (row.target ?? 'groups') !== target || !forMeRef.current(row)) return
         setAlerts((prev) => (prev.some((a) => a.id === row.id) ? prev : [row, ...prev]))
       })
       .subscribe()
@@ -272,9 +276,11 @@ export function useManualAlerts(matchIds: string[], target: 'groups' | 'base' = 
     // closing the newest one also closes the older ones: after a reload none of them comes back
     dismiss: (id: string) => {
       const upTo = alerts.find((a) => a.id === id)?.created_at
+      const closing = alerts.filter((a) => !upTo || a.created_at <= upTo).map((a) => a.id)
+      void ackNotices([id, ...closing].filter((x, i, all) => !dismissed.has(x) && all.indexOf(x) === i)) // «Entendido»: the coordinator sees who read it
       setDismissed((prev) => {
         const next = new Set(prev).add(id)
-        for (const a of alerts) if (!upTo || a.created_at <= upTo) next.add(a.id)
+        for (const closed of closing) next.add(closed)
         saveDismissed(next)
         return next
       })

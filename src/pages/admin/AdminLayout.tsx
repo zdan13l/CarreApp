@@ -6,6 +6,7 @@ import { supabase } from '../../lib/supabase'
 import type { EventRow } from '../../types'
 import { AdminContext, type AdminCtx } from './AdminContext'
 import ConnectionBanner from '../../components/ConnectionBanner'
+import NoticeCenter from '../../components/NoticeCenter'
 import AdminNav, { AdminTopbar } from './AdminNav'
 import { confirmDialog } from '../../lib/dialog'
 
@@ -77,6 +78,7 @@ export default function AdminLayout() {
           </AdminContext.Provider>
         )}
       </main>
+      {opened?.phase === 'started' && <NoticeCenter key={opened.id} eventId={opened.id} />}
     </div>
   )
 }
