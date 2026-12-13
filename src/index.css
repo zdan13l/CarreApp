@@ -4458,9 +4458,7 @@ button.song-toast-btn.ghost:hover:not(:disabled) { background: var(--foil); bord
 @keyframes toast-out { to { opacity: 0; transform: translateY(-10px) scale(.97); } }
 
 /* identidad: sin logo en el encabezado y con la foto grande */
-.pp-screen .dni-body { justify-content: space-evenly; }
 .pp-screen .member-photo .avatar { border-radius: 18px; }
-.pp-screen .member-grid { margin: .4rem 0 .1rem; }
 
 /* una hoja para la insignia de la carrera (y otra para la otra carrera) y una para la generación */
 .pp-screen .leaf-body.insignia-page, .pp-screen .leaf-body.generation-page { align-items: center; justify-content: space-evenly; gap: 1rem; }
@@ -4532,3 +4530,30 @@ button.song-toast-btn.ghost:hover:not(:disabled) { background: var(--foil); bord
 @media (prefers-reduced-motion: reduce) {
   .song-chip.playing .song-chip-disc, .song-toast, .song-toast.playing .song-toast-disc, .song-toast.playing .song-toast-bars b, .slot.striking, .slot.striking .slot-btn > :first-child, .slot.striking::after, .member-zoom .moment-card > :nth-child(2) { animation: none; }
 }
+
+/* identidad: un documento de verdad, impreso con el color del grupo de carrera */
+.pp-screen { --group-ink: var(--culture-ink); grid-template-columns: minmax(0, 1fr); } /* the sheet is never wider than the screen, whatever a line wants */
+.dni-band, .dni-card, .dni-fields { min-width: 0; }
+.leaf-mark.group { opacity: .2; }
+.leaf-mark.group svg { width: 92%; max-height: 74%; }
+.pp-screen .dni-head .doc-kicker { color: var(--culture-ink); }
+.pp-screen .dni-body { gap: .55rem; justify-content: flex-start; }
+.dni-card { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .9rem; padding: .8rem .85rem; overflow: hidden; background: repeating-radial-gradient(circle at 105% -10%, transparent 0 7px, color-mix(in srgb, var(--group-ink) 13%, transparent) 7px 8px), linear-gradient(135deg, color-mix(in srgb, var(--group-ink) 16%, var(--surface)), var(--surface) 72%); border: 1px solid color-mix(in srgb, var(--group-ink) 50%, var(--border)); border-radius: 18px; box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--surface) 88%, transparent), inset 0 0 0 5px color-mix(in srgb, var(--group-ink) 32%, transparent), 0 18px 26px -22px rgba(3, 29, 68, .8); }
+.pp-screen .dni-card .member-photo .avatar { border: 3px solid var(--group-ink); border-radius: 16px; box-shadow: 0 0 0 3px var(--surface), 0 0 0 4px color-mix(in srgb, var(--group-ink) 55%, transparent), 0 14px 20px -12px rgba(5, 10, 40, .7); }
+.pp-screen .dni-card .member-photo figcaption { margin-top: .2rem; }
+.pp-screen .dni-card .alias-name { font-size: 2.2rem; line-height: .95; text-shadow: 0 1px 0 color-mix(in srgb, var(--surface) 70%, transparent); }
+.pp-screen .dni-card .group-chip { padding: .22rem .65rem .22rem .5rem; color: var(--culture-ink); background: color-mix(in srgb, var(--group-ink) 13%, var(--surface)); border: 1px solid color-mix(in srgb, var(--group-ink) 45%, transparent); border-radius: 999px; font-size: .9rem; }
+.dni-band { display: flex; align-items: center; gap: .7rem; padding: .3rem .8rem .3rem .45rem; overflow: hidden; color: var(--on-gold); background: var(--foil); border-radius: 10px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 8px 12px -10px rgba(3, 29, 68, .7); }
+.dni-chip { flex: none; position: relative; width: 1.9rem; height: 1.4rem; background: linear-gradient(135deg, color-mix(in srgb, var(--pass-gold) 40%, #fff), var(--pass-gold)); border: 1px solid color-mix(in srgb, var(--on-gold) 45%, transparent); border-radius: 5px; }
+.dni-chip::before, .dni-chip::after { content: ''; position: absolute; inset: 3px 5px; border: 1px solid color-mix(in srgb, var(--on-gold) 40%, transparent); border-width: 0 1px; }
+.dni-chip::after { inset: 4px 2px; border-width: 1px 0; }
+.dni-micro { min-width: 0; overflow: hidden; font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+.pp-screen .dni-fields { gap: .5rem; margin: 0; padding: 0; border: 0; }
+.pp-screen .dni-fields > div { padding: .4rem .75rem .45rem; background: color-mix(in srgb, var(--group-ink) 7%, color-mix(in srgb, var(--surface-2) 62%, transparent)); border: 1px solid var(--border); border-left: 3px solid var(--group-ink); border-radius: 4px 12px 12px 4px; }
+.pp-screen .dni-fields dt { color: var(--culture-ink); }
+.pp-screen .dni-fields dd { margin-top: .22rem; }
+.dni-code { display: grid; gap: .25rem; margin-top: auto; padding-top: .1rem; }
+.dni-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .1rem .8rem; }
+.dni-user { min-width: 0; overflow-wrap: anywhere; color: var(--text-muted); font-size: .8125rem; font-weight: 700; letter-spacing: .06em; }
+.dni-bars { width: 100%; height: 1.5rem; background: repeating-linear-gradient(90deg, var(--text) 0 2px, transparent 2px 4px, var(--text) 4px 5px, transparent 5px 9px, var(--text) 9px 12px, transparent 12px 14px, var(--text) 14px 15px, transparent 15px 18px); opacity: .82; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.dni-number { color: var(--culture-ink); font-size: .9rem; font-weight: 800; letter-spacing: .18em; }

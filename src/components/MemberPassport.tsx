@@ -193,6 +193,8 @@ export function photoSealOf(record: MemberRecord, ctx: PassportContextRow | unde
 }
 
 const NEUTRAL = { '--culture-ink': 'var(--ink-1)' } as CSSProperties
+/** The identity page is printed in the colour of the group of careers: the raw colour for the drawings and a deeper one for the letters, so a light group (yellow) still reads on the paper. */
+const groupStyle = (colour: string) => ({ '--group-ink': colour, '--culture-ink': `color-mix(in srgb, ${colour} 52%, var(--text))` }) as CSSProperties
 const inkOf = (culture: { ink: number }) => ({ '--culture-ink': `var(--ink-${culture.ink})` }) as CSSProperties
 
 export default function MemberPassport({ data, startOpen = false, startPage = 0 }: { data: MemberPassportData; startOpen?: boolean; startPage?: number }) {
@@ -268,40 +270,51 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
     const joined = person.joined_term?.trim()
     const age = ageOf(person.birth_date)
     const logo = groupLogoOf(career, CAREERS)
+    articleStyle = groupStyle(logo.colour)
+    ornament = 'general'
     content = (
       <>
-        <header className="leaf-head">
+        <header className="leaf-head dni-head">
           <div className="grow">
-            <p className="doc-kicker">Documento de identidad</p>
+            <p className="doc-kicker">Pontificia Universidad Javeriana</p>
             <h2 className="leaf-title">{person.full_name}</h2>
           </div>
         </header>
         <div className="leaf-body dni-body">
-          <div className="member-id">
+          <div className="dni-card">
             <figure className="member-photo">
-              <Avatar name={person.full_name} photoPath={person.photo_path} size={132} />
+              <Avatar name={person.full_name} photoPath={person.photo_path} size={116} />
               <figcaption className="mono">Inductor</figcaption>
             </figure>
             <div className="member-alias">
               <p className="alias-label mono">Apodo</p>
               {person.nickname?.trim() ? <p className="alias-name">{person.nickname.trim()}</p> : <p className="alias-name empty">Sin apodo</p>}
-              <p className="alias-label mono group-label">Tu grupo de carrera</p>
+              <p className="alias-label mono group-label">Grupo de carrera</p>
               <p className="group-chip" style={{ ['--dot' as string]: logo.colour }}>
                 <i aria-hidden="true" />
                 {logo.name ?? career ?? 'Por definir'}
               </p>
             </div>
           </div>
-          <dl className="member-grid">
+          <div className="dni-band" aria-hidden="true">
+            <span className="dni-chip" />
+            <span className="dni-micro mono">Documento de identidad · PUJ</span>
+          </div>
+          <dl className="member-grid dni-fields">
             <div className="wide"><dt>Carrera</dt><dd>{career || '—'}</dd></div>
             {secondCareer && <div className="wide"><dt>Otra carrera</dt><dd>{secondCareer}</dd></div>}
             <div><dt>Ingresó a inducción</dt><dd>{joined || 'Por definir'}</dd></div>
             <div><dt>Generación</dt><dd>{generation || 'Por definir'}</dd></div>
             {inductions !== null && <div><dt>Inducciones</dt><dd className="inductions-count">{inductions}</dd></div>}
             <div><dt>Edad</dt><dd>{age === null ? 'Por definir' : `${age} años`}</dd></div>
-            <div><dt>Usuario</dt><dd className="mono">@{person.username}</dd></div>
-            <div className={inductions === null ? 'wide' : undefined}><dt>Número</dt><dd className="mono">{personNumber(person.id, person.birth_date)}</dd></div>
           </dl>
+          <div className="dni-code">
+            <span className="dni-bars" aria-hidden="true" />
+            <span className="dni-line">
+              <span className="dni-user mono">@{person.username}</span>
+              <span className="dni-number mono">{personNumber(person.id, person.birth_date)}</span>
+            </span>
+          </div>
         </div>
       </>
     )
@@ -747,8 +760,8 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
           >
             <article key={page} className={`leaf ${dir === 'next' ? 'turn-next' : 'turn-prev'}${articleClass}`} style={articleStyle}>
               {spec.kind !== 'blank' && (
-                <span className="leaf-mark" aria-hidden="true">
-                  <CultureEmblem culture={ornament} size={300} />
+                <span className={`leaf-mark${spec.kind === 'dni' ? ' group' : ''}`} aria-hidden="true">
+                  {spec.kind === 'dni' ? <GroupLogo career={career} size={300} /> : <CultureEmblem culture={ornament} size={300} />}
                 </span>
               )}
               {spec.kind !== 'blank' && <CultureOrnament culture={ornament} />}
