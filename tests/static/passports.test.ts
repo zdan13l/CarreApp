@@ -64,7 +64,13 @@ describe('one passport for the whole life in the induction', () => {
     for (const word of ['theme', 'culture', 'committee', 'role', 'partners', 'ctx']) expect(dni, word).not.toMatch(new RegExp(`\\b${word}\\b`))
     expect(dni).toMatch(/Ingresó a inducción/)
     expect(dni).toMatch(/Generación/)
-    expect(dni).not.toMatch(/GroupLogo|Insignia|SongPlayer|TextSeal|GenerationSeals|«/) // no logo, no seals, no song and no guillemets around the nickname here
+    expect(dni).not.toMatch(/<GroupLogo|<Insignia|SongPlayer|TextSeal|GenerationSeals|«/) // no seals, no song and no guillemets around the nickname here
+    // the identity page is printed in the colour of the group of careers, with its logo as the watermark
+    expect(dni).toMatch(/groupStyle\(logo\.colour\)/)
+    expect(pass).toMatch(/spec\.kind === 'dni' \? <GroupLogo career=\{career\} size=\{300\} \/>/)
+    expect(css).toMatch(/\.dni-card\s*\{/)
+    expect(css).toMatch(/\.dni-band\s*\{/)
+    expect(css).toMatch(/\.dni-fields > div \{[^}]*border-left: 3px solid var\(--group-ink\)/)
   })
 
   it('it looks the same for everyone: no version per role and no control tower', () => {

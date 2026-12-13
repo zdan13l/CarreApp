@@ -121,9 +121,23 @@ describe('the pages of the passport', () => {
     expect(dni).toContain('2024-2')
     expect(dni).toContain('Anita')
     expect(dni).not.toContain('«') // the nickname goes without guillemets
-    expect(dni).toContain('Mujeriego') // the song replaced the symbol
+    expect(dni).toContain('Mujeriego') // the song is written, there is no notice in the PDF
     expect(dni).toContain('@ana.gomez')
     expect(dni).toMatch(/PUJ-\d{6}/)
+  })
+
+  it('the identity page is printed in the colour of the group of careers and has its logo as the watermark', () => {
+    const [, sistemas] = pages(data('runner', { career: 'Ingeniería de Sistemas' }))
+    const [, industrial] = pages(data('runner', { career: 'Ingeniería Industrial' }))
+    expect(sistemas).not.toBe(industrial)
+    const inks = (s: string) => new Set(s.match(/(?:fill|stroke)="(#[0-9a-f]{6})"/g))
+    // the two groups of careers do not share the colour of the frame of the card
+    const frame = (s: string) => /rx="20"[^>]*stroke="(#[0-9a-f]{6})"/.exec(s)?.[1]
+    expect(frame(sistemas)).toBeTruthy()
+    expect(frame(sistemas)).not.toBe(frame(industrial))
+    expect(inks(sistemas).size).toBeGreaterThan(4)
+    expect(sistemas).toContain('opacity=".1"') // the logo of the group, faint, behind everything
+    expect(sistemas).toContain('DOCUMENTO DE IDENTIDAD')
   })
 
   it('the induction opens with its cover (number and theme), then the words of all the coordis, a signed letter', () => {
