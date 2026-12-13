@@ -12,6 +12,12 @@ Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 - **Base de datos.** Migración 0072: `my_passport_people()` devuelve solo a la persona que inició sesión, de sus propios registros, a quien comparte su grupo o su base, su comité o su generación, con nombre, apodo y foto (nada más de su fila). Sin aplicarla el pasaporte abre igual: la pareja sale con iniciales y las hojas de comité y generación no traen gente. **Pendiente de aplicar a mano** (y la 0071 también).
 - **PDF.** Misma portada dorada, identidad sin logo, una página por insignia y una de la generación, la pareja con foto y el coordi con sus compañeros en la página del comité.
 
+### El documento de identidad, con el color del grupo (2026-12-12)
+
+- La hoja de identidad dejó de ser plana: una tarjeta con la foto de marco grueso, el apodo grande y el grupo de carrera, una banda dorada con un chip, las casillas de datos con una franja del color del grupo y, al pie, un código de barras con el usuario y el número del pasaporte.
+- Todo se imprime con el color del grupo de carrera (`groupStyle`): el color puro para los dibujos y uno más oscuro para las letras, de modo que un grupo claro (amarillo) se lea sobre el papel. El logo del grupo es la marca de agua de la hoja.
+- El PDF dibuja lo mismo (`mixHex`, `barcode`); la canción se escribe en una línea porque ahí no hay aviso.
+
 ## El pasaporte, segunda mano: logo de cada grupo, hoja con textura, cierre y sellos que se estampan (2026-12-11)
 
 - **El logo del grupo de carrera.** La portada y la página de identidad dejan de usar la marca genérica: dibujan el logo que se hizo en «Carreras y temáticas» (el sello de la insignia del grupo, del color del grupo: Sistemas naranja, Biomec verde, Tronicas rojo, Industrial amarillo, Civil azul, o el que escogió el coordi). En la portada va sobre una placa azul de noche con anillos dorados. `lib/groupLogo.ts` (`groupLogoOf`) lo resuelve y `loadCatalog` ahora lee también `badges.group_id` (sin la 0055 sigue funcionando con el dibujo de la carrera). Está en el PDF también.

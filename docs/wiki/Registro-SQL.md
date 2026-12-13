@@ -1034,7 +1034,7 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 
 **Verificación.** `tests/db/passports-0023.test.ts` (compañeros de grupo y de base) y, a mano, `select * from public.my_passport_context();` iniciando sesión como un inductor de base. Si no se aplica, el pasaporte funciona igual y dice «Nadie más contigo en esta base todavía».
 
-**Aplicada en producción:** no todavía (la aplica el mantenedor a mano en el SQL Editor).
+**Aplicada en producción:** sí, el 2026-12-12 (la aplicó el mantenedor a mano en el SQL Editor).
 
 **Cómo revertir.** Volver a correr la definición de `my_passport_context()` de la 0025.
 
@@ -1048,6 +1048,6 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 
 **Verificación.** `tests/db/passports-0023.test.ts` («the people of the passport»). A mano: `select * from public.my_passport_people();` iniciando sesión como un inductor. Si no se aplica, el pasaporte sigue abriendo: la pareja se ve con iniciales y las hojas de comité y generación no traen gente.
 
-**Aplicada en producción:** no todavía (la aplica el mantenedor a mano en el SQL Editor).
+**Aplicada en producción:** sí, el 2026-12-12 (la aplicó el mantenedor a mano en el SQL Editor).
 
 **Cómo revertir.** `drop function public.my_passport_people();`
