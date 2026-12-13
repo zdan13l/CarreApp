@@ -122,3 +122,10 @@ La hoja de la cuenta (avatar de la barra) tiene los ajustes de **sonido y notifi
 **Pasos de la ventanilla (base):** Llegada, Etapas y Sello se ven desde que los grupos vienen en camino; Sello queda «Puesto» cuando la base confirma «Ya los dejé ir».
 
 **Panel del coordi (0036):** tres niveles: *Todas las carreras* (`/admin`), *una carrera* (`/admin/carreras/<id>/…` con su código, estado, lo permitido y sus pestañas) y *Administración global* (inductores, grupos de carreras, comités, **generaciones (0039)**, insignias, el **taller de sellos (0040)** e historial). Ver la Bitácora.
+
+### Pasaporte: hojas de identidad, canción y gente (2026-12-12)
+
+- **Portada:** logo del grupo de carrera en dorado sobre la placa azul. **Identidad:** foto, apodo (sin «»), grupo de carrera y datos; nada de logo, sellos ni canción.
+- **Una hoja por insignia** (la de la carrera y la de la otra carrera) y **una para la generación** con quiénes son de ella; las tres dentro del capítulo «Tu identidad» del índice.
+- **Canción:** botón redondo en la barra (pausa desde cualquier hoja) y un aviso que baja solo al empezar o parar; no ocupa espacio en ninguna hoja. El cuaderno no lleva número de página: la barra de abajo lo cuenta.
+- **Grupo / base:** tarjetas con foto redonda y apodo. **Comité:** el coordi con su foto y los compañeros por apodo (`my_passport_people()`, migración 0072).

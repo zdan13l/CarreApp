@@ -2,6 +2,16 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El pasaporte, tercera mano: portada dorada, hojas propias de insignia y generación, la canción como aviso y la gente con foto (2026-12-12)
+
+- **Portada.** El logo del grupo de carrera vuelve a ir **dorado** (`GroupLogo gold`) sobre la placa azul; el color del grupo se queda en las hojas de papel (la de la subtemática).
+- **Identidad.** Sin el logo del grupo en el encabezado, el apodo sin «», sin la tarjeta de la canción, sin la insignia ni los sellos de generación e «Ingresó a inducción» (ese dato ya está escrito): quedan la foto (más grande), el apodo, el grupo de carrera y los datos.
+- **Una hoja para cada insignia.** La de la carrera y, en doble programa, la de la otra carrera, cada una sola, grande y con lo que significa (`kind: 'insignia'`). **Una hoja para la generación** con su sello y quiénes son de ella (`kind: 'generation'`), la persona primero como «Tú». Las tres quedan en el capítulo «Tu identidad» del índice.
+- **La canción** ya no ocupa una hoja: es un botón redondo en la barra (el disco con la carátula girando, un anillo que se llena con los 30 s y un símbolo de play/pausa) presente en todas las páginas, y un **aviso** que baja de la barra solo cuando empieza o se detiene la música y se va a los 4 s (`SongPill`). El cuaderno ya no trae su número de página: lo cuenta la barra de abajo.
+- **La pareja del grupo** (o el trío, o los inductores de la base) en tarjetas con foto redonda y apodo; **el comité** muestra al coordi con su foto y a los compañeros de comité por apodo.
+- **Base de datos.** Migración 0072: `my_passport_people()` devuelve solo a la persona que inició sesión, de sus propios registros, a quien comparte su grupo o su base, su comité o su generación, con nombre, apodo y foto (nada más de su fila). Sin aplicarla el pasaporte abre igual: la pareja sale con iniciales y las hojas de comité y generación no traen gente. **Pendiente de aplicar a mano** (y la 0071 también).
+- **PDF.** Misma portada dorada, identidad sin logo, una página por insignia y una de la generación, la pareja con foto y el coordi con sus compañeros en la página del comité.
+
 ## El pasaporte, segunda mano: logo de cada grupo, hoja con textura, cierre y sellos que se estampan (2026-12-11)
 
 - **El logo del grupo de carrera.** La portada y la página de identidad dejan de usar la marca genérica: dibujan el logo que se hizo en «Carreras y temáticas» (el sello de la insignia del grupo, del color del grupo: Sistemas naranja, Biomec verde, Tronicas rojo, Industrial amarillo, Civil azul, o el que escogió el coordi). En la portada va sobre una placa azul de noche con anillos dorados. `lib/groupLogo.ts` (`groupLogoOf`) lo resuelve y `loadCatalog` ahora lee también `badges.group_id` (sin la 0055 sigue funcionando con el dibujo de la carrera). Está en el PDF también.
