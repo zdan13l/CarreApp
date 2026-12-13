@@ -35,9 +35,9 @@ describe('insignia story', () => {
     expect(html).toContain('Ingeniería Civil')
     for (const text of Object.values(insigniaText('Ingeniería Civil'))) expect(html).toContain(text)
   })
-  it('opens from the career slot of the identity page of the passport, in the same zoom as the stamps', () => {
+  it('opens from its own sheet of the passport (one for the career, one for the other career), in the same zoom as the stamps', () => {
     const src = fs.readFileSync(rootPath('src/components/MemberPassport.tsx'), 'utf8')
-    expect(src).toMatch(/aria-label=\{m\.other \? 'Ver tu otra insignia' : 'Ver tu insignia de la carrera'\} onClick=\{\(\) => setZoom\(<InsigniaStory career=\{m\.career\} other=\{m\.other\} \/>\)\}/)
+    expect(src).toMatch(/aria-label=\{m\.other \? 'Ver tu otra insignia en grande' : 'Ver tu insignia de la carrera en grande'\} onClick=\{\(\) => setZoom\(<InsigniaStory career=\{m\.career\} other=\{m\.other\} \/>\)\}/)
     expect(src).toMatch(/className="moment zoom member-zoom"/)
   })
 })

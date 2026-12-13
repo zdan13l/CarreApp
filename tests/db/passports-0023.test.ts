@@ -307,3 +307,57 @@ describe('the stamps are archived when the Carrera ends (and survive the reset)'
     expect(s[0].event_name).toBe(ev.name)
   })
 })
+
+describe('the people of the passport (0072)', () => {
+  type Person = { kind: string; record_id: string | null; committee: string | null; person_id: string; full_name: string; nickname: string | null; photo_path: string | null; is_lead: boolean }
+  const peopleOf = (id: string) => db.asUser(id).sql<Person>(`select * from public.my_passport_people()`)
+
+  it('gives the group mates, the committee mates (and who coordinates) and the generation mates, with their photo and nickname — only theirs', async () => {
+    const t = await newTerm()
+    const other = await newTerm()
+    const c = await carreraOf(t, { teams: 2, bases: 1 })
+    const ana = await addPassport(`ana.${++n}`, 'Ana Gómez')
+    const beto = await addPassport(`beto.${++n}`, 'Beto Ruiz')
+    const caro = await addPassport(`caro.${++n}`, 'Caro Pérez')
+    const dani = await addPassport(`dani.${++n}`, 'Dani Lara')
+    const lone = await addPassport(`lone.${++n}`, 'Sin Nada')
+    const rAna = await addRecord(ana, t, 'runner', { team: c.teams[0].id })
+    await addRecord(beto, t, 'runner', { team: c.teams[0].id })
+    await addRecord(caro, t, 'runner', { team: c.teams[1].id })
+    const rDani = await addRecord(dani, other, 'runner')
+    await db.sql(`update public.passport_records set committee = 'caos', committee_lead = true where passport_id = $1 and term_id = $2`, [caro, t])
+    await db.sql(`update public.passport_records set committee = 'meraki', extra_committees = '{caos}' where id = $1`, [rAna])
+    await db.sql(`update public.passport_records set committee = 'caos' where id = $1`, [rDani]) // another induction: it is not a mate of Ana's
+    await db.asUser(await getAdmin(db)).sql(`update public.passports set nickname = 'Betico', photo_path = 'fotos/beto.jpg' where id = $1`, [beto])
+    await db.asUser(await getAdmin(db)).sql(`update public.passports set generation = 'Barbies' where id in ($1, $2)`, [ana, caro])
+    await db.asUser(await getAdmin(db)).sql(`update public.passports set generation = 'Peluches / Barbies' where id = $1`, [dani])
+
+    const mine = await peopleOf(ana)
+    const partner = mine.filter((p) => p.kind === 'partner')
+    expect(partner.map((p) => p.full_name)).toEqual(['Beto Ruiz'])
+    expect(partner[0]).toMatchObject({ nickname: 'Betico', photo_path: 'fotos/beto.jpg', record_id: rAna, is_lead: false })
+    const committeeMates = mine.filter((p) => p.kind === 'committee')
+    expect(committeeMates.map((p) => [p.full_name, p.committee, p.is_lead])).toEqual([['Caro Pérez', 'caos', true]]) // Dani is of another induction
+    expect(mine.filter((p) => p.kind === 'generation').map((p) => p.full_name).sort()).toEqual(['Caro Pérez', 'Dani Lara']) // a double generation shares with either of its two
+    expect(Object.keys(mine[0]).sort()).toEqual(['committee', 'full_name', 'is_lead', 'kind', 'nickname', 'person_id', 'photo_path', 'record_id'])
+
+    expect(await peopleOf(lone)).toEqual([]) // no group, no committee, no generation: nobody
+    expect(await db.asUser(await getAdmin(db)).sql(`select * from public.my_passport_people()`)).toEqual([]) // the coordinator of the app has no passport
+    expect(await db.asAnon().sql(`select * from public.my_passport_people()`).catch(() => 'denied')).toBe('denied')
+  })
+
+  it('leaves out who is disabled in that induction or whose passport is no longer active', async () => {
+    const t = await newTerm()
+    const c = await carreraOf(t, { teams: 1, bases: 1 })
+    const ana = await addPassport(`ana.${++n}`, 'Ana Gómez')
+    const beto = await addPassport(`beto.${++n}`, 'Beto Ruiz')
+    const caro = await addPassport(`caro.${++n}`, 'Caro Pérez')
+    await addRecord(ana, t, 'runner', { team: c.teams[0].id })
+    const rBeto = await addRecord(beto, t, 'runner', { team: c.teams[0].id })
+    await addRecord(caro, t, 'runner', { team: c.teams[0].id })
+    expect((await peopleOf(ana)).filter((p) => p.kind === 'partner').length).toBe(2)
+    await db.sql(`update public.passport_records set disabled = true where id = $1`, [rBeto])
+    await db.asUser(await getAdmin(db)).sql(`update public.passports set status = 'ancestor', disable_at = now() - interval '1 day' where id = $1`, [caro]) // an ancestor whose time ran out
+    expect((await peopleOf(ana)).filter((p) => p.kind === 'partner')).toEqual([])
+  })
+})

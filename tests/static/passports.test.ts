@@ -54,16 +54,17 @@ describe('one passport for the whole life in the induction', () => {
   const page = read('src/components/MemberPage.tsx')
   const css = read('src/index.css')
 
-  it('the cover and the identity page are general: the insignia of the group of the career, never a theme, a committee, a role or a partner', () => {
+  it('the cover and the identity page are general: the golden logo of the group of the career on the cover, never a theme, a committee, a role or a partner', () => {
     const cover = pass.slice(pass.indexOf("{phase !== 'open' && ("), pass.indexOf("{phase === 'open' && createPortal("))
-    expect(cover).toMatch(/<GroupLogo career=\{career\} size=\{\d+\} onDark \/>/) // the logo made for each group of careers (its colour), not the generic mark
+    expect(cover).toMatch(/<GroupLogo career=\{career\} size=\{\d+\} gold \/>/) // the logo made for each group of careers, printed in gold, not the generic mark
     expect(cover).not.toMatch(/CareerEmblem|<Insignia/)
     expect(cover).toMatch(/Inducción Javeriana/)
     for (const word of ['theme', 'culture', 'committee', 'role', 'ctx', 'partners']) expect(cover, word).not.toContain(word)
-    const dni = pass.slice(pass.indexOf("if (spec.kind === 'dni')"), pass.indexOf("} else if (spec.kind === 'committees'"))
+    const dni = pass.slice(pass.indexOf("if (spec.kind === 'dni')"), pass.indexOf("} else if (spec.kind === 'insignia'"))
     for (const word of ['theme', 'culture', 'committee', 'role', 'partners', 'ctx']) expect(dni, word).not.toMatch(new RegExp(`\\b${word}\\b`))
     expect(dni).toMatch(/Ingresó a inducción/)
     expect(dni).toMatch(/Generación/)
+    expect(dni).not.toMatch(/GroupLogo|Insignia|SongPlayer|TextSeal|GenerationSeals|«/) // no logo, no seals, no song and no guillemets around the nickname here
   })
 
   it('it looks the same for everyone: no version per role and no control tower', () => {
@@ -123,14 +124,24 @@ describe('one passport for the whole life in the induction', () => {
     expect(pass).toMatch(/stopSong\(\)\s*setZoom\(null\)\s*setIndexOpen\(false\)\s*setPhase\('closed'\)/) // closing stops the music and gives the cover back
   })
 
-  it('draws the logo of the group of careers (its colour) on the cover and the identity page, and loads it with the catalog', () => {
+  it('draws the logo of the group of careers: in gold on the cover, in its colour on the subtheme page, and loads it with the catalog', () => {
     const catalog = read('src/lib/catalog.ts')
     expect(catalog).toMatch(/badgeKey: badge\?\.key \?\? null/)
     expect(catalog).toMatch(/select\('key, image_path, group_id'\)/)
-    const dni = pass.slice(pass.indexOf("if (spec.kind === 'dni')"), pass.indexOf("} else if (spec.kind === 'committees'"))
-    expect(dni).toMatch(/<GroupLogo career=\{career\} size=\{64\} \/>/)
+    const subtheme = pass.slice(pass.indexOf("} else if (spec.kind === 'subtheme')"), pass.indexOf("} else if (spec.kind === 'committee')"))
+    expect(subtheme).toMatch(/<GroupLogo career=\{record\.career\} size=\{\d+\} \/>/)
     expect(read('src/components/GroupLogo.tsx')).toMatch(/<GroupSeal /) // the same seal as «Carreras y temáticas»
-    expect(read('src/lib/passportPdf.ts')).toMatch(/groupLogoPiece\(ctx, career, 188, 178, 224, true\)/) // and the PDF cover
+    expect(read('src/lib/passportPdf.ts')).toMatch(/groupLogoPiece\(ctx, career, 188, 178, 224, GOLD\)/) // and the gold one on the PDF cover
+  })
+
+  it('shows with their photo who is in the group, the committee and the generation, read from my_passport_people (migration 0072)', () => {
+    expect(read('src/pages/MemberHome.tsx')).toMatch(/sb\.rpc\('my_passport_people'\)/)
+    expect(read('src/pages/MemberHome.tsx')).toMatch(/people: people\.error \? \[\]/) // before the migration the passport still opens
+    expect(pass).toMatch(/className=\{`mate-cards n\$\{Math\.min\(mates\.length, 3\)\}`\}/)
+    expect(pass).toMatch(/Tus coordis|Tu coordi/)
+    expect(pass).toMatch(/compañeros de comité/)
+    expect(pass).toMatch(/kind: 'generation'/)
+    expect(read('supabase/migrations/0072_gente_del_pasaporte.sql')).toMatch(/only security definer|security definer/i)
   })
 
   it('has a closing page for every induction, after its visas, in the booklet and in the PDF', () => {
@@ -160,17 +171,26 @@ describe('one passport for the whole life in the induction', () => {
     expect(css).toMatch(/\.pp-index \{[^}]*touch-action: pan-y;/)
   })
 
-  it('the song is a little record player: a disc that spins, bars and a line that fills', () => {
-    const song = read('src/components/SongPlayer.tsx')
-    for (const piece of ['song-disc', 'song-bars', 'song-line', 'songProgress']) expect(song).toContain(piece)
-    expect(read('src/index.css')).toMatch(/\.playing \.song-disc \{ animation: song-spin/)
+  it('the song is a round button in the bar and a notice that comes down by itself, present on every page and taking none of its space', () => {
+    const song = read('src/components/SongPill.tsx')
+    for (const piece of ['song-chip', 'song-toast', 'songProgress', 'toggleSong']) expect(song).toContain(piece)
+    expect(pass).toMatch(/<div className="pp-bar-actions">\s*<SongPill song=\{person\.song\} \/>/) // in the bar, over every page
+    expect(pass).not.toMatch(/SongPlayer/) // no longer a card in the identity page
+    const css = read('src/index.css')
+    expect(css).toMatch(/\.song-chip\.playing \.song-chip-disc, \.song-toast\.playing \.song-toast-disc \{ animation: song-spin/)
+    expect(css).toMatch(/\.song-toast \{ position: absolute;/) // it floats: it pushes nothing
+  })
+
+  it('the leaf has no page number of its own: the bar below already counts the pages', () => {
+    expect(pass).not.toMatch(/className="page-no/)
+    expect(pass).toMatch(/className="pp-count mono"/)
   })
 
   it('has an index that turns to any page, and the song has no volume slider', () => {
     expect(pass).toMatch(/<PassportIndex/)
     expect(pass).toMatch(/aria-label="Abrir el índice del pasaporte"/)
     expect(read('src/components/PassportIndex.tsx')).toMatch(/onClick=\{\(\) => onGo\(e\.page\)\}/)
-    const song = read('src/components/SongPlayer.tsx')
+    const song = read('src/components/SongPill.tsx')
     expect(song).not.toMatch(/type="range"|Volume2|song-volume/)
     expect(read('src/lib/songPlayer.ts')).not.toMatch(/setSongVolume|canSetVolume/)
     expect(read('src/index.css')).not.toMatch(/\.song-volume/)
@@ -347,10 +367,13 @@ describe('inductions and double program (0044)', () => {
   })
   it('the identity page shows the count and both medals, and the PDF the same', () => {
     const page = read('src/components/MemberPassport.tsx')
-    expect(page).toMatch(/medalsOf\(career, secondCareer\)/)
+    expect(page).toMatch(/medalsOf\(career, data\.person\.second_career\)/) // each medal has a sheet of its own
+    expect(page).toMatch(/for \(const medal of medalSheetsOf\(data\)\) specs\.push\(\{ kind: 'insignia', medal \}\)/)
     expect(page).toMatch(/<dt>Inducciones<\/dt>/)
     const pdf = read('src/lib/passportPdf.ts')
-    expect(pdf).toMatch(/medalsOf\(career, secondCareer\)/)
+    expect(pdf).toMatch(/medalSheetsOf\(ctx\.data\)/)
+    expect(pdf).toMatch(/function insigniaPage\(/)
+    expect(pdf).toMatch(/function generationPage\(/)
     expect(pdf).toMatch(/'INDUCCIONES'/)
   })
   it('the coordi disables a person only inside a carrera, and the count is not computed in the browser', () => {
