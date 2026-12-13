@@ -268,17 +268,45 @@ function page(ctx: PageContext, look: PageLook, body: string, no: number, total:
 
 const mrzOf = (name: string, second: string): [string, string] => [`P<PUJ<<${mrzText(name, 23)}`, second.padEnd(30, '<').slice(0, 30)]
 
+/** Mixes two #rrggbb colours (t of the second): the PDF cannot read color-mix(), so the deeper ink of the letters is worked out here. */
+function mixHex(a: string, b: string, t: number): string {
+  const n = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
+  const [x, y] = [n(a), n(b)]
+  return `#${x.map((v, i) => Math.round(v * (1 - t) + y[i] * t).toString(16).padStart(2, '0')).join('')}`
+}
+
+/** The strips of a barcode drawn from a text (it only looks like one: the same number always gives the same strips). */
+function barcode(code: string, x: number, y: number, w: number, h: number, fill: string): string {
+  const units = [...code].flatMap((ch) => {
+    const n = ch.charCodeAt(0)
+    return [1 + (n % 3), 1 + ((n >> 2) % 2), 1 + ((n >> 1) % 2), 2 + (n % 2)]
+  })
+  const sum = units.reduce((t, u) => t + u, 0)
+  let at = x
+  return units
+    .map((u, i) => {
+      const width = (u / sum) * w
+      const bar = i % 2 === 0 ? `<rect x="${at.toFixed(2)}" y="${y}" width="${width.toFixed(2)}" height="${h}" fill="${fill}"/>` : ''
+      at += width
+      return bar
+    })
+    .join('')
+}
+
 function identity(ctx: PageContext, no: number, total: number): string {
   const { person } = ctx.data
   const career = careerOfData(ctx.data)
   const secondCareer = person.second_career?.trim() || ''
-  const ink = INKS[1]
+  const group = groupLogoOf(career, CAREERS)
+  const raw = groupInk(career) // the colour of the group of careers, for the drawings
+  const ink = mixHex(raw, INK, 0.48) // and a deeper one for the letters, so a light group still reads on the paper
   const nameLines = wrap(person.full_name.toUpperCase(), 24)
   const inductions = person.inductions ?? null // migration 0044: how many inductions they have taken part in
   const generation = person.generation?.trim()
   const joined = person.joined_term?.trim()
   const age = ageOf(person.birth_date)
-  // the logo of the group of careers, the insignias and the generation seal are not here any more: the insignias and the seal have a sheet each
+  const code = personNumber(person.id, person.birth_date)
+  // the insignias and the seal of the generation have a sheet of their own; the logo of the group is the watermark
   const rows: [string, string, boolean][] = [
     ['CARRERA', career || '—', true],
     ...(secondCareer ? ([['OTRA CARRERA', secondCareer, true]] as [string, string, boolean][]) : []),
@@ -286,19 +314,18 @@ function identity(ctx: PageContext, no: number, total: number): string {
     ['GENERACIÓN', generation || 'Por definir', false],
     ...(inductions !== null ? ([['INDUCCIONES', String(inductions), false]] as [string, string, boolean][]) : []),
     ['EDAD', age === null ? 'Por definir' : `${age} años`, false],
-    ['USUARIO', `@${person.username}`, false],
-    ['NÚMERO', personNumber(person.id, person.birth_date), false],
   ]
   let y = 470
   let col = 0
-  const grid = rows
+  const cells = rows
     .map(([k, v, wide]) => {
       if (wide && col === 1) {
         col = 0
         y += 62
       }
-      const x = 56 + (wide ? 0 : col * 258)
-      const out = `${text(x, y, k, { size: 9.5, mono: true, spacing: 2, fill: FAINT })}${lines(x, y + 21, wrap(v, wide ? 34 : 26).slice(0, 2), 18, { size: 16, weight: 800, mono: k === 'USUARIO' || k === 'NÚMERO', fill: INK })}`
+      const x = 56 + (wide ? 0 : col * 250)
+      const w = wide ? 488 : 238
+      const out = `<rect x="${x}" y="${y - 18}" width="${w}" height="50" rx="10" fill="${mixHex(raw, '#ffffff', 0.9)}" fill-opacity=".8" stroke="${LINE}"/><rect x="${x}" y="${y - 18}" width="5" height="50" fill="${raw}"/>${text(x + 16, y - 2, k, { size: 9.5, mono: true, spacing: 2, fill: ink })}${lines(x + 16, y + 20, wrap(v, wide ? 40 : 22).slice(0, 1), 18, { size: 16, weight: 800, fill: INK })}`
       if (wide) y += 62
       else if (col === 0) col = 1
       else {
@@ -309,18 +336,26 @@ function identity(ctx: PageContext, no: number, total: number): string {
     })
     .join('')
   const photo = ctx.assets.photo
-    ? `<clipPath id="ph"><rect x="56" y="168" width="170" height="214" rx="16"/></clipPath><image href="${ctx.assets.photo}" x="56" y="168" width="170" height="214" preserveAspectRatio="xMidYMid slice" clip-path="url(#ph)"/>`
-    : `<rect x="56" y="168" width="170" height="214" rx="16" fill="#dfe5f1"/>${text(141, 290, (person.full_name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('') || '?').toUpperCase(), { size: 64, weight: 800, fill: MUTED, anchor: 'middle', stretch: true })}`
+    ? `<clipPath id="ph"><rect x="76" y="178" width="160" height="200" rx="16"/></clipPath><image href="${ctx.assets.photo}" x="76" y="178" width="160" height="200" preserveAspectRatio="xMidYMid slice" clip-path="url(#ph)"/>`
+    : `<rect x="76" y="178" width="160" height="200" rx="16" fill="#dfe5f1"/>${text(156, 290, (person.full_name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('') || '?').toUpperCase(), { size: 60, weight: 800, fill: MUTED, anchor: 'middle', stretch: true })}`
   const body = `
-    ${text(56, 82, 'DOCUMENTO DE IDENTIDAD · INDUCCIÓN', { size: 11, mono: true, spacing: 2.4, fill: FAINT })}
-    ${lines(56, 114, nameLines.slice(0, 2), 30, { size: 27, weight: 800, stretch: true })}
+    <g opacity=".1">${groupLogoPiece(ctx, career, 70, 250, 460, raw)}</g>
+    ${text(56, 82, 'PONTIFICIA UNIVERSIDAD JAVERIANA', { size: 11, mono: true, spacing: 2.4, fill: ink })}
+    ${lines(56, 114, nameLines.slice(0, 2), 30, { size: 27, weight: 800, fill: ink, stretch: true })}
     <path d="M56 142H544" stroke="${LINE}" stroke-dasharray="3 4"/>
-    ${photo}<rect x="56" y="168" width="170" height="214" rx="16" fill="none" stroke="${ink}" stroke-width="4"/>
-    ${text(262, 196, 'APODO', { size: 10, mono: true, spacing: 2.4, fill: FAINT })}
-    ${person.nickname?.trim() ? lines(262, 238, wrap(person.nickname.trim(), 14).slice(0, 2), 40, { size: 38, weight: 800, fill: ink, stretch: true }) : text(262, 232, 'Sin apodo', { size: 20, fill: FAINT })}
-    ${person.song ? `${text(262, 306, 'CANCIÓN', { size: 10, mono: true, spacing: 2.4, fill: FAINT })}${lines(262, 332, wrap(person.song.title, 22).slice(0, 2), 21, { size: 17, weight: 800, fill: INK })}${text(262, 376, person.song.artist.slice(0, 36), { size: 13, fill: MUTED })}` : ''}
-    ${grid}`
-  return page(ctx, { culture: 'general', mrz: mrzOf(person.full_name, `PUJ<<${careerKey(career).toUpperCase()}<<${personNumber(person.id, person.birth_date).slice(4)}`) }, body, no, total, ink)
+    <rect x="56" y="158" width="488" height="240" rx="20" fill="${mixHex(raw, '#ffffff', 0.9)}" fill-opacity=".85" stroke="${raw}" stroke-opacity=".55" stroke-width="1.6"/>
+    ${photo}<rect x="76" y="178" width="160" height="200" rx="16" fill="none" stroke="${raw}" stroke-width="4"/>
+    <rect x="106" y="364" width="100" height="22" rx="5" fill="#f4d575"/>${text(156, 380, 'INDUCTOR', { size: 11, mono: true, spacing: 2.4, fill: '#1a1200', anchor: 'middle' })}
+    ${text(262, 206, 'APODO', { size: 10, mono: true, spacing: 2.4, fill: FAINT })}
+    ${person.nickname?.trim() ? lines(262, 252, wrap(person.nickname.trim(), 12).slice(0, 2), 44, { size: 44, weight: 800, fill: ink, stretch: true }) : text(262, 246, 'Sin apodo', { size: 20, fill: FAINT })}
+    ${text(262, 330, 'GRUPO DE CARRERA', { size: 10, mono: true, spacing: 2.4, fill: FAINT })}
+    <circle cx="272" cy="352" r="6" fill="${raw}"/>${lines(286, 357, wrap(group.name ?? career, 22).slice(0, 2), 18, { size: 16, weight: 800, fill: INK })}
+    <rect x="56" y="416" width="488" height="30" rx="8" fill="#f4d575" stroke="#a47c28" stroke-opacity=".6"/><rect x="66" y="422" width="30" height="18" rx="4" fill="#d9ac3a" stroke="#a47c28"/>${text(112, 436, 'DOCUMENTO DE IDENTIDAD · PUJ', { size: 11, mono: true, spacing: 2.6, fill: '#1a1200' })}
+    ${cells}
+    ${person.song ? `${text(56, 672, 'CANCIÓN', { size: 9.5, mono: true, spacing: 2, fill: ink })}${text(140, 672, `${person.song.title} · ${person.song.artist}`.slice(0, 52), { size: 13, weight: 800, fill: INK })}` : ''}
+    ${barcode(code, 56, 684, 488, 30, INK)}
+    ${text(56, 733, `@${person.username}`.slice(0, 30), { size: 12, mono: true, spacing: 1, fill: MUTED })}${text(544, 733, code, { size: 13, mono: true, spacing: 3, weight: 800, fill: ink, anchor: 'end' })}`
+  return page(ctx, { culture: 'general', mrz: mrzOf(person.full_name, `PUJ<<${careerKey(career).toUpperCase()}<<${code.slice(4)}`) }, body, no, total, ink)
 }
 
 /** The medal of a career on a sheet of its own, with what it means. */
