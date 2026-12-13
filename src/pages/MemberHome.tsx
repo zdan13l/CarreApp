@@ -11,6 +11,7 @@ import {
   PERSON_COLUMNS,
   PERSON_COLUMNS_BASE,
   type PassportContextRow,
+  type PassportPersonRow,
   type PassportPerson,
   type PassportStampRow,
 } from '../lib/passports'
@@ -68,11 +69,12 @@ export default function MemberHome() {
     let [p, r] = await read(2)
     if (missingColumn(r.error) && !missingColumn(p.error)) [p, r] = await read(1)
     if (missingColumn(p.error) || missingColumn(r.error)) [p, r] = await read(0)
-    const [st, ctx, live, words] = await Promise.all([
+    const [st, ctx, live, words, people] = await Promise.all([
       sb.from('passport_stamps').select('record_id, event_id, event_name, kind, base_name, base_key, round_number, stamped_at'),
       sb.rpc('my_passport_context'),
       sb.rpc('my_live_stamps'),
       sb.from('passport_words').select('term_id, kind, committee, coordi_id, message, author_name'), // migrations 0064-0066: each person gets only theirs
+      sb.rpc('my_passport_people'), // migration 0072: the people with their photo; before it the passport keeps working with names only
     ])
     if (p.error || r.error || st.error) {
       setFailed(true) // keep what is on screen: an empty passport would look like lost stamps
@@ -114,6 +116,7 @@ export default function MemberHome() {
       records,
       stamps: mergeStamps((st.data ?? []) as PassportStampRow[], (live.data ?? []) as PassportStampRow[]),
       context: (ctx.data ?? []) as PassportContextRow[],
+      people: people.error ? [] : ((people.data ?? []) as PassportPersonRow[]),
       words: words.error ? await wordsBefore0065(records) : ((words.data ?? []) as PassportWord[]),
     })
     setLoading(false)

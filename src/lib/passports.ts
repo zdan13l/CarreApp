@@ -92,6 +92,21 @@ export interface PassportContextRow {
   event_active: boolean
 }
 
+/** One person the passport shows, from `my_passport_people()` (migration 0072): a mate of the group or the base, of a committee, or of the generation. */
+export interface PassportPersonRow {
+  kind: 'partner' | 'committee' | 'generation'
+  record_id: string | null // MY record (partner and committee)
+  committee: string | null // the committee key (committee)
+  person_id: string
+  full_name: string
+  nickname: string | null
+  photo_path: string | null
+  is_lead: boolean // coordinates that committee
+}
+
+/** What a person is called in the passport: their nickname, else their first name. */
+export const callName = (p: { nickname?: string | null; full_name: string }) => p.nickname?.trim() || p.full_name.trim().split(/\s+/)[0] || p.full_name
+
 function hash(text: string): number {
   let h = 2166136261
   for (let i = 0; i < text.length; i++) {

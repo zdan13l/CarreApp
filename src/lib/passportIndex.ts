@@ -21,6 +21,10 @@ export function pageLabel(spec: PageSpec): string {
   switch (spec.kind) {
     case 'dni':
       return 'Documento de identidad'
+    case 'insignia':
+      return spec.medal.other ? 'Tu otra insignia' : 'Tu insignia'
+    case 'generation':
+      return 'Tu generación'
     case 'committees':
       return `Los comités · ${spec.index + 1}`
     case 'induction':
@@ -48,6 +52,8 @@ export function pageLabel(spec: PageSpec): string {
 export function chapterOf(spec: PageSpec): { key: string; title: string; subtitle: string | null } {
   switch (spec.kind) {
     case 'dni':
+    case 'insignia':
+    case 'generation':
       return { key: 'dni', title: 'Tu identidad', subtitle: null }
     case 'committees':
       return { key: 'committees', title: 'Los comités', subtitle: 'Quiénes son' }

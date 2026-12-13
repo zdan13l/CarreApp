@@ -6,10 +6,12 @@ import { airportCode } from '../lib/flight'
 import { committeeIntroPages, committeeOf, committeesOfRecord, type Committee } from '../lib/committees'
 import { sealedGenerationsOf } from '../lib/seals'
 import {
+  callName,
   PASSPORT_ROLE_LONG,
   personNumber,
   type PassportContextRow,
   type PassportPerson,
+  type PassportPersonRow,
   type PassportRecordRow,
   type PassportRole,
   type PassportStampRow,
@@ -20,11 +22,12 @@ import { CAREERS, careerGroupName, emptyLetter, lettersOf, signatureOf, signOff,
 import { useScrollLock } from '../lib/scrollLock'
 import { indexOf, pageLabel, chapterOf } from '../lib/passportIndex'
 import { mrzText, stampTime } from '../lib/stamp'
+import { insigniaText } from '../lib/insigniaTexts'
 import { photoUrl } from '../lib/storage'
 import { cultureOf, themeOf, type CultureKey } from '../lib/themes'
 import Avatar from './Avatar'
 import { careerKey } from './CareerEmblem'
-import { medalsOf } from '../lib/careers'
+import { medalsOf, type PersonMedal } from '../lib/careers'
 import GroupLogo from './GroupLogo'
 import { groupLogoOf } from '../lib/groupLogo'
 import { isStampSeen, markStampsSeen } from '../lib/stampSeen'
@@ -38,13 +41,14 @@ import MythologySeal from './MythologySeal'
 import PassportIndex from './PassportIndex'
 import Signature from './Signature'
 import { CultureSeal, PhotoSeal, TextSeal } from './Seals'
-import SongPlayer from './SongPlayer'
+import SongPill from './SongPill'
 import { playSong, stopSong } from '../lib/songPlayer'
 import Stamp from './Stamp'
 
 // The passport of an inductor is the passport of THEIR LIFE IN THE INDUCTION, so it is built in two layers:
-//   general   the cover and the identity page (the DNI): name, photo, nickname, song, career and its mark, entry and generation.
-//             Nothing of any theme, committee, role or partner is there: it is the same for ever.
+//   general   the cover and the identity page (the DNI): name, photo, nickname, career, entry and generation; then ONE sheet for the insignia of
+//             the career (and one for the other career of a double program) and ONE for the seal of the generation with who is in it.
+//             Nothing of any theme, committee, role or partner is there: it is the same for ever. The song is not a page: it floats over all of them.
 //   by induction   for every induction they take part in, in its own theme and always in this order: the cover of the induction (its number and
 //             its theme), the words of ALL the coordis, the subtheme they got with the group of their career, the words of the coordi of that
 //             group, then for each committee its page and the words of its coordi, the group they run with or the base they staff (and who
@@ -60,6 +64,7 @@ export interface MemberPassportData {
   records: MemberRecord[] // the induction that is open first
   stamps: PassportStampRow[] // the ones kept for ever plus the ones of the Carrera that is running
   context: PassportContextRow[]
+  people?: PassportPersonRow[] // the group, committee and generation mates with their photo (migration 0072; empty before it)
   words?: PassportWord[] // the ones this person may read (the database decides)
   careers?: Careers // to say the group of a career in the letters
 }
@@ -111,6 +116,8 @@ export function visaNote(slot: VisaSlot, position: number, role: PassportRole): 
 
 export type PageSpec =
   | { kind: 'dni' }
+  | { kind: 'insignia'; medal: PersonMedal }
+  | { kind: 'generation' }
   | { kind: 'committees'; items: Committee[]; index: number }
   | { kind: 'induction'; record: MemberRecord }
   | { kind: 'subtheme'; record: MemberRecord }
@@ -121,6 +128,28 @@ export type PageSpec =
   | { kind: 'closing'; record: MemberRecord }
   | { kind: 'blank'; n: number }
 
+/** The career of the person is one for their whole life in the induction (0043); before it, the one of their latest induction. */
+export const careerOfData = (data: MemberPassportData) => data.person.career?.trim() || data.records[0]?.career || ''
+
+/** The medals that get a sheet of their own: the one of the career and, in a double program, the one of the other career. */
+export function medalSheetsOf(data: MemberPassportData): PersonMedal[] {
+  const career = careerOfData(data)
+  const medals = medalsOf(career, data.person.second_career)
+  return medals.length ? medals : career ? [{ career, other: false }] : []
+}
+
+/** The people with whom this person shares their group or their base in that induction. Before migration 0072 only the names are known. */
+export function matesOf(data: MemberPassportData, record: MemberRecord): PassportPersonRow[] {
+  const people = (data.people ?? []).filter((p) => p.kind === 'partner' && p.record_id === record.id)
+  if (people.length) return people
+  return (contextOf(data, record)?.partners ?? []).map((name) => ({ kind: 'partner', record_id: record.id, committee: null, person_id: name, full_name: name, nickname: null, photo_path: null, is_lead: false }))
+}
+/** Who is in one committee of that induction (not the person), the ones who coordinate it first. */
+export const committeeMatesOf = (data: MemberPassportData, record: MemberRecord, key: string | null) =>
+  (data.people ?? []).filter((p) => p.kind === 'committee' && p.record_id === record.id && p.committee === key).sort((a, b) => Number(b.is_lead) - Number(a.is_lead) || callName(a).localeCompare(callName(b), 'es'))
+/** Who belongs to the same generation as this person. */
+export const generationMatesOf = (data: MemberPassportData) => (data.people ?? []).filter((p) => p.kind === 'generation').sort((a, b) => callName(a).localeCompare(callName(b), 'es'))
+
 /** What the reader of the letters is called and the group of their career in that induction. */
 export const readerOf = (data: MemberPassportData, record: MemberRecord) => ({
   name: data.person.nickname?.trim() || data.person.full_name.split(' ')[0],
@@ -130,6 +159,8 @@ export const readerOf = (data: MemberPassportData, record: MemberRecord) => ({
 /** The pages of the booklet in order: the identity page, the general pages of the committees, then three or more pages for each induction, then the blank ones. */
 export function pageSpecsOf(data: MemberPassportData): PageSpec[] {
   const specs: PageSpec[] = [{ kind: 'dni' }]
+  for (const medal of medalSheetsOf(data)) specs.push({ kind: 'insignia', medal }) // the insignia of the career, and the one of the other career, each on its own sheet
+  specs.push({ kind: 'generation' }) // the seal of the generation and who is in it
   committeeIntroPages().forEach((items, index) => specs.push({ kind: 'committees', items, index })) // who the committees are: general, the same for ever
   for (const record of data.records) {
     const slots = visaSlotsOf(record, data.stamps, data.records)
@@ -188,7 +219,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
   const pages = specs.length
   const spec = specs[Math.min(page, pages - 1)]
   // the career of the person is one for their whole life in the induction (0043); before it, the one of their latest induction
-  const career = person.career?.trim() || data.records[0]?.career || ''
+  const career = careerOfData(data)
   const secondCareer = person.second_career?.trim() || ''
   const inductions = person.inductions ?? null // migration 0044: how many inductions they have taken part in
 
@@ -234,14 +265,12 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
 
   if (spec.kind === 'dni') {
     const generation = person.generation?.trim()
-    const medals = medalsOf(career, secondCareer)
     const joined = person.joined_term?.trim()
     const age = ageOf(person.birth_date)
     const logo = groupLogoOf(career, CAREERS)
     content = (
       <>
-        <header className="leaf-head member-head">
-          <span className="head-logo"><GroupLogo career={career} size={64} /></span>
+        <header className="leaf-head">
           <div className="grow">
             <p className="doc-kicker">Documento de identidad</p>
             <h2 className="leaf-title">{person.full_name}</h2>
@@ -250,12 +279,12 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
         <div className="leaf-body dni-body">
           <div className="member-id">
             <figure className="member-photo">
-              <Avatar name={person.full_name} photoPath={person.photo_path} size={108} />
+              <Avatar name={person.full_name} photoPath={person.photo_path} size={132} />
               <figcaption className="mono">Inductor</figcaption>
             </figure>
             <div className="member-alias">
               <p className="alias-label mono">Apodo</p>
-              {person.nickname?.trim() ? <p className="alias-name">«{person.nickname.trim()}»</p> : <p className="alias-name empty">Sin apodo</p>}
+              {person.nickname?.trim() ? <p className="alias-name">{person.nickname.trim()}</p> : <p className="alias-name empty">Sin apodo</p>}
               <p className="alias-label mono group-label">Tu grupo de carrera</p>
               <p className="group-chip" style={{ ['--dot' as string]: logo.colour }}>
                 <i aria-hidden="true" />
@@ -263,7 +292,6 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
               </p>
             </div>
           </div>
-          <SongPlayer song={person.song} />
           <dl className="member-grid">
             <div className="wide"><dt>Carrera</dt><dd>{career || '—'}</dd></div>
             {secondCareer && <div className="wide"><dt>Otra carrera</dt><dd>{secondCareer}</dd></div>}
@@ -274,30 +302,71 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
             <div><dt>Usuario</dt><dd className="mono">@{person.username}</dd></div>
             <div className={inductions === null ? 'wide' : undefined}><dt>Número</dt><dd className="mono">{personNumber(person.id, person.birth_date)}</dd></div>
           </dl>
-          <ul className="slots identity-slots dni-slots">
-            {(medals.length ? medals : [{ career, other: false }]).map((m) => (
-              <li key={m.career} className="slot done career-slot">
-                <button type="button" className="slot-btn" aria-haspopup="dialog" aria-label={m.other ? 'Ver tu otra insignia' : 'Ver tu insignia de la carrera'} onClick={() => setZoom(<InsigniaStory career={m.career} other={m.other} />)}>
-                  <Insignia career={m.career} size={92} other={m.other} />
-                  <span className="slot-name">{m.other ? 'Tu otra carrera' : 'Tu carrera'}</span>
-                </button>
-              </li>
-            ))}
-            <li className={`slot ${generation ? 'done' : 'rest'}`}>
-              <div className="slot-btn">
-                {sealedGenerationsOf(generation).length > 0 ? <GenerationSeals generation={generation} size={86} /> : generation ? <TextSeal center={generation} top="Generación" bottom="Inducción Javeriana" size={86} tilt={-3} /> : <span className="slot-ghost" aria-hidden="true"><b>GENERACIÓN</b></span>}
-                <span className="slot-name">Generación</span>
-                <span className={`flap-mini${generation ? ' done' : ''}`}>{generation || 'Por definir'}</span>
-              </div>
-            </li>
-            <li className={`slot ${joined ? 'done' : 'rest'}`}>
-              <div className="slot-btn">
-                {joined ? <TextSeal center={joined} top="Ingresó a inducción" bottom="Pontificia Universidad Javeriana" size={86} tilt={4} /> : <span className="slot-ghost" aria-hidden="true"><b>INGRESO</b></span>}
-                <span className="slot-name">Ingresó a inducción</span>
-                <span className={`flap-mini${joined ? ' done' : ''}`}>{joined || 'Por definir'}</span>
-              </div>
-            </li>
-          </ul>
+        </div>
+      </>
+    )
+  } else if (spec.kind === 'insignia') {
+    // the medal of a career on a sheet of its own: big, and what it means
+    const m = spec.medal
+    const t = insigniaText(m.career, m.other)
+    content = (
+      <>
+        <header className="leaf-head">
+          <div className="grow">
+            <p className="doc-kicker">{m.other ? 'Tu otra insignia' : 'Tu insignia'}</p>
+            <h2 className="leaf-title">{m.career || 'Ingeniería'}</h2>
+          </div>
+        </header>
+        <div className="leaf-body insignia-page">
+          <button type="button" className="seal-btn insignia-big" aria-haspopup="dialog" aria-label={m.other ? 'Ver tu otra insignia en grande' : 'Ver tu insignia de la carrera en grande'} onClick={() => setZoom(<InsigniaStory career={m.career} other={m.other} />)}>
+            <Insignia career={m.career} size={214} other={m.other} />
+          </button>
+          <div className="insignia-story page">
+            <p><strong>{t.career}</strong></p>
+            {t.engineer && <p>{t.engineer}</p>}
+            <p className="claver">{t.claver}</p>
+          </div>
+        </div>
+      </>
+    )
+  } else if (spec.kind === 'generation') {
+    // the seal of the generation and who else is in it
+    const generation = person.generation?.trim()
+    const sealed = sealedGenerationsOf(generation)
+    const folk: (PassportPersonRow & { me?: boolean })[] = [{ kind: 'generation', record_id: null, committee: null, person_id: person.id, full_name: person.full_name, nickname: person.nickname ?? null, photo_path: person.photo_path, is_lead: false, me: true }, ...generationMatesOf(data)]
+    const seal = (size: number) =>
+      sealed.length > 0 ? <GenerationSeals generation={generation} size={size} /> : generation ? <TextSeal center={generation} top="Generación" bottom="Inducción Javeriana" size={size} tilt={-3} /> : <span className="slot-ghost big" aria-hidden="true"><b>GENERACIÓN</b></span>
+    content = (
+      <>
+        <header className="leaf-head">
+          <div className="grow">
+            <p className="doc-kicker">Tu generación</p>
+            <h2 className="leaf-title">{generation || 'Por definir'}</h2>
+          </div>
+        </header>
+        <div className="leaf-body generation-page">
+          {generation ? (
+            <button type="button" className="seal-btn" aria-haspopup="dialog" aria-label="Ver el sello de tu generación" onClick={() => show('Tu generación', seal(250), generation, 'El sello de quienes entraron contigo a la inducción.')}>
+              {seal(sealed.length > 1 ? 150 : 196)}
+            </button>
+          ) : (
+            seal(196)
+          )}
+          {generation ? (
+            <div className="folk-block">
+              <p className="alias-label mono">{folk.length > 1 ? `Contigo, ${folk.length - 1} ${folk.length === 2 ? 'persona' : 'personas'} de tu generación` : 'Eres la primera persona de tu generación en la app'}</p>
+              <ul className="folk">
+                {folk.map((m) => (
+                  <li key={m.person_id} className={m.me ? 'me' : undefined}>
+                    <Avatar name={m.full_name} photoPath={m.photo_path} size={46} />
+                    <span>{m.me ? 'Tú' : callName(m)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <p className="muted team-note">Cuando el coordi te ponga en una generación, aquí estará su sello y quienes son de ella.</p>
+          )}
         </div>
       </>
     )
@@ -387,6 +456,9 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
         </>
       )
     } else if (spec.kind === 'committee') {
+      const crew = committeeMatesOf(data, record, committee?.key ?? null)
+      const leads = crew.filter((m) => m.is_lead)
+      const others = crew.filter((m) => !m.is_lead)
       const seal = (size: number) => (committee ? <CommitteeLogo committee={committee.key} gold={lead} size={size} label={`Logo del comité ${committee.name}${lead ? ', dorado: lo coordinas' : ''}`} /> : null)
       content = (
         <>
@@ -401,21 +473,50 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
             <div className="committee-seal-row">
               {committee ? (
                 <button type="button" className="seal-btn" aria-haspopup="dialog" aria-label="Ver el sello de tu comité" onClick={() => show(`Comité ${committee.name}`, seal(250), lead ? 'Coordi' : 'Miembro', committee.myth)}>
-                  {seal(176)}
+                  {seal(150)}
                 </button>
               ) : (
                 <span className="slot-ghost big" aria-hidden="true"><b>COMITÉ</b></span>
               )}
               {committee && <p className="committee-tagline">{committee.tagline}</p>}
             </div>
-            {committee && <p className="subtheme-myth">{committee.myth}</p>}
-            {committee?.description && <p className="pp-about">{committee.description}</p>}
             {committee && (
               <p className={`pp-role${lead ? ' gold' : ''}`}>
                 <Star size={16} fill={lead ? 'currentColor' : 'none'} aria-hidden="true" />
                 <span>{lead ? 'Coordinas este comité' : 'Eres parte de este comité'}</span>
               </p>
             )}
+            {committee && leads.length > 0 && (
+              <div className="folk-block">
+                <p className="alias-label mono">{lead ? 'Coordinas junto a' : leads.length > 1 ? 'Tus coordis' : 'Tu coordi'}</p>
+                <ul className="lead-cards">
+                  {leads.map((m) => (
+                    <li key={m.person_id}>
+                      <Avatar name={m.full_name} photoPath={m.photo_path} size={62} />
+                      <span>
+                        <strong>{callName(m)}</strong>
+                        <small>{m.nickname?.trim() ? m.full_name : 'Coordi'}</small>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {committee && others.length > 0 && (
+              <div className="folk-block">
+                <p className="alias-label mono">{others.length === 1 ? 'Tu compañero de comité' : `Tus ${others.length} compañeros de comité`}</p>
+                <ul className="folk">
+                  {others.map((m) => (
+                    <li key={m.person_id}>
+                      <Avatar name={m.full_name} photoPath={m.photo_path} size={40} />
+                      <span>{callName(m)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {committee && <p className="subtheme-myth">{committee.myth}</p>}
+            {committee?.description && <p className="pp-about">{committee.description}</p>}
             {!committee && <p className="muted">Cuando te asignen un comité, aquí estarán sus sellos y sus cartas.</p>}
           </div>
         </>
@@ -423,7 +524,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
     } else if (spec.kind === 'team') {
       const photo = photoSealOf(record, ctx)
       const photoSeal = (size: number) => photo && <PhotoSeal url={photoUrl(photo.path)} top={photo.top} bottom={photo.bottom} size={size} tilt={3} />
-      const mates = ctx?.partners ?? []
+      const mates = matesOf(data, record)
       const kicker = role === 'runner' ? 'Tu grupo' : role === 'base' ? 'Tu base' : 'Tu Carrera'
       const name = role === 'runner' ? ctx?.team_name : role === 'base' ? ctx?.base_name : ctx?.event_name
       const waiting = role === 'runner' ? 'Sin grupo todavía' : role === 'base' ? 'Sin base todavía' : 'Sin Carrera todavía'
@@ -455,11 +556,12 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
               <div className="team-mates">
                 <p className="alias-label mono">{withWhom}</p>
                 {mates.length ? (
-                  <ul className={mates.length > 2 ? 'two' : undefined}>
+                  <ul className={`mate-cards n${Math.min(mates.length, 3)}`}>
                     {mates.map((m) => (
-                      <li key={m}>
-                        <Avatar name={m} size={44} />
-                        <span>{m}</span>
+                      <li key={m.person_id}>
+                        <Avatar name={m.full_name} photoPath={m.photo_path} size={mates.length > 2 ? 76 : 92} />
+                        <strong>{callName(m)}</strong>
+                        {callName(m) !== m.full_name && <small>{m.full_name}</small>}
                       </li>
                     ))}
                   </ul>
@@ -499,7 +601,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
     } else if (spec.kind === 'closing') {
       const earned = visaSlotsOf(record, data.stamps, data.records).filter((s) => s.kind !== 'entry').length
       const word = STAMP_WORD[role]
-      const mates = (ctx?.partners ?? []).length
+      const mates = matesOf(data, record).length
       const done = !record.term.is_current
       const name = person.nickname?.trim() || person.full_name.split(' ')[0]
       content = (
@@ -577,7 +679,6 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
     )
   }
 
-  const group = groupLogoOf(career, CAREERS)
   const progress = pages > 1 ? (current / (pages - 1)) * 100 : 100
 
   return (
@@ -589,7 +690,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
           <span className="pp-cover-top">Pontificia Universidad Javeriana</span>
           <span className="pp-cover-medal">
             <span className="pp-plate">
-              <GroupLogo career={career} size={132} onDark />
+              <GroupLogo career={career} size={132} gold />
             </span>
           </span>
           <span className="pp-cover-title">Pasaporte</span>
@@ -600,7 +701,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
           </span>
           <span className="pp-cover-sub">Inducción Javeriana</span>
           <span className="pp-cover-name">{person.full_name}</span>
-          <span className="pp-cover-career mono" style={{ ['--dot' as string]: group.colour }}>
+          <span className="pp-cover-career mono">
             <i aria-hidden="true" />
             {career}
           </span>
@@ -621,9 +722,12 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
               <small className="mono">{chapter.title}</small>
               <strong>{pageLabel(spec)}</strong>
             </p>
-            <button type="button" className="pp-icon-btn ghost" onClick={() => setIndexOpen(true)} aria-label="Abrir el índice del pasaporte" aria-haspopup="dialog">
-              <List size={22} aria-hidden="true" />
-            </button>
+            <div className="pp-bar-actions">
+              <SongPill song={person.song} />
+              <button type="button" className="pp-icon-btn ghost" onClick={() => setIndexOpen(true)} aria-label="Abrir el índice del pasaporte" aria-haspopup="dialog">
+                <List size={22} aria-hidden="true" />
+              </button>
+            </div>
           </header>
 
           <div
@@ -644,13 +748,12 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
             <article key={page} className={`leaf ${dir === 'next' ? 'turn-next' : 'turn-prev'}${articleClass}`} style={articleStyle}>
               {spec.kind !== 'blank' && (
                 <span className="leaf-mark" aria-hidden="true">
-                  {spec.kind === 'dni' ? <GroupLogo career={career} size={300} /> : <CultureEmblem culture={ornament} size={300} />}
+                  <CultureEmblem culture={ornament} size={300} />
                 </span>
               )}
               {spec.kind !== 'blank' && <CultureOrnament culture={ornament} />}
               {content}
               {spec.kind !== 'blank' && <Mrz lines={footer} />}
-              <p className="page-no mono" aria-hidden="true">{current + 1} / {pages}</p>
               {spec.kind !== 'blank' && <CultureOrnament culture={ornament} />}
             </article>
           </div>
