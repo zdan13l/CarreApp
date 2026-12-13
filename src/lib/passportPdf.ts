@@ -10,9 +10,9 @@ import { airportCode } from './flight'
 import { embedBadgePictures } from './badgePictures'
 import { logoDataUrl } from './committeeLogo'
 import { bakedLogoUrl, COMMITTEES, committeeIntroPages, committeeOf, committeesOfRecord, fileNameMatches, hasFileLogo, hasLogo, logoUrl, type Committee } from './committees'
-import { embedSealAssets, generationPicture, generationsOf, sealedGenerationsOf, sealForSeed, sealInkVar, type GenerationSeal } from './seals'
+import { embedSealAssets, generationPicture, generationsOf, sealedGenerationsOf, sealForSeed, sealInkVar } from './seals'
 import { ageOf } from './birthday'
-import { personNumber, PASSPORT_ROLE_LONG } from './passports'
+import { callName, personNumber, PASSPORT_ROLE_LONG } from './passports'
 import { jpegPdf } from './pdf'
 import { mrzText, stampLook, stampTime } from './stamp'
 import { photoUrl } from './storage'
@@ -21,13 +21,17 @@ import { careerKey } from '../components/CareerEmblem'
 import GroupSeal from '../components/GroupSeal'
 import { groupLogoOf } from './groupLogo'
 import { CAREERS } from './passportWords'
-import { medalsOf } from './careers'
+import { insigniaText } from './insigniaTexts'
 import Insignia from '../components/Insignia'
 import GenerationSeals from '../components/GenerationSeal'
 import { eventSealFilesOf } from './eventSealStore'
 import CultureEmblem, { CultureOrnament } from '../components/CultureEmblem'
 import {
+  committeeMatesOf,
   contextOf,
+  generationMatesOf,
+  matesOf,
+  medalSheetsOf,
   photoSealOf,
   STAMP_WORD,
   visaNote,
@@ -36,6 +40,7 @@ import {
   type MemberRecord,
   type VisaSlot,
   readerOf,
+  careerOfData,
 } from '../components/MemberPassport'
 import MythologySeal from '../components/MythologySeal'
 import { CultureSeal, PhotoSeal, TextSeal } from '../components/Seals'
@@ -66,9 +71,19 @@ function groupInk(career: string, onDark = false): string {
   return tone ? (onDark ? TONE_DARK : TONE_LIGHT)[tone] ?? FOIL[0] : logo.colour.startsWith('#') ? logo.colour : FOIL[0]
 }
 /** The logo of the group of the career as a piece of the page (its drawing, in the colour of the group). */
-function groupLogoPiece(ctx: PageContext, career: string, x: number, y: number, size: number, onDark = false): string {
+function groupLogoPiece(ctx: PageContext, career: string, x: number, y: number, size: number, ink?: string): string {
   const logo = groupLogoOf(career, CAREERS)
-  return pieces(ctx).piece(createElement(GroupSeal, { groupKey: logo.key, imageUrl: null, initial: logo.initial, size, color: 'currentColor' }), x, y, size, size, 0, groupInk(career, onDark))
+  return pieces(ctx).piece(createElement(GroupSeal, { groupKey: logo.key, imageUrl: null, initial: logo.initial, size, color: 'currentColor' }), x, y, size, size, 0, ink ?? groupInk(career))
+}
+
+/** A round picture of a person (their photo, or their initials on blue), with a ring. */
+function avatarPiece(ctx: PageContext, id: string, person: { full_name: string; photo_path: string | null }, cx: number, cy: number, r: number, ring: string): string {
+  const href = person.photo_path ? ctx.assets.photos?.[person.photo_path] : null
+  const initials = (person.full_name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('') || '?').toUpperCase()
+  const inside = href
+    ? `<clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><image href="${href}" x="${cx - r}" y="${cy - r}" width="${r * 2}" height="${r * 2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/>`
+    : `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${NAVY[0]}"/>${text(cx, cy + r * 0.36, initials, { size: r * 0.95, weight: 800, fill: '#ffffff', anchor: 'middle', stretch: true })}`
+  return `${inside}<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${ring}" stroke-width="3"/>`
 }
 
 const NAVY = ['#234bb5', '#0c1c55']
@@ -223,13 +238,13 @@ function cover(ctx: PageContext): string {
     ${corner(44, 44, 1, 1)}${corner(556, 44, -1, 1)}${corner(44, 796, 1, -1)}${corner(556, 796, -1, -1)}
     ${text(300, 96, 'PONTIFICIA UNIVERSIDAD JAVERIANA', { size: 11.5, mono: true, spacing: 3.2, fill: '#c9d6ff', anchor: 'middle' })}
     <circle cx="300" cy="290" r="152" fill="url(#plate)" stroke="${GOLD}" stroke-width="2.6"/><circle cx="300" cy="290" r="162" fill="none" stroke="${GOLD}" stroke-opacity=".55" stroke-width="1.4"/><circle cx="300" cy="290" r="140" fill="none" stroke="${GOLD}" stroke-opacity=".45" stroke-dasharray="4 5"/>
-    ${groupLogoPiece(ctx, career, 188, 178, 224, true)}
+    ${groupLogoPiece(ctx, career, 188, 178, 224, GOLD)}
     ${text(300, 540, 'PASAPORTE', { size: 86, weight: 800, fill: 'url(#foil)', anchor: 'middle', stretch: true, spacing: 2 })}
     <path d="M150 566H275M325 566H450" stroke="${GOLD}" stroke-width="1.2" opacity=".7"/><path d="M300 558l2.6 5.2 5.8.8-4.2 4 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.2-4 5.8-.8z" fill="${GOLD}"/>
     ${text(300, 612, 'INDUCCIÓN JAVERIANA', { size: 14, mono: true, spacing: 4.4, fill: '#c9d6ff', anchor: 'middle' })}
     ${lines(300, 674, name, 38, { size: 33, weight: 800, fill: '#ffffff', anchor: 'middle', stretch: true })}
     <rect x="${300 - 130}" y="${chip}" width="260" height="30" rx="7" fill="none" stroke="${GOLD}" stroke-opacity=".5"/>
-    <circle cx="${300 - 130 + 18}" cy="${chip + 15}" r="5" fill="${groupInk(career, true)}"/>
+    <circle cx="${300 - 130 + 18}" cy="${chip + 15}" r="5" fill="${GOLD}"/>
     ${text(300 + 8, chip + 20, career.toUpperCase().slice(0, 30), { size: 12, mono: true, spacing: 2, fill: GOLD, anchor: 'middle' })}`,
     defs,
     NAVY[1],
@@ -254,56 +269,96 @@ function page(ctx: PageContext, look: PageLook, body: string, no: number, total:
 const mrzOf = (name: string, second: string): [string, string] => [`P<PUJ<<${mrzText(name, 23)}`, second.padEnd(30, '<').slice(0, 30)]
 
 function identity(ctx: PageContext, no: number, total: number): string {
-  const { person, records } = ctx.data
-  const career = person.career?.trim() || records[0]?.career || ''
+  const { person } = ctx.data
+  const career = careerOfData(ctx.data)
   const secondCareer = person.second_career?.trim() || ''
-  const medals = medalsOf(career, secondCareer)
-  const double = medals.length > 1 // a double program: both medals in the header, a little smaller
-  const headX = double ? 166 : 136
   const ink = INKS[1]
-  const { piece } = pieces(ctx)
-  const nameLines = wrap(person.full_name.toUpperCase(), double ? 21 : 24)
+  const nameLines = wrap(person.full_name.toUpperCase(), 24)
   const inductions = person.inductions ?? null // migration 0044: how many inductions they have taken part in
   const generation = person.generation?.trim()
   const joined = person.joined_term?.trim()
   const age = ageOf(person.birth_date)
-  const rows: [string, string][] = [
-    ['CARRERA', secondCareer ? `${career} + ${secondCareer}` : career || '—'],
-    ['INGRESÓ A INDUCCIÓN', joined || 'Por definir'],
-    ['GENERACIÓN', generation || 'Por definir'],
-    ['USUARIO', `@${person.username}`],
-    ['NÚMERO', personNumber(person.id, person.birth_date)],
+  // the logo of the group of careers, the insignias and the generation seal are not here any more: the insignias and the seal have a sheet each
+  const rows: [string, string, boolean][] = [
+    ['CARRERA', career || '—', true],
+    ...(secondCareer ? ([['OTRA CARRERA', secondCareer, true]] as [string, string, boolean][]) : []),
+    ['INGRESÓ A INDUCCIÓN', joined || 'Por definir', false],
+    ['GENERACIÓN', generation || 'Por definir', false],
+    ...(inductions !== null ? ([['INDUCCIONES', String(inductions), false]] as [string, string, boolean][]) : []),
+    ['EDAD', age === null ? 'Por definir' : `${age} años`, false],
+    ['USUARIO', `@${person.username}`, false],
+    ['NÚMERO', personNumber(person.id, person.birth_date), false],
   ]
+  let y = 470
+  let col = 0
   const grid = rows
-    .map(([k, v], i) => {
-      const wide = i === 0
-      const col = wide ? 0 : (i - 1) % 2
-      const row = wide ? 0 : 1 + Math.floor((i - 1) / 2)
-      const x = 56 + col * 258
-      const y = 408 + row * 54
-      return `${text(x, y, k, { size: 9.5, mono: true, spacing: 2, fill: FAINT })}${lines(x, y + 19, wrap(v, wide ? 34 : 26).slice(0, 2), 17, { size: 15, weight: 800, mono: k === 'USUARIO' || k === 'NÚMERO', fill: INK })}`
+    .map(([k, v, wide]) => {
+      if (wide && col === 1) {
+        col = 0
+        y += 62
+      }
+      const x = 56 + (wide ? 0 : col * 258)
+      const out = `${text(x, y, k, { size: 9.5, mono: true, spacing: 2, fill: FAINT })}${lines(x, y + 21, wrap(v, wide ? 34 : 26).slice(0, 2), 18, { size: 16, weight: 800, mono: k === 'USUARIO' || k === 'NÚMERO', fill: INK })}`
+      if (wide) y += 62
+      else if (col === 0) col = 1
+      else {
+        col = 0
+        y += 62
+      }
+      return out
     })
     .join('')
   const photo = ctx.assets.photo
-    ? `<clipPath id="ph"><rect x="56" y="160" width="150" height="190" rx="14"/></clipPath><image href="${ctx.assets.photo}" x="56" y="160" width="150" height="190" preserveAspectRatio="xMidYMid slice" clip-path="url(#ph)"/>`
-    : `<rect x="56" y="160" width="150" height="190" rx="14" fill="#dfe5f1"/>${text(131, 275, (person.full_name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('') || '?').toUpperCase(), { size: 58, weight: 800, fill: MUTED, anchor: 'middle', stretch: true })}`
-  const genSeal: GenerationSeal | undefined = sealedGenerationsOf(generation)[0]
-  const slot = (x: number, label: string, value: string | undefined, top: string, bottom: string, tilt: number) =>
-    `${value ? piece(createElement(TextSeal, { center: value, top, bottom, size: 150, tilt: 0 }), x, 566, 150, 150, tilt, ink, PAPER) : `<circle cx="${x + 75}" cy="641" r="72" fill="none" stroke="${LINE}" stroke-width="2" stroke-dasharray="6 6"/>${text(x + 75, 646, label.toUpperCase(), { size: 12, mono: true, spacing: 2, fill: FAINT, anchor: 'middle' })}`}${text(x + 75, 736, label, { size: 14, weight: 800, anchor: 'middle', stretch: true })}${text(x + 75, 752, (value ?? 'Por definir').toUpperCase().slice(0, 22), { size: 9.5, mono: true, spacing: 1.6, fill: FAINT, anchor: 'middle' })}`
+    ? `<clipPath id="ph"><rect x="56" y="168" width="170" height="214" rx="16"/></clipPath><image href="${ctx.assets.photo}" x="56" y="168" width="170" height="214" preserveAspectRatio="xMidYMid slice" clip-path="url(#ph)"/>`
+    : `<rect x="56" y="168" width="170" height="214" rx="16" fill="#dfe5f1"/>${text(141, 290, (person.full_name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('') || '?').toUpperCase(), { size: 64, weight: 800, fill: MUTED, anchor: 'middle', stretch: true })}`
   const body = `
-    ${double ? medals.map((m, i) => piece(createElement(Insignia, { career: m.career, other: m.other, size: 44 }), 54 + i * 54, 50, 44, 60, 0)).join('') : groupLogoPiece(ctx, career, 54, 50, 66)}
-    ${text(headX, 82, 'DOCUMENTO DE IDENTIDAD · INDUCCIÓN', { size: 11, mono: true, spacing: 2.4, fill: FAINT })}
-    ${lines(headX, 112, nameLines.slice(0, 2), 30, { size: 26, weight: 800, stretch: true })}
-    <path d="M56 140H544" stroke="${LINE}" stroke-dasharray="3 4"/>
-    ${photo}<rect x="56" y="160" width="150" height="190" rx="14" fill="none" stroke="${ink}" stroke-width="4"/>
-    ${text(242, 184, 'APODO', { size: 10, mono: true, spacing: 2.4, fill: FAINT })}
-    ${person.nickname?.trim() ? lines(242, 222, wrap(`«${person.nickname.trim()}»`, 15).slice(0, 2), 36, { size: 34, weight: 800, fill: ink, stretch: true }) : text(242, 216, 'Sin apodo', { size: 20, fill: FAINT })}
-    ${person.song ? `${text(242, 266, 'CANCIÓN', { size: 10, mono: true, spacing: 2.4, fill: FAINT })}${lines(242, 292, wrap(person.song.title, 24).slice(0, 2), 21, { size: 17, weight: 800, fill: INK })}${text(242, 336, person.song.artist.slice(0, 40), { size: 13, fill: MUTED })}` : text(242, 290, 'Sin canción', { size: 15, fill: FAINT })}
-    ${grid}
-    ${inductions !== null ? `${text(400, 408, 'INDUCCIONES', { size: 9.5, mono: true, spacing: 2, fill: FAINT })}${text(400, 436, String(inductions), { size: 26, weight: 800, fill: ink, stretch: true })}` : ''}
-    ${age !== null ? `${text(494, 408, 'EDAD', { size: 9.5, mono: true, spacing: 2, fill: FAINT })}${text(494, 436, String(age), { size: 26, weight: 800, fill: ink, stretch: true })}` : ''}
-    ${genSeal ? piece(createElement(GenerationSeals, { generation: genSeal.name, size: 150 }), 86, 566, 150, 150, -3, ink, PAPER) + text(161, 740, 'GENERACIÓN', { size: 9.5, mono: true, spacing: 2, fill: FAINT, anchor: 'middle' }) : slot(86, 'Generación', generation, 'Generación', 'Inducción Javeriana', -3)}${slot(364, 'Ingresó a inducción', joined, 'Ingresó a inducción', 'Pontificia Universidad Javeriana', 4)}`
+    ${text(56, 82, 'DOCUMENTO DE IDENTIDAD · INDUCCIÓN', { size: 11, mono: true, spacing: 2.4, fill: FAINT })}
+    ${lines(56, 114, nameLines.slice(0, 2), 30, { size: 27, weight: 800, stretch: true })}
+    <path d="M56 142H544" stroke="${LINE}" stroke-dasharray="3 4"/>
+    ${photo}<rect x="56" y="168" width="170" height="214" rx="16" fill="none" stroke="${ink}" stroke-width="4"/>
+    ${text(262, 196, 'APODO', { size: 10, mono: true, spacing: 2.4, fill: FAINT })}
+    ${person.nickname?.trim() ? lines(262, 238, wrap(person.nickname.trim(), 14).slice(0, 2), 40, { size: 38, weight: 800, fill: ink, stretch: true }) : text(262, 232, 'Sin apodo', { size: 20, fill: FAINT })}
+    ${person.song ? `${text(262, 306, 'CANCIÓN', { size: 10, mono: true, spacing: 2.4, fill: FAINT })}${lines(262, 332, wrap(person.song.title, 22).slice(0, 2), 21, { size: 17, weight: 800, fill: INK })}${text(262, 376, person.song.artist.slice(0, 36), { size: 13, fill: MUTED })}` : ''}
+    ${grid}`
   return page(ctx, { culture: 'general', mrz: mrzOf(person.full_name, `PUJ<<${careerKey(career).toUpperCase()}<<${personNumber(person.id, person.birth_date).slice(4)}`) }, body, no, total, ink)
+}
+
+/** The medal of a career on a sheet of its own, with what it means. */
+function insigniaPage(ctx: PageContext, medal: { career: string; other: boolean }, no: number, total: number): string {
+  const ink = INKS[1]
+  const t = insigniaText(medal.career, medal.other)
+  const rows = [t.career, t.engineer, t.claver].filter((x): x is string => Boolean(x)).flatMap((para, i) => [...(i ? [''] : []), ...wrap(para, 58)])
+  const body = `
+    ${text(56, 82, medal.other ? 'TU OTRA INSIGNIA' : 'TU INSIGNIA', { size: 12, mono: true, spacing: 3, fill: FAINT })}
+    ${lines(56, 124, wrap((medal.career || 'Ingeniería').toUpperCase(), 24).slice(0, 2), 38, { size: 34, weight: 800, fill: ink, stretch: true })}
+    <path d="M56 ${medal.career.length > 24 ? 176 : 148}H544" stroke="${LINE}" stroke-dasharray="3 4"/>
+    ${pieces(ctx).piece(createElement(Insignia, { career: medal.career, other: medal.other, size: 260 }), 170, 190, 260, 300, 0)}
+    ${lines(56, 540, rows.slice(0, 14), 19, { size: 13.5, fill: INK })}`
+  return page(ctx, { culture: 'general', mrz: mrzOf(ctx.data.person.full_name, `PUJ<<${careerKey(medal.career).toUpperCase()}<<INSIGNIA`) }, body, no, total, ink)
+}
+
+/** The seal of the generation and who else belongs to it. */
+function generationPage(ctx: PageContext, no: number, total: number): string {
+  const { person } = ctx.data
+  const ink = INKS[1]
+  const generation = person.generation?.trim()
+  const sealed = sealedGenerationsOf(generation)
+  const folk: { full_name: string; nickname: string | null; photo_path: string | null; me?: boolean }[] = [{ full_name: person.full_name, nickname: person.nickname ?? null, photo_path: person.photo_path, me: true }, ...generationMatesOf(ctx.data)]
+  const shown = folk.slice(0, 20)
+  const cell = (m: (typeof folk)[number], i: number) => {
+    const cx = 100 + (i % 4) * 134
+    const cy = 480 + Math.floor(i / 4) * 66
+    return `${avatarPiece(ctx, `g${i}`, m, cx, cy, 22, m.me ? '#a47c28' : ink)}${text(cx + 30, cy + 6, (m.me ? 'Tú' : callName(m)).slice(0, 9), { size: 13, weight: 800 })}`
+  }
+  const body = `
+    ${text(56, 82, 'TU GENERACIÓN', { size: 12, mono: true, spacing: 3, fill: FAINT })}
+    ${text(56, 124, generation || 'Por definir', { size: 40, weight: 800, fill: ink, stretch: true })}
+    <path d="M56 148H544" stroke="${LINE}" stroke-dasharray="3 4"/>
+    ${sealed.length > 0 ? pieces(ctx).piece(createElement(GenerationSeals, { generation, size: 200 }), 200, 168, 200, 200, 0, ink, PAPER) : generation ? pieces(ctx).piece(createElement(TextSeal, { center: generation, top: 'Generación', bottom: 'Inducción Javeriana', size: 200, tilt: 0 }), 200, 168, 200, 200, -3, ink, PAPER) : `<circle cx="300" cy="268" r="90" fill="none" stroke="${LINE}" stroke-width="2" stroke-dasharray="6 6"/>`}
+    ${generation ? text(300, 424, folk.length > 1 ? `CONTIGO, ${folk.length - 1} ${folk.length === 2 ? 'PERSONA' : 'PERSONAS'} DE TU GENERACIÓN` : 'ERES LA PRIMERA PERSONA DE TU GENERACIÓN EN LA APP', { size: 10.5, mono: true, spacing: 2, fill: FAINT, anchor: 'middle' }) : ''}
+    ${generation ? shown.map(cell).join('') : ''}
+    ${folk.length > shown.length ? text(300, 740, `Y ${folk.length - shown.length} MÁS`, { size: 11, mono: true, spacing: 2, fill: FAINT, anchor: 'middle' }) : ''}`
+  return page(ctx, { culture: 'general', mrz: mrzOf(person.full_name, `PUJ<<GENERACION<<${mrzText(generation ?? '', 10)}`) }, body, no, total, ink)
 }
 
 /** The logo of a committee as a picture inside the page (it comes as a data URL: an SVG drawn as a picture cannot load files). A committee without a logo gets a ring with its initial. */
@@ -392,7 +447,7 @@ function teamPage(ctx: PageContext, record: MemberRecord, no: number, total: num
   const { piece } = pieces(ctx)
   const role = record.role
   const photo = photoSealOf(record, c)
-  const mates = c?.partners ?? []
+  const mates = matesOf(ctx.data, record)
   const kicker = role === 'runner' ? 'TU GRUPO' : role === 'base' ? 'TU BASE' : 'TU CARRERA'
   const name = (role === 'runner' ? c?.team_name : role === 'base' ? c?.base_name : c?.event_name) ?? (role === 'runner' ? 'Sin grupo todavía' : role === 'base' ? 'Sin base todavía' : 'Sin Carrera todavía')
   const withWhom = role === 'base' ? 'CON QUIÉN ESTÁS EN LA BASE' : 'CON QUIÉN CORRES'
@@ -402,14 +457,25 @@ function teamPage(ctx: PageContext, record: MemberRecord, no: number, total: num
     : role === 'coordinator' && c?.event_name
       ? piece(createElement(CultureSeal, { culture: cultureOf(record.term.theme, record.culture).key, theme: record.term.theme, top: 'Carrera coordinada', bottom: c.event_name, size: 230, tilt: 0 }), 185, 176, 230, 230, -3, l.ink, PAPER)
       : `<circle cx="300" cy="290" r="100" fill="none" stroke="${LINE}" stroke-width="2" stroke-dasharray="6 6"/>`
+  const mateCards = (): string => {
+    const n = mates.length
+    const w = n > 2 ? 150 : 220
+    const gap = 16
+    const x0 = 300 - (n * w + (n - 1) * gap) / 2
+    return mates
+      .slice(0, 4)
+      .map((m, i) => {
+        const x = x0 + i * (w + gap)
+        const cx = x + w / 2
+        const nick = callName(m)
+        return `<rect x="${x}" y="486" width="${w}" height="${n > 2 ? 190 : 210}" rx="16" fill="#eef1fb" stroke="${LINE}"/>${avatarPiece(ctx, `m${i}`, m, cx, n > 2 ? 548 : 560, n > 2 ? 40 : 52, l.ink)}${text(cx, n > 2 ? 630 : 642, nick.slice(0, 12), { size: n > 2 ? 22 : 26, weight: 800, fill: l.ink, anchor: 'middle', stretch: true })}${nick !== m.full_name ? text(cx, n > 2 ? 652 : 668, m.full_name.slice(0, 26), { size: 11.5, fill: MUTED, anchor: 'middle' }) : ''}`
+      })
+      .join('')
+  }
   const people =
     role === 'coordinator'
       ? lines(300, 480, wrap('Tú coordinas: esta Carrera queda en tu historia de la inducción.', 46), 20, { size: 14, fill: MUTED, anchor: 'middle' })
-      : `${text(56, 460, withWhom, { size: 10.5, mono: true, spacing: 2.4, fill: FAINT })}${
-          mates.length
-            ? mates.slice(0, 5).map((m, i) => `<rect x="56" y="${478 + i * 56}" width="488" height="46" rx="12" fill="#eef1fb" stroke="${LINE}"/><circle cx="84" cy="${501 + i * 56}" r="15" fill="${NAVY[0]}"/>${text(84, 506 + i * 56, (m.trim()[0] ?? '?').toUpperCase(), { size: 14, weight: 800, fill: '#ffffff', anchor: 'middle' })}${text(112, 507 + i * 56, m.slice(0, 40), { size: 16, weight: 800 })}`).join('')
-            : text(56, 498, alone, { size: 14, fill: MUTED })
-        }`
+      : `${text(56, 460, withWhom, { size: 10.5, mono: true, spacing: 2.4, fill: FAINT })}${mates.length ? mateCards() : text(56, 498, alone, { size: 14, fill: MUTED })}`
   const body = `
     ${text(56, 82, `${kicker} · ${record.term.name}`, { size: 12, mono: true, spacing: 3, fill: FAINT })}
     ${lines(56, 124, wrap(name, 22).slice(0, 2), 40, { size: 40, weight: 800, fill: l.ink, stretch: true })}
@@ -417,6 +483,33 @@ function teamPage(ctx: PageContext, record: MemberRecord, no: number, total: num
     ${seal}
     ${people}`
   return page(ctx, l, body, no, total, l.ink)
+}
+
+/** The coordi of the committee with their photo and the other people in it. */
+function committeeFolk(ctx: PageContext, record: MemberRecord, key: string, lead: boolean, ink: string): string {
+  const crew = committeeMatesOf(ctx.data, record, key)
+  const leads = crew.filter((m) => m.is_lead).slice(0, 2)
+  const others = crew.filter((m) => !m.is_lead).slice(0, 16)
+  const role = `<rect x="56" y="446" width="488" height="38" rx="10" fill="${lead ? '#f4d575' : '#eef1fb'}" stroke="${lead ? 'none' : LINE}"/>${text(300, 470, lead ? 'COORDINAS ESTE COMITÉ' : 'ERES PARTE DE ESTE COMITÉ', { size: 12, mono: true, spacing: 2.4, fill: lead ? '#1a1200' : ink, anchor: 'middle' })}`
+  let y = 520
+  let out = role
+  if (leads.length) {
+    out += text(56, y, lead ? 'COORDINAS JUNTO A' : leads.length > 1 ? 'TUS COORDIS' : 'TU COORDI', { size: 10.5, mono: true, spacing: 2.4, fill: FAINT })
+    leads.forEach((m, i) => {
+      const top = y + 12 + i * 70
+      out += `<rect x="56" y="${top}" width="488" height="60" rx="14" fill="#fbf3d9" stroke="#a47c28"/>${avatarPiece(ctx, `lead${i}`, m, 92, top + 30, 22, '#a47c28')}${text(128, top + 28, callName(m).slice(0, 22), { size: 18, weight: 800 })}${text(128, top + 46, (m.nickname?.trim() ? m.full_name : 'Coordi').slice(0, 36), { size: 12, fill: MUTED })}`
+    })
+    y += 12 + leads.length * 70 + 14
+  }
+  if (others.length) {
+    out += text(56, y, others.length === 1 ? 'TU COMPAÑERO DE COMITÉ' : `TUS ${others.length} COMPAÑEROS DE COMITÉ`, { size: 10.5, mono: true, spacing: 2.4, fill: FAINT })
+    others.forEach((m, i) => {
+      const cx = 80 + (i % 4) * 124
+      const cy = y + 32 + Math.floor(i / 4) * 46
+      out += `${avatarPiece(ctx, `crew${i}`, m, cx, cy, 16, ink)}${text(cx + 22, cy + 5, callName(m).slice(0, 8), { size: 12, weight: 800 })}`
+    })
+  }
+  return out
 }
 
 function committeePage(ctx: PageContext, record: MemberRecord, which: { key: string | null; lead: boolean }, no: number, total: number): string {
@@ -429,7 +522,8 @@ function committeePage(ctx: PageContext, record: MemberRecord, which: { key: str
     <path d="M56 148H544" stroke="${LINE}" stroke-dasharray="3 4"/>
     ${committee ? logoImage(ctx, committee.key, which.lead, 56, 172, 220) : `<circle cx="166" cy="282" r="100" fill="none" stroke="${LINE}" stroke-width="2" stroke-dasharray="6 6"/>${text(166, 288, 'COMITÉ', { size: 15, mono: true, spacing: 2, fill: FAINT, anchor: 'middle' })}`}
     ${committee ? lines(310, 250, wrap(committee.tagline, 18), 34, { size: 30, weight: 800, fill: l.ink, stretch: true }) : ''}
-    ${committee ? lines(310, 330, wrap(committee.myth, 34), 17, { size: 13, italic: true, fill: MUTED }) : ''}`
+    ${committee ? lines(310, 330, wrap(committee.myth, 34), 17, { size: 13, italic: true, fill: MUTED }) : ''}
+    ${committee ? committeeFolk(ctx, record, committee.key, which.lead, l.ink) : ''}`
   return page(ctx, l, body, no, total, l.ink)
 }
 
@@ -493,7 +587,7 @@ function closingPage(ctx: PageContext, record: MemberRecord, no: number, total: 
   const done = !record.term.is_current
   const earned = visaSlotsOf(record, ctx.data.stamps, ctx.data.records).filter((x) => x.kind !== 'entry').length
   const word = STAMP_WORD[record.role]
-  const mates = (contextOf(ctx.data, record)?.partners ?? []).length
+  const mates = matesOf(ctx.data, record).length
   const nCommittees = committeesOfRecord(record).length
   const tiles: [number, string][] = [
     [earned, earned === 1 ? word.one : word.many],
@@ -535,10 +629,13 @@ export function passportPageSvgs(ctx: PageContext): string[] {
   const intro = committeeIntroPages()
   const lettersFor = (r: MemberRecord) => lettersOf(r, ctx.data.person.joined_term, ctx.data.words ?? [], readerOf(ctx.data, r))
   const letterCount = (r: MemberRecord) => lettersFor(r).general.length + Object.values(lettersFor(r).byCommittee).reduce((n, list) => n + list.length, 0)
-  // per induction: the cover, the subtheme, the team page and the closing page, plus the letters, the committee pages and the visas
-  const total = 2 + intro.length + records.reduce((n, r) => n + 4 + letterCount(r) + committeePagesOf(r).length + visaCount(r), 0) + BLANK_PAGES_PDF
+  // the cover, the identity page, one sheet per insignia and the generation; then per induction: the cover, the subtheme, the team page and the closing page, plus the letters, the committee pages and the visas
+  const medals = medalSheetsOf(ctx.data)
+  const total = 3 + medals.length + intro.length + records.reduce((n, r) => n + 4 + letterCount(r) + committeePagesOf(r).length + visaCount(r), 0) + BLANK_PAGES_PDF
   const svgs = [cover(ctx), identity(ctx, 2, total)]
   let no = 3
+  for (const m of medals) svgs.push(insigniaPage(ctx, m, no++, total)) // the insignia of the career (and of the other career) on a sheet of its own
+  svgs.push(generationPage(ctx, no++, total))
   intro.forEach((items, i) => svgs.push(committeesIntro(ctx, items, i, intro.length, no++, total)))
   // the same order as the booklet of the screen: the cover of the induction, the words of all the coordis, the subtheme with the group of the career,
   // the words of the coordi of that group, each committee with its words, the group or base they run with or staff, the visas and the closing page
@@ -618,6 +715,16 @@ async function loadPhotos(data: MemberPassportData): Promise<{ photo: string | n
       if (d) photos[seal.path] = d
     }
   }
+  const wanted = new Set<string>()
+  for (const p of data.people ?? []) if (p.photo_path) wanted.add(p.photo_path)
+  if (data.person.photo_path) wanted.add(data.person.photo_path) // the person among their generation mates
+  await Promise.all(
+    [...wanted].map(async (path) => {
+      const href = photoUrl(path, true) // the small copy is plenty for a round picture of 44 px
+      const d = href ? await dataUrl(href) : null
+      if (d) photos[path] = d
+    }),
+  )
   return { photo, photos }
 }
 
