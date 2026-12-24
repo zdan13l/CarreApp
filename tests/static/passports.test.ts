@@ -436,11 +436,12 @@ describe('inductions and double program (0044)', () => {
   })
 
 describe('the seal of the theme Mitologías (the picture of the five cultures)', () => {
-  it('is a picture turned into one ink, drawn like the stamps, and the PDF embeds it before drawing', () => {
+  it('is the coordinator drawing already in gold, keeps its own colours, and the PDF embeds the picture before drawing', () => {
     const seal = read('src/components/MythologySeal.tsx')
-    expect(seal).toContain("MYTHOLOGY_SEAL_FILE = 'ink/mitologias.png'")
-    expect(seal).toMatch(/<InkPicture source=\{\{ file: MYTHOLOGY_SEAL_FILE \}\}/)
-    expect(fs.existsSync(rootPath('public/sellos/ink/mitologias.png'))).toBe(true)
+    expect(seal).toContain("MYTHOLOGY_SEAL_FILE = 'mitologias-oro.webp'")
+    expect(seal).toMatch(/<image href=\{assetUrl\(MYTHOLOGY_SEAL_FILE\)\}/)
+    for (const file of ['src/components/MemberPassport.tsx', 'src/lib/passportPdf.ts']) expect(read(file), file).not.toMatch(/MythologySeal[^\n]{0,40}color/)
+    expect(fs.existsSync(rootPath('public/sellos/mitologias-oro.webp'))).toBe(true)
     expect(read('src/lib/passportPdf.ts')).toMatch(/files\.push\(MYTHOLOGY_SEAL_FILE\)/)
   })
 })
