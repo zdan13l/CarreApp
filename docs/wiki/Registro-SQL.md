@@ -85,6 +85,7 @@ Historial de **todos los scripts SQL aplicados** en el proyecto de Supabase. Cad
 | 0070 | [`0070_tope_de_recordatorios_de_demora.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0070_tope_de_recordatorios_de_demora.sql) | 2026-12-11 | Los avisos de demora se recuerdan cada 2 min, como máximo 4 veces por grupo |
 | 0071 | [`0071_companeros_en_la_base.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0071_companeros_en_la_base.sql) | 2026-12-11 | El pasaporte dice con quién estás en la base (como ya decía con quién corres) |
 | 0072 | [`0072_gente_del_pasaporte.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0072_gente_del_pasaporte.sql) | 2026-12-12 | El pasaporte enseña con foto a la pareja del grupo, al coordi y a los compañeros de cada comité y a la generación |
+| 0073 | [`0073_texto_de_la_insignia.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0073_texto_de_la_insignia.sql) | 2026-12-23 | Cada insignia puede llevar el texto que el pasaporte enseña bajo la medalla, escrito por el coordinador |
 | — | [`push_setup.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/push_setup.sql) | _pendiente_ | Guarda la clave del envío y programa la revisión cada 10 s (se corre una vez, con tu clave) |
 | — | [`seed_admin.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/seed_admin.sql) | 2026-11-15 | Crea el primer administrador y la Carrera inicial (no es una migración; se corre una vez) |
 
@@ -1051,3 +1052,15 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 **Aplicada en producción:** sí, el 2026-12-12 (la aplicó el mantenedor a mano en el SQL Editor).
 
 **Cómo revertir.** `drop function public.my_passport_people();`
+
+## 0073 — El texto de la insignia (2026-12-23)
+
+**Qué cambia.** Columna nueva `badges.passport_text` (texto, hasta 1500 caracteres, vacía por defecto). Es el texto que el pasaporte enseña bajo la medalla de cada insignia (la de cada grupo de carreras y la general). Vacío = el texto que la app trae. Ninguna política nueva: `badges_read` (todos los que iniciaron sesión leen) y `badges_admin` (solo el coordinador escribe) de la 0036 ya cubren la columna.
+
+**Por qué.** El coordinador quiere escribir él mismo lo que dice cada insignia (Insignias → «Editar texto»). La Cruz San Pedro Claver, que antes se repetía en cada insignia, ahora tiene su propia hoja en el pasaporte, una sola vez, con el texto de la app.
+
+**Verificación.** `tests/db/texto-de-insignia-0073.test.ts` (nace vacía, la escribe y la borra el coordinador, la lee cualquiera, nadie más la cambia, tope de 1500). A mano: `select key, passport_text from public.badges;`. Si no se aplica, el pasaporte sigue con los textos de la app y «Editar texto» avisa que falta la migración.
+
+**Aplicada en producción:** pendiente (la aplica el mantenedor a mano en el SQL Editor).
+
+**Cómo revertir.** `alter table public.badges drop constraint badges_passport_text_len; alter table public.badges drop column passport_text;`
