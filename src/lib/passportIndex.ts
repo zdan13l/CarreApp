@@ -21,6 +21,8 @@ export function pageLabel(spec: PageSpec): string {
   switch (spec.kind) {
     case 'dni':
       return 'Documento de identidad'
+    case 'cruz':
+      return 'La Cruz San Pedro Claver'
     case 'insignia':
       return spec.medal.other ? 'Tu otra insignia' : 'Tu insignia'
     case 'generation':
@@ -52,6 +54,7 @@ export function pageLabel(spec: PageSpec): string {
 export function chapterOf(spec: PageSpec): { key: string; title: string; subtitle: string | null } {
   switch (spec.kind) {
     case 'dni':
+    case 'cruz':
     case 'insignia':
     case 'generation':
       return { key: 'dni', title: 'Tu identidad', subtitle: null }

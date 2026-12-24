@@ -21,8 +21,8 @@ import { careerKey } from '../components/CareerEmblem'
 import GroupSeal from '../components/GroupSeal'
 import { groupLogoOf } from './groupLogo'
 import { CAREERS } from './passportWords'
-import { insigniaText } from './insigniaTexts'
-import Insignia from '../components/Insignia'
+import { CRUZ_TEXT, insigniaText } from './insigniaTexts'
+import Insignia, { CruzClaver } from '../components/Insignia'
 import GenerationSeals from '../components/GenerationSeal'
 import { eventSealFilesOf } from './eventSealStore'
 import CultureEmblem, { CultureOrnament } from '../components/CultureEmblem'
@@ -247,8 +247,7 @@ function cover(ctx: PageContext): string {
     <rect x="31" y="31" width="538" height="778" fill="none" stroke="url(#foil)" stroke-width="1" opacity=".7"/>
     ${corner(44, 44, 1, 1)}${corner(556, 44, -1, 1)}${corner(44, 796, 1, -1)}${corner(556, 796, -1, -1)}
     ${text(300, 96, 'PONTIFICIA UNIVERSIDAD JAVERIANA', { size: 11.5, mono: true, spacing: 3.2, fill: '#c9d6ff', anchor: 'middle' })}
-    <circle cx="300" cy="290" r="152" fill="url(#plate)" stroke="${GOLD}" stroke-width="2.6"/><circle cx="300" cy="290" r="162" fill="none" stroke="${GOLD}" stroke-opacity=".55" stroke-width="1.4"/><circle cx="300" cy="290" r="140" fill="none" stroke="${GOLD}" stroke-opacity=".45" stroke-dasharray="4 5"/>
-    ${groupLogoPiece(ctx, career, 188, 178, 224, GOLD)}
+    ${groupLogoPiece(ctx, career, 168, 158, 264, GOLD)}
     ${text(300, 540, 'PASAPORTE', { size: 86, weight: 800, fill: 'url(#foil)', anchor: 'middle', stretch: true, spacing: 2 })}
     <path d="M150 566H275M325 566H450" stroke="${GOLD}" stroke-width="1.2" opacity=".7"/><path d="M300 558l2.6 5.2 5.8.8-4.2 4 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.2-4 5.8-.8z" fill="${GOLD}"/>
     ${text(300, 612, 'INDUCCIÓN', { size: 14, mono: true, spacing: 4.4, fill: '#c9d6ff', anchor: 'middle' })}
@@ -372,18 +371,40 @@ function identity(ctx: PageContext, no: number, total: number): string {
   return page(ctx, { culture: 'general', mrz: mrzOf(person.full_name, `PUJ<<${careerKey(career).toUpperCase()}<<${code.slice(4)}`) }, body, no, total, ink)
 }
 
+/** Paragraphs as lines of text with a blank line between two: the size and the width follow the length, so a long text the coordinator wrote still fits. */
+function paragraphRows(paragraphs: string[], limit: number): { rows: string[]; size: number; step: number } {
+  for (const [size, width, step] of [[13, 62, 18], [12, 68, 16], [11, 76, 15]] as const) {
+    const rows = paragraphs.flatMap((para, i) => [...(i ? [''] : []), ...wrap(para, width)])
+    if (rows.length * step <= limit || size === 11) return { rows: rows.slice(0, Math.floor(limit / step)), size, step }
+  }
+  return { rows: [], size: 11, step: 15 }
+}
+
 /** The medal of a career on a sheet of its own, with what it means. */
 function insigniaPage(ctx: PageContext, medal: { career: string; other: boolean }, no: number, total: number): string {
   const ink = INKS[1]
   const t = insigniaText(medal.career, medal.other)
-  const rows = [t.career, t.engineer, t.claver].filter((x): x is string => Boolean(x)).flatMap((para, i) => [...(i ? [''] : []), ...wrap(para, 62)])
+  const { rows, size, step } = paragraphRows(t.paragraphs, 236)
   const body = `
     ${text(56, 82, medal.other ? 'TU OTRA INSIGNIA' : 'TU INSIGNIA', { size: 12, mono: true, spacing: 3, fill: FAINT })}
     ${lines(56, 124, wrap((medal.career || 'Ingeniería').toUpperCase(), 24).slice(0, 2), 38, { size: 34, weight: 800, fill: ink, stretch: true })}
     <path d="M56 ${medal.career.length > 24 ? 176 : 148}H544" stroke="${LINE}" stroke-dasharray="3 4"/>
     ${pieces(ctx).piece(createElement(Insignia, { career: medal.career, other: medal.other, size: 260 }), 170, 190, 260, 300, 0)}
-    ${lines(56, 522, rows.slice(0, 14), 18, { size: 13, fill: INK })}`
+    ${lines(56, 522, rows, step, { size, fill: INK })}`
   return page(ctx, { culture: 'general', mrz: mrzOf(ctx.data.person.full_name, `PUJ<<${careerKey(medal.career).toUpperCase()}<<INSIGNIA`) }, body, no, total, ink)
+}
+
+/** The Cruz San Pedro Claver the insignias come from, explained once: the medal and what it means in the Javeriana community. */
+function cruzPage(ctx: PageContext, no: number, total: number): string {
+  const ink = INKS[1]
+  const { rows, size, step } = paragraphRows(CRUZ_TEXT, 262)
+  const body = `
+    ${text(56, 82, 'DE DÓNDE VIENE TU INSIGNIA', { size: 12, mono: true, spacing: 3, fill: FAINT })}
+    ${lines(56, 124, ['CRUZ SAN PEDRO CLAVER'], 38, { size: 30, weight: 800, fill: ink, stretch: true })}
+    <path d="M56 148H544" stroke="${LINE}" stroke-dasharray="3 4"/>
+    ${pieces(ctx).piece(createElement(CruzClaver, { size: 232 }), 184, 168, 232, 316, 0)}
+    ${lines(56, 508, rows, step, { size, fill: INK })}`
+  return page(ctx, { culture: 'general', mrz: mrzOf(ctx.data.person.full_name, 'PUJ<<CRUZ<<SAN<<PEDRO<<CLAVER') }, body, no, total, ink)
 }
 
 /** The seal of the generation and who else belongs to it. */
@@ -680,9 +701,10 @@ export function passportPageSvgs(ctx: PageContext): string[] {
   const letterCount = (r: MemberRecord) => lettersFor(r).general.length + Object.values(lettersFor(r).byCommittee).reduce((n, list) => n + list.length, 0)
   // the cover, the identity page, one sheet per insignia and the generation; then per induction: the cover, the subtheme, the team page and the closing page, plus the letters, the committee pages and the visas
   const medals = medalSheetsOf(ctx.data)
-  const total = 3 + medals.length + intro.length + records.reduce((n, r) => n + 4 + letterCount(r) + committeePagesOf(r).length + visaCount(r), 0) + BLANK_PAGES_PDF
+  const total = 3 + (medals.length ? 1 : 0) + medals.length + intro.length + records.reduce((n, r) => n + 4 + letterCount(r) + committeePagesOf(r).length + visaCount(r), 0) + BLANK_PAGES_PDF
   const svgs = [cover(ctx), identity(ctx, 2, total)]
   let no = 3
+  if (medals.length) svgs.push(cruzPage(ctx, no++, total)) // the Cruz San Pedro Claver, once, before the insignias
   for (const m of medals) svgs.push(insigniaPage(ctx, m, no++, total)) // the insignia of the career (and of the other career) on a sheet of its own
   svgs.push(generationPage(ctx, no++, total))
   intro.forEach((items, i) => svgs.push(committeesIntro(ctx, items, i, intro.length, no++, total)))

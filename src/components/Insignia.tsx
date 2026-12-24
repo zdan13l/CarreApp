@@ -1,5 +1,5 @@
 import { useId, type CSSProperties, type ReactNode } from 'react'
-import { badgePicture } from '../lib/badgePictures'
+import { badgePicture, CRUZ_KEY } from '../lib/badgePictures'
 import { useCatalogVersion } from '../lib/catalogStore'
 import { careerKey } from './CareerEmblem'
 import CareerPlate, { CAREER_NAME } from './CareerPlate'
@@ -28,6 +28,8 @@ export type MedalProps = {
   ribbon?: boolean
   /** The picture the coordinator uploaded: it goes in the enamel of the medal as its logo, in place of the drawing of the career. */
   picture?: string | null
+  /** Show the picture whole, with room around it (a crest), instead of filling the enamel. */
+  contain?: boolean
   /** The initial of a group of careers that has neither a drawing nor a picture yet. */
   initial?: string
 }
@@ -43,7 +45,7 @@ function fitName(name: string): [string, number, number] {
   return text.length <= 12 ? [text, 11.5, 2.4] : text.length <= 17 ? [text, 9.4, 1.6] : [text, 7.4, 1]
 }
 
-export function MedallaBadge({ career, label, size = 170, ribbon = true, picture, initial }: MedalProps) {
+export function MedallaBadge({ career, label, size = 170, ribbon = true, picture, contain = false, initial }: MedalProps) {
   const [name, nameSize, nameSpacing] = fitName((label ?? CAREER_NAME[career]).toUpperCase())
   const ring = career === 'general' ? 'PONTIFICIA · JAVERIANA' : 'INGENIERÍA · JAVERIANA'
   const uid = useId().replace(/:/g, '')
@@ -152,7 +154,7 @@ export function MedallaBadge({ career, label, size = 170, ribbon = true, picture
       <ellipse cx={C.x - 14} cy={C.y - 24} rx="26" ry="9" transform={`rotate(-30 ${C.x - 14} ${C.y - 24})`} fill="white" fillOpacity=".13" />
       <g clipPath={`url(#ec${uid})`}>
         {picture ? (
-          <image href={picture} x={C.x - 48.2} y={C.y - 48.2} width="96.4" height="96.4" preserveAspectRatio="xMidYMid slice" />
+          contain ? <image href={picture} x={C.x - 31} y={C.y - 33} width="62" height="66" preserveAspectRatio="xMidYMid meet" /> : <image href={picture} x={C.x - 48.2} y={C.y - 48.2} width="96.4" height="96.4" preserveAspectRatio="xMidYMid slice" />
         ) : initial ? (
           <text x={C.x} y={C.y + 15} textAnchor="middle" fontSize="44" fontWeight={800} fill="white" fillOpacity=".92" className="stamp-text">{initial.trim().charAt(0).toUpperCase()}</text>
         ) : (
@@ -172,4 +174,9 @@ export default function Insignia({ career, size = 170, ribbon = true, other = fa
   const key = careerKey(career)
   if (key === 'general') return other ? <MedallaBadge career="general" label={shortCareer(career)} size={size} ribbon={ribbon} picture={badgePicture('general')} /> : <CareerPlate career={career} size={size} />
   return <MedallaBadge career={key} size={size} ribbon={ribbon} picture={badgePicture(key)} />
+}
+
+/** The Cruz San Pedro Claver itself, the distinction of the Javeriana the insignias come from: the medal with its name engraved and the crest of the University in the middle. */
+export function CruzClaver({ size = 170, ribbon = true }: { size?: number; ribbon?: boolean }) {
+  return <MedallaBadge career="general" label="S. Pedro Claver" size={size} ribbon={ribbon} picture={badgePicture(CRUZ_KEY)} contain />
 }

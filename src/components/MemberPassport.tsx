@@ -22,7 +22,7 @@ import { CAREERS, careerGroupName, emptyLetter, lettersOf, signatureOf, signOff,
 import { useScrollLock } from '../lib/scrollLock'
 import { indexOf, pageLabel, chapterOf } from '../lib/passportIndex'
 import { mrzText, stampTime } from '../lib/stamp'
-import { insigniaText } from '../lib/insigniaTexts'
+import { CRUZ_TEXT, insigniaText } from '../lib/insigniaTexts'
 import { photoUrl } from '../lib/storage'
 import { cultureOf, themeOf, type CultureKey } from '../lib/themes'
 import Avatar from './Avatar'
@@ -31,8 +31,8 @@ import { medalsOf, type PersonMedal } from '../lib/careers'
 import GroupLogo from './GroupLogo'
 import { groupLogoOf } from '../lib/groupLogo'
 import { isStampSeen, markStampsSeen } from '../lib/stampSeen'
-import Insignia from './Insignia'
-import InsigniaStory from './InsigniaStory'
+import Insignia, { CruzClaver } from './Insignia'
+import InsigniaStory, { CruzStory } from './InsigniaStory'
 import GenerationSeals from './GenerationSeal'
 import CommitteeLogo from './CommitteeLogo'
 import CultureEmblem, { CultureOrnament } from './CultureEmblem'
@@ -116,6 +116,7 @@ export function visaNote(slot: VisaSlot, position: number, role: PassportRole): 
 
 export type PageSpec =
   | { kind: 'dni' }
+  | { kind: 'cruz' }
   | { kind: 'insignia'; medal: PersonMedal }
   | { kind: 'generation' }
   | { kind: 'committees'; items: Committee[]; index: number }
@@ -159,6 +160,7 @@ export const readerOf = (data: MemberPassportData, record: MemberRecord) => ({
 /** The pages of the booklet in order: the identity page, the general pages of the committees, then three or more pages for each induction, then the blank ones. */
 export function pageSpecsOf(data: MemberPassportData): PageSpec[] {
   const specs: PageSpec[] = [{ kind: 'dni' }]
+  if (medalSheetsOf(data).length) specs.push({ kind: 'cruz' }) // the Cruz San Pedro Claver the insignias come from, explained once
   for (const medal of medalSheetsOf(data)) specs.push({ kind: 'insignia', medal }) // the insignia of the career, and the one of the other career, each on its own sheet
   specs.push({ kind: 'generation' }) // the seal of the generation and who is in it
   committeeIntroPages().forEach((items, index) => specs.push({ kind: 'committees', items, index })) // who the committees are: general, the same for ever
@@ -313,6 +315,26 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
         </div>
       </>
     )
+  } else if (spec.kind === 'cruz') {
+    // the Cruz San Pedro Claver: what it is and what it means in the community, once, before the insignias of the careers
+    content = (
+      <>
+        <header className="leaf-head">
+          <div className="grow">
+            <p className="doc-kicker">De dónde viene tu insignia</p>
+            <h2 className="leaf-title">Cruz San Pedro Claver</h2>
+          </div>
+        </header>
+        <div className="leaf-body insignia-page cruz-page">
+          <button type="button" className="seal-btn insignia-big" aria-haspopup="dialog" aria-label="Ver la Cruz San Pedro Claver en grande" onClick={() => setZoom(<CruzStory />)}>
+            <CruzClaver size={104} />
+          </button>
+          <div className="insignia-story page">
+            {CRUZ_TEXT.map((p, i) => <p key={i}>{p}</p>)}
+          </div>
+        </div>
+      </>
+    )
   } else if (spec.kind === 'insignia') {
     // the medal of a career on a sheet of its own: big, and what it means
     const m = spec.medal
@@ -327,12 +349,10 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
         </header>
         <div className="leaf-body insignia-page">
           <button type="button" className="seal-btn insignia-big" aria-haspopup="dialog" aria-label={m.other ? 'Ver tu otra insignia en grande' : 'Ver tu insignia de la carrera en grande'} onClick={() => setZoom(<InsigniaStory career={m.career} other={m.other} />)}>
-            <Insignia career={m.career} size={214} other={m.other} />
+            <Insignia career={m.career} size={150} other={m.other} />
           </button>
           <div className="insignia-story page">
-            <p><strong>{t.career}</strong></p>
-            {t.engineer && <p>{t.engineer}</p>}
-            <p className="claver">{t.claver}</p>
+            {t.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
           </div>
         </div>
       </>

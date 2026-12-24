@@ -3559,7 +3559,7 @@ button.mini.btn-danger { box-shadow: none; }
 .committee-zoom-phrase { color: color-mix(in srgb, var(--accent) 60%, var(--text)); font-size: 1.1rem; font-weight: 700; text-align: center; }
 .zoom-people { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; margin: 0; padding: 0; list-style: none; } /* every nickname in a box of the same size: three to a row, whatever its length */
 .zoom-people li { padding: .35rem .5rem; overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; background: color-mix(in srgb, var(--accent) 9%, var(--surface-2)); border-radius: 999px; font-size: .875rem; }
-.committee-zoom-info > p:not(.muted) { text-align: justify; hyphens: auto; }
+.committee-zoom-info > p:not(.muted) { text-align: justify; hyphens: none; }
 .assigned-people { display: grid; gap: .6rem; justify-items: start; }
 .assigned-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: .55rem; width: 100%; margin: 0; padding: 0; list-style: none; }
 .assigned-list .person-line { padding: .5rem .7rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; }
@@ -4380,9 +4380,8 @@ button.pp-icon-btn.ghost:disabled { opacity: .35; }
    canción, el cierre de cada inducción y el momento en que un sello se estampa.
    ===================================================================== */
 /* la portada: el logo del grupo sobre una placa de noche con anillos dorados */
-.pp-plate { position: relative; display: grid; place-items: center; width: clamp(150px, min(58cqw, 31cqh), 214px); aspect-ratio: 1; color: var(--on-hero); background: radial-gradient(circle at 50% 28%, rgba(255, 255, 255, .2), transparent 62%), radial-gradient(circle at 50% 50%, var(--pass-navy-3), var(--pass-navy) 92%); border-radius: 50%; box-shadow: 0 0 0 2px var(--on-hero-gold), 0 0 0 6px var(--pass-navy), 0 0 0 7.5px color-mix(in srgb, var(--on-hero-gold) 70%, transparent), 0 18px 28px -10px rgba(0, 0, 0, .55); }
-.pp-plate::before { content: ''; position: absolute; inset: 9px; border: 1px dashed color-mix(in srgb, var(--on-hero-gold) 55%, transparent); border-radius: 50%; }
-.pp-plate > svg { width: 74%; height: 74%; filter: drop-shadow(0 0 10px color-mix(in srgb, currentColor 40%, transparent)); }
+.pp-plate { position: relative; display: grid; place-items: center; width: clamp(150px, min(58cqw, 31cqh), 214px); aspect-ratio: 1; color: var(--on-hero); } /* only the logo of the group: its own seal already has its rings */
+.pp-plate > svg { width: 100%; height: 100%; filter: drop-shadow(0 0 12px color-mix(in srgb, var(--on-hero-gold) 38%, transparent)) drop-shadow(0 14px 16px rgba(0, 0, 0, .45)); }
 .pp-cover-career { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; }
 .pp-cover-career, .group-chip { --dot: var(--on-hero-gold); }
 .slot { --n: 0; }
@@ -4405,7 +4404,7 @@ button.pp-icon-btn.ghost:disabled { opacity: .35; }
 .pp-screen .leaf-body > :last-child { margin-bottom: .6rem; }
 
 /* texto justificado en todas las hojas, con guiones para que nunca choque con el margen */
-.pp-screen .words-text, .pp-screen .subtheme-myth, .pp-screen .pp-about, .pp-screen .committee-intro-text, .pp-screen .committee-intro-phrase, .pp-screen .muted, .pp-screen .slot-note, .pp-screen .team-note { text-align: justify; text-justify: inter-word; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; word-break: normal; }
+.pp-screen .words-text, .pp-screen .subtheme-myth, .pp-screen .pp-about, .pp-screen .committee-intro-text, .pp-screen .committee-intro-phrase, .pp-screen .muted, .pp-screen .slot-note, .pp-screen .team-note { text-align: justify; text-justify: inter-word; hyphens: none; -webkit-hyphens: none; overflow-wrap: break-word; word-break: normal; }
 .pp-screen .slot-note { text-align: center; text-wrap: balance; hyphens: manual; }
 .pp-screen .subtheme-myth, .pp-screen .team-note, .pp-screen .pp-group .muted { text-align: center; hyphens: manual; }
 .pp-screen .pp-group .muted { text-align: left; }
@@ -4464,7 +4463,7 @@ button.song-toast-btn.ghost:hover:not(:disabled) { background: var(--foil); bord
 .pp-screen .leaf-body.insignia-page, .pp-screen .leaf-body.generation-page { align-items: center; justify-content: space-evenly; gap: 1rem; }
 .insignia-big { display: grid; place-items: center; filter: drop-shadow(0 20px 20px rgba(3, 29, 68, .3)); }
 .insignia-story.page { gap: .6rem; margin-top: 0; }
-.pp-screen .insignia-story.page p { color: var(--text); font-size: .98rem; line-height: 1.5; text-align: justify; text-justify: inter-word; hyphens: auto; -webkit-hyphens: auto; }
+.pp-screen .insignia-story.page p { color: var(--text); font-size: .98rem; line-height: 1.5; text-align: justify; text-justify: inter-word; hyphens: none; -webkit-hyphens: none; }
 .pp-screen .insignia-story.page .claver { color: var(--text-muted); font-style: italic; }
 .folk-block { width: 100%; display: grid; gap: .5rem; }
 .folk-block .alias-label { text-align: center; }
@@ -4658,3 +4657,29 @@ button.pp-cover.ghost:active .pp-cover-hint { transform: scale(.97); }
   .pp-screen .leaf-body.dni-body { gap: .25rem; padding-top: .35rem; }
   .pp-screen .dni-head { padding-bottom: .2rem; }
 }
+
+/* =====================================================================
+   Quinta mano: el texto del pasaporte ya no se corta con guion al final de la línea. Sigue justificado: para que no queden huecos grandes entre
+   palabras las líneas son más largas (menos aire a los lados), el espaciado entre palabras se reparte y el navegador acomoda el final del párrafo.
+   ===================================================================== */
+.pp-screen .leaf, .pp-screen .insignia-story, .committee-zoom-info, .insignia-story { hyphens: none; -webkit-hyphens: none; }
+.pp-screen .leaf p { text-wrap: pretty; }
+.pp-screen .leaf { padding-inline: .95rem; }
+.pp-screen .insignia-story.page p, .pp-screen .words-text, .pp-screen .committee-intro-text, .pp-screen .pp-about { text-align: justify; text-justify: inter-word; word-spacing: -.02em; letter-spacing: -.003em; }
+.pp-screen .insignia-story.page p { font-size: .94rem; line-height: 1.48; }
+.pp-screen .leaf-body.insignia-page { justify-content: flex-start; gap: .5rem; padding-top: .3rem; }
+.pp-screen .insignia-page .insignia-big { margin: 0; padding: 0; min-height: 0; }
+.pp-screen .cruz-page .insignia-story.page { gap: .5rem; }
+.pp-screen .cruz-page .insignia-story.page p { font-size: .84rem; line-height: 1.4; }
+
+/* el pop-up del texto de una insignia (Insignias, administración) */
+.badge-text-form { display: grid; gap: .8rem; }
+.badge-text-form label { display: grid; gap: .35rem; font-weight: 700; }
+.badge-text-form textarea { width: 100%; min-height: 12rem; padding: .7rem .8rem; font: inherit; font-weight: 400; line-height: 1.5; }
+.badge-text-form .muted { margin: 0; font-size: .875rem; }
+.badge-text-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.badge-text-btn { min-height: 40px; }
+.pp-screen .committee-intro-phrase { text-align: left; text-justify: auto; }
+.pp-screen .committee-intro li { gap: .75rem; }
+.pp-screen .committee-intro li > :first-child { flex: none; }
+.pp-screen .committee-intro li > :first-child svg, .pp-screen .committee-intro li > :first-child img { width: 78px; height: 78px; }

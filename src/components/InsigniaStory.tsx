@@ -1,8 +1,8 @@
-import { insigniaText } from '../lib/insigniaTexts'
-import Insignia from './Insignia'
+import { CRUZ_TEXT, insigniaText } from '../lib/insigniaTexts'
+import Insignia, { CruzClaver } from './Insignia'
 
-// The insignia of a career opened in the passport: the big medal with its ribbon and what it means (being an engineer of that career, and the
-// Cruz San Pedro Claver it comes from).
+// The insignia of a career opened in the passport: the big medal with its ribbon and what it means (being an engineer of that career). The medal it
+// comes from, the Cruz San Pedro Claver, has its own sheet and its own story below.
 export default function InsigniaStory({ career, other = false }: { career: string; other?: boolean }) {
   const t = insigniaText(career, other)
   return (
@@ -13,9 +13,23 @@ export default function InsigniaStory({ career, other = false }: { career: strin
       </div>
       <h2>{career || 'Ingeniería'}</h2>
       <div className="insignia-story">
-        <p><strong>{t.career}</strong></p>
-        {t.engineer && <p>{t.engineer}</p>}
-        <p className="claver">{t.claver}</p>
+        {t.paragraphs.map((p, i) => (i === 0 ? <p key={i}><strong>{p}</strong></p> : <p key={i}>{p}</p>))}
+      </div>
+    </>
+  )
+}
+
+/** The Cruz San Pedro Claver opened in the passport: the medal big and what it is for the Javeriana community. */
+export function CruzStory() {
+  return (
+    <>
+      <p className="moment-kicker">De dónde viene tu insignia</p>
+      <div className="insignia-zoom">
+        <CruzClaver size={230} />
+      </div>
+      <h2>Cruz San Pedro Claver</h2>
+      <div className="insignia-story">
+        {CRUZ_TEXT.map((p, i) => <p key={i}>{p}</p>)}
       </div>
     </>
   )

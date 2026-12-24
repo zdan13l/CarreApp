@@ -13,6 +13,7 @@ export interface BadgeRow {
   group_id: string | null
   image_path: string | null
   sort_order: number
+  passport_text?: string | null // the text the passport shows under the medal (0073); null = the one of the app
 }
 export interface BadgeGroup {
   id: string
@@ -45,15 +46,17 @@ export function badgeItems(groups: BadgeGroup[], careers: { name: string; group_
 }
 
 export const BADGE_COLUMNS = 'id, key, name, group_id, image_path, sort_order'
+const BADGE_COLUMNS_TEXT = `${BADGE_COLUMNS}, passport_text`
 
 /** Everything the lists of insignias need; null when the database cannot be read. */
 export async function loadBadgeItems(): Promise<BadgeItem[] | null> {
   if (!supabase) return null
-  const [b, g0, c] = await Promise.all([
-    supabase.from('badges').select(BADGE_COLUMNS),
+  const [b0, g0, c] = await Promise.all([
+    supabase.from('badges').select(BADGE_COLUMNS_TEXT),
     supabase.from('career_groups').select('id, name, sort_order, color').order('sort_order'),
     supabase.from('careers').select('name, group_id'),
   ])
+  const b = b0.error ? await supabase.from('badges').select(BADGE_COLUMNS) : b0 // before migration 0073 there is no text
   const g = g0.error ? await supabase.from('career_groups').select('id, name, sort_order').order('sort_order') : g0 // before migration 0056
   if (b.error || g.error) return null
   return badgeItems((g.data ?? []) as BadgeGroup[], (c.error ? [] : (c.data ?? [])) as { name: string; group_id: string }[], (b.data ?? []) as BadgeRow[])
@@ -90,5 +93,17 @@ export async function clearBadgeImage(badge: BadgeRow): Promise<string | null> {
   const { error } = await supabase.from('badges').update({ image_path: null }).eq('id', badge.id)
   if (error) return 'No se pudo quitar la imagen.'
   await deletePhoto(badge.image_path)
+  return null
+}
+
+export const BADGE_TEXT_MAX = 1500
+
+/** Writes the text of an insignia (empty or the same as the app's own = back to the app's text). Returns an error text or null. */
+export async function saveBadgeText(badge: BadgeRow, text: string | null): Promise<string | null> {
+  if (!supabase) return 'Supabase no está configurado.'
+  const value = text?.trim() ? text.trim() : null
+  if (value && value.length > BADGE_TEXT_MAX) return `El texto pasa de ${BADGE_TEXT_MAX} caracteres.`
+  const { error } = await supabase.from('badges').update({ passport_text: value }).eq('id', badge.id)
+  if (error) return /passport_text/.test(error.message) ? 'Falta aplicar la migración 0073.' : 'No se pudo guardar el texto.'
   return null
 }

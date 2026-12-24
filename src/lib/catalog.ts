@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { bumpCatalog } from './catalogStore'
 import { setBadgePictures } from './badgePictures'
+import { setBadgeTexts } from './badgeTexts'
 import { setCommittees } from './committees'
 import { setCareers } from './passportWords'
 import { setThemes, type ThemeRows } from './themes'
@@ -27,10 +28,14 @@ export async function loadCatalog(): Promise<void> {
     sb.from('generations').select('key, name, term, sort_order, kind, ink, source_file, shape, color, image_path'),
   ])
   if (!ge.error && ge.data) setGenerations(ge.data as GenerationRow[], (p) => photoUrl(p) ?? '') // the generations and their seals (migration 0039)
-  let bd = await sb.from('badges').select('key, image_path, group_id') // the pictures inside the medals of the insignias, and the group each one belongs to (0055)
+  let bd = await sb.from('badges').select('key, image_path, group_id, passport_text') // the pictures inside the medals of the insignias, the group each one belongs to (0055) and its text (0073)
+  if (bd.error) bd = (await sb.from('badges').select('key, image_path, group_id')) as unknown as typeof bd // before migration 0073 there is no text
   if (bd.error) bd = (await sb.from('badges').select('key, image_path')) as unknown as typeof bd // before migration 0055 there is no group_id
-  const badges = (bd.error ? [] : bd.data ?? []) as { key: string; image_path: string | null; group_id?: string | null }[]
-  if (!bd.error) setBadgePictures(badges, (p) => photoUrl(p))
+  const badges = (bd.error ? [] : bd.data ?? []) as { key: string; image_path: string | null; group_id?: string | null; passport_text?: string | null }[]
+  if (!bd.error) {
+    setBadgePictures(badges, (p) => photoUrl(p))
+    setBadgeTexts(badges)
+  }
   let committees = com
   if (com.error) committees = (await sb.from('committees').select('key, name, tagline, myth, ink, active, sort_order, description, general_phrase, color').order('sort_order')) as unknown as typeof com // before migration 0053
   if (committees.error) committees = (await sb.from('committees').select('key, name, tagline, myth, ink, active, sort_order, description, general_phrase').order('sort_order')) as unknown as typeof com // before migration 0052
