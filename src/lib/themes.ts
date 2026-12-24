@@ -19,6 +19,7 @@ export interface Theme {
   key: string
   name: string
   termId?: string | null // set: this theme belongs to ONE carrera's semester; unset: it is a template / the global one
+  templateOf?: string | null // the template a carrera's own copy was made from (0037)
   cultures: Culture[]
   /** The culture assigned to a career, or null when the theme has no rule for it (the coordinator chooses). */
   cultureOf: (career: string) => CultureKey | null
@@ -59,7 +60,7 @@ export const THEMES: Record<string, Theme> = { ...BUILT_IN_THEMES }
 export const DEFAULT_THEME = 'mitologias'
 
 export interface ThemeRows {
-  themes: { key: string; name: string; is_global: boolean; term_id?: string | null }[]
+  themes: { key: string; name: string; is_global: boolean; term_id?: string | null; template_of?: string | null }[]
   cultures: { theme_key: string; key: string; name: string; myth: string | null; ink: number; ornament: string; emblem: string; sort_order: number }[]
   groups: { id: string; name: string }[]
   careers: { name: string; group_id: string }[]
@@ -80,6 +81,7 @@ export function setThemes(rows: ThemeRows) {
       key: t.key,
       name: t.name,
       termId: t.term_id ?? null,
+      templateOf: t.template_of ?? null,
       cultures,
       cultureOf: (career) => {
         if (t.is_global) return cultures[0].key
@@ -101,6 +103,9 @@ export function themeOf(key: string | null | undefined): Theme {
   const k = key ?? ''
   return THEMES[k] ?? { key: k, name: pretty(k || 'Temática'), cultures: [GENERAL], cultureOf: () => 'general' }
 }
+
+/** Is this Mitologías? A carrera keeps its OWN copy of the theme (key `c2710`, template `mitologias`), so the key alone does not say it. */
+export const isMythology = (theme: Theme): boolean => (theme.templateOf ?? theme.key) === 'mitologias'
 
 export function cultureOf(theme: string | null | undefined, key: string | null | undefined): Culture {
   const t = themeOf(theme)

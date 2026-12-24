@@ -24,7 +24,7 @@ import { indexOf, pageLabel, chapterOf } from '../lib/passportIndex'
 import { mrzText, stampTime } from '../lib/stamp'
 import { CRUZ_TEXT, insigniaText } from '../lib/insigniaTexts'
 import { photoUrl } from '../lib/storage'
-import { cultureOf, themeOf, type CultureKey } from '../lib/themes'
+import { cultureOf, isMythology, themeOf, type CultureKey } from '../lib/themes'
 import Avatar from './Avatar'
 import { careerKey } from './CareerEmblem'
 import { medalsOf, type PersonMedal } from '../lib/careers'
@@ -441,7 +441,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
             <Star size={12} fill="currentColor" />
             <i />
           </span>
-          <div className="theme-medallion">{theme.key === 'mitologias' ? <MythologySeal size={220} /> : <CultureEmblem culture="general" size={150} />}</div>
+          <div className="theme-medallion">{isMythology(theme) ? <MythologySeal size={220} /> : <CultureEmblem culture="general" size={150} />}</div>
           <p className="theme-label mono">Temática</p>
           <h2 className="theme-name">{theme.name}</h2>
           <p className="theme-role mono">{PASSPORT_ROLE_LONG[role]} · {record.career}</p>

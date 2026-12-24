@@ -16,7 +16,7 @@ import { callName, personNumber, PASSPORT_ROLE_LONG } from './passports'
 import { jpegPdf } from './pdf'
 import { mrzText, stampLook, stampTime } from './stamp'
 import { photoUrl } from './storage'
-import { cultureOf, themeOf } from './themes'
+import { cultureOf, isMythology, themeOf } from './themes'
 import { careerKey } from '../components/CareerEmblem'
 import GroupSeal from '../components/GroupSeal'
 import { groupLogoOf } from './groupLogo'
@@ -499,7 +499,7 @@ function induction(ctx: PageContext, record: MemberRecord, no: number, total: nu
   const theme = themeOf(record.term.theme)
   const l = look(ctx, record)
   const { piece } = pieces(ctx)
-  const medallion = theme.key === 'mitologias' ? createElement(MythologySeal, { size: 250 }) : createElement(CultureEmblem, { culture: 'general', size: 200 })
+  const medallion = isMythology(theme) ? createElement(MythologySeal, { size: 250 }) : createElement(CultureEmblem, { culture: 'general', size: 200 })
   const body = `
     ${text(300, 140, 'INDUCCIÓN', { size: 14, mono: true, spacing: 9, fill: FAINT, anchor: 'middle' })}
     ${text(300, 242, record.term.name, { size: 104, weight: 800, fill: l.ink, stretch: true, anchor: 'middle' })}
@@ -839,7 +839,7 @@ function sealFilesOf(data: MemberPassportData): string[] {
     const own = generationPicture(g)
     if (own) files.push(own) // the picture the coordi gave to the generation's seal
   }
-  if (data.records.some((r) => themeOf(r.term.theme).key === 'mitologias')) files.push(MYTHOLOGY_SEAL_FILE) // the seal of the theme on the cover of its induction
+  if (data.records.some((r) => isMythology(themeOf(r.term.theme)))) files.push(MYTHOLOGY_SEAL_FILE) // the seal of the theme on the cover of its induction
   files.push(...eventSealFilesOf(data.records.map((r) => r.term_id))) // the seals this carrera gave to its subthemes
   return files
 }
