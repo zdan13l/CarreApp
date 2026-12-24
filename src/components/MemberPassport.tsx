@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Compass, Heart, List, Star, Users, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Compass, Fingerprint, Heart, List, Star, Users, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { ageOf } from '../lib/birthday'
@@ -283,7 +283,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
         <div className="leaf-body dni-body">
           <div className="dni-card">
             <figure className="member-photo">
-              <Avatar name={person.full_name} photoPath={person.photo_path} size={116} />
+              <Avatar name={person.full_name} photoPath={person.photo_path} size={108} />
               <figcaption className="mono">Inductor</figcaption>
             </figure>
             <div className="member-alias">
@@ -712,7 +712,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
             <Star size={12} fill="currentColor" />
             <i />
           </span>
-          <span className="pp-cover-sub">Inducción Javeriana</span>
+          <span className="pp-cover-sub">Inducción</span>
           <span className="pp-cover-name">{person.full_name}</span>
           <span className="pp-cover-career mono">
             <i aria-hidden="true" />
@@ -720,7 +720,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
           </span>
           <span className="pp-cover-bottom">
             <Mrz lines={footer} />
-            <span className="pp-cover-hint">Toca para abrir</span>
+            <span className="pp-cover-hint"><Fingerprint size={20} strokeWidth={1.9} aria-hidden="true" />Toca para abrir</span>
           </span>
         </button>
       )}
