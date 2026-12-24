@@ -4533,7 +4533,6 @@ button.song-toast-btn.ghost:hover:not(:disabled) { background: var(--foil); bord
 
 /* identidad: un documento de verdad, impreso con el color del grupo de carrera */
 .pp-screen { --group-ink: var(--culture-ink); grid-template-columns: minmax(0, 1fr); } /* the sheet is never wider than the screen, whatever a line wants */
-.dni-band, .dni-card, .dni-fields { min-width: 0; }
 .leaf-mark.group { opacity: .2; }
 .leaf-mark.group svg { width: 92%; max-height: 74%; }
 .pp-screen .dni-head .doc-kicker { color: var(--culture-ink); }
@@ -4543,11 +4542,6 @@ button.song-toast-btn.ghost:hover:not(:disabled) { background: var(--foil); bord
 .pp-screen .dni-card .member-photo figcaption { margin-top: .2rem; }
 .pp-screen .dni-card .alias-name { font-size: 2.2rem; line-height: .95; text-shadow: 0 1px 0 color-mix(in srgb, var(--surface) 70%, transparent); }
 .pp-screen .dni-card .group-chip { padding: .22rem .65rem .22rem .5rem; color: var(--culture-ink); background: color-mix(in srgb, var(--group-ink) 13%, var(--surface)); border: 1px solid color-mix(in srgb, var(--group-ink) 45%, transparent); border-radius: 999px; font-size: .9rem; }
-.dni-band { display: flex; align-items: center; gap: .7rem; padding: .3rem .8rem .3rem .45rem; overflow: hidden; color: var(--on-gold); background: var(--foil); border-radius: 10px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 8px 12px -10px rgba(3, 29, 68, .7); }
-.dni-chip { flex: none; position: relative; width: 1.9rem; height: 1.4rem; background: linear-gradient(135deg, color-mix(in srgb, var(--pass-gold) 40%, #fff), var(--pass-gold)); border: 1px solid color-mix(in srgb, var(--on-gold) 45%, transparent); border-radius: 5px; }
-.dni-chip::before, .dni-chip::after { content: ''; position: absolute; inset: 3px 5px; border: 1px solid color-mix(in srgb, var(--on-gold) 40%, transparent); border-width: 0 1px; }
-.dni-chip::after { inset: 4px 2px; border-width: 1px 0; }
-.dni-micro { min-width: 0; overflow: hidden; font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
 .pp-screen .dni-fields { gap: .5rem; margin: 0; padding: 0; border: 0; }
 .pp-screen .dni-fields > div { padding: .4rem .75rem .45rem; background: color-mix(in srgb, var(--group-ink) 7%, color-mix(in srgb, var(--surface-2) 62%, transparent)); border: 1px solid var(--border); border-left: 3px solid var(--group-ink); border-radius: 4px 12px 12px 4px; }
 .pp-screen .dni-fields dt { color: var(--culture-ink); }
@@ -4615,8 +4609,52 @@ button.pp-cover.ghost:active .pp-cover-hint { transform: scale(.97); }
 .pp-screen .dni-card .alias-name { font-size: 2rem; }
 .pp-screen .dni-fields { gap: .4rem; }
 .pp-screen .dni-fields > div { padding: .3rem .7rem .35rem; }
-.dni-band { padding-block: .2rem; }
 .dni-bars { height: 1.15rem; }
 .dni-code { gap: .15rem; padding-top: 0; }
 .pp-screen .leaf-body.dni-body { padding-bottom: .4rem; }
 @media (prefers-reduced-motion: reduce) { .pp-cover-hint::after { animation: none; } } /* va al final: lo que se declara después gana */
+
+/* =====================================================================
+   La hoja de identidad, quieta: nombre y universidad centrados, sin etiquetas doradas y todo a la vista sin desplazarse. Lo que sobra de alto
+   se reparte entre los bloques; en un teléfono bajito se encoge la foto y se quitan las barras del código.
+   ===================================================================== */
+.dni-card, .dni-fields { min-width: 0; }
+.pp-screen .dni-head .grow { text-align: center; }
+.pp-screen .dni-head .doc-kicker, .pp-screen .dni-head .leaf-title { text-align: center; text-wrap: balance; }
+.pp-screen .dni-head .leaf-title { font-size: clamp(1.2rem, 6vw, 1.55rem); }
+.pp-screen .leaf-body.dni-body { display: flex; flex-direction: column; justify-content: space-between; gap: .5rem; padding: .6rem .1rem .3rem; overflow-y: auto; -webkit-mask-image: none; mask-image: none; }
+.pp-screen .dni-card { padding: .9rem .9rem; gap: 1rem; }
+.pp-screen .dni-card .avatar { width: 128px !important; height: 128px !important; min-width: 128px !important; font-size: 48px !important; }
+.pp-screen .dni-card .alias-name { font-size: 2.4rem; }
+.pp-screen .dni-fields { gap: .5rem; }
+.pp-screen .dni-fields > div { padding: .5rem .8rem .55rem; }
+.pp-screen .dni-code { margin-top: 0; }
+.pp-screen .dni-body.two-careers .dni-card .avatar { width: 96px !important; height: 96px !important; min-width: 96px !important; font-size: 36px !important; }
+.pp-screen .dni-body.two-careers .dni-card { padding: .6rem .75rem; }
+.pp-screen .dni-body.two-careers .dni-card .alias-name { font-size: 1.9rem; }
+.pp-screen .dni-body.two-careers .dni-card .group-label { margin-top: .3rem !important; }
+.pp-screen .dni-body.two-careers .dni-fields { gap: .4rem; }
+.pp-screen .dni-body.two-careers .dni-fields > div { padding: .28rem .7rem .32rem; }
+@media (max-height: 760px) {
+  .pp-screen .dni-card .avatar { width: 88px !important; height: 88px !important; min-width: 88px !important; font-size: 33px !important; }
+  .pp-screen .dni-card .alias-name { font-size: 1.8rem; }
+  .pp-screen .dni-fields > div { padding: .25rem .65rem .3rem; }
+  .pp-screen .dni-fields dd { margin-top: .12rem; font-size: .92rem; }
+  .pp-screen .leaf-body.dni-body { gap: .35rem; }
+}
+@media (max-height: 680px) {
+  .dni-bars { display: none; }
+  .pp-screen .dni-card .avatar { width: 72px !important; height: 72px !important; min-width: 72px !important; font-size: 27px !important; }
+  .pp-screen .dni-card { padding: .5rem .6rem; gap: .6rem; }
+  .pp-screen .dni-card .alias-name { font-size: 1.55rem; }
+  .pp-screen .dni-head .leaf-title { font-size: 1.15rem; }
+  .pp-screen .dni-fields dt { font-size: .75rem; }
+  .pp-screen .dni-fields { gap: .3rem; }
+  .pp-screen .dni-fields > div { padding: .18rem .6rem .22rem; }
+  .pp-screen .dni-fields dd { font-size: .88rem; }
+  .pp-screen .dni-fields .inductions-count { font-size: 1.1rem; }
+  .pp-screen .dni-card .group-chip { padding-block: .12rem; font-size: .85rem; }
+  .pp-screen .dni-card .group-label { margin-top: .3rem !important; }
+  .pp-screen .leaf-body.dni-body { gap: .25rem; padding-top: .35rem; }
+  .pp-screen .dni-head { padding-bottom: .2rem; }
+}

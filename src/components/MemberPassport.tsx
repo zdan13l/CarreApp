@@ -280,11 +280,10 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
             <h2 className="leaf-title">{person.full_name}</h2>
           </div>
         </header>
-        <div className="leaf-body dni-body">
+        <div className={`leaf-body dni-body${secondCareer ? ' two-careers' : ''}`}>
           <div className="dni-card">
             <figure className="member-photo">
               <Avatar name={person.full_name} photoPath={person.photo_path} size={108} />
-              <figcaption className="mono">Inductor</figcaption>
             </figure>
             <div className="member-alias">
               <p className="alias-label mono">Apodo</p>
@@ -296,14 +295,10 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
               </p>
             </div>
           </div>
-          <div className="dni-band" aria-hidden="true">
-            <span className="dni-chip" />
-            <span className="dni-micro mono">Documento de identidad · PUJ</span>
-          </div>
           <dl className="member-grid dni-fields">
             <div className="wide"><dt>Carrera</dt><dd>{career || '—'}</dd></div>
             {secondCareer && <div className="wide"><dt>Otra carrera</dt><dd>{secondCareer}</dd></div>}
-            <div><dt>Ingresó a inducción</dt><dd>{joined || 'Por definir'}</dd></div>
+            <div><dt>Ingresó</dt><dd>{joined || 'Por definir'}</dd></div>
             <div><dt>Generación</dt><dd>{generation || 'Por definir'}</dd></div>
             {inductions !== null && <div><dt>Inducciones</dt><dd className="inductions-count">{inductions}</dd></div>}
             <div><dt>Edad</dt><dd>{age === null ? 'Por definir' : `${age} años`}</dd></div>
