@@ -2,6 +2,12 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El sello de Mitologías, en dorado premium (2026-12-24)
+
+- El sello de la temática es el dibujo nuevo del coordinador, sin redibujar nada: el cordón, «MITOLOGÍAS» y «2710», los laureles, el árbol y los cinco símbolos (Mjölnir con los cuervos, el casco griego, la piedra del sol, el dragón y el ojo de Horus), acuñado como medalla de oro sobre esmalte azul, con relieve y un brillo suave.
+- Ya no toma el color de cada pantalla: lleva sus propios colores en el pasaporte, en el panel y en el PDF. La imagen (`public/sellos/mitologias-oro.webp`) ya trae el oro, el esmalte y el relieve pintados píxel a píxel; `MythologySeal` solo le pone el borde y el brillo. Recortarla a una forma de un color y volver a pintarla perdía el grabado fino del casco y de la piedra del sol.
+- Se probó antes una versión redibujada en una sola tinta, como los sellos de las bases; no gustó y se descartó.
+
 ## El sello de la temática Mitologías, con los cinco símbolos (2026-12-23)
 
 - El sello general de Mitologías (`MythologySeal`) deja de ser la estrella de cinco puntas dibujada con código y pasa a ser el boceto del coordinador: el anillo con «MITOLOGÍAS» y «2710», el árbol de la vida al centro y un símbolo por cultura (Mjölnir, la columna, la piedra del sol, el dragón y el ojo de Horus).
