@@ -63,14 +63,14 @@ describe('one passport for the whole life in the induction', () => {
     for (const word of ['theme', 'culture', 'committee', 'role', 'ctx', 'partners']) expect(cover, word).not.toContain(word)
     const dni = pass.slice(pass.indexOf("if (spec.kind === 'dni')"), pass.indexOf("} else if (spec.kind === 'insignia'"))
     for (const word of ['theme', 'culture', 'committee', 'role', 'partners', 'ctx']) expect(dni, word).not.toMatch(new RegExp(`\\b${word}\\b`))
-    expect(dni).toMatch(/Ingresó a inducción/)
+    expect(dni).toMatch(/<dt>Ingresó<\/dt>/) // only the word «Ingresó»
+    expect(dni).not.toMatch(/Inductor<|dni-band|Documento de identidad ·/) // no golden tags on the identity sheet
     expect(dni).toMatch(/Generación/)
     expect(dni).not.toMatch(/<GroupLogo|<Insignia|SongPlayer|TextSeal|GenerationSeals|«/) // no seals, no song and no guillemets around the nickname here
     // the identity page is printed in the colour of the group of careers, with its logo as the watermark
     expect(dni).toMatch(/groupStyle\(logo\.colour\)/)
     expect(pass).toMatch(/spec\.kind === 'dni' \? <GroupLogo career=\{career\} size=\{300\} \/>/)
     expect(css).toMatch(/\.dni-card\s*\{/)
-    expect(css).toMatch(/\.dni-band\s*\{/)
     expect(css).toMatch(/\.dni-fields > div \{[^}]*border-left: 3px solid var\(--group-ink\)/)
   })
 
@@ -105,6 +105,13 @@ describe('one passport for the whole life in the induction', () => {
     expect(pass).toMatch(/record\.role === 'runner' && ctx\?\.team_name/)
     expect(pass).toMatch(/record\.role === 'base' && ctx\?\.base_name/)
     expect(read('src/components/Seals.tsx')).toMatch(/export function PhotoSeal/)
+  })
+
+  it('the identity sheet stays still: name and university centred, everything in sight with no scrolling, and it only scrolls as a last resort', () => {
+    expect(css).toMatch(/\.pp-screen \.dni-head \.doc-kicker, \.pp-screen \.dni-head \.leaf-title \{ text-align: center/)
+    expect(css).toMatch(/\.pp-screen \.leaf-body\.dni-body \{[^}]*justify-content: space-between/)
+    expect(css).toMatch(/@media \(max-height: 680px\) \{[^}]*\.dni-bars \{ display: none/) // short phones lose the barcode bars before they lose data
+    expect(css).not.toMatch(/\.dni-band|\.dni-chip|\.dni-micro/)
   })
 
   it('the cover has its own engraving (the swirl of the app background stays in the background) and a golden «Toca para abrir»', () => {

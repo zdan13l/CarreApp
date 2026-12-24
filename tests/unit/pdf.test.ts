@@ -138,7 +138,10 @@ describe('the pages of the passport', () => {
     expect(frame(sistemas)).not.toBe(frame(industrial))
     expect(inks(sistemas).size).toBeGreaterThan(4)
     expect(sistemas).toContain('opacity=".1"') // the logo of the group, faint, behind everything
-    expect(sistemas).toContain('DOCUMENTO DE IDENTIDAD')
+    expect(sistemas).not.toContain('DOCUMENTO DE IDENTIDAD') // no golden strip on the identity sheet
+    expect(sistemas).not.toContain('>INDUCTOR<') // nor the golden tag under the photo
+    expect(sistemas).toContain('>INGRESÓ<')
+    expect(sistemas).toMatch(/<text x="300" y="82"[^>]*text-anchor="middle"[^>]*>PONTIFICIA UNIVERSIDAD JAVERIANA/) // university and name centred
   })
 
   it('the induction opens with its cover (number and theme), then the words of all the coordis, a signed letter', () => {
