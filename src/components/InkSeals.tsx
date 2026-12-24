@@ -195,11 +195,11 @@ export default function ShapeSeal({
   } else if (kind === 'arch') {
     body = (
       <>
-        <defs><clipPath id={`sc${uid}`}><path d="M33 168V100A67 67 0 0 1 167 100V168Z" /></clipPath></defs>
+        <defs><clipPath id={`sc${uid}`}><path d="M33 162V100A67 67 0 0 1 167 100V162Z" /></clipPath></defs>
         <path d="M24 196V100A76 76 0 0 1 176 100V196Z" fill="none" stroke={c} strokeWidth="6" strokeLinejoin="round" />
-        <path d="M33 188V100A67 67 0 0 1 167 100V188Z" fill="none" stroke={c} strokeWidth="1.4" />
+        <path d="M33 164V100A67 67 0 0 1 167 100V164Z" fill="none" stroke={c} strokeWidth="1.4" />
         <g clipPath={`url(#sc${uid})`}>{source && <InkPicture source={source} box={[36, 40, 128, 128]} fill={c} />}</g>
-        <g fill={c}><T x={100} y={180} size={7} mono spacing={2}>GENERACIÓN</T><T x={100} y={194} size={12} spacing={1.6}>{bottom}</T></g>
+        <g fill={c}><T x={100} y={175} size={7} mono spacing={2}>GENERACIÓN</T><T x={100} y={188} size={12} spacing={1.6}>{bottom}</T></g>
       </>
     )
   } else if (kind === 'ticket') {
