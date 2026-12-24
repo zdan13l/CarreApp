@@ -2,6 +2,14 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El pasaporte, quinta mano: la Cruz San Pedro Claver, el texto de cada insignia editable y nada de palabras cortadas (2026-12-23)
+
+- **La Cruz San Pedro Claver, una sola vez.** Una hoja nueva (`kind: 'cruz'`) va justo después del documento de identidad y antes de las hojas de insignia: explica qué es la Cruz (una de las distinciones más altas de la Javeriana, que se entrega cada año hacia la fiesta del santo a un estudiante de cada carrera de pregrado por sus calidades humanas y su compromiso con los ideales javerianos) y por qué importa en la comunidad. Las hojas de «Tu insignia» ya no la repiten: hablan solo de la carrera. Dibuja la medalla de la app (`CruzClaver`, `MedallaBadge` general con «S. Pedro Claver» y el escudo de la Universidad en el esmalte; `contain` muestra el escudo entero). No había foto oficial a mano: si el coordinador la tiene, se cambia ese dibujo. Tocar la medalla la abre en grande (`CruzStory`). En el índice entra en «Tu identidad».
+- **El texto de cada insignia lo escribe el coordinador.** En `/admin/insignias`, cada tarjeta (la general y las de los cinco grupos) tiene «Editar texto»: una ventana emergente con el texto (párrafos separados por una línea en blanco, hasta 1500 caracteres) y «Volver al texto de la app». Se guarda en `badges.passport_text` (migración **0073**; `lib/badgeTexts.ts` lo guarda en memoria cuando `loadCatalog` lo lee). Sin texto propio se usa el de la app; antes de aplicar la 0073 todo sigue funcionando con los textos por defecto.
+- **Sin guiones al cortar palabras.** Todo el pasaporte (hojas, cartas, comités, insignias) usa `hyphens: none`; para que el texto justificado no abra huecos, las hojas tienen menos margen lateral, `text-wrap: pretty` y un espaciado de palabras algo más cerrado.
+- **Portada solo con el logo del grupo.** Sin la placa ni el aro doble: queda el logo dorado del grupo, más grande, en la app y en el PDF.
+- **PDF.** Página de la Cruz (el escudo se convierte en PNG para que se dibuje dentro de otro SVG), insignias con párrafos propios y la portada sin placa.
+
 ## El pasaporte, tercera mano: portada dorada, hojas propias de insignia y generación, la canción como aviso y la gente con foto (2026-12-12)
 
 - **Portada.** El logo del grupo de carrera vuelve a ir **dorado** (`GroupLogo gold`) sobre la placa azul; el color del grupo se queda en las hojas de papel (la de la subtemática).
