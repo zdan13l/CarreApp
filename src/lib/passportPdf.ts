@@ -224,6 +224,15 @@ function pieces(ctx: PageContext) {
 
 // ---------- the pages ----------
 
+/** The security engraving of the cover: fine rings that start at the medal and at the two lower corners, like the cover of the app. */
+function engraving(): string {
+  const rings = (cx: number, cy: number, from: number, to: number, step: number, opacity: number) => {
+    const circles = Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => `<circle cx="${cx}" cy="${cy}" r="${from + i * step}"/>`)
+    return `<g fill="none" stroke="${GOLD}" stroke-width=".8" opacity="${opacity}">${circles.join('')}</g>`
+  }
+  return `${rings(300, 290, 176, 560, 8, 0.1)}${rings(0, PAGE_H, 24, 420, 9, 0.07)}${rings(PAGE_W, PAGE_H, 24, 420, 9, 0.07)}`
+}
+
 function cover(ctx: PageContext): string {
   const { person, records } = ctx.data
   const career = person.career?.trim() || records[0]?.career || ''
@@ -233,6 +242,7 @@ function cover(ctx: PageContext): string {
   const chip = 674 + (name.length - 1) * 38 + 22
   return frame(
     `<rect width="${PAGE_W}" height="${PAGE_H}" fill="url(#navy)"/>
+    ${engraving()}
     <rect x="22" y="22" width="556" height="796" fill="none" stroke="url(#foil)" stroke-width="2.6"/>
     <rect x="31" y="31" width="538" height="778" fill="none" stroke="url(#foil)" stroke-width="1" opacity=".7"/>
     ${corner(44, 44, 1, 1)}${corner(556, 44, -1, 1)}${corner(44, 796, 1, -1)}${corner(556, 796, -1, -1)}
@@ -241,7 +251,7 @@ function cover(ctx: PageContext): string {
     ${groupLogoPiece(ctx, career, 188, 178, 224, GOLD)}
     ${text(300, 540, 'PASAPORTE', { size: 86, weight: 800, fill: 'url(#foil)', anchor: 'middle', stretch: true, spacing: 2 })}
     <path d="M150 566H275M325 566H450" stroke="${GOLD}" stroke-width="1.2" opacity=".7"/><path d="M300 558l2.6 5.2 5.8.8-4.2 4 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.2-4 5.8-.8z" fill="${GOLD}"/>
-    ${text(300, 612, 'INDUCCIÓN JAVERIANA', { size: 14, mono: true, spacing: 4.4, fill: '#c9d6ff', anchor: 'middle' })}
+    ${text(300, 612, 'INDUCCIÓN', { size: 14, mono: true, spacing: 4.4, fill: '#c9d6ff', anchor: 'middle' })}
     ${lines(300, 674, name, 38, { size: 33, weight: 800, fill: '#ffffff', anchor: 'middle', stretch: true })}
     <rect x="${300 - 130}" y="${chip}" width="260" height="30" rx="7" fill="none" stroke="${GOLD}" stroke-opacity=".5"/>
     <circle cx="${300 - 130 + 18}" cy="${chip + 15}" r="5" fill="${GOLD}"/>
@@ -256,8 +266,14 @@ interface PageLook {
   mrz: [string, string]
 }
 
+/** A line of the machine-readable zone: the «<» of the filler are fainter, so the words stand out and the two lines do not look crammed. */
+function ocrLine(y: number, s: string): string {
+  const parts = s.split(/(<+)/).filter(Boolean).map((p) => (p.startsWith('<') ? `<tspan fill-opacity=".34">${esc(p)}</tspan>` : esc(p)))
+  return `<text x="300" y="${y}" font-size="11" font-weight="700" fill="${FAINT}" text-anchor="middle" letter-spacing="3.6" class="mono">${parts.join('')}</text>`
+}
+
 function footer(look: PageLook, no: number, total: number): string {
-  return `${text(300, 782, look.mrz[0], { size: 11, mono: true, spacing: 3.4, fill: FAINT, anchor: 'middle' })}${text(300, 797, look.mrz[1], { size: 11, mono: true, spacing: 3.4, fill: FAINT, anchor: 'middle' })}${text(300, 826, `${no} / ${total}`, { size: 10, mono: true, spacing: 3, fill: FAINT, anchor: 'middle' })}`
+  return `${ocrLine(777, look.mrz[0])}${ocrLine(799, look.mrz[1])}${text(300, 826, `${no} / ${total}`, { size: 10, mono: true, spacing: 3, fill: FAINT, anchor: 'middle' })}`
 }
 
 function page(ctx: PageContext, look: PageLook, body: string, no: number, total: number, ink: string): string {
@@ -362,13 +378,13 @@ function identity(ctx: PageContext, no: number, total: number): string {
 function insigniaPage(ctx: PageContext, medal: { career: string; other: boolean }, no: number, total: number): string {
   const ink = INKS[1]
   const t = insigniaText(medal.career, medal.other)
-  const rows = [t.career, t.engineer, t.claver].filter((x): x is string => Boolean(x)).flatMap((para, i) => [...(i ? [''] : []), ...wrap(para, 58)])
+  const rows = [t.career, t.engineer, t.claver].filter((x): x is string => Boolean(x)).flatMap((para, i) => [...(i ? [''] : []), ...wrap(para, 62)])
   const body = `
     ${text(56, 82, medal.other ? 'TU OTRA INSIGNIA' : 'TU INSIGNIA', { size: 12, mono: true, spacing: 3, fill: FAINT })}
     ${lines(56, 124, wrap((medal.career || 'Ingeniería').toUpperCase(), 24).slice(0, 2), 38, { size: 34, weight: 800, fill: ink, stretch: true })}
     <path d="M56 ${medal.career.length > 24 ? 176 : 148}H544" stroke="${LINE}" stroke-dasharray="3 4"/>
     ${pieces(ctx).piece(createElement(Insignia, { career: medal.career, other: medal.other, size: 260 }), 170, 190, 260, 300, 0)}
-    ${lines(56, 540, rows.slice(0, 14), 19, { size: 13.5, fill: INK })}`
+    ${lines(56, 522, rows.slice(0, 14), 18, { size: 13, fill: INK })}`
   return page(ctx, { culture: 'general', mrz: mrzOf(ctx.data.person.full_name, `PUJ<<${careerKey(medal.career).toUpperCase()}<<INSIGNIA`) }, body, no, total, ink)
 }
 
