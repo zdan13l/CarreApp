@@ -447,7 +447,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
             <Star size={12} fill="currentColor" />
             <i />
           </span>
-          <div className="theme-medallion">{theme.key === 'mitologias' ? <MythologySeal size={196} color="var(--culture-ink)" /> : <CultureEmblem culture="general" size={150} />}</div>
+          <div className="theme-medallion">{theme.key === 'mitologias' ? <MythologySeal size={220} /> : <CultureEmblem culture="general" size={150} />}</div>
           <p className="theme-label mono">Temática</p>
           <h2 className="theme-name">{theme.name}</h2>
           <p className="theme-role mono">{PASSPORT_ROLE_LONG[role]} · {record.career}</p>

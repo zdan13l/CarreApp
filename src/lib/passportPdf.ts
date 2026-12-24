@@ -476,7 +476,7 @@ function induction(ctx: PageContext, record: MemberRecord, no: number, total: nu
   const theme = themeOf(record.term.theme)
   const l = look(ctx, record)
   const { piece } = pieces(ctx)
-  const medallion = theme.key === 'mitologias' ? createElement(MythologySeal, { size: 240, color: l.ink }) : createElement(CultureEmblem, { culture: 'general', size: 200 })
+  const medallion = theme.key === 'mitologias' ? createElement(MythologySeal, { size: 250 }) : createElement(CultureEmblem, { culture: 'general', size: 200 })
   const body = `
     ${text(300, 140, 'INDUCCIÓN', { size: 14, mono: true, spacing: 9, fill: FAINT, anchor: 'middle' })}
     ${text(300, 242, record.term.name, { size: 104, weight: 800, fill: l.ink, stretch: true, anchor: 'middle' })}
