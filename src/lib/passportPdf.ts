@@ -326,12 +326,12 @@ function identity(ctx: PageContext, no: number, total: number): string {
   const rows: [string, string, boolean][] = [
     ['CARRERA', career || '—', true],
     ...(secondCareer ? ([['OTRA CARRERA', secondCareer, true]] as [string, string, boolean][]) : []),
-    ['INGRESÓ A INDUCCIÓN', joined || 'Por definir', false],
+    ['INGRESÓ', joined || 'Por definir', false],
     ['GENERACIÓN', generation || 'Por definir', false],
     ...(inductions !== null ? ([['INDUCCIONES', String(inductions), false]] as [string, string, boolean][]) : []),
     ['EDAD', age === null ? 'Por definir' : `${age} años`, false],
   ]
-  let y = 470
+  let y = 456
   let col = 0
   const cells = rows
     .map(([k, v, wide]) => {
@@ -356,17 +356,15 @@ function identity(ctx: PageContext, no: number, total: number): string {
     : `<rect x="76" y="178" width="160" height="200" rx="16" fill="#dfe5f1"/>${text(156, 290, (person.full_name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('') || '?').toUpperCase(), { size: 60, weight: 800, fill: MUTED, anchor: 'middle', stretch: true })}`
   const body = `
     <g opacity=".1">${groupLogoPiece(ctx, career, 70, 250, 460, raw)}</g>
-    ${text(56, 82, 'PONTIFICIA UNIVERSIDAD JAVERIANA', { size: 11, mono: true, spacing: 2.4, fill: ink })}
-    ${lines(56, 114, nameLines.slice(0, 2), 30, { size: 27, weight: 800, fill: ink, stretch: true })}
+    ${text(300, 82, 'PONTIFICIA UNIVERSIDAD JAVERIANA', { size: 11, mono: true, spacing: 2.4, fill: ink, anchor: 'middle' })}
+    ${lines(300, 114, nameLines.slice(0, 2), 30, { size: 27, weight: 800, fill: ink, stretch: true, anchor: 'middle' })}
     <path d="M56 142H544" stroke="${LINE}" stroke-dasharray="3 4"/>
     <rect x="56" y="158" width="488" height="240" rx="20" fill="${mixHex(raw, '#ffffff', 0.9)}" fill-opacity=".85" stroke="${raw}" stroke-opacity=".55" stroke-width="1.6"/>
     ${photo}<rect x="76" y="178" width="160" height="200" rx="16" fill="none" stroke="${raw}" stroke-width="4"/>
-    <rect x="106" y="364" width="100" height="22" rx="5" fill="#f4d575"/>${text(156, 380, 'INDUCTOR', { size: 11, mono: true, spacing: 2.4, fill: '#1a1200', anchor: 'middle' })}
     ${text(262, 206, 'APODO', { size: 10, mono: true, spacing: 2.4, fill: FAINT })}
     ${person.nickname?.trim() ? lines(262, 252, wrap(person.nickname.trim(), 12).slice(0, 2), 44, { size: 44, weight: 800, fill: ink, stretch: true }) : text(262, 246, 'Sin apodo', { size: 20, fill: FAINT })}
     ${text(262, 330, 'GRUPO DE CARRERA', { size: 10, mono: true, spacing: 2.4, fill: FAINT })}
     <circle cx="272" cy="352" r="6" fill="${raw}"/>${lines(286, 357, wrap(group.name ?? career, 22).slice(0, 2), 18, { size: 16, weight: 800, fill: INK })}
-    <rect x="56" y="416" width="488" height="30" rx="8" fill="#f4d575" stroke="#a47c28" stroke-opacity=".6"/><rect x="66" y="422" width="30" height="18" rx="4" fill="#d9ac3a" stroke="#a47c28"/>${text(112, 436, 'DOCUMENTO DE IDENTIDAD · PUJ', { size: 11, mono: true, spacing: 2.6, fill: '#1a1200' })}
     ${cells}
     ${person.song ? `${text(56, 672, 'CANCIÓN', { size: 9.5, mono: true, spacing: 2, fill: ink })}${text(140, 672, `${person.song.title} · ${person.song.artist}`.slice(0, 52), { size: 13, weight: 800, fill: INK })}` : ''}
     ${barcode(code, 56, 684, 488, 30, INK)}
