@@ -2,6 +2,12 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El sello de la temática Mitologías, con los cinco símbolos (2026-12-23)
+
+- El sello general de Mitologías (`MythologySeal`) deja de ser la estrella de cinco puntas dibujada con código y pasa a ser el boceto del coordinador: el anillo con «MITOLOGÍAS» y «2710», el árbol de la vida al centro y un símbolo por cultura (Mjölnir, la columna, la piedra del sol, el dragón y el ojo de Horus).
+- Es una imagen ya convertida a una sola tinta (`public/sellos/ink/mitologias.png`, blanca donde hay tinta y transparente donde no), igual que los sellos de las bases: se dibuja con `InkPicture` y toma el color de quien la pinte (portada de la inducción del pasaporte, panel de Carreras y temáticas, PDF). El PDF la incluye con `MYTHOLOGY_SEAL_FILE` antes de dibujar.
+- El «2710» va dentro de la imagen: para una inducción con otro número habrá que hacer otra imagen o pasar el número como texto.
+
 ## El pasaporte, quinta mano: la Cruz San Pedro Claver, el texto de cada insignia editable y nada de palabras cortadas (2026-12-23)
 
 - **La Cruz San Pedro Claver, una sola vez.** Una hoja nueva (`kind: 'cruz'`) va justo después del documento de identidad y antes de las hojas de insignia: explica qué es la Cruz (una de las distinciones más altas de la Javeriana, que se entrega cada año hacia la fiesta del santo a un estudiante de cada carrera de pregrado por sus calidades humanas y su compromiso con los ideales javerianos) y por qué importa en la comunidad. Las hojas de «Tu insignia» ya no la repiten: hablan solo de la carrera. Dibuja la medalla de la app (`CruzClaver`, `MedallaBadge` general con «S. Pedro Claver» y el escudo de la Universidad en el esmalte; `contain` muestra el escudo entero). No había foto oficial a mano: si el coordinador la tiene, se cambia ese dibujo. Tocar la medalla la abre en grande (`CruzStory`). En el índice entra en «Tu identidad».

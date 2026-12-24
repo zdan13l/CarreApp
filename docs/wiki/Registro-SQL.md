@@ -1061,6 +1061,6 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 
 **Verificación.** `tests/db/texto-de-insignia-0073.test.ts` (nace vacía, la escribe y la borra el coordinador, la lee cualquiera, nadie más la cambia, tope de 1500). A mano: `select key, passport_text from public.badges;`. Si no se aplica, el pasaporte sigue con los textos de la app y «Editar texto» avisa que falta la migración.
 
-**Aplicada en producción:** pendiente (la aplica el mantenedor a mano en el SQL Editor).
+**Aplicada en producción:** sí, el 2026-12-23 (la aplicó el mantenedor a mano en el SQL Editor).
 
 **Cómo revertir.** `alter table public.badges drop constraint badges_passport_text_len; alter table public.badges drop column passport_text;`
