@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El sello dorado, en el pasaporte de la 2710 (2026-12-24)
+
+- La portada de la inducción (en la app y en el PDF) preguntaba por la clave exacta `mitologias`, pero cada carrera guarda su copia de la temática (la 2710 es `c2710`): salía el emblema genérico. Ahora se pregunta de qué plantilla viene la temática (`isMythology`).
+- En los datos de ejemplo la clave sí era `mitologias`; por eso no se había visto.
+
 ## Las personas del pasaporte, como fotos de documento (2026-12-24)
 
 - La generación, el comité, el grupo y la base muestran a la gente igual: fotos cuadradas del mismo tamaño en filas centradas, con el apodo debajo (las píldoras sueltas en zigzag se cortaban y se veían desordenadas). Quien lee y quien coordina tienen marco dorado; el coordi, además, corona. Sin foto, las iniciales sobre el color de la página.
