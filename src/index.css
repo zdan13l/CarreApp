@@ -4337,9 +4337,6 @@ button.pp-icon-btn.ghost:disabled { opacity: .35; }
 .team-seal { display: grid; place-items: center; margin-top: .3rem; }
 .team-note { max-width: 24rem; margin: 0; }
 .team-mates { width: 100%; text-align: left; }
-.team-mates ul { display: grid; gap: .5rem; margin: .5rem 0 0; padding: 0; list-style: none; }
-.team-mates li { display: flex; align-items: center; gap: .7rem; padding: .5rem .7rem; font-weight: 700; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; }
-.team-mates li span { min-width: 0; overflow-wrap: anywhere; }
 
 /* un mensaje pequeño y genérico bajo cada sello */
 .slot-note { max-width: 100%; color: var(--text-muted); font-size: .8125rem; font-weight: 600; line-height: 1.25; text-align: center; text-wrap: balance; }
@@ -4467,24 +4464,32 @@ button.song-toast-btn.ghost:hover:not(:disabled) { background: var(--foil); bord
 .pp-screen .insignia-story.page .claver { color: var(--text-muted); font-style: italic; }
 .folk-block { width: 100%; display: grid; gap: .5rem; }
 .folk-block .alias-label { text-align: center; }
-.folk { display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; margin: 0; padding: 0; list-style: none; }
-.folk li { display: flex; align-items: center; gap: .45rem; max-width: 100%; padding: .22rem .75rem .22rem .25rem; font-size: .9rem; font-weight: 700; line-height: 1.1; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; }
-.folk li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.folk li.me { color: var(--on-gold); background: var(--foil); border-color: transparent; }
-.folk .avatar { flex: none; }
+/* the people of a page as the photos of a document: square portraits of one size in centred rows, the name under each */
+.portraits { --gap: .6rem; --w: calc((100% - 3 * var(--gap)) / 4); display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: .65rem var(--gap); width: 100%; margin: 0; padding: 0; list-style: none; }
+.portraits li { display: grid; justify-items: center; gap: .15rem; width: var(--w); min-width: 0; text-align: center; }
+.portraits.m { --gap: .9rem; --w: min(10rem, calc((100% - var(--gap)) / 2)); }
+.portraits.m .portrait { width: 5.6rem; }
+.portraits.l { --gap: .9rem; --w: min(8.5rem, calc((100% - var(--gap)) / 2)); }
+.portraits.l.n3 { --w: calc((100% - 2 * var(--gap)) / 3); }
+.portrait { position: relative; display: block; width: 100%; aspect-ratio: 1; margin-bottom: .2rem; padding: 3px; border-radius: 16px; background: var(--surface); box-shadow: 0 0 0 1px color-mix(in srgb, var(--culture-ink) 30%, var(--border)), 0 12px 18px -12px rgba(3, 29, 68, .6); }
+.portrait-photo { display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; border-radius: 13px; color: var(--culture-ink); background: color-mix(in srgb, var(--culture-ink) 13%, var(--surface-2)); font-size: 1.35rem; font-weight: 800; font-stretch: 76%; letter-spacing: .02em; }
+.portrait-photo img { width: 100%; height: 100%; object-fit: cover; }
+.portraits.l .portrait-photo { font-size: 2.4rem; }
+.portraits.m .portrait-photo { font-size: 1.8rem; }
+.portraits .me .portrait, .portraits .lead .portrait { background: var(--foil); box-shadow: 0 12px 18px -12px rgba(3, 29, 68, .7); }
+.portrait-crown { position: absolute; left: calc(50% - 11px); bottom: -8px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: var(--on-gold); background: var(--foil); box-shadow: 0 0 0 2px var(--surface); }
+.portraits strong { max-width: 100%; font-size: .875rem; line-height: 1.15; overflow-wrap: anywhere; }
+.portraits small { max-width: 100%; color: var(--text-muted); font-size: .75rem; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.portraits.l strong, .portraits.m strong { color: var(--culture-ink); font-size: 1.2rem; font-stretch: 76%; }
+.pp-screen .committee-page .committee-seal-row { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .8rem; width: 100%; }
+.committee-id { display: grid; gap: .5rem; min-width: 0; }
+.pp-screen .committee-id .committee-tagline { margin: 0; text-align: left; }
+.pp-screen .committee-id .pp-role { justify-content: flex-start; margin: 0; padding: .45rem .6rem; font-size: .875rem; line-height: 1.2; }
+.pp-screen .leaf-body.generation-page { gap: .5rem; }
+.pp-screen .leaf-body.committee-page .folk-block, .team-mates { display: grid; gap: .6rem; margin-top: .9rem; }
+.team-mates .alias-label { text-align: center; }
 
 /* la pareja del grupo (o el trío) con su foto, y el coordi del comité */
-.mate-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.2rem, 1fr)); gap: .7rem; margin: .6rem 0 0; padding: 0; list-style: none; }
-.mate-cards li { display: grid; justify-items: center; gap: .15rem; padding: .85rem .5rem .7rem; text-align: center; background: linear-gradient(180deg, color-mix(in srgb, var(--culture-ink) 9%, var(--surface-2)), var(--surface-2)); border: 1px solid color-mix(in srgb, var(--culture-ink) 28%, var(--border)); border-radius: 16px; box-shadow: 0 14px 20px -18px rgba(3, 29, 68, .7); }
-.mate-cards .avatar { margin-bottom: .35rem; border: 3px solid var(--culture-ink); box-shadow: 0 0 0 3px var(--surface), 0 10px 18px -12px rgba(5, 10, 40, .6); }
-.mate-cards strong { max-width: 100%; color: var(--culture-ink); font-stretch: 76%; font-size: 1.3rem; line-height: 1.05; overflow-wrap: anywhere; }
-.mate-cards small { max-width: 100%; color: var(--text-muted); font-size: .8125rem; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
-.lead-cards { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; }
-.lead-cards li { display: flex; align-items: center; gap: .8rem; padding: .55rem .8rem .55rem .6rem; background: linear-gradient(135deg, color-mix(in srgb, var(--pass-gold) 22%, var(--surface-2)), var(--surface-2)); border: 1px solid color-mix(in srgb, var(--pass-gold) 70%, var(--border)); border-radius: 16px; }
-.lead-cards .avatar { flex: none; border: 2px solid var(--pass-gold); }
-.lead-cards span { display: grid; min-width: 0; line-height: 1.2; }
-.lead-cards strong { overflow-wrap: anywhere; font-size: 1.05rem; }
-.lead-cards small { color: var(--text-muted); font-size: .8125rem; font-weight: 700; }
 
 
 /* las hojas llenan el espacio: lo de arriba, lo del centro y lo de abajo se reparten el alto */

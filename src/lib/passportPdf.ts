@@ -76,14 +76,42 @@ function groupLogoPiece(ctx: PageContext, career: string, x: number, y: number, 
   return pieces(ctx).piece(createElement(GroupSeal, { groupKey: logo.key, imageUrl: null, initial: logo.initial, size, color: 'currentColor' }), x, y, size, size, 0, ink ?? groupInk(career))
 }
 
-/** A round picture of a person (their photo, or their initials on blue), with a ring. */
-function avatarPiece(ctx: PageContext, id: string, person: { full_name: string; photo_path: string | null }, cx: number, cy: number, r: number, ring: string): string {
+type Sitter = { full_name: string; nickname: string | null; photo_path: string | null; me?: boolean; is_lead?: boolean }
+
+/** The photo of a person as on a document, the same as on the screen: a rounded square (or their initials on a tint of the ink), framed in
+ * gold for the reader and for whoever coordinates, who also wears a crown. */
+function portraitPiece(ctx: PageContext, id: string, person: Sitter, x: number, y: number, side: number, ink: string): string {
   const href = person.photo_path ? ctx.assets.photos?.[person.photo_path] : null
   const initials = (person.full_name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('') || '?').toUpperCase()
+  const gold = person.me || person.is_lead
+  const r = side * 0.18
+  const box = `x="${x + 3}" y="${y + 3}" width="${side - 6}" height="${side - 6}" rx="${r - 3}"`
   const inside = href
-    ? `<clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><image href="${href}" x="${cx - r}" y="${cy - r}" width="${r * 2}" height="${r * 2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/>`
-    : `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${NAVY[0]}"/>${text(cx, cy + r * 0.36, initials, { size: r * 0.95, weight: 800, fill: '#ffffff', anchor: 'middle', stretch: true })}`
-  return `${inside}<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${ring}" stroke-width="3"/>`
+    ? `<clipPath id="${id}"><rect ${box}/></clipPath><image href="${href}" x="${x + 3}" y="${y + 3}" width="${side - 6}" height="${side - 6}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/>`
+    : `<rect ${box} fill="#ffffff"/><rect ${box} fill="${ink}" fill-opacity=".13"/>${text(x + side / 2, y + side / 2 + side * 0.12, initials, { size: side * 0.34, weight: 800, fill: ink, anchor: 'middle', stretch: true })}`
+  const cx = x + side / 2
+  const cy = y + side
+  const crown = person.is_lead
+    ? `<circle cx="${cx}" cy="${cy}" r="10" fill="#f4d575" stroke="#ffffff" stroke-width="2"/><path d="M${cx - 5} ${cy + 3.5}L${cx - 6} ${cy - 3.5}L${cx - 2.5} ${cy - 0.5}L${cx} ${cy - 5}L${cx + 2.5} ${cy - 0.5}L${cx + 6} ${cy - 3.5}L${cx + 5} ${cy + 3.5}Z" fill="#1a1200"/>`
+    : ''
+  return `<rect x="${x}" y="${y}" width="${side}" height="${side}" rx="${r}" fill="${gold ? FOIL[1] : '#ffffff'}" stroke="${gold ? FOIL[0] : LINE}"/>${inside}${crown}`
+}
+
+/** Centred rows of portraits of one size with the name under each. */
+function portraitRows(ctx: PageContext, prefix: string, people: Sitter[], at: { y: number; side: number; perRow: number; gap: number; rowHeight: number; nameSize: number; ink: string; full?: boolean; nameInk?: string }): string {
+  return people
+    .map((m, i) => {
+      const row = Math.floor(i / at.perRow)
+      const inRow = Math.min(at.perRow, people.length - row * at.perRow)
+      const x = 300 - (inRow * at.side + (inRow - 1) * at.gap) / 2 + (i % at.perRow) * (at.side + at.gap)
+      const y = at.y + row * at.rowHeight
+      const name = m.me ? 'Tú' : callName(m)
+      const room = Math.floor((at.side + at.gap) / (at.nameSize * 0.56))
+      const under = y + at.side + at.nameSize + (m.is_lead ? 10 : 6)
+      const second = at.full && callName(m) !== m.full_name ? text(x + at.side / 2, under + 16, m.full_name.slice(0, 28), { size: 11, fill: MUTED, anchor: 'middle' }) : ''
+      return `${portraitPiece(ctx, `${prefix}${i}`, m, x, y, at.side, at.ink)}${text(x + at.side / 2, under, name.slice(0, room), { size: at.nameSize, weight: 800, anchor: 'middle', stretch: true, ...(at.nameInk ? { fill: at.nameInk } : {}) })}${second}`
+    })
+    .join('')
 }
 
 const NAVY = ['#234bb5', '#0c1c55']
@@ -415,19 +443,14 @@ function generationPage(ctx: PageContext, no: number, total: number): string {
   const sealed = sealedGenerationsOf(generation)
   const folk: { full_name: string; nickname: string | null; photo_path: string | null; me?: boolean }[] = [{ full_name: person.full_name, nickname: person.nickname ?? null, photo_path: person.photo_path, me: true }, ...generationMatesOf(ctx.data)]
   const shown = folk.slice(0, 20)
-  const cell = (m: (typeof folk)[number], i: number) => {
-    const cx = 100 + (i % 4) * 134
-    const cy = 480 + Math.floor(i / 4) * 66
-    return `${avatarPiece(ctx, `g${i}`, m, cx, cy, 22, m.me ? '#a47c28' : ink)}${text(cx + 30, cy + 6, (m.me ? 'Tú' : callName(m)).slice(0, 9), { size: 13, weight: 800 })}`
-  }
   const body = `
     ${text(56, 82, 'TU GENERACIÓN', { size: 12, mono: true, spacing: 3, fill: FAINT })}
     ${text(56, 124, generation || 'Por definir', { size: 40, weight: 800, fill: ink, stretch: true })}
     <path d="M56 148H544" stroke="${LINE}" stroke-dasharray="3 4"/>
-    ${sealed.length > 0 ? pieces(ctx).piece(createElement(GenerationSeals, { generation, size: 200 }), 200, 168, 200, 200, 0, ink, PAPER) : generation ? pieces(ctx).piece(createElement(TextSeal, { center: generation, top: 'Generación', bottom: 'Inducción Javeriana', size: 200, tilt: 0 }), 200, 168, 200, 200, -3, ink, PAPER) : `<circle cx="300" cy="268" r="90" fill="none" stroke="${LINE}" stroke-width="2" stroke-dasharray="6 6"/>`}
-    ${generation ? text(300, 424, folk.length > 1 ? `CONTIGO, ${folk.length - 1} ${folk.length === 2 ? 'PERSONA' : 'PERSONAS'} DE TU GENERACIÓN` : 'ERES LA PRIMERA PERSONA DE TU GENERACIÓN EN LA APP', { size: 10.5, mono: true, spacing: 2, fill: FAINT, anchor: 'middle' }) : ''}
-    ${generation ? shown.map(cell).join('') : ''}
-    ${folk.length > shown.length ? text(300, 740, `Y ${folk.length - shown.length} MÁS`, { size: 11, mono: true, spacing: 2, fill: FAINT, anchor: 'middle' }) : ''}`
+    ${sealed.length > 0 ? pieces(ctx).piece(createElement(GenerationSeals, { generation, size: 170 }), 215, 164, 170, 170, 0, ink, PAPER) : generation ? pieces(ctx).piece(createElement(TextSeal, { center: generation, top: 'Generación', bottom: 'Inducción Javeriana', size: 170, tilt: 0 }), 215, 164, 170, 170, -3, ink, PAPER) : `<circle cx="300" cy="268" r="90" fill="none" stroke="${LINE}" stroke-width="2" stroke-dasharray="6 6"/>`}
+    ${generation ? text(300, 362, folk.length > 1 ? `CONTIGO, ${folk.length - 1} ${folk.length === 2 ? 'PERSONA' : 'PERSONAS'} DE TU GENERACIÓN` : 'ERES LA PRIMERA PERSONA DE TU GENERACIÓN EN LA APP', { size: 10.5, mono: true, spacing: 2, fill: FAINT, anchor: 'middle' }) : ''}
+    ${generation ? portraitRows(ctx, 'g', shown, { y: 376, side: 72, perRow: 5, gap: 22, rowHeight: 96, nameSize: 14, ink }) : ''}
+    ${folk.length > shown.length ? text(300, 764, `Y ${folk.length - shown.length} MÁS`, { size: 11, mono: true, spacing: 2, fill: FAINT, anchor: 'middle' }) : ''}`
   return page(ctx, { culture: 'general', mrz: mrzOf(person.full_name, `PUJ<<GENERACION<<${mrzText(generation ?? '', 10)}`) }, body, no, total, ink)
 }
 
@@ -527,25 +550,15 @@ function teamPage(ctx: PageContext, record: MemberRecord, no: number, total: num
     : role === 'coordinator' && c?.event_name
       ? piece(createElement(CultureSeal, { culture: cultureOf(record.term.theme, record.culture).key, theme: record.term.theme, top: 'Carrera coordinada', bottom: c.event_name, size: 230, tilt: 0 }), 185, 176, 230, 230, -3, l.ink, PAPER)
       : `<circle cx="300" cy="290" r="100" fill="none" stroke="${LINE}" stroke-width="2" stroke-dasharray="6 6"/>`
-  const mateCards = (): string => {
-    const n = mates.length
-    const w = n > 2 ? 150 : 220
-    const gap = 16
-    const x0 = 300 - (n * w + (n - 1) * gap) / 2
-    return mates
-      .slice(0, 4)
-      .map((m, i) => {
-        const x = x0 + i * (w + gap)
-        const cx = x + w / 2
-        const nick = callName(m)
-        return `<rect x="${x}" y="486" width="${w}" height="${n > 2 ? 190 : 210}" rx="16" fill="#eef1fb" stroke="${LINE}"/>${avatarPiece(ctx, `m${i}`, m, cx, n > 2 ? 548 : 560, n > 2 ? 40 : 52, l.ink)}${text(cx, n > 2 ? 630 : 642, nick.slice(0, 12), { size: n > 2 ? 22 : 26, weight: 800, fill: l.ink, anchor: 'middle', stretch: true })}${nick !== m.full_name ? text(cx, n > 2 ? 652 : 668, m.full_name.slice(0, 26), { size: 11.5, fill: MUTED, anchor: 'middle' }) : ''}`
-      })
-      .join('')
-  }
+  const few = mates.length <= 3
+  const mateCards = (): string =>
+    portraitRows(ctx, 'm', mates.slice(0, 8), few
+      ? { y: 478, side: mates.length > 2 ? 132 : 156, perRow: 3, gap: mates.length > 2 ? 28 : 44, rowHeight: 220, nameSize: mates.length > 2 ? 22 : 26, ink: l.ink, nameInk: l.ink, full: true }
+      : { y: 478, side: 96, perRow: 4, gap: 30, rowHeight: 134, nameSize: 16, ink: l.ink, nameInk: l.ink })
   const people =
     role === 'coordinator'
       ? lines(300, 480, wrap('Tú coordinas: esta Carrera queda en tu historia de la inducción.', 46), 20, { size: 14, fill: MUTED, anchor: 'middle' })
-      : `${text(56, 460, withWhom, { size: 10.5, mono: true, spacing: 2.4, fill: FAINT })}${mates.length ? mateCards() : text(56, 498, alone, { size: 14, fill: MUTED })}`
+      : `${text(300, 460, withWhom, { size: 10.5, mono: true, spacing: 2.4, fill: FAINT, anchor: 'middle' })}${mates.length ? mateCards() : text(300, 498, alone, { size: 14, fill: MUTED, anchor: 'middle' })}`
   const body = `
     ${text(56, 82, `${kicker} · ${record.term.name}`, { size: 12, mono: true, spacing: 3, fill: FAINT })}
     ${lines(56, 124, wrap(name, 22).slice(0, 2), 40, { size: 40, weight: 800, fill: l.ink, stretch: true })}
@@ -561,23 +574,16 @@ function committeeFolk(ctx: PageContext, record: MemberRecord, key: string, lead
   const leads = crew.filter((m) => m.is_lead).slice(0, 2)
   const others = crew.filter((m) => !m.is_lead).slice(0, 16)
   const role = `<rect x="56" y="446" width="488" height="38" rx="10" fill="${lead ? '#f4d575' : '#eef1fb'}" stroke="${lead ? 'none' : LINE}"/>${text(300, 470, lead ? 'COORDINAS ESTE COMITÉ' : 'ERES PARTE DE ESTE COMITÉ', { size: 12, mono: true, spacing: 2.4, fill: lead ? '#1a1200' : ink, anchor: 'middle' })}`
-  let y = 520
+  let y = 508
   let out = role
   if (leads.length) {
-    out += text(56, y, lead ? 'COORDINAS JUNTO A' : leads.length > 1 ? 'TUS COORDIS' : 'TU COORDI', { size: 10.5, mono: true, spacing: 2.4, fill: FAINT })
-    leads.forEach((m, i) => {
-      const top = y + 12 + i * 70
-      out += `<rect x="56" y="${top}" width="488" height="60" rx="14" fill="#fbf3d9" stroke="#a47c28"/>${avatarPiece(ctx, `lead${i}`, m, 92, top + 30, 22, '#a47c28')}${text(128, top + 28, callName(m).slice(0, 22), { size: 18, weight: 800 })}${text(128, top + 46, (m.nickname?.trim() ? m.full_name : 'Coordi').slice(0, 36), { size: 12, fill: MUTED })}`
-    })
-    y += 12 + leads.length * 70 + 14
+    out += text(300, y, lead ? 'COORDINAS JUNTO A' : leads.length > 1 ? 'TUS COORDIS' : 'TU COORDI', { size: 10.5, mono: true, spacing: 2.4, fill: FAINT, anchor: 'middle' })
+    out += portraitRows(ctx, 'lead', leads, { y: y + 10, side: 64, perRow: 2, gap: 120, rowHeight: 120, nameSize: 18, ink, nameInk: ink, full: true })
+    y += 142
   }
   if (others.length) {
-    out += text(56, y, others.length === 1 ? 'TU COMPAÑERO DE COMITÉ' : `TUS ${others.length} COMPAÑEROS DE COMITÉ`, { size: 10.5, mono: true, spacing: 2.4, fill: FAINT })
-    others.forEach((m, i) => {
-      const cx = 80 + (i % 4) * 124
-      const cy = y + 32 + Math.floor(i / 4) * 46
-      out += `${avatarPiece(ctx, `crew${i}`, m, cx, cy, 16, ink)}${text(cx + 22, cy + 5, callName(m).slice(0, 8), { size: 12, weight: 800 })}`
-    })
+    out += text(300, y, others.length === 1 ? 'TU COMPAÑERO DE COMITÉ' : `TUS ${others.length} COMPAÑEROS DE COMITÉ`, { size: 10.5, mono: true, spacing: 2.4, fill: FAINT, anchor: 'middle' })
+    out += portraitRows(ctx, 'crew', others, { y: y + 10, side: 42, perRow: 8, gap: 18, rowHeight: 60, nameSize: 11, ink })
   }
   return out
 }

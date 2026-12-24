@@ -39,6 +39,7 @@ import CultureEmblem, { CultureOrnament } from './CultureEmblem'
 import Mrz from './Mrz'
 import MythologySeal from './MythologySeal'
 import PassportIndex from './PassportIndex'
+import PeoplePortraits from './PeoplePortraits'
 import Signature from './Signature'
 import { CultureSeal, PhotoSeal, TextSeal } from './Seals'
 import SongPill from './SongPill'
@@ -375,7 +376,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
         <div className="leaf-body generation-page">
           {generation ? (
             <button type="button" className="seal-btn" aria-haspopup="dialog" aria-label="Ver el sello de tu generación" onClick={() => show('Tu generación', seal(250), generation, 'El sello de quienes entraron contigo a la inducción.')}>
-              {seal(sealed.length > 1 ? 150 : 196)}
+              {seal(sealed.length > 1 ? 112 : folk.length > 4 ? 132 : 196)}
             </button>
           ) : (
             seal(196)
@@ -383,14 +384,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
           {generation ? (
             <div className="folk-block">
               <p className="alias-label mono">{folk.length > 1 ? `Contigo, ${folk.length - 1} ${folk.length === 2 ? 'persona' : 'personas'} de tu generación` : 'Eres la primera persona de tu generación en la app'}</p>
-              <ul className="folk">
-                {folk.map((m) => (
-                  <li key={m.person_id} className={m.me ? 'me' : undefined}>
-                    <Avatar name={m.full_name} photoPath={m.photo_path} size={46} />
-                    <span>{m.me ? 'Tú' : callName(m)}</span>
-                  </li>
-                ))}
-              </ul>
+              <PeoplePortraits people={folk} size="s" />
             </div>
           ) : (
             <p className="muted team-note">Cuando el coordi te ponga en una generación, aquí estará su sello y quienes son de ella.</p>
@@ -501,46 +495,31 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
             <div className="committee-seal-row">
               {committee ? (
                 <button type="button" className="seal-btn" aria-haspopup="dialog" aria-label="Ver el sello de tu comité" onClick={() => show(`Comité ${committee.name}`, seal(250), lead ? 'Coordi' : 'Miembro', committee.myth)}>
-                  {seal(150)}
+                  {seal(116)}
                 </button>
               ) : (
                 <span className="slot-ghost big" aria-hidden="true"><b>COMITÉ</b></span>
               )}
-              {committee && <p className="committee-tagline">{committee.tagline}</p>}
+              {committee && (
+                <div className="committee-id">
+                  <p className="committee-tagline">{committee.tagline}</p>
+                  <p className={`pp-role${lead ? ' gold' : ''}`}>
+                    <Star size={16} fill={lead ? 'currentColor' : 'none'} aria-hidden="true" />
+                    <span>{lead ? 'Coordinas este comité' : 'Eres parte de este comité'}</span>
+                  </p>
+                </div>
+              )}
             </div>
-            {committee && (
-              <p className={`pp-role${lead ? ' gold' : ''}`}>
-                <Star size={16} fill={lead ? 'currentColor' : 'none'} aria-hidden="true" />
-                <span>{lead ? 'Coordinas este comité' : 'Eres parte de este comité'}</span>
-              </p>
-            )}
             {committee && leads.length > 0 && (
               <div className="folk-block">
                 <p className="alias-label mono">{lead ? 'Coordinas junto a' : leads.length > 1 ? 'Tus coordis' : 'Tu coordi'}</p>
-                <ul className="lead-cards">
-                  {leads.map((m) => (
-                    <li key={m.person_id}>
-                      <Avatar name={m.full_name} photoPath={m.photo_path} size={62} />
-                      <span>
-                        <strong>{callName(m)}</strong>
-                        <small>{m.nickname?.trim() ? m.full_name : 'Coordi'}</small>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                <PeoplePortraits people={leads} size="m" fullName />
               </div>
             )}
             {committee && others.length > 0 && (
               <div className="folk-block">
                 <p className="alias-label mono">{others.length === 1 ? 'Tu compañero de comité' : `Tus ${others.length} compañeros de comité`}</p>
-                <ul className="folk">
-                  {others.map((m) => (
-                    <li key={m.person_id}>
-                      <Avatar name={m.full_name} photoPath={m.photo_path} size={40} />
-                      <span>{callName(m)}</span>
-                    </li>
-                  ))}
-                </ul>
+                <PeoplePortraits people={others} size="s" />
               </div>
             )}
             {committee && <p className="subtheme-myth">{committee.myth}</p>}
@@ -584,15 +563,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
               <div className="team-mates">
                 <p className="alias-label mono">{withWhom}</p>
                 {mates.length ? (
-                  <ul className={`mate-cards n${Math.min(mates.length, 3)}`}>
-                    {mates.map((m) => (
-                      <li key={m.person_id}>
-                        <Avatar name={m.full_name} photoPath={m.photo_path} size={mates.length > 2 ? 76 : 92} />
-                        <strong>{callName(m)}</strong>
-                        {callName(m) !== m.full_name && <small>{m.full_name}</small>}
-                      </li>
-                    ))}
-                  </ul>
+                  <PeoplePortraits people={mates} size={mates.length > 3 ? 's' : 'l'} fullName={mates.length <= 3} className={`mate-cards n${Math.min(mates.length, 3)}`} />
                 ) : (
                   <p className="muted">{alone}</p>
                 )}
