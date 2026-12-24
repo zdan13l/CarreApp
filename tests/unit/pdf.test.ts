@@ -115,7 +115,8 @@ describe('the pages of the passport', () => {
     for (const s of [cover, dni]) {
       for (const word of ['MITOLOG', 'Mitolog', 'Nórdica', 'Caos', 'CAOS', 'Corredor', 'CORREDOR', 'Dioses', 'Sofía', 'COORDI']) expect(s, word).not.toContain(word)
     }
-    expect(cover).toContain('INDUCCIÓN JAVERIANA')
+    expect(cover).toContain('INDUCCIÓN</text>') // only «Inducción» on the cover, without «Javeriana»
+    expect(cover).not.toContain('INDUCCIÓN JAVERIANA')
     expect(cover).toContain('INGENIERÍA DE SISTEMAS')
     expect(dni).toContain('Generación 7')
     expect(dni).toContain('2024-2')

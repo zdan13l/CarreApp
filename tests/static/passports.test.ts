@@ -58,7 +58,8 @@ describe('one passport for the whole life in the induction', () => {
     const cover = pass.slice(pass.indexOf("{phase !== 'open' && ("), pass.indexOf("{phase === 'open' && createPortal("))
     expect(cover).toMatch(/<GroupLogo career=\{career\} size=\{\d+\} gold \/>/) // the logo made for each group of careers, printed in gold, not the generic mark
     expect(cover).not.toMatch(/CareerEmblem|<Insignia/)
-    expect(cover).toMatch(/Inducción Javeriana/)
+    expect(cover).toMatch(/className="pp-cover-sub">Inducción</)
+    expect(cover).not.toMatch(/Inducción Javeriana/) // the cover says only «Inducción»
     for (const word of ['theme', 'culture', 'committee', 'role', 'ctx', 'partners']) expect(cover, word).not.toContain(word)
     const dni = pass.slice(pass.indexOf("if (spec.kind === 'dni')"), pass.indexOf("} else if (spec.kind === 'insignia'"))
     for (const word of ['theme', 'culture', 'committee', 'role', 'partners', 'ctx']) expect(dni, word).not.toMatch(new RegExp(`\\b${word}\\b`))
@@ -104,6 +105,22 @@ describe('one passport for the whole life in the induction', () => {
     expect(pass).toMatch(/record\.role === 'runner' && ctx\?\.team_name/)
     expect(pass).toMatch(/record\.role === 'base' && ctx\?\.base_name/)
     expect(read('src/components/Seals.tsx')).toMatch(/export function PhotoSeal/)
+  })
+
+  it('the cover has its own engraving (the swirl of the app background stays in the background) and a golden «Toca para abrir»', () => {
+    expect(css).not.toMatch(/button\.pp-cover\.ghost::before \{[^}]*login-pattern/)
+    expect(css).toMatch(/button\.pp-cover\.ghost::before \{\s*background:\s*repeating-radial-gradient/)
+    expect(pass).toMatch(/<Fingerprint[^>]*\/>Toca para abrir/)
+    expect(css).toMatch(/\.pp-cover-hint \{[^}]*background: var\(--foil\)/)
+    expect(css).toMatch(/@keyframes pp-hint/)
+    expect(css.slice(css.lastIndexOf('@keyframes pp-hint'))).toMatch(/prefers-reduced-motion: reduce\) \{ \.pp-cover-hint::after \{ animation: none; \} \}/) // quiet for who asks for less motion, declared after the animation
+  })
+
+  it('the machine-readable zone breathes: its fillers are fainter and it has room between letters and lines', () => {
+    expect(read('src/components/Mrz.tsx')).toMatch(/split\(\/\(<\+\)\/\)/)
+    expect(css).toMatch(/\.mrz i \{ font-style: normal; opacity: \.36; \}/)
+    expect(css).toMatch(/\.pp-cover \.mrz, \.pp-screen \.leaf \.mrz \{[^}]*line-height: 2\.05[^}]*letter-spacing: \.14em/)
+    expect(read('src/lib/passportPdf.ts')).toMatch(/function ocrLine[\s\S]*tspan fill-opacity/)
   })
 
   it('the cover opens on a tap and waits for it, like the passport of the group', () => {
