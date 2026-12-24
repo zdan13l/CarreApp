@@ -434,4 +434,14 @@ describe('inductions and double program (0044)', () => {
     expect(read('src/pages/admin/CarreraInductoresView.tsx')).toMatch(/\$\{r\.disabled \? 'Habilitar' : 'Deshabilitar'\} a \$\{alias\} en la carrera/)
     expect(read('src/lib/inductors.ts')).not.toMatch(/\.filter\([^)]*disabled/)
   })
+
+describe('the seal of the theme Mitologías (the picture of the five cultures)', () => {
+  it('is a picture turned into one ink, drawn like the stamps, and the PDF embeds it before drawing', () => {
+    const seal = read('src/components/MythologySeal.tsx')
+    expect(seal).toContain("MYTHOLOGY_SEAL_FILE = 'ink/mitologias.png'")
+    expect(seal).toMatch(/<InkPicture source=\{\{ file: MYTHOLOGY_SEAL_FILE \}\}/)
+    expect(fs.existsSync(rootPath('public/sellos/ink/mitologias.png'))).toBe(true)
+    expect(read('src/lib/passportPdf.ts')).toMatch(/files\.push\(MYTHOLOGY_SEAL_FILE\)/)
+  })
+})
 })
