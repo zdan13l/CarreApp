@@ -194,6 +194,9 @@ describe('one passport for the whole life in the induction', () => {
     expect(pass).toMatch(/Tus coordis|Tu coordi/)
     expect(pass).toMatch(/compañeros de comité/)
     expect(pass).toMatch(/kind: 'generation'/)
+    // the same portraits on the four lists of the screen, and drawn the same way on the three pages of the PDF
+    for (const list of ['folk', 'leads', 'others', 'mates']) expect(pass, list).toMatch(new RegExp(`<PeoplePortraits people=\\{${list}\\}`))
+    for (const prefix of ['g', 'm', 'lead', 'crew']) expect(read('src/lib/passportPdf.ts'), prefix).toContain(`portraitRows(ctx, '${prefix}',`)
     expect(read('supabase/migrations/0072_gente_del_pasaporte.sql')).toMatch(/only security definer|security definer/i)
   })
 
