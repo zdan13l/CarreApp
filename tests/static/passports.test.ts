@@ -114,6 +114,29 @@ describe('one passport for the whole life in the induction', () => {
     expect(css).not.toMatch(/\.dni-band|\.dni-chip|\.dni-micro/)
   })
 
+  it('the passport never cuts a word with a hyphen: the text stays justified and the lines are longer instead', () => {
+    expect(css).not.toMatch(/hyphens:\s*auto/)
+    expect(css).toMatch(/\.pp-screen \.leaf, \.pp-screen \.insignia-story, \.committee-zoom-info, \.insignia-story \{ hyphens: none/)
+    expect(css).toMatch(/\.pp-screen \.leaf \{ padding-inline: \.95rem; \}/)
+    expect(css).toMatch(/\.pp-screen \.insignia-story\.page p, [^{]*\{ text-align: justify; text-justify: inter-word/)
+  })
+
+  it('the cover shows only the logo of the group: no plate, ring or second circle around it', () => {
+    const plate = css.split('\n').filter((l) => l.startsWith('.pp-plate'))
+    expect(plate.join('\n')).not.toMatch(/border-radius: 50%|box-shadow: 0 0 0|::before/)
+    expect(css).toMatch(/\.pp-plate > svg \{ width: 100%; height: 100%;/)
+    expect(read('src/lib/passportPdf.ts')).not.toMatch(/<circle cx="300" cy="290" r="152"/)
+  })
+
+  it('the Cruz San Pedro Claver has ONE sheet before the insignias (the real medal with the crest and its name), and the insignias no longer repeat it', () => {
+    expect(pass).toMatch(/\| \{ kind: 'cruz' \}/)
+    expect(pass).toMatch(/specs\.push\(\{ kind: 'cruz' \}\)[\s\S]*specs\.push\(\{ kind: 'insignia', medal \}\)/) // first the Cruz, then the insignias
+    expect(pass).toMatch(/spec\.kind === 'cruz'[\s\S]*<CruzClaver/)
+    expect(read('src/lib/passportIndex.ts')).toMatch(/case 'cruz':\s*return 'La Cruz San Pedro Claver'/)
+    expect(read('src/lib/insigniaTexts.ts')).not.toMatch(/CLAVER_TEXT/)
+    expect(read('src/components/Insignia.tsx')).toMatch(/label="S\. Pedro Claver"[^>]*picture=\{badgePicture\(CRUZ_KEY\)\}/)
+  })
+
   it('the cover has its own engraving (the swirl of the app background stays in the background) and a golden «Toca para abrir»', () => {
     expect(css).not.toMatch(/button\.pp-cover\.ghost::before \{[^}]*login-pattern/)
     expect(css).toMatch(/button\.pp-cover\.ghost::before \{\s*background:\s*repeating-radial-gradient/)
@@ -161,7 +184,7 @@ describe('one passport for the whole life in the induction', () => {
     const subtheme = pass.slice(pass.indexOf("} else if (spec.kind === 'subtheme')"), pass.indexOf("} else if (spec.kind === 'committee')"))
     expect(subtheme).toMatch(/<GroupLogo career=\{record\.career\} size=\{\d+\} \/>/)
     expect(read('src/components/GroupLogo.tsx')).toMatch(/<GroupSeal /) // the same seal as «Carreras y temáticas»
-    expect(read('src/lib/passportPdf.ts')).toMatch(/groupLogoPiece\(ctx, career, 188, 178, 224, GOLD\)/) // and the gold one on the PDF cover
+    expect(read('src/lib/passportPdf.ts')).toMatch(/groupLogoPiece\(ctx, career, 168, 158, 264, GOLD\)/) // and the gold one on the PDF cover, alone (no plate around it)
   })
 
   it('shows with their photo who is in the group, the committee and the generation, read from my_passport_people (migration 0072)', () => {
@@ -195,7 +218,7 @@ describe('one passport for the whole life in the induction', () => {
     const css = read('src/index.css')
     expect(css).toMatch(/url\(\/papel\.svg\)/)
     expect(css).toMatch(/\.pp-stage::before, \.pp-stage::after/) // the sheets underneath
-    expect(css).toMatch(/\.pp-screen \.words-text[^{]*\{ text-align: justify;[^}]*hyphens: auto/)
+    expect(css).toMatch(/\.pp-screen \.words-text[^{]*\{ text-align: justify;[^}]*hyphens: none/) // justified, but a word is never cut with a hyphen at the end of the line
     expect(css).toMatch(/\.pp-screen \.leaf-body \{ flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden;/) // the body scrolls, it never grows past the sheet
     expect(css).toMatch(/\.pp-index-body \{[^}]*overflow-x: hidden; overflow-y: auto;/) // the index is fixed: never sideways
     expect(css).toMatch(/\.pp-index \{[^}]*touch-action: pan-y;/)

@@ -101,7 +101,7 @@ describe('the pages of the passport', () => {
 
   it('are the cover, the identity, the sheet of the insignia and the one of the generation, the three general pages of the committees, then the pages of the induction (cover of the induction, the coordis’ letter, the subtheme, committee and its letter, the group, two visas), then two blank ones', () => {
     const svgs = pages(data())
-    expect(svgs).toHaveLength(18)
+    expect(svgs).toHaveLength(19)
     for (const s of svgs) {
       expect(s.startsWith('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="840"')).toBe(true)
       expect(s.endsWith('</svg>')).toBe(true)
@@ -146,21 +146,21 @@ describe('the pages of the passport', () => {
 
   it('the induction opens with its cover (number and theme), then the words of all the coordis, a signed letter', () => {
     const all = pages(data())
-    const cover = all[7]
+    const cover = all[8]
     expect(cover).toContain('>2710<')
     expect(cover).toContain('MITOLOGÍAS')
     expect(cover).toContain('TEMÁTICA')
     expect(cover).not.toContain('Nórdica') // the cover is the same for everybody: the culture comes on the next pages
     expect(cover).not.toContain('Dioses Nórdicos')
-    expect(all[8]).toContain('Gracias por darle vida a la')
-    expect(all[8]).toContain('Palabras de los') // «Palabras de … para …»
-    expect(all[8]).toContain('Dani · Lau')
-    expect(all[8]).toContain('Coordis de la inducción')
-    expect(all[8]).toMatch(/class="script">Los coordis</) // the cursive signature of all the coordis
+    expect(all[9]).toContain('Gracias por darle vida a la')
+    expect(all[9]).toContain('Palabras de los') // «Palabras de … para …»
+    expect(all[9]).toContain('Dani · Lau')
+    expect(all[9]).toContain('Coordis de la inducción')
+    expect(all[9]).toMatch(/class="script">Los coordis</) // the cursive signature of all the coordis
   })
 
   it('then the subtheme they got with the group of their career', () => {
-    const sub = pages(data())[9]
+    const sub = pages(data())[10]
     expect(sub).toContain('TU SUBTEMÁTICA · 2710')
     expect(sub).toContain('Nórdica')
     expect(sub).toContain('TU GRUPO DE CARRERA')
@@ -171,61 +171,61 @@ describe('the pages of the passport', () => {
 
   it('then the committee with its words, and after them the group (runner) or the base (base) with the golden photo and who is with them', () => {
     const all = pages(data())
-    const committee = all[10]
+    const committee = all[11]
     expect(committee).toContain('TU COMITÉ · 2710')
     expect(committee).toContain('Caos')
     expect(committee).not.toContain('<image href="data:image/jpeg') // the photo is on the page of the group, not here
-    expect(all[11]).toContain('Somos el fuego que enciende otros')
-    expect(all[11]).toMatch(/class="script">Laura Martínez</) // signed with the nickname (the name when there is none)
-    expect(all[11]).toContain('Coordi de Caos')
-    const team = all[12]
+    expect(all[12]).toContain('Somos el fuego que enciende otros')
+    expect(all[12]).toMatch(/class="script">Laura Martínez</) // signed with the nickname (the name when there is none)
+    expect(all[12]).toContain('Coordi de Caos')
+    const team = all[13]
     expect(team).toContain('TU GRUPO · 2710')
     expect(team).toContain('Dioses Nórdicos')
     expect(team).toContain('data:image/jpeg;base64,TEAM')
     expect(team).toContain('CON QUIÉN CORRES')
     expect(team).toContain('Sofía')
-    const base = pages(data('base'))[12]
+    const base = pages(data('base'))[13]
     expect(base).toContain('TU BASE · 2710')
     expect(base).toContain('data:image/jpeg;base64,BASE')
     expect(base).toContain('CON QUIÉN ESTÁS EN LA BASE')
-    expect(pages(data('coordinator'))[12]).not.toContain('<image href="data:image/jpeg')
+    expect(pages(data('coordinator'))[13]).not.toContain('<image href="data:image/jpeg')
   })
 
   it('a coordinator of a committee gets the golden committee stamp and the letter of their group of careers', () => {
     const lead = pages(data('runner', {}, [], { committee_lead: true }))
-    expect(lead[10]).toContain('para Anita') // a coordi also gets a letter from their group of careers, addressed to them
-    expect(lead[10]).toContain('Tu grupo de carrera te dejará')
-    expect(lead[11]).toContain('COORDI')
-    expect(pages(data())[10]).not.toContain('COORDI')
+    expect(lead[11]).toContain('para Anita') // a coordi also gets a letter from their group of careers, addressed to them
+    expect(lead[11]).toContain('Tu grupo de carrera te dejará')
+    expect(lead[12]).toContain('COORDI')
+    expect(pages(data())[11]).not.toContain('COORDI')
   })
 
   it('a later induction brings its own pages and its theme, even one this version does not know (neutral), and the blank pages stay last', () => {
     const d = data()
     d.records = [{ ...record('runner', { culture: 'general' }, '2720'), term: term('2720', 'casas-de-harry-potter', null) } as never, ...d.records]
     const svgs = pages(d)
-    expect(svgs).toHaveLength(27)
-    expect(svgs[7]).toContain('>2720<')
-    expect(svgs[7]).toContain('CASAS DE')
-    expect(svgs[7]).not.toContain('Nórdica')
-    expect(svgs[25]).toContain('PÁGINAS PARA TUS PRÓXIMAS INDUCCIONES')
+    expect(svgs).toHaveLength(28)
+    expect(svgs[8]).toContain('>2720<')
+    expect(svgs[8]).toContain('CASAS DE')
+    expect(svgs[8]).not.toContain('Nórdica')
+    expect(svgs[26]).toContain('PÁGINAS PARA TUS PRÓXIMAS INDUCCIONES')
   })
 
   it('grow with the stamps of an induction (six visas per page of the PDF) and never fewer than the empty pages that wait', () => {
     const stamp = (n: number) => ({ record_id: 'r2710', event_id: 'e', event_name: 'Carrera', kind: 'visited' as const, base_name: `Base ${n}`, base_key: `b${n}`, round_number: n, stamped_at: '2026-11-10T10:00:00Z' })
-    expect(pages(data('runner', {}, Array.from({ length: 5 }, (_, i) => stamp(i + 1)))).length).toBe(18) // entry + 5 = 6 visas: one page, plus the empty one
-    expect(pages(data('runner', {}, Array.from({ length: 20 }, (_, i) => stamp(i + 1)))).length).toBe(20) // 21 visas: four pages
+    expect(pages(data('runner', {}, Array.from({ length: 5 }, (_, i) => stamp(i + 1)))).length).toBe(19) // entry + 5 = 6 visas: one page, plus the empty one
+    expect(pages(data('runner', {}, Array.from({ length: 20 }, (_, i) => stamp(i + 1)))).length).toBe(21) // 21 visas: four pages
   })
 
   it('each visa carries a small generic message', () => {
     const stamp = (n: number) => ({ record_id: 'r2710', event_id: 'e', event_name: 'Carrera', kind: 'visited' as const, base_name: `Base ${n}`, base_key: `b${n}`, round_number: n, stamped_at: '2026-11-10T10:00:00Z' })
-    const visa = pages(data('runner', {}, [stamp(1), stamp(2)]))[13]
+    const visa = pages(data('runner', {}, [stamp(1), stamp(2)]))[14]
     expect(visa).toContain('Atrio · tu primera llegada')
     expect(visa).toContain('Primera base: ya rompiste el hielo')
     expect(visa).toContain('Tu grupo le va cogiendo el ritmo')
   })
 
   it('the general pages of the committees show the symbol, the name, the general phrase and the description of each one, the same for every induction', () => {
-    const [, , , , one, two, three] = pages(data())
+    const [, , , , , one, two, three] = pages(data())
     expect(one).toContain('LOS COMITÉS · 1 DE 3')
     for (const [page, words] of [[one, ['Clausura', 'Meraki']], [two, ['Conzumo', 'Carrera']], [three, ['Caos', 'Bienvenida']]] as const) for (const w of words) expect(page, w).toContain(w)
     expect(one).toContain('Con el alma') // the general phrase of Meraki
@@ -246,13 +246,18 @@ describe('the pages of the passport', () => {
     ]
     const d: MemberPassportData = { ...base, people }
     const svgs = passportPageSvgs({ data: d, assets: { photo: null, photos: { 'people/sara.jpg': 'data:image/jpeg;base64,SARA' }, font: 'data:font/woff2;base64,AAAA' }, render: (el) => renderToStaticMarkup(el) })
-    expect(svgs).toHaveLength(19) // 18 + the sheet of the other career
-    expect(svgs[2]).toContain('TU INSIGNIA')
-    expect(svgs[3]).toContain('TU OTRA INSIGNIA')
-    expect(svgs[4]).toContain('TU GENERACIÓN')
-    expect(svgs[4]).toContain('Generación 7')
-    expect(svgs[4]).toContain('Cami')
-    expect(svgs[4]).toContain('>Tú<')
+    expect(svgs).toHaveLength(20) // 19 + the sheet of the other career
+    expect(svgs[2]).toContain('DE DÓNDE VIENE TU INSIGNIA') // the Cruz San Pedro Claver, once, before the insignias
+    expect(svgs[2]).toContain('CRUZ SAN PEDRO CLAVER')
+    expect(svgs[2]).toContain('distinciones más altas')
+    expect(svgs[2]).toContain('crest-dorado.svg') // the crest of the University in the middle of its medal
+    expect(svgs[3]).toContain('TU INSIGNIA')
+    expect(svgs[3]).not.toContain('Claver') // the insignia of a career does not repeat it
+    expect(svgs[4]).toContain('TU OTRA INSIGNIA')
+    expect(svgs[5]).toContain('TU GENERACIÓN')
+    expect(svgs[5]).toContain('Generación 7')
+    expect(svgs[5]).toContain('Cami')
+    expect(svgs[5]).toContain('>Tú<')
     const committee = svgs.find((s) => s.includes('TU COMITÉ · 2710'))!
     expect(committee).toContain('TU COORDI')
     expect(committee).toContain('>Lau<')

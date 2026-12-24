@@ -36,7 +36,7 @@ describe('the list of insignias', () => {
 
   it('there is no way to create an insignia: it appears with its group', () => {
     const src = read('src', 'pages', 'admin', 'Insignias.tsx')
-    expect(src).not.toMatch(/Crear una insignia|Crear insignia|from\('badges'\)\.insert|onSubmit/)
+    expect(src).not.toMatch(/Crear una insignia|Crear insignia|from\('badges'\)\.insert/)
     expect(read('src', 'lib', 'badges.ts')).not.toMatch(/\.insert\(/)
   })
 })
@@ -72,10 +72,32 @@ describe('the Insignias screen', () => {
   })
 })
 
+describe('the text of each insignia (0073)', () => {
+  it('each card of the five groups and the general one has «Editar texto», which opens a pop-up; saving goes to badges.passport_text', () => {
+    const src = read('src', 'pages', 'admin', 'Insignias.tsx')
+    expect(src).toMatch(/Editar texto/)
+    expect(src).toMatch(/<InsigniaTextModal/)
+    expect(src).toMatch(/<SealModal[^>]*eyebrow="Texto de la insignia"/)
+    expect(src).toMatch(/Volver al texto de la app/)
+    expect(src).toMatch(/textKeyOf\(item\) && \(/) // only the insignias the passport can draw
+    const lib = read('src', 'lib', 'badges.ts')
+    expect(lib).toMatch(/update\(\{ passport_text: value \}\)/)
+    expect(lib).toMatch(/Falta aplicar la migración 0073/)
+  })
+  it('the passport reads the texts with the catalog and keeps working before the migration is applied', () => {
+    const cat = read('src', 'lib', 'catalog.ts')
+    expect(cat).toMatch(/select\('key, image_path, group_id, passport_text'\)/)
+    expect(cat).toMatch(/setBadgeTexts\(badges\)/)
+    expect(cat).toMatch(/select\('key, image_path, group_id'\)\) as unknown as typeof bd \/\/ before migration 0073/)
+    expect(read('src', 'lib', 'badges.ts')).toMatch(/before migration 0073/)
+  })
+})
+
 describe('the picture is the logo inside the medal', () => {
   it('the medal takes the picture in its enamel, in place of the drawing of the career, and an initial for a new group without one', () => {
     const medal = read('src', 'components', 'Insignia.tsx')
-    expect(medal).toMatch(/\{picture \? \(\s*<image href=\{picture\}/)
+    expect(medal).toMatch(/\{picture \? \(/)
+    expect(medal).toContain('<image href={picture}')
     expect(medal).toContain('preserveAspectRatio="xMidYMid slice"')
     expect(medal).toMatch(/EMBLEM\[career\]\(\)/) // the drawing stays for the five that have one, until a picture is uploaded
     const art = read('src', 'components', 'BadgeArt.tsx')
