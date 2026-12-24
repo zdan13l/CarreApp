@@ -26,6 +26,12 @@ Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 - La zona de lectura óptica (las dos líneas `P<PUJ<<…`) respira: las «<» del relleno van más suaves, hay más espacio entre letras y entre líneas, tanto en la portada como en cada hoja y en el PDF. La hoja de identidad se apretó un poco para seguir cabiendo entera.
 - El papel de las hojas suma anillos finos en dos esquinas, además del grano. En el PDF, el texto de la hoja de insignia ya no se pisa con la zona de lectura.
 
+### La hoja de identidad, quieta y centrada (2026-12-23)
+
+- La universidad y el nombre van centrados, en la app y en el PDF.
+- Se quitaron la etiqueta dorada «Inductor» bajo la foto y la franja dorada «Documento de identidad · PUJ». El dato de entrada dice solo «Ingresó».
+- La hoja es estática: todo el contenido cabe sin desplazarse (el alto libre se reparte entre los bloques; la foto es más grande en teléfonos altos y se encoge en los bajitos, donde además se quitan las barras del código; con doble carrera la foto y los espacios se achican). Solo se desplazaría como último recurso.
+
 ## El pasaporte, segunda mano: logo de cada grupo, hoja con textura, cierre y sellos que se estampan (2026-12-11)
 
 - **El logo del grupo de carrera.** La portada y la página de identidad dejan de usar la marca genérica: dibujan el logo que se hizo en «Carreras y temáticas» (el sello de la insignia del grupo, del color del grupo: Sistemas naranja, Biomec verde, Tronicas rojo, Industrial amarillo, Civil azul, o el que escogió el coordi). En la portada va sobre una placa azul de noche con anillos dorados. `lib/groupLogo.ts` (`groupLogoOf`) lo resuelve y `loadCatalog` ahora lee también `badges.group_id` (sin la 0055 sigue funcionando con el dibujo de la carrera). Está en el PDF también.
