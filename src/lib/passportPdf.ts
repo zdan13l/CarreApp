@@ -42,7 +42,7 @@ import {
   readerOf,
   careerOfData,
 } from '../components/MemberPassport'
-import MythologySeal from '../components/MythologySeal'
+import MythologySeal, { MYTHOLOGY_SEAL_FILE } from '../components/MythologySeal'
 import { CultureSeal, PhotoSeal, TextSeal } from '../components/Seals'
 import Stamp from '../components/Stamp'
 
@@ -833,6 +833,7 @@ function sealFilesOf(data: MemberPassportData): string[] {
     const own = generationPicture(g)
     if (own) files.push(own) // the picture the coordi gave to the generation's seal
   }
+  if (data.records.some((r) => themeOf(r.term.theme).key === 'mitologias')) files.push(MYTHOLOGY_SEAL_FILE) // the seal of the theme on the cover of its induction
   files.push(...eventSealFilesOf(data.records.map((r) => r.term_id))) // the seals this carrera gave to its subthemes
   return files
 }
