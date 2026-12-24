@@ -2,6 +2,12 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Las personas del pasaporte, como fotos de documento (2026-12-24)
+
+- La generación, el comité, el grupo y la base muestran a la gente igual: fotos cuadradas del mismo tamaño en filas centradas, con el apodo debajo (las píldoras sueltas en zigzag se cortaban y se veían desordenadas). Quien lee y quien coordina tienen marco dorado; el coordi, además, corona. Sin foto, las iniciales sobre el color de la página.
+- En la página del comité el logo y su frase van lado a lado, para que la gente se vea sin bajar. El PDF dibuja lo mismo.
+- De paso: el nombre del sello de la generación (arco) ya no queda tachado por su propia línea.
+
 ## El sello de Mitologías, en dorado premium (2026-12-24)
 
 - El sello de la temática es el dibujo nuevo del coordinador, sin redibujar nada: el cordón, «MITOLOGÍAS» y «2710», los laureles, el árbol y los cinco símbolos (Mjölnir con los cuervos, el casco griego, la piedra del sol, el dragón y el ojo de Horus), acuñado como medalla de oro sobre esmalte azul, con relieve y un brillo suave.
