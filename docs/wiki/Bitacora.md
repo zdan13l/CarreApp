@@ -18,6 +18,14 @@ Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 - Todo se imprime con el color del grupo de carrera (`groupStyle`): el color puro para los dibujos y uno más oscuro para las letras, de modo que un grupo claro (amarillo) se lea sobre el papel. El logo del grupo es la marca de agua de la hoja.
 - El PDF dibuja lo mismo (`mixHex`, `barcode`); la canción se escribe en una línea porque ahí no hay aviso.
 
+### La portada con grabado propio, el botón de abrir y la zona de lectura óptica (2026-12-23)
+
+- La portada dice solo «Inducción» (antes «Inducción Javeriana»), en la app y en el PDF.
+- El remolino del fondo de la app ya no está en la portada: tiene su propio grabado de seguridad (anillos finos dorados que nacen en el medallón y en las dos esquinas de abajo, sobre una trama de tela), más una sombra en el lomo. El PDF dibuja los mismos anillos.
+- «Toca para abrir» es ahora una pastilla de lámina dorada con una huella y un anillo que late hacia afuera (`pp-hint`; quieto si el teléfono pide menos movimiento). En un teléfono bajito la portada aprieta el aire para que todo quepa.
+- La zona de lectura óptica (las dos líneas `P<PUJ<<…`) respira: las «<» del relleno van más suaves, hay más espacio entre letras y entre líneas, tanto en la portada como en cada hoja y en el PDF. La hoja de identidad se apretó un poco para seguir cabiendo entera.
+- El papel de las hojas suma anillos finos en dos esquinas, además del grano. En el PDF, el texto de la hoja de insignia ya no se pisa con la zona de lectura.
+
 ## El pasaporte, segunda mano: logo de cada grupo, hoja con textura, cierre y sellos que se estampan (2026-12-11)
 
 - **El logo del grupo de carrera.** La portada y la página de identidad dejan de usar la marca genérica: dibujan el logo que se hizo en «Carreras y temáticas» (el sello de la insignia del grupo, del color del grupo: Sistemas naranja, Biomec verde, Tronicas rojo, Industrial amarillo, Civil azul, o el que escogió el coordi). En la portada va sobre una placa azul de noche con anillos dorados. `lib/groupLogo.ts` (`groupLogoOf`) lo resuelve y `loadCatalog` ahora lee también `badges.group_id` (sin la 0055 sigue funcionando con el dibujo de la carrera). Está en el PDF también.
