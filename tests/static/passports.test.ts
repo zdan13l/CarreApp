@@ -177,9 +177,9 @@ describe('one passport for the whole life in the induction', () => {
     expect(css).toMatch(/\.pp-screen \{\s*position: fixed; inset: 0;/)
     expect(pass).toMatch(/createPortal\(\s*<div className="pp-screen member"/)
     expect(pass).toMatch(/aria-label="Cerrar el pasaporte"/)
-    expect(pass).toMatch(/useScrollLock\(zoom !== null \|\| phase === 'open'\)/) // the page behind does not move
+    expect(pass).toMatch(/useScrollLock\(shown !== null \|\| phase === 'open'\)/) // the page behind does not move
     expect(pass).toMatch(/e\.key === 'Escape'/)
-    expect(pass).toMatch(/stopSong\(\)\s*setZoom\(null\)\s*setSpot\(null\)\s*setIndexOpen\(false\)\s*setPhase\('closed'\)/) // closing stops the music and gives the cover back
+    expect(pass).toMatch(/stopSong\(\)\s*setShown\(null\)\s*setIndexOpen\(false\)\s*setPhase\('closed'\)/) // closing stops the music and gives the cover back
   })
 
   it('draws the logo of the group of careers: in gold on the cover, in its colour on the subtheme page, and loads it with the catalog', () => {
