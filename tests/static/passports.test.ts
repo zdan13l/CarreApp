@@ -212,6 +212,13 @@ describe('one passport for the whole life in the induction', () => {
     expect(read('src/lib/passportPdf.ts')).toMatch(/function closingPage\(/)
   })
 
+  it('a photo never grows past its golden frame, every portrait is one size and two generation seals go side by side', () => {
+    const css = read('src/index.css')
+    for (const box of ['.person-photo', '.portrait-photo']) expect(css, box).toMatch(new RegExp(`\\${box} \\{ display: grid; grid-template: minmax\\(0, 1fr\\) / minmax\\(0, 1fr\\);`)) // a tall picture is cropped, not the frame
+    expect(css).toMatch(/button\.ghost\.portrait-btn[^{]*\{ display: grid; grid-template-columns: minmax\(0, 1fr\);/) // without it a portrait with initials shrinks to its name
+    expect(css).toMatch(/\.pp-screen \.generation-page > \.seal-btn \{ display: flex;/)
+    expect(css).not.toMatch(/animation: stamp-ring [^;]* both;/) // the ring of ink does not show before the seal comes down
+  })
   it('strikes each new stamp with its own moment, once, and respects reduced motion', () => {
     expect(pass).toMatch(/isStampSeen\(s\.key\)/)
     expect(pass).toMatch(/markStampsSeen\(/)
