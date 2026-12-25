@@ -49,7 +49,7 @@ describe('insignia story', () => {
   it('shows the big medal with its ribbon, the name of the career and its paragraphs', () => {
     const html = renderToStaticMarkup(createElement(InsigniaStory, { career: 'Ingeniería Civil' }))
     expect(html).toContain('Tu insignia')
-    expect(html).toContain('viewBox="0 0 200 272"') // with the ribbon
+    expect(html).toContain('viewBox="0 0 200 374"') // with the ribbon
     expect(html).toContain('Ingeniería Civil')
     for (const text of insigniaText('Ingeniería Civil').paragraphs) expect(html).toContain(text)
     expect(html).not.toContain('Claver')
@@ -58,7 +58,7 @@ describe('insignia story', () => {
     const html = renderToStaticMarkup(createElement(CruzStory))
     expect(html).toContain('Cruz San Pedro Claver')
     expect(html).toContain('S. PEDRO CLAVER')
-    expect(html).toContain('/crest-dorado.svg') // the crest of the University in the middle
+    expect(html).toContain('S. PEDRO CLAVER</text>') // the face with the name, as on the real medal
     for (const text of CRUZ_TEXT) expect(html).toContain(text)
   })
   it('opens from its own sheet of the passport (one for the career, one for the other career), in the same zoom as the stamps', () => {

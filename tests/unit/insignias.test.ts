@@ -18,7 +18,7 @@ describe('insignia: the final medal', () => {
       const svg = medal(career)
       expect(svg, career).toMatch(/role="img"/)
       expect(svg, career).toContain('var(--puj-blue)')
-      expect(svg, career).toContain('INGENIERÍA · JAVERIANA')
+      expect(svg, career).not.toContain('JAVERIANA') // only the name of the group is engraved, at the bottom
       drawings.add(renderToStaticMarkup(createElement('svg', null, EMBLEM[career]())))
     }
     expect(drawings.size).toBe(5) // five different drawings
@@ -33,21 +33,31 @@ describe('insignia: the final medal', () => {
       expect(svg, career).toMatch(/stroke-width="1[1-5]"/) // a bold outline, the same weight family in all of them
     }
   })
-  it('has a big version with the clasp and the ribbon of the flag (yellow, white, blue) and a plain medal for lists', () => {
+  it('has a big version with the clasp and the ribbon of the real Cruz (yellow, white, sky blue) and a plain medal for lists', () => {
     const big = medal('civil')
     const plain = medal('civil', false)
-    for (const v of ['--puj-yellow', '--puj-white', '--puj-blue']) expect(big).toContain(v)
+    for (const v of ['--puj-yellow', '--puj-white', '--cruz-celeste', '--puj-blue']) expect(big).toContain(v)
+    // the very same ribbon as the Cruz: one drawing for both
+    for (const f of ['src/components/Insignia.tsx', 'src/components/CruzMedal.tsx']) expect(read(f), f).toContain('<MedalRibbon')
     expect(plain).not.toContain('--puj-white') // no ribbon
-    expect(big).toMatch(/viewBox="0 0 200 272"/)
+    expect(big).toMatch(/viewBox="0 0 200 374"/)
     expect(plain).toMatch(/viewBox="2 64 196 196"/)
     expect(big.match(/rotate\(\d+\)/g)?.length).toBe(8) // the eight arms
   })
+  it('the Cruz and the insignias are the same size everywhere in the passport: one width for both', () => {
+    for (const [file, place] of [['src/components/MemberPassport.tsx', 'sheet'], ['src/components/InsigniaStory.tsx', 'zoom'], ['src/lib/passportPdf.ts', 'pdf']]) {
+      const code = read(file)
+      expect(code, file).toMatch(new RegExp(`(<CruzClaver size=\\{|CruzClaver, \\{ size: )MEDAL_SIZE\\.${place}`))
+      expect(code, file).toMatch(new RegExp(`(<Insignia [^>]*size=\\{|size: )MEDAL_SIZE\\.${place}`))
+      expect(code, file).not.toMatch(/(<CruzClaver|<Insignia) [^>]*size=\{\d/)
+    }
+  })
   it('a career the app does not know keeps the old plate instead of breaking', () => {
-    expect(renderToStaticMarkup(createElement(Insignia, { career: 'Arquitectura', size: 80 }))).not.toContain('INGENIERÍA · JAVERIANA')
-    expect(renderToStaticMarkup(createElement(Insignia, { career: 'Ingeniería de Sistemas', size: 80 }))).toContain('INGENIERÍA · JAVERIANA')
+    expect(renderToStaticMarkup(createElement(Insignia, { career: 'Arquitectura', size: 80 }))).not.toContain('role="img" aria-label="Insignia de ')
+    expect(renderToStaticMarkup(createElement(Insignia, { career: 'Ingeniería de Sistemas', size: 80 }))).toContain('aria-label="Insignia de SISTEMAS: medalla con cinta"')
   })
   it('uses the flag and foil variables of the design system, never colour literals, the same in both modes', () => {
-    for (const f of ['src/components/Insignia.tsx', 'src/components/InsigniaEmblems.tsx']) expect(read(f), f).not.toMatch(/#[0-9a-fA-F]{3,8}\b/)
+    for (const f of ['src/components/Insignia.tsx', 'src/components/MedalRibbon.tsx', 'src/components/InsigniaEmblems.tsx']) expect(read(f), f).not.toMatch(/#[0-9a-fA-F]{3,8}\b/)
     const css = read('src/index.css')
     const blocks = [/\n:root \{[\s\S]*?\n\}/.exec(css)![0], /\n:root\[data-theme='light'\] \{[\s\S]*?\n\}/.exec(css)![0]]
     const values: Record<string, string> = { '--puj-yellow': '#f6cd00', '--puj-blue': '#2d5799', '--puj-white': '#ffffff' }

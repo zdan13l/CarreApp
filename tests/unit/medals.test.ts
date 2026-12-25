@@ -31,16 +31,16 @@ describe('the medals of a person', () => {
 })
 
 describe('the generic medal', () => {
-  it('has the name of the career engraved and says Pontificia in the ring, not Ingeniería', () => {
+  it('has the name of the career engraved and nothing else in the ring', () => {
     const html = renderToStaticMarkup(createElement(Insignia, { career: 'Derecho', other: true, size: 120 }))
     expect(html).toContain('Insignia de DERECHO')
-    expect(html).toContain('PONTIFICIA · JAVERIANA')
-    expect(html).not.toContain('INGENIERÍA · JAVERIANA')
+    expect(html).toContain('>DERECHO<')
+    expect(html).not.toContain('JAVERIANA')
   })
   it('an engineering keeps its medal also as the other career', () => {
     const html = renderToStaticMarkup(createElement(Insignia, { career: 'Ingeniería Industrial', other: true, size: 120 }))
-    expect(html).toContain('INDUSTRIAL')
-    expect(html).toContain('INGENIERÍA · JAVERIANA')
+    expect(html).toContain('>INDUSTRIAL<')
+    expect(html).not.toContain('JAVERIANA')
   })
   it('a long name shrinks to fit the ring and a very long one is cut', () => {
     const long = renderToStaticMarkup(createElement(Insignia, { career: 'Administración de Empresas y Negocios Internacionales', other: true }))
@@ -49,7 +49,7 @@ describe('the generic medal', () => {
   })
   it('without «other» an unknown career keeps the plate of the identity page', () => {
     const html = renderToStaticMarkup(createElement(Insignia, { career: 'Derecho', size: 120 }))
-    expect(html).not.toContain('PONTIFICIA')
+    expect(html).not.toContain('Insignia de DERECHO')
   })
 })
 

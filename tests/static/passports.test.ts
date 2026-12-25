@@ -128,13 +128,18 @@ describe('one passport for the whole life in the induction', () => {
     expect(read('src/lib/passportPdf.ts')).not.toMatch(/<circle cx="300" cy="290" r="152"/)
   })
 
-  it('the Cruz San Pedro Claver has ONE sheet before the insignias (the real medal with the crest and its name), and the insignias no longer repeat it', () => {
+  it('the Cruz San Pedro Claver has ONE sheet before the insignias (the real medal, with its name), and the insignias no longer repeat it', () => {
     expect(pass).toMatch(/\| \{ kind: 'cruz' \}/)
     expect(pass).toMatch(/specs\.push\(\{ kind: 'cruz' \}\)[\s\S]*specs\.push\(\{ kind: 'insignia', medal \}\)/) // first the Cruz, then the insignias
     expect(pass).toMatch(/spec\.kind === 'cruz'[\s\S]*<CruzClaver/)
     expect(read('src/lib/passportIndex.ts')).toMatch(/case 'cruz':\s*return 'La Cruz San Pedro Claver'/)
     expect(read('src/lib/insigniaTexts.ts')).not.toMatch(/CLAVER_TEXT/)
-    expect(read('src/components/Insignia.tsx')).toMatch(/label="S\. Pedro Claver"[^>]*picture=\{badgePicture\(CRUZ_KEY\)\}/)
+    // drawn as the real one: its name across the gold disc, the cross of eight bars and the ribbon with the sky blue
+    const cruz = read('src/components/CruzMedal.tsx')
+    expect(cruz).toMatch(/S\. PEDRO CLAVER<\/text>/)
+    expect(cruz).toContain('<MedalRibbon')
+    for (const colour of ['--puj-yellow', '--puj-white', '--cruz-celeste']) expect(read('src/components/MedalRibbon.tsx'), colour).toContain(`var(${colour})`)
+    expect(read('src/lib/passportPdf.ts')).toContain('--cruz-celeste:')
   })
 
   it('the cover has its own engraving (the swirl of the app background stays in the background) and a golden «Toca para abrir»', () => {

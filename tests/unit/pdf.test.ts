@@ -250,7 +250,7 @@ describe('the pages of the passport', () => {
     expect(svgs[2]).toContain('DE DÓNDE VIENE TU INSIGNIA') // the Cruz San Pedro Claver, once, before the insignias
     expect(svgs[2]).toContain('CRUZ SAN PEDRO CLAVER')
     expect(svgs[2]).toContain('distinciones más altas')
-    expect(svgs[2]).toContain('crest-dorado.svg') // the crest of the University in the middle of its medal
+    expect(svgs[2]).toContain('S. PEDRO CLAVER</text>') // the medal as the real one, with its name engraved
     expect(svgs[3]).toContain('TU INSIGNIA')
     expect(svgs[3]).not.toContain('Claver') // the insignia of a career does not repeat it
     expect(svgs[4]).toContain('TU OTRA INSIGNIA')
