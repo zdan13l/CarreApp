@@ -45,7 +45,7 @@ describe('insignia: the final medal', () => {
     expect(big.match(/rotate\(\d+\)/g)?.length).toBe(8) // the eight arms
   })
   it('the Cruz and the insignias are the same size everywhere in the passport: one width for both', () => {
-    for (const [file, place] of [['src/components/MemberPassport.tsx', 'sheet'], ['src/components/InsigniaStory.tsx', 'zoom'], ['src/lib/passportPdf.ts', 'pdf']]) {
+    for (const [file, place] of [['src/components/MemberPassport.tsx', 'sheet'], ['src/components/MemberPassport.tsx', 'zoom'], ['src/lib/passportPdf.ts', 'pdf']]) {
       const code = read(file)
       expect(code, file).toMatch(new RegExp(`(<CruzClaver size=\\{|CruzClaver, \\{ size: )MEDAL_SIZE\\.${place}`))
       expect(code, file).toMatch(new RegExp(`(<Insignia [^>]*size=\\{|size: )MEDAL_SIZE\\.${place}`))

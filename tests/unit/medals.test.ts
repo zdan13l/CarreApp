@@ -3,7 +3,6 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import Insignia from '../../src/components/Insignia'
-import InsigniaStory from '../../src/components/InsigniaStory'
 import { medalsOf } from '../../src/lib/careers'
 import { ENGINEER_TEXT, OTHER_CAREER_TEXT, insigniaText } from '../../src/lib/insigniaTexts'
 
@@ -57,9 +56,7 @@ describe('the story of the other medal', () => {
   it('does not tell a lawyer about engineering (the Cruz has its own sheet)', () => {
     const t = insigniaText('Derecho', true)
     expect(t.paragraphs).toEqual([OTHER_CAREER_TEXT])
-    const html = renderToStaticMarkup(createElement(InsigniaStory, { career: 'Derecho', other: true }))
-    expect(html).toContain('Tu otra insignia')
-    expect(html).not.toContain(ENGINEER_TEXT)
+    expect(t.paragraphs.join(' ')).not.toContain(ENGINEER_TEXT)
   })
   it('another engineering as the other career tells its own story', () => {
     expect(insigniaText('Ingeniería Civil', true).paragraphs).toContain(ENGINEER_TEXT)

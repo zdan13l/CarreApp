@@ -1,10 +1,12 @@
-// The insignia opened in the passport: the medal at a big size and what it says about the career (and about engineering). The Cruz San Pedro Claver it
-// comes from is explained ONCE, on its own sheet.
+// The words of the sheets of the insignias and of the Cruz San Pedro Claver (explained ONCE, on its own sheet), and the medal opened big: alone.
 import fs from 'node:fs'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it } from 'vitest'
-import InsigniaStory, { CruzStory } from '../../src/components/InsigniaStory'
+import Insignia from '../../src/components/Insignia'
+import PeoplePortraits from '../../src/components/PeoplePortraits'
+import PersonCard from '../../src/components/PersonCard'
+import Spotlight from '../../src/components/Spotlight'
 import { paragraphsOf, setBadgeTexts } from '../../src/lib/badgeTexts'
 import { CAREER_TEXT, CRUZ_TEXT, ENGINEER_TEXT, defaultInsigniaParagraphs, insigniaText } from '../../src/lib/insigniaTexts'
 import { rootPath } from '../static/helpers'
@@ -46,24 +48,29 @@ describe('insignia story', () => {
     expect(insigniaText('Ingeniería de Sistemas').custom).toBe(false) // blank = the one of the app
     expect(paragraphsOf('a\n\n\nb')).toEqual(['a', 'b'])
   })
-  it('shows the big medal with its ribbon, the name of the career and its paragraphs', () => {
-    const html = renderToStaticMarkup(createElement(InsigniaStory, { career: 'Ingeniería Civil' }))
-    expect(html).toContain('Tu insignia')
+  it('a medal or the seal of the generation opens alone and big: nothing written, only a red button to close', () => {
+    const html = renderToStaticMarkup(createElement(Spotlight, { label: 'Insignia de Ingeniería Civil', kind: 'medal', piece: createElement(Insignia, { career: 'Ingeniería Civil', size: 320 }), onClose: () => {} }))
     expect(html).toContain('viewBox="0 0 200 374"') // with the ribbon
-    expect(html).toContain('Ingeniería Civil')
-    for (const text of insigniaText('Ingeniería Civil').paragraphs) expect(html).toContain(text)
-    expect(html).not.toContain('Claver')
+    expect(html).toContain('aria-label="Insignia de Ingeniería Civil"')
+    expect(html).toContain('class="spotlight-close"')
+    expect(html).not.toMatch(/<(h2|p)\b/) // no title, no story
+    for (const text of insigniaText('Ingeniería Civil').paragraphs) expect(html).not.toContain(text)
+    const css = fs.readFileSync(rootPath('src/index.css'), 'utf8')
+    expect(css).toMatch(/button\.spotlight-close:hover:not\(:disabled\) \{[^}]*var\(--close-red\)/) // the gold hover of every button does not win
   })
-  it('the Cruz opens big: the medal with the name of the saint and its three paragraphs', () => {
-    const html = renderToStaticMarkup(createElement(CruzStory))
-    expect(html).toContain('Cruz San Pedro Claver')
-    expect(html).toContain('S. PEDRO CLAVER')
-    expect(html).toContain('S. PEDRO CLAVER</text>') // the face with the name, as on the real medal
-    for (const text of CRUZ_TEXT) expect(html).toContain(text)
+  it('a person opens big too: their photo (or initials), their name and what they study', () => {
+    const person = { kind: 'partner' as const, record_id: 'r', committee: null, person_id: 'p', full_name: 'Sara Lucía Montes', nickname: 'Sarita', photo_path: null, is_lead: false, career: 'Ingeniería Industrial', second_career: 'Derecho' }
+    const html = renderToStaticMarkup(createElement(PersonCard, { person }))
+    for (const text of ['Sarita', 'Sara Lucía Montes', 'Ingeniería Industrial', 'Derecho', '>SL<']) expect(html).toContain(text)
+    const list = renderToStaticMarkup(createElement(PeoplePortraits, { people: [person], size: 's' }))
+    expect(list).toContain('aria-label="Ver la foto y la carrera de Sara Lucía Montes"')
+    // before migration 0074 there is no career: the card shows the photo and the name
+    expect(renderToStaticMarkup(createElement(PersonCard, { person: { ...person, career: undefined, second_career: undefined } }))).not.toContain('person-career')
   })
-  it('opens from its own sheet of the passport (one for the career, one for the other career), in the same zoom as the stamps', () => {
+  it('opens from its own sheet of the passport: the Cruz, each insignia and the generation', () => {
     const src = fs.readFileSync(rootPath('src/components/MemberPassport.tsx'), 'utf8')
-    expect(src).toMatch(/aria-label=\{m\.other \? 'Ver tu otra insignia en grande' : 'Ver tu insignia de la carrera en grande'\} onClick=\{\(\) => setZoom\(<InsigniaStory career=\{m\.career\} other=\{m\.other\} \/>\)\}/)
-    expect(src).toMatch(/className="moment zoom member-zoom"/)
+    expect(src).toMatch(/setSpot\(\{ label: 'Cruz San Pedro Claver', kind: 'medal', piece: <CruzClaver/)
+    expect(src).toMatch(/aria-label=\{m\.other \? 'Ver tu otra insignia en grande' : 'Ver tu insignia de la carrera en grande'\} onClick=\{\(\) => setSpot\(\{[^\n]*kind: 'medal', piece: <Insignia career=\{m\.career\}/)
+    expect(src).toMatch(/aria-label="Ver el sello de tu generación" onClick=\{\(\) => setSpot\(\{[^\n]*kind: 'seal', piece: seal\(300\)/)
   })
 })
