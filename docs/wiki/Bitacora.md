@@ -2,6 +2,12 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Las imágenes del pasaporte ya no se ven a medio cargar (2026-12-24)
+
+- Con una conexión lenta, la foto grande de una persona se pintaba por mitades y dejaba el marco dorado vacío abajo. Ahora se ve primero la copia pequeña (que ya está en el teléfono) y cambia a la grande cuando llega completa.
+- El sello de una generación con imagen propia (Minichips, toño) aparece cuando su imagen ya llegó, y entonces cae: antes se estampaba un marco vacío que se llenaba después.
+- Los retratos muestran las iniciales mientras llega la foto.
+
 ## Arreglos de la hoja de generación, las fotos y la identidad (2026-12-24)
 
 - Con dos generaciones, los dos sellos van lado a lado (antes se apilaban y la gente quedaba fuera de la hoja). El aro de tinta sale cuando el sello cae, no antes.
