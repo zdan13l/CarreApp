@@ -34,7 +34,8 @@ import { groupLogoOf } from '../lib/groupLogo'
 import { isStampSeen, markStampsSeen } from '../lib/stampSeen'
 import CruzClaver from './CruzMedal'
 import Insignia from './Insignia'
-import Spotlight, { type SpotlightPiece } from './Spotlight'
+import PassportWindow, { type PassportShow } from './PassportWindow'
+import { committeeColour } from '../lib/committees'
 import GenerationSeals from './GenerationSeal'
 import CommitteeLogo from './CommitteeLogo'
 import CultureEmblem, { CultureOrnament } from './CultureEmblem'
@@ -210,12 +211,11 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
   const [phase, setPhase] = useState<'closed' | 'opening' | 'open'>(startOpen ? 'open' : 'closed')
   const [page, setPage] = useState(startPage)
   const [dir, setDir] = useState<'next' | 'prev'>('next')
-  const [zoom, setZoom] = useState<ReactNode | null>(null)
-  const [spot, setSpot] = useState<SpotlightPiece | null>(null) // a medal, the seal of the generation or a person, alone and big
+  const [shown, setShown] = useState<PassportShow | null>(null) // whatever was tapped, big in its window
   const [indexOpen, setIndexOpen] = useState(false)
   useEffect(() => () => stopSong(), []) // the song stops when the passport is closed
   const swipe = useRef<number | null>(null)
-  useScrollLock(zoom !== null || phase === 'open')
+  useScrollLock(shown !== null || phase === 'open')
 
   useEffect(() => {
     if (phase === 'opening') {
@@ -237,13 +237,11 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
     if (next === page) return
     setDir(next > page ? 'next' : 'prev')
     setPage(next)
-    setZoom(null)
-    setSpot(null)
+    setShown(null)
   }
   const close = useCallback(() => {
     stopSong()
-    setZoom(null)
-    setSpot(null)
+    setShown(null)
     setIndexOpen(false)
     setPhase('closed')
   }, [])
@@ -256,18 +254,17 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
     if (phase !== 'open') return
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (spot !== null) setSpot(null)
-        else if (zoom !== null) setZoom(null)
+        if (shown !== null) setShown(null)
         else if (indexOpen) setIndexOpen(false)
         else close()
-      } else if (!indexOpen && zoom === null && spot === null && e.key === 'ArrowRight') go(page + 1)
-      else if (!indexOpen && zoom === null && spot === null && e.key === 'ArrowLeft') go(page - 1)
+      } else if (!indexOpen && shown === null && e.key === 'ArrowRight') go(page + 1)
+      else if (!indexOpen && shown === null && e.key === 'ArrowLeft') go(page - 1)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   })
-  const openPerson = (m: PassportPersonRow) => setSpot({ label: m.full_name, kind: 'person', piece: <PersonCard person={m} /> })
-  const show = (kicker: string, seal: ReactNode, title: string, note?: string) => setZoom(<><p className="moment-kicker">{kicker}</p>{seal}<h2>{title}</h2>{note && <p className="muted">{note}</p>}</>)
+  const openPerson = (eyebrow: string) => (m: PassportPersonRow) =>
+    setShown({ eyebrow, title: callName(m), subtitle: callName(m) === m.full_name ? undefined : m.full_name, kind: 'person', piece: <PersonCard person={m} /> })
 
   // ---- the pages ----
   let content: ReactNode
@@ -333,7 +330,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
           </div>
         </header>
         <div className="leaf-body insignia-page cruz-page">
-          <button type="button" className="seal-btn insignia-big" aria-haspopup="dialog" aria-label="Ver la Cruz San Pedro Claver en grande" onClick={() => setSpot({ label: 'Cruz San Pedro Claver', kind: 'medal', piece: <CruzClaver size={MEDAL_SIZE.zoom} /> })}>
+          <button type="button" className="seal-btn insignia-big" aria-haspopup="dialog" aria-label="Ver la Cruz San Pedro Claver en grande" onClick={() => setShown({ eyebrow: 'De dónde viene tu insignia', title: 'Cruz San Pedro Claver', subtitle: 'Pontificia Universidad Javeriana', kind: 'medal', piece: <CruzClaver size={MEDAL_SIZE.zoom} /> })}>
             <CruzClaver size={MEDAL_SIZE.sheet} />
           </button>
           <div className="insignia-story page">
@@ -355,7 +352,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
           </div>
         </header>
         <div className="leaf-body insignia-page">
-          <button type="button" className="seal-btn insignia-big" aria-haspopup="dialog" aria-label={m.other ? 'Ver tu otra insignia en grande' : 'Ver tu insignia de la carrera en grande'} onClick={() => setSpot({ label: `Insignia de ${m.career || 'Ingeniería'}`, kind: 'medal', piece: <Insignia career={m.career} size={MEDAL_SIZE.zoom} other={m.other} /> })}>
+          <button type="button" className="seal-btn insignia-big" aria-haspopup="dialog" aria-label={m.other ? 'Ver tu otra insignia en grande' : 'Ver tu insignia de la carrera en grande'} onClick={() => setShown({ eyebrow: m.other ? 'Tu otra insignia' : 'Tu insignia', title: m.career || 'Ingeniería', subtitle: 'Insignia de la carrera', kind: 'medal', piece: <Insignia career={m.career} size={MEDAL_SIZE.zoom} other={m.other} /> })}>
             <Insignia career={m.career} size={MEDAL_SIZE.sheet} other={m.other} />
           </button>
           <div className="insignia-story page">
@@ -381,7 +378,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
         </header>
         <div className="leaf-body generation-page">
           {generation ? (
-            <button type="button" className="seal-btn" aria-haspopup="dialog" aria-label="Ver el sello de tu generación" onClick={() => setSpot({ label: `Sello de la generación ${generation}`, kind: 'seal', piece: seal(300) })}>
+            <button type="button" className="seal-btn" aria-haspopup="dialog" aria-label="Ver el sello de tu generación" onClick={() => setShown({ eyebrow: 'Sello de tu generación', title: generation, subtitle: 'Quienes entraron contigo a la inducción', kind: 'seal', piece: seal(250) })}>
               {seal(sealed.length > 1 ? 112 : folk.length > 4 ? 132 : 196)}
             </button>
           ) : (
@@ -390,7 +387,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
           {generation ? (
             <div className="folk-block">
               <p className="alias-label mono">{folk.length > 1 ? `Contigo, ${folk.length - 1} ${folk.length === 2 ? 'persona' : 'personas'} de tu generación` : 'Eres la primera persona de tu generación en la app'}</p>
-              <PeoplePortraits people={folk} size="s" onOpen={openPerson} />
+              <PeoplePortraits people={folk} size="s" onOpen={openPerson('Tu generación')} />
             </div>
           ) : (
             <p className="muted team-note">Cuando el coordi te ponga en una generación, aquí estará su sello y quienes son de ella.</p>
@@ -447,7 +444,11 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
             <Star size={12} fill="currentColor" />
             <i />
           </span>
-          <div className="theme-medallion">{isMythology(theme) ? <MythologySeal size={220} /> : <CultureEmblem culture="general" size={150} />}</div>
+          <div className="theme-medallion">
+            <button type="button" className="seal-btn" aria-haspopup="dialog" aria-label="Ver el sello de la temática" onClick={() => setShown({ eyebrow: 'Sello de la temática', title: theme.name, subtitle: `Carrera ${record.term.name}`, kind: 'seal', piece: isMythology(theme) ? <MythologySeal size={270} /> : <CultureEmblem culture="general" size={220} /> })}>
+              {isMythology(theme) ? <MythologySeal size={220} /> : <CultureEmblem culture="general" size={150} />}
+            </button>
+          </div>
           <p className="theme-label mono">Temática</p>
           <h2 className="theme-name">{theme.name}</h2>
           <p className="theme-role mono">{PASSPORT_ROLE_LONG[role]} · {record.career}</p>
@@ -467,7 +468,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
           </header>
           <div className="leaf-body subtheme-page">
             <div className="subtheme-seal">
-              <button type="button" className="seal-btn" aria-haspopup="dialog" aria-label="Ver el sello de tu cultura" onClick={() => show('La cultura que te tocó', seal(250, 0), culture.name, culture.myth)}>
+              <button type="button" className="seal-btn" aria-haspopup="dialog" aria-label="Ver el sello de tu cultura" onClick={() => setShown({ eyebrow: 'La cultura que te tocó', title: culture.name, subtitle: `Inducción ${record.term.name}`, kind: 'seal', piece: seal(250, 0), accent: `var(--ink-${culture.ink})`, note: culture.myth })}>
                 {seal(224, -3)}
               </button>
             </div>
@@ -500,7 +501,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
           <div className="leaf-body committee-page">
             <div className="committee-seal-row">
               {committee ? (
-                <button type="button" className="seal-btn" aria-haspopup="dialog" aria-label="Ver el sello de tu comité" onClick={() => show(`Comité ${committee.name}`, seal(250), lead ? 'Coordi' : 'Miembro', committee.myth)}>
+                <button type="button" className="seal-btn" aria-haspopup="dialog" aria-label="Ver el sello de tu comité" onClick={() => setShown({ eyebrow: 'Sello del comité', title: committee.name, subtitle: lead ? 'Coordinas este comité' : 'Eres parte de este comité', kind: 'seal', piece: seal(250), accent: committeeColour(committee.key, committee.ink, committee.color), note: committee.myth })}>
                   {seal(116)}
                 </button>
               ) : (
@@ -519,13 +520,13 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
             {committee && leads.length > 0 && (
               <div className="folk-block">
                 <p className="alias-label mono">{lead ? 'Coordinas junto a' : leads.length > 1 ? 'Tus coordis' : 'Tu coordi'}</p>
-                <PeoplePortraits people={leads} size="m" fullName onOpen={openPerson} />
+                <PeoplePortraits people={leads} size="m" fullName onOpen={openPerson(`Coordi de ${committee.name}`)} />
               </div>
             )}
             {committee && others.length > 0 && (
               <div className="folk-block">
                 <p className="alias-label mono">{others.length === 1 ? 'Tu compañero de comité' : `Tus ${others.length} compañeros de comité`}</p>
-                <PeoplePortraits people={others} size="s" onOpen={openPerson} />
+                <PeoplePortraits people={others} size="s" onOpen={openPerson(`Comité ${committee.name}`)} />
               </div>
             )}
             {committee && <p className="subtheme-myth">{committee.myth}</p>}
@@ -553,7 +554,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
           </header>
           <div className="leaf-body team-page">
             {photo ? (
-              <button type="button" className="seal-btn team-seal" aria-haspopup="dialog" aria-label={`Ver el sello dorado: ${photo.bottom}`} onClick={() => show(photo.top, photoSeal(250), photo.bottom, role === 'runner' ? 'Es único: el grupo con el que corres.' : 'Es único: tú no corres, tu sello es tu base.')}>
+              <button type="button" className="seal-btn team-seal" aria-haspopup="dialog" aria-label={`Ver el sello dorado: ${photo.bottom}`} onClick={() => setShown({ eyebrow: photo.top, title: photo.bottom, subtitle: role === 'runner' ? 'Es único: el grupo con el que corres' : 'Es único: tú no corres, tu sello es tu base', kind: 'seal', piece: photoSeal(250) })}>
                 {photoSeal(206)}
               </button>
             ) : role === 'coordinator' && ctx?.event_name ? (
@@ -569,7 +570,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
               <div className="team-mates">
                 <p className="alias-label mono">{withWhom}</p>
                 {mates.length ? (
-                  <PeoplePortraits people={mates} size={mates.length > 3 ? 's' : 'l'} fullName={mates.length <= 3} className={`mate-cards n${Math.min(mates.length, 3)}`} onOpen={openPerson} />
+                  <PeoplePortraits people={mates} size={mates.length > 3 ? 's' : 'l'} fullName={mates.length <= 3} className={`mate-cards n${Math.min(mates.length, 3)}`} onOpen={openPerson(role === 'base' ? 'En tu base' : 'En tu grupo')} />
                 ) : (
                   <p className="muted">{alone}</p>
                 )}
@@ -665,7 +666,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
             </p>
           </header>
           <div className="leaf-body">
-            <VisaSlots key={`${record.id}-${spec.index}`} spec={spec} role={role} theme={theme.name} onOpen={(node) => setZoom(node)} />
+            <VisaSlots key={`${record.id}-${spec.index}`} spec={spec} role={role} theme={theme.name} onOpen={setShown} />
             {earned === 0 && spec.index === 0 && (
               <p className="muted member-hint">
                 {role === 'runner' ? 'Cada base que tu grupo termine deja un sello aquí.' : role === 'base' ? 'Cada cruce que se termine en tu base deja un sello aquí.' : 'Cada Carrera que cierres deja un sello aquí.'} Las páginas en blanco se llenan con el tiempo.
@@ -792,23 +793,13 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
         document.body,
       )}
 
-      {spot && createPortal(<Spotlight {...spot} style={articleStyle} onClose={() => setSpot(null)} />, document.body)}
-
-      {zoom && createPortal(
-        <div className="moment zoom member-zoom" style={articleStyle} role="dialog" aria-modal="true" aria-label="Sello" onClick={() => setZoom(null)}>
-          <div className="moment-card" onClick={(e) => e.stopPropagation()}>
-            {zoom}
-            <button type="button" className="ghost moment-close" onClick={() => setZoom(null)}>Cerrar</button>
-          </div>
-        </div>,
-        document.body,
-      )}
+      {shown && <PassportWindow shown={shown} style={articleStyle} onClose={() => setShown(null)} />}
     </section>
   )
 }
 
 /** The four slots of a visa page. The stamps this phone has not shown yet are struck one after the other the first time the page is opened. */
-function VisaSlots({ spec, role, theme, onOpen }: { spec: Extract<PageSpec, { kind: 'visa' }>; role: PassportRole; theme: string; onOpen: (detail: ReactNode) => void }) {
+function VisaSlots({ spec, role, theme, onOpen }: { spec: Extract<PageSpec, { kind: 'visa' }>; role: PassportRole; theme: string; onOpen: (shown: PassportShow) => void }) {
   const [fresh] = useState(() => spec.slots.map((s) => !isStampSeen(s.key)))
   useEffect(() => {
     const quiet = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -847,8 +838,8 @@ function VisaSlots({ spec, role, theme, onOpen }: { spec: Extract<PageSpec, { ki
   )
 }
 
-function SlotView({ slot, role, theme, note, onOpen }: { slot: VisaSlot; role: PassportRole; theme: string; note: string; onOpen: (detail: ReactNode) => void }) {
-  const open = (label: string, children: ReactNode, name: string, flag: string, detail: ReactNode) => (
+function SlotView({ slot, role, theme, note, onOpen }: { slot: VisaSlot; role: PassportRole; theme: string; note: string; onOpen: (shown: PassportShow) => void }) {
+  const open = (label: string, children: ReactNode, name: string, flag: string, detail: PassportShow) => (
     <button type="button" className="slot-btn" aria-haspopup="dialog" aria-label={label} onClick={() => onOpen(detail)}>
       {children}
       <span className="slot-name">{name}</span>
@@ -858,34 +849,15 @@ function SlotView({ slot, role, theme, note, onOpen }: { slot: VisaSlot; role: P
   )
   if (slot.kind === 'entry') {
     const seal = (size: number, tilt: number) => <CultureSeal culture={slot.culture} theme={slot.theme} top="Visado de entrada" bottom={`${slot.term} · ${theme}`} size={size} tilt={tilt} />
-    return open('Ver el visado de entrada', seal(92, -5), 'Visado de entrada', 'Bienvenida', (
-      <>
-        <p className="moment-kicker">Visado de entrada</p>
-        {seal(250, 0)}
-        <h2>{slot.term}</h2>
-        <p className="muted">Tu pasaporte se abrió en esta inducción.</p>
-      </>
-    ))
+    return open('Ver el visado de entrada', seal(92, -5), 'Visado de entrada', 'Bienvenida', { eyebrow: 'Visado de entrada', title: slot.term, subtitle: 'Tu pasaporte se abrió en esta inducción', kind: 'seal', piece: seal(250, 0), accent: `var(--ink-${cultureOf(slot.theme, slot.culture).ink})` })
   }
   if (slot.kind === 'coordinated') {
     const seal = (size: number, tilt: number) => <CultureSeal culture={slot.culture} theme={slot.theme} top="Carrera coordinada" bottom={slot.event} size={size} tilt={tilt} />
-    return open(`Ver el sello de ${slot.event}`, seal(92, 4), slot.event, 'Coordinada', (
-      <>
-        <p className="moment-kicker">Carrera coordinada</p>
-        {seal(250, 0)}
-        <h2>{slot.event}</h2>
-        <p className="muted">Cerrada el {new Date(slot.at).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>
-      </>
-    ))
+    return open(`Ver el sello de ${slot.event}`, seal(92, 4), slot.event, 'Coordinada', { eyebrow: 'Carrera coordinada', title: slot.event, subtitle: `Cerrada el ${new Date(slot.at).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })}`, kind: 'seal', piece: seal(250, 0) })
   }
   const s = slot.stamp
   const stamp = (size: number, straight = false) => <Stamp seed={s.base_key ?? s.base_name ?? ''} name={s.base_name ?? ''} round={s.round_number} time={stampTime(s.stamped_at)} state="done" size={size} straight={straight} />
-  return open(`Ver el sello de ${s.base_name}`, stamp(92), s.base_name ?? 'Base', role === 'base' ? `Ronda ${s.round_number}` : `${airportCode(s.base_name ?? '')} · R${s.round_number}`, (
-    <>
-      <p className="moment-kicker">{STAMP_WORD[s.kind === 'hosted' ? 'base' : 'runner'].verb} · ronda {s.round_number}</p>
-      {stamp(250, true)}
-      <h2>{s.base_name}</h2>
-      <p className="muted">{s.event_name} · {airportCode(s.base_name ?? '')}</p>
-    </>
-  ))
+  return open(`Ver el sello de ${s.base_name}`, stamp(92), s.base_name ?? 'Base', role === 'base' ? `Ronda ${s.round_number}` : `${airportCode(s.base_name ?? '')} · R${s.round_number}`, {
+    eyebrow: `${STAMP_WORD[s.kind === 'hosted' ? 'base' : 'runner'].verb} · ronda ${s.round_number}`, title: s.base_name ?? 'Base', subtitle: `${s.event_name} · ${airportCode(s.base_name ?? '')}`, kind: 'seal', piece: stamp(250, true),
+  })
 }

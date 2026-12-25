@@ -79,7 +79,6 @@
   --pass-navy: #031d44; --pass-navy-2: #062a5c; --pass-navy-3: #0a2a5c; --pass-gold: #f2cf7a; /* el pase de abordar */
   --puj-yellow: #f6cd00; --puj-blue: #2d5799; --puj-white: #ffffff; /* the flag of the Pontificia Universidad Javeriana: the same in both modes */
   --cruz-celeste: #72c3de;
-  --close-red: #c4222f; /* the red of the close button of a medal opened big */ /* the sky blue of the ribbon of the Cruz San Pedro Claver, as the real medal has it */
 }
 
 /* Modo claro: mismas variables, otros valores (el dorado de marca sigue en botones; como texto usa --gold-ink). */
@@ -140,7 +139,6 @@
   --pass-navy: #031d44; --pass-navy-2: #062a5c; --pass-navy-3: #0a2a5c; --pass-gold: #f2cf7a; /* el pase de abordar */
   --puj-yellow: #f6cd00; --puj-blue: #2d5799; --puj-white: #ffffff; /* the flag of the Pontificia Universidad Javeriana: the same in both modes */
   --cruz-celeste: #72c3de;
-  --close-red: #c4222f; /* the red of the close button of a medal opened big */ /* the sky blue of the ribbon of the Cruz San Pedro Claver, as the real medal has it */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -2244,7 +2242,6 @@ button:disabled:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.accoun
 .member-history strong { display: block; font-size: 1rem; }
 .member-history small { display: block; color: var(--text-muted); }
 .hist-emblem { flex: none; }
-.member-zoom .moment-card { --emblem-paper: var(--surface); }
 
 /* la cubierta del pasaporte personal: la tinta de la cultura sobre el azul de la portada */
 .member .cover-inner.member-cover { position: relative; gap: .4rem; }
@@ -4523,14 +4520,13 @@ button.song-toast-btn.ghost:hover:not(:disabled) { background: var(--foil); bord
 @keyframes stamp-slam { 0% { opacity: 0; transform: translateY(-26px) scale(2.3) rotate(-16deg); filter: blur(3px); } 52% { opacity: 1; transform: translateY(0) scale(.92) rotate(2deg); filter: blur(0); } 74% { transform: scale(1.05); } 100% { opacity: 1; transform: none; } }
 @keyframes stamp-thud { 0%, 100% { transform: none; } 40% { transform: translateY(2px) scale(.992); } }
 @keyframes stamp-ring { 0% { opacity: .7; transform: scale(.4); } 100% { opacity: 0; transform: scale(1.7); } }
-.member-zoom .moment-card > :nth-child(2) { animation: stamp-slam .6s cubic-bezier(.2, .9, .2, 1) both; }
 .slot-note { margin-top: .1rem; }
 
 @media (max-height: 760px) {
   .pp-screen .leaf-title { font-size: 1.3rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .song-chip.playing .song-chip-disc, .song-toast, .song-toast.playing .song-toast-disc, .song-toast.playing .song-toast-bars b, .slot.striking, .slot.striking .slot-btn > :first-child, .slot.striking::after, .member-zoom .moment-card > :nth-child(2) { animation: none; }
+  .song-chip.playing .song-chip-disc, .song-toast, .song-toast.playing .song-toast-disc, .song-toast.playing .song-toast-bars b, .slot.striking, .slot.striking .slot-btn > :first-child, .slot.striking::after { animation: none; }
 }
 
 /* identidad: un documento de verdad, impreso con el color del grupo de carrera */
@@ -4686,35 +4682,44 @@ button.pp-cover.ghost:active .pp-cover-hint { transform: scale(.97); }
 .pp-screen .committee-intro li > :first-child { flex: none; }
 .pp-screen .committee-intro li > :first-child svg, .pp-screen .committee-intro li > :first-child img { width: 78px; height: 78px; }
 
-/* A medal or the seal of a generation opened big: the piece alone on the navy velvet of a medal case, under a warm light, and a red way out. */
-.spotlight { position: fixed; inset: 0; z-index: 130; display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 1.25rem 1rem calc(1.25rem + env(safe-area-inset-bottom)); overflow-y: auto;
-  background: radial-gradient(60% 46% at 50% 42%, color-mix(in srgb, var(--pass-gold) 22%, transparent), transparent 100%), radial-gradient(130% 100% at 50% 40%, var(--pass-navy-3), var(--pass-navy) 55%, color-mix(in srgb, var(--pass-navy) 55%, black));
-  animation: spotlight-on .25s ease-out both; }
-.spotlight-piece { margin: auto; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; }
-.spotlight-piece.medal svg { width: min(82vw, 40dvh, 340px); height: auto; }
-.spotlight-piece.medal { transform-origin: 50% 0; animation: medal-hang 1.1s cubic-bezier(.23, 1, .32, 1) both; }
-.spotlight-piece.seal { --emblem-paper: var(--surface); --seal-paper: var(--surface); width: min(88vw, 64dvh, 400px); aspect-ratio: 1; gap: 2%; border-radius: 50%; background: var(--surface);
-  box-shadow: 0 0 0 5px var(--pass-gold), 0 0 0 11px color-mix(in srgb, var(--pass-gold) 28%, transparent), 0 24px 60px color-mix(in srgb, black 55%, transparent); animation: stamp-slam .6s cubic-bezier(.2, .9, .2, 1) both; }
-.spotlight-piece.seal > * { flex: 0 1 76%; min-width: 0; text-align: center; }
-.spotlight-piece.seal > :not(:only-child) { flex-basis: 46%; }
-.spotlight-piece.seal svg { width: 100%; height: auto; }
-button.spotlight-close { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-width: 11rem; min-height: 52px; border: 0; border-radius: 999px; background: var(--close-red); color: white; font-size: 1.05rem; font-weight: 800; box-shadow: 0 10px 24px color-mix(in srgb, black 40%, transparent); }
-button.spotlight-close:hover:not(:disabled) { background: color-mix(in srgb, var(--close-red) 86%, black); } /* over the gold hover of every button: it stays red */
-button.spotlight-close:focus-visible { outline: 3px solid var(--pass-gold); outline-offset: 3px; }
-@keyframes spotlight-on { from { opacity: 0; } }
-/* it drops in hanging from its clasp and settles with one swing */
-@keyframes medal-hang { 0% { opacity: 0; transform: translateY(-28px) rotate(-7deg); } 30% { opacity: 1; } 55% { transform: translateY(0) rotate(3.5deg); } 78% { transform: rotate(-1.4deg); } 100% { transform: rotate(0); } }
-@media (prefers-reduced-motion: reduce) { .spotlight-piece.medal, .spotlight-piece.seal { animation: spotlight-on .25s ease-out both; } }
-
 /* a person of the passport: the portrait is the button, and opened big it is their photo, their name and what they study */
 button.ghost.portrait-btn, button.ghost.portrait-btn:hover:not(:disabled) { display: grid; justify-items: center; align-content: start; gap: .15rem; width: 100%; min-height: 0; padding: 0; color: inherit; font: inherit; line-height: normal; text-align: center; background: none; border: 0; border-radius: 16px; }
-.person-card { display: grid; justify-items: center; gap: 1rem; margin: 0; text-align: center; }
-.person-photo { display: grid; place-items: center; width: min(76vw, 46dvh, 340px); aspect-ratio: 1; padding: 5px; overflow: hidden; border-radius: 28px; color: var(--on-gold); background: var(--foil); box-shadow: 0 24px 60px color-mix(in srgb, black 55%, transparent); font-size: 5rem; font-weight: 800; font-stretch: 76%; }
-.person-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: 23px; }
-.person-card figcaption { display: grid; justify-items: center; gap: .35rem; max-width: 22rem; color: white; }
-.person-card figcaption strong { font-size: 2.4rem; font-weight: 800; font-stretch: 76%; line-height: 1; overflow-wrap: anywhere; }
-.person-name { opacity: .82; font-weight: 600; }
-.person-career { padding: .4rem .9rem; color: var(--pass-navy); background: var(--pass-gold); border-radius: 999px; font-size: .95rem; font-weight: 800; }
-.spotlight-piece.person { animation: rise .3s cubic-bezier(.23, 1, .32, 1) both; }
-@media (prefers-reduced-motion: reduce) { .spotlight-piece.person { animation: spotlight-on .25s ease-out both; } }
 
+/* Whatever is tapped in the passport opens in the window of the seals (SealModal): centred on a phone too, over the open passport */
+.seal-modal-backdrop.over-passport { z-index: 130; place-items: center; padding: 1rem; }
+.seal-modal-backdrop.over-passport .seal-modal.pp-window { width: min(460px, 100%); max-height: calc(100dvh - 2rem); border-radius: 22px; animation-name: dialog-pop; }
+.seal-modal.pp-window .seal-modal-title h2 { white-space: normal; line-height: 1.1; }
+.seal-modal.pp-window .seal-modal-title { min-height: 0; }
+.pp-show { --emblem-paper: var(--surface); --seal-paper: var(--surface); position: relative; display: grid; place-items: center; min-height: min(21rem, 52dvh); padding: 2rem 1.5rem; overflow: hidden; color: var(--accent);
+  background: radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 60%), repeating-linear-gradient(0deg, color-mix(in srgb, var(--accent) 4.5%, transparent) 0 1px, transparent 1px 18px), color-mix(in srgb, var(--accent) 3%, var(--surface)); }
+.pp-show::after { content: ''; position: absolute; inset: 14px; pointer-events: none; border: 1.5px dashed color-mix(in srgb, var(--accent) 38%, transparent); border-radius: 16px; }
+.pp-show-piece { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .75rem; width: 100%; color: var(--culture-ink, var(--text)); }
+.pp-show.medal .pp-show-piece svg { width: auto; height: min(52dvh, 24rem); }
+.pp-show.medal .pp-show-piece { transform-origin: 50% 0; animation: medal-hang 1.1s cubic-bezier(.23, 1, .32, 1) both; }
+.pp-show.seal .pp-show-piece > * { max-width: 100%; height: auto; }
+.pp-show-note { margin: 0; padding: .9rem 1.4rem 1.2rem; color: var(--text-muted); text-align: center; }
+.person-card { position: relative; display: grid; justify-items: center; gap: .9rem; margin: 0; text-align: center; }
+.person-photo { display: grid; place-items: center; width: min(64vw, 40dvh, 18rem); aspect-ratio: 1; padding: 5px; overflow: hidden; border-radius: 28px; color: var(--on-gold); background: var(--foil); box-shadow: 0 18px 36px -16px color-mix(in srgb, black 55%, transparent); font-size: 4.5rem; font-weight: 800; font-stretch: 76%; }
+.person-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: 23px; }
+.person-card figcaption { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem; }
+.person-career { padding: .4rem .9rem; color: var(--pass-navy); background: var(--pass-gold); border-radius: 999px; font-size: .95rem; font-weight: 800; }
+.pp-show.person .pp-show-piece { animation: rise .3s cubic-bezier(.23, 1, .32, 1) both; }
+/* a medal drops in hanging from its clasp and settles with one swing */
+@keyframes medal-hang { 0% { opacity: 0; transform: translateY(-28px) rotate(-7deg); } 30% { opacity: 1; } 55% { transform: translateY(0) rotate(3.5deg); } 78% { transform: rotate(-1.4deg); } 100% { transform: rotate(0); } }
+
+/* Every seal is put on the paper as it appears: it comes down, hits and leaves a ring of ink. The last frame says nothing about the transform, so
+   each seal ends with its own tilt. */
+@keyframes seal-press { 0% { opacity: 0; transform: translateY(-26px) scale(2.1) rotate(-16deg); filter: blur(3px); } 52% { opacity: 1; transform: scale(.92) rotate(2deg); filter: blur(0); } 74% { transform: scale(1.05); } }
+.pp-show.seal .pp-show-piece > * { animation: seal-press .66s cubic-bezier(.2, .9, .2, 1) .18s backwards; }
+.pp-screen .leaf :is(.theme-medallion > .seal-btn, .subtheme-seal > .seal-btn, .committee-seal-row > .seal-btn, .generation-page > .seal-btn, .team-seal, .closing-seal) > * { animation: seal-press .66s cubic-bezier(.2, .9, .2, 1) .34s backwards; }
+.pp-screen .leaf .slot:not(.striking) button.slot-btn > :first-child { animation: seal-press .66s cubic-bezier(.2, .9, .2, 1) .34s backwards; }
+.pp-screen .leaf .slot:not(.striking):nth-child(2) button.slot-btn > :first-child { animation-delay: .52s; }
+.pp-screen .leaf .slot:not(.striking):nth-child(3) button.slot-btn > :first-child { animation-delay: .7s; }
+.pp-screen .leaf .slot:not(.striking):nth-child(4) button.slot-btn > :first-child { animation-delay: .88s; }
+.pp-show.seal .pp-show-piece::after, .pp-screen .leaf :is(.subtheme-seal > .seal-btn, .generation-page > .seal-btn, button.team-seal, .closing-seal)::after { content: ''; position: absolute; left: 50%; top: 50%; width: 8.5rem; height: 8.5rem; margin: -4.25rem 0 0 -4.25rem; border: 2px solid var(--culture-ink, var(--accent)); border-radius: 50%; opacity: 0; pointer-events: none; animation: stamp-ring .7s ease-out .5s both; }
+.pp-screen .leaf :is(.subtheme-seal > .seal-btn, .generation-page > .seal-btn, button.team-seal, .closing-seal) { position: relative; }
+.pp-screen .leaf :is(.subtheme-seal > .seal-btn, .generation-page > .seal-btn, button.team-seal, .closing-seal)::after { animation-delay: .66s; }
+@media (prefers-reduced-motion: reduce) {
+  .pp-show .pp-show-piece, .pp-show .pp-show-piece > *, .pp-screen .leaf .seal-btn > *, .pp-screen .leaf .team-seal > *, .pp-screen .leaf .closing-seal > *, .pp-screen .leaf .slot button.slot-btn > :first-child { animation: none !important; }
+  .pp-show .pp-show-piece::after, .pp-screen .leaf .seal-btn::after, .pp-screen .leaf .closing-seal::after { display: none; }
+}
