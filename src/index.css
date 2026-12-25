@@ -4711,7 +4711,7 @@ button.ghost.portrait-btn, button.ghost.portrait-btn:hover:not(:disabled) { disp
    each seal ends with its own tilt. */
 @keyframes seal-press { 0% { opacity: 0; transform: translateY(-26px) scale(2.1) rotate(-16deg); } 52% { opacity: 1; transform: scale(.92) rotate(2deg); } 74% { transform: scale(1.05); } }
 .pp-show.seal .pp-show-piece > * { animation: seal-press .66s cubic-bezier(.2, .9, .2, 1) .18s backwards; }
-.pp-screen .leaf :is(.theme-medallion > .seal-btn, .subtheme-seal > .seal-btn, .committee-seal-row > .seal-btn, .generation-page > .seal-btn, .team-seal, .closing-seal) > * { animation: seal-press .66s cubic-bezier(.2, .9, .2, 1) .34s backwards; }
+.pp-screen .leaf :is(.theme-medallion > .seal-btn, .subtheme-seal > .seal-btn, .committee-seal-row > .seal-btn, .generation-page > .seal-btn, .team-seal, .closing-seal) > * { animation: seal-land .66s cubic-bezier(.2, .9, .2, 1) .34s backwards; }
 .pp-screen .leaf .slot:not(.striking) button.slot-btn > :first-child { animation: seal-press .66s cubic-bezier(.2, .9, .2, 1) .34s backwards; }
 .pp-screen .leaf .slot:not(.striking):nth-child(2) button.slot-btn > :first-child { animation-delay: .52s; }
 .pp-screen .leaf .slot:not(.striking):nth-child(3) button.slot-btn > :first-child { animation-delay: .7s; }
@@ -4733,4 +4733,9 @@ button.ghost.portrait-btn, button.ghost.portrait-btn:hover:not(:disabled) { disp
 /* While a picture arrives: the seal keeps its room, and a portrait shows the initials under the photo that is coming */
 .seal-wait { display: block; flex: none; }
 .portrait-photo > * { grid-area: 1 / 1; }
+
+/* On a sheet the seal comes down from close by, above everything else. Starting at twice its size it lay over the photos (even while still
+   invisible) and the phone redrew them: they jumped until the stamp was done */
+@keyframes seal-land { 0% { opacity: 0; transform: translateY(-8px) scale(1.25) rotate(-10deg); } 52% { opacity: 1; transform: scale(.94) rotate(2deg); } 74% { transform: scale(1.04); } }
+.pp-screen .leaf :is(.theme-medallion > .seal-btn, .subtheme-seal > .seal-btn, .committee-seal-row > .seal-btn, .generation-page > .seal-btn, .team-seal, .closing-seal) { position: relative; z-index: 2; }
 
