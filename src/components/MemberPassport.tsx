@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom'
 import { ageOf } from '../lib/birthday'
 import { airportCode } from '../lib/flight'
 import { committeeIntroPages, committeeOf, committeesOfRecord, type Committee } from '../lib/committees'
-import { sealedGenerationsOf } from '../lib/seals'
+import { assetUrl, generationPicture, sealedGenerationsOf } from '../lib/seals'
 import {
   callName,
   PASSPORT_ROLE_LONG,
@@ -37,6 +37,7 @@ import Insignia from './Insignia'
 import PassportWindow, { type PassportShow } from './PassportWindow'
 import { committeeColour } from '../lib/committees'
 import GenerationSeals from './GenerationSeal'
+import WhenPicturesReady from './WhenPicturesReady'
 import CommitteeLogo from './CommitteeLogo'
 import CultureEmblem, { CultureOrnament } from './CultureEmblem'
 import Mrz from './Mrz'
@@ -378,9 +379,11 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
         </header>
         <div className="leaf-body generation-page">
           {generation ? (
-            <button type="button" className="seal-btn" aria-haspopup="dialog" aria-label="Ver el sello de tu generación" onClick={() => setShown({ eyebrow: 'Sello de tu generación', title: generation, subtitle: 'Quienes entraron contigo a la inducción', kind: 'seal', piece: seal(sealed.length > 1 ? 132 : 250) })}>
-              {seal(sealed.length > 1 ? 112 : folk.length > 4 ? 132 : 196)}
-            </button>
+            <WhenPicturesReady urls={sealed.flatMap((g) => { const file = generationPicture(g); return file ? [assetUrl(file)] : [] })} height={sealed.length > 1 ? 112 : folk.length > 4 ? 132 : 196}>
+              <button type="button" className="seal-btn" aria-haspopup="dialog" aria-label="Ver el sello de tu generación" onClick={() => setShown({ eyebrow: 'Sello de tu generación', title: generation, subtitle: 'Quienes entraron contigo a la inducción', kind: 'seal', piece: seal(sealed.length > 1 ? 132 : 250) })}>
+                {seal(sealed.length > 1 ? 112 : folk.length > 4 ? 132 : 196)}
+              </button>
+            </WhenPicturesReady>
           ) : (
             seal(196)
           )}

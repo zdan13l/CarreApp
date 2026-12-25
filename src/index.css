@@ -4730,3 +4730,7 @@ button.ghost.portrait-btn, button.ghost.portrait-btn:hover:not(:disabled) { disp
 /* identity: the nickname and the group of careers, centred beside the photo */
 .pp-screen .dni-card .member-alias { justify-items: center; text-align: center; }
 
+/* While a picture arrives: the seal keeps its room, and a portrait shows the initials under the photo that is coming */
+.seal-wait { display: block; flex: none; }
+.portrait-photo > * { grid-area: 1 / 1; }
+

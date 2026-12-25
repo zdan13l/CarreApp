@@ -24,7 +24,10 @@ export default function PeoplePortraits({ people, size, className = '', fullName
           <li key={m.person_id} className={m.me ? 'me' : m.is_lead ? 'lead' : undefined}>
             <button type="button" className="ghost portrait-btn" aria-haspopup="dialog" aria-label={`Ver la foto y la carrera de ${m.full_name}`} onClick={() => onOpen?.(m)}>
               <span className="portrait" aria-hidden="true">
-                <span className="portrait-photo">{hasPhoto(m.photo_path) ? <PhotoImg path={m.photo_path} /> : initialsOfName(m.full_name)}</span>
+                <span className="portrait-photo">
+                  <span>{initialsOfName(m.full_name)}</span>
+                  {hasPhoto(m.photo_path) && <PhotoImg path={m.photo_path} eager />}
+                </span>
                 {m.is_lead && <span className="portrait-crown"><Crown size={12} fill="currentColor" /></span>}
               </span>
               <strong>{name}</strong>
