@@ -219,6 +219,12 @@ describe('one passport for the whole life in the induction', () => {
     expect(css).toMatch(/\.pp-screen \.generation-page > \.seal-btn \{ display: flex;/)
     expect(css).not.toMatch(/animation: stamp-ring [^;]* both;/) // the ring of ink does not show before the seal comes down
   })
+  it('never shows a picture halfway: the seal waits for it and the big photo waits behind the small copy', () => {
+    expect(read('src/components/MemberPassport.tsx')).toMatch(/<WhenPicturesReady urls=\{sealed\.flatMap/) // the stamp comes down with its whole picture
+    expect(read('src/components/PersonCard.tsx')).toMatch(/isImageReady\(big\)\) \? big : small/) // a half-loaded photo left the golden frame empty at the bottom
+    expect(read('src/components/PeoplePortraits.tsx')).toMatch(/<PhotoImg path=\{m\.photo_path\} eager \/>/)
+    expect(read('src/index.css')).toMatch(/\.portrait-photo > \* \{ grid-area: 1 \/ 1; \}/) // the initials stay under the photo that is coming
+  })
   it('strikes each new stamp with its own moment, once, and respects reduced motion', () => {
     expect(pass).toMatch(/isStampSeen\(s\.key\)/)
     expect(pass).toMatch(/markStampsSeen\(/)
