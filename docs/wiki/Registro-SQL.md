@@ -86,6 +86,7 @@ Historial de **todos los scripts SQL aplicados** en el proyecto de Supabase. Cad
 | 0071 | [`0071_companeros_en_la_base.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0071_companeros_en_la_base.sql) | 2026-12-11 | El pasaporte dice con quién estás en la base (como ya decía con quién corres) |
 | 0072 | [`0072_gente_del_pasaporte.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0072_gente_del_pasaporte.sql) | 2026-12-12 | El pasaporte enseña con foto a la pareja del grupo, al coordi y a los compañeros de cada comité y a la generación |
 | 0073 | [`0073_texto_de_la_insignia.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0073_texto_de_la_insignia.sql) | 2026-12-23 | Cada insignia puede llevar el texto que el pasaporte enseña bajo la medalla, escrito por el coordinador |
+| 0074 | [`0074_carrera_de_la_gente.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0074_carrera_de_la_gente.sql) | 2026-12-24 | El pasaporte sabe qué estudia cada persona que enseña, para mostrarlo al tocar su foto |
 | — | [`push_setup.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/push_setup.sql) | _pendiente_ | Guarda la clave del envío y programa la revisión cada 10 s (se corre una vez, con tu clave) |
 | — | [`seed_admin.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/seed_admin.sql) | 2026-11-15 | Crea el primer administrador y la Carrera inicial (no es una migración; se corre una vez) |
 
@@ -1064,3 +1065,16 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 **Aplicada en producción:** sí, el 2026-12-23 (la aplicó el mantenedor a mano en el SQL Editor).
 
 **Cómo revertir.** `alter table public.badges drop constraint badges_passport_text_len; alter table public.badges drop column passport_text;`
+
+## 0074 — La carrera de la gente del pasaporte (2026-12-24)
+
+**Qué cambia.** `my_passport_people()` (0072) devuelve dos columnas más: `career` y `second_career`. La carrera sale de la ficha de la persona y, si no la tiene, de su registro de esa inducción. Sigue dando solo a la gente con la que uno comparte grupo, base, comité o generación; ninguna política cambia y no se abre ninguna tabla. Como cambian las columnas, la función se borra y se crea de nuevo (con los mismos permisos).
+
+**Por qué.** Al tocar a alguien en el pasaporte se ve su foto en grande y qué estudia.
+
+**Verificación.** `tests/db/passports-0023.test.ts` («the people of the passport»: la carrera propia, la del doble programa, la del registro cuando no hay otra, y ni una columna más). A mano: `select proname, pg_get_function_result(oid) from pg_proc where proname = 'my_passport_people';`. Si no se aplica, la ventana de cada persona muestra su foto y su nombre, sin la carrera.
+
+**Aplicada en producción:** no todavía.
+
+**Cómo revertir.** `drop function public.my_passport_people();` y volver a correr `0072_gente_del_pasaporte.sql`.
+

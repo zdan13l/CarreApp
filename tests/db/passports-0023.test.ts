@@ -309,7 +309,7 @@ describe('the stamps are archived when the Carrera ends (and survive the reset)'
 })
 
 describe('the people of the passport (0072)', () => {
-  type Person = { kind: string; record_id: string | null; committee: string | null; person_id: string; full_name: string; nickname: string | null; photo_path: string | null; is_lead: boolean }
+  type Person = { kind: string; record_id: string | null; committee: string | null; person_id: string; full_name: string; nickname: string | null; photo_path: string | null; is_lead: boolean; career: string | null; second_career: string | null }
   const peopleOf = (id: string) => db.asUser(id).sql<Person>(`select * from public.my_passport_people()`)
 
   it('gives the group mates, the committee mates (and who coordinates) and the generation mates, with their photo and nickname — only theirs', async () => {
@@ -339,7 +339,14 @@ describe('the people of the passport (0072)', () => {
     const committeeMates = mine.filter((p) => p.kind === 'committee')
     expect(committeeMates.map((p) => [p.full_name, p.committee, p.is_lead])).toEqual([['Caro Pérez', 'caos', true]]) // Dani is of another induction
     expect(mine.filter((p) => p.kind === 'generation').map((p) => p.full_name).sort()).toEqual(['Caro Pérez', 'Dani Lara']) // a double generation shares with either of its two
-    expect(Object.keys(mine[0]).sort()).toEqual(['committee', 'full_name', 'is_lead', 'kind', 'nickname', 'person_id', 'photo_path', 'record_id'])
+    expect(Object.keys(mine[0]).sort()).toEqual(['career', 'committee', 'full_name', 'is_lead', 'kind', 'nickname', 'person_id', 'photo_path', 'record_id', 'second_career'])
+    // 0074: what each one studies — their own career and the other of a double program; without one, the one of their record of that induction
+    await db.asUser(await getAdmin(db)).sql(`update public.passports set career = 'Ingeniería Civil', second_career = 'Derecho' where id = $1`, [beto])
+    await db.sql(`update public.passports set career = null where id = $1`, [caro])
+    const careers = await peopleOf(ana)
+    expect(careers.find((p) => p.kind === 'partner')).toMatchObject({ career: 'Ingeniería Civil', second_career: 'Derecho' })
+    const record = await db.sql<{ career: string | null }>(`select career from public.passport_records where passport_id = $1 and term_id = $2`, [caro, t])
+    expect(careers.find((p) => p.kind === 'committee')!.career).toBe(record[0].career)
 
     expect(await peopleOf(lone)).toEqual([]) // no group, no committee, no generation: nobody
     expect(await db.asUser(await getAdmin(db)).sql(`select * from public.my_passport_people()`)).toEqual([]) // the coordinator of the app has no passport
