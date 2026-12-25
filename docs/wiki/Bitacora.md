@@ -2,6 +2,13 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Arreglos de la hoja de generación, las fotos y la identidad (2026-12-24)
+
+- Con dos generaciones, los dos sellos van lado a lado (antes se apilaban y la gente quedaba fuera de la hoja). El aro de tinta sale cuando el sello cae, no antes.
+- Los retratos sin foto vuelven a medir lo mismo que los demás.
+- En la ventana de una persona, una foto vertical ya no corta el marco dorado.
+- En el documento de identidad, el apodo y el grupo van centrados junto a la foto, también en el PDF.
+
 ## Las ventanas del pasaporte, como las de los sellos, y cada sello se estampa (2026-12-24)
 
 - Todo lo que se toca en el pasaporte (medallas, sellos, personas y el sello de la temática en la portada de la inducción) se abre en la misma ventana que los sellos del coordinador: cabecera con qué es, la X roja y la pieza sobre papel.
