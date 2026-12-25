@@ -1074,7 +1074,7 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 
 **Verificación.** `tests/db/passports-0023.test.ts` («the people of the passport»: la carrera propia, la del doble programa, la del registro cuando no hay otra, y ni una columna más). A mano: `select proname, pg_get_function_result(oid) from pg_proc where proname = 'my_passport_people';`. Si no se aplica, la ventana de cada persona muestra su foto y su nombre, sin la carrera.
 
-**Aplicada en producción:** no todavía.
+**Aplicada en producción:** sí, el 2026-12-24 (la aplicó el mantenedor a mano en el SQL Editor; comprobado que la función ya devuelve `career` y `second_career`).
 
 **Cómo revertir.** `drop function public.my_passport_people();` y volver a correr `0072_gente_del_pasaporte.sql`.
 
