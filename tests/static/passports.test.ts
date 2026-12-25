@@ -225,6 +225,12 @@ describe('one passport for the whole life in the induction', () => {
     expect(read('src/components/PeoplePortraits.tsx')).toMatch(/<PhotoImg path=\{m\.photo_path\} eager \/>/)
     expect(read('src/index.css')).toMatch(/\.portrait-photo > \* \{ grid-area: 1 \/ 1; \}/) // the initials stay under the photo that is coming
   })
+  it('a seal comes down on its sheet without lying over the photos', () => {
+    const css = read('src/index.css')
+    expect(css).toMatch(/\.closing-seal\) > \* \{ animation: seal-land /) // not the big press of the window, which starts at twice the size
+    expect(css).toMatch(/@keyframes seal-land \{ 0% \{ opacity: 0; transform: translateY\(-8px\) scale\(1\.25\)/)
+    expect(css).toMatch(/\.closing-seal\) \{ position: relative; z-index: 2; \}/) // painted above the photos, so the phone does not redraw them
+  })
   it('strikes each new stamp with its own moment, once, and respects reduced motion', () => {
     expect(pass).toMatch(/isStampSeen\(s\.key\)/)
     expect(pass).toMatch(/markStampsSeen\(/)
