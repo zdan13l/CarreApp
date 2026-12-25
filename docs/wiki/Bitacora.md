@@ -2,6 +2,13 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## La Cruz San Pedro Claver, como la de verdad (2026-12-24)
+
+- La hoja de la Cruz (en la app, en grande y en el PDF) ya no usa la medalla genérica con el escudo: es la medalla real, dibujada a partir de una foto. Broche dorado, cinta amarilla, blanca y celeste, disco dorado liso, la cruz de ocho barras en relieve y «S. PEDRO CLAVER» grabado.
+- Es la cara del nombre; la del escudo no se dibuja (no hay foto de ella).
+- Las insignias de cada carrera conservan su medalla, su color y su logo, pero cuelgan del mismo listón que la Cruz (mismo largo, con celeste) y ya no llevan «Javeriana» arriba: solo el nombre del grupo abajo.
+- La Cruz y las insignias salen del mismo tamaño en las hojas, al abrirlas en grande y en el PDF.
+
 ## El sello dorado, en el pasaporte de la 2710 (2026-12-24)
 
 - La portada de la inducción (en la app y en el PDF) preguntaba por la clave exacta `mitologias`, pero cada carrera guarda su copia de la temática (la 2710 es `c2710`): salía el emblema genérico. Ahora se pregunta de qué plantilla viene la temática (`isMythology`).
