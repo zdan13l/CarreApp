@@ -7,12 +7,14 @@ const initialsOfName = (name: string) =>
 
 // The people of a page of the passport (who is in the generation, the committee, the group or the base), as the photos of a document: square
 // portraits of one size in centred rows, the name under each. The person reading and whoever coordinates get a golden frame.
-export default function PeoplePortraits({ people, size, className = '', fullName = false }: {
+export default function PeoplePortraits({ people, size, className = '', fullName = false, onOpen }: {
   people: (PassportPersonRow & { me?: boolean })[]
   /** `l`: the two or three of a group; `m`: the coordis; `s`: a whole committee or generation. */
   size: 'l' | 'm' | 's'
   className?: string
   fullName?: boolean
+  /** Tapping a person opens them big. */
+  onOpen?: (person: PassportPersonRow) => void
 }) {
   return (
     <ul className={`portraits ${size}${className ? ` ${className}` : ''}`}>
@@ -20,12 +22,14 @@ export default function PeoplePortraits({ people, size, className = '', fullName
         const name = m.me ? 'Tú' : callName(m)
         return (
           <li key={m.person_id} className={m.me ? 'me' : m.is_lead ? 'lead' : undefined}>
-            <span className="portrait" aria-hidden="true">
-              <span className="portrait-photo">{hasPhoto(m.photo_path) ? <PhotoImg path={m.photo_path} /> : initialsOfName(m.full_name)}</span>
-              {m.is_lead && <span className="portrait-crown"><Crown size={12} fill="currentColor" /></span>}
-            </span>
-            <strong>{name}</strong>
-            {fullName && callName(m) !== m.full_name && <small>{m.full_name}</small>}
+            <button type="button" className="ghost portrait-btn" aria-haspopup="dialog" aria-label={`Ver la foto y la carrera de ${m.full_name}`} onClick={() => onOpen?.(m)}>
+              <span className="portrait" aria-hidden="true">
+                <span className="portrait-photo">{hasPhoto(m.photo_path) ? <PhotoImg path={m.photo_path} /> : initialsOfName(m.full_name)}</span>
+                {m.is_lead && <span className="portrait-crown"><Crown size={12} fill="currentColor" /></span>}
+              </span>
+              <strong>{name}</strong>
+              {fullName && callName(m) !== m.full_name && <small>{m.full_name}</small>}
+            </button>
           </li>
         )
       })}

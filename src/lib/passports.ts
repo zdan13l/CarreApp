@@ -102,6 +102,8 @@ export interface PassportPersonRow {
   nickname: string | null
   photo_path: string | null
   is_lead: boolean // coordinates that committee
+  career?: string | null // migration 0074: what they study, shown when their photo is opened
+  second_career?: string | null
 }
 
 /** What a person is called in the passport: their nickname, else their first name. */

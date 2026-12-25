@@ -236,15 +236,15 @@ function memberData(role: PassportRole, culture: string, career: string, query: 
     stamps,
     context: [{ record_id: 'rec2', team_id: 'tm', team_name: 'Dioses Nórdicos', team_photo_path: '/campus-800.jpg', partners: ['Sara Lucía Montes'], base_id: 'bs', base_name: 'Atrio', base_photo_path: '/campus-800.jpg', event_id: 'ev', event_name: 'Carrera 2710', event_active: true }],
     people: [
-      { kind: 'partner', record_id: 'rec2', committee: null, person_id: 'x1', full_name: 'Sara Lucía Montes', nickname: 'Sarita', photo_path: '/campus-800.jpg', is_lead: false },
-      ...(role === 'coordinator' ? [] : [{ kind: 'partner' as const, record_id: 'rec2', committee: null, person_id: 'x2', full_name: 'Mateo Andrés Cuervo', nickname: 'Mateo', photo_path: null, is_lead: false }]),
+      { kind: 'partner', record_id: 'rec2', committee: null, person_id: 'x1', full_name: 'Sara Lucía Montes', nickname: 'Sarita', photo_path: '/campus-800.jpg', is_lead: false, career: 'Ingeniería Industrial' },
+      ...(role === 'coordinator' ? [] : [{ kind: 'partner' as const, record_id: 'rec2', committee: null, person_id: 'x2', full_name: 'Mateo Andrés Cuervo', nickname: 'Mateo', photo_path: null, is_lead: false, career: 'Ingeniería Civil' }]),
       ...[rec.committee, ...rec.extra_committees].flatMap((key) => [
         { kind: 'committee' as const, record_id: 'rec2', committee: key, person_id: `l-${key}`, full_name: 'Laura Camila Ortiz', nickname: 'Lau', photo_path: '/campus-800.jpg', is_lead: true },
         { kind: 'committee' as const, record_id: 'rec2', committee: key, person_id: `m-${key}`, full_name: 'Nicolás Rey', nickname: 'Nico', photo_path: null, is_lead: false },
         { kind: 'committee' as const, record_id: 'rec2', committee: key, person_id: `n-${key}`, full_name: 'Valentina Gómez', nickname: 'Vane', photo_path: null, is_lead: false },
         { kind: 'committee' as const, record_id: 'rec2', committee: key, person_id: `o-${key}`, full_name: 'Camilo Mora', nickname: null, photo_path: null, is_lead: false },
       ]),
-      ...['Cami', 'Jorchi', 'Dianita', 'Luchi', 'Pablo', 'Santi', 'Isa', 'Tomás'].map((nick, i) => ({ kind: 'generation' as const, record_id: null, committee: null, person_id: `g${i}`, full_name: `${nick} Apellido`, nickname: nick, photo_path: i % 3 === 0 ? '/campus-800.jpg' : null, is_lead: false })),
+      ...['Cami', 'Jorchi', 'Dianita', 'Luchi', 'Pablo', 'Santi', 'Isa', 'Tomás'].map((nick, i) => ({ kind: 'generation' as const, record_id: null, committee: null, person_id: `g${i}`, full_name: `${nick} Apellido`, nickname: nick, photo_path: i % 3 === 0 ? '/campus-800.jpg' : null, is_lead: false, career: i % 2 ? 'Bioingeniería' : 'Ingeniería de Sistemas' })),
     ],
     words: [
       { term_id: 'tm2', kind: 'coordis', committee: null, message: mTerm.welcome, author_name: 'Dani · Vane · Nico' },

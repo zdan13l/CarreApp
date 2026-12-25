@@ -78,7 +78,8 @@
   --plate-a: #0a1f4a; --plate-b: #031538; --plate-line: rgba(242, 207, 122, .28); --plate-disc: rgba(2, 12, 36, .55); /* the career plates are always navy and gold */
   --pass-navy: #031d44; --pass-navy-2: #062a5c; --pass-navy-3: #0a2a5c; --pass-gold: #f2cf7a; /* el pase de abordar */
   --puj-yellow: #f6cd00; --puj-blue: #2d5799; --puj-white: #ffffff; /* the flag of the Pontificia Universidad Javeriana: the same in both modes */
-  --cruz-celeste: #72c3de; /* the sky blue of the ribbon of the Cruz San Pedro Claver, as the real medal has it */
+  --cruz-celeste: #72c3de;
+  --close-red: #c4222f; /* the red of the close button of a medal opened big */ /* the sky blue of the ribbon of the Cruz San Pedro Claver, as the real medal has it */
 }
 
 /* Modo claro: mismas variables, otros valores (el dorado de marca sigue en botones; como texto usa --gold-ink). */
@@ -138,7 +139,8 @@
   --plate-a: #0a1f4a; --plate-b: #031538; --plate-line: rgba(242, 207, 122, .28); --plate-disc: rgba(2, 12, 36, .55); /* the career plates are always navy and gold */
   --pass-navy: #031d44; --pass-navy-2: #062a5c; --pass-navy-3: #0a2a5c; --pass-gold: #f2cf7a; /* el pase de abordar */
   --puj-yellow: #f6cd00; --puj-blue: #2d5799; --puj-white: #ffffff; /* the flag of the Pontificia Universidad Javeriana: the same in both modes */
-  --cruz-celeste: #72c3de; /* the sky blue of the ribbon of the Cruz San Pedro Claver, as the real medal has it */
+  --cruz-celeste: #72c3de;
+  --close-red: #c4222f; /* the red of the close button of a medal opened big */ /* the sky blue of the ribbon of the Cruz San Pedro Claver, as the real medal has it */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -2313,9 +2315,8 @@ button:disabled:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.accoun
 .letter-count { justify-self: end; font-weight: 400; }
 .letter-sign { display: grid; gap: .4rem; font-weight: 700; }
 .letter-sign small, .letter-sign p { margin: 0; font-weight: 400; }
-.signature-sheet { display: grid; justify-items: center; align-content: center; min-height: 7rem; padding: .6rem; color: var(--pass-navy); background: #fff; border: 2px dashed var(--border-strong); border-radius: 12px; overflow: hidden; text-align: center; }
+.signature-sheet { display: grid; justify-items: center; align-content: center; min-height: 7rem; padding: .6rem; background: var(--surface) url('/papel.svg'); border: 2px dashed var(--border-strong); border-radius: 12px; overflow: hidden; text-align: center; } /* the paper of the passport */
 .signature-sheet .signature { width: min(100%, 20rem); }
-.signature-sheet .signed-role { color: var(--pass-navy); }
 .signature-sheet p { max-width: 30ch; text-align: center; font-weight: 600; }
 .induction-culture, .photo-seal-row { display: flex; align-items: center; gap: 1rem; margin: 1.1rem 0 0; }
 .induction-culture .alias-name, .photo-seal-row .alias-name { margin-bottom: .1rem; }
@@ -3188,11 +3189,8 @@ html:has(.tower), body:has(.tower) { background: #fff url(/login-pattern.svg) 0 
 .insignia-row.small { gap: .8rem 1.1rem; padding-top: .9rem; border-top: 1px dashed var(--border-strong); }
 
 /* La insignia abierta en el pasaporte: la medalla grande y lo que significa */
-.insignia-zoom { display: grid; justify-items: center; margin: .2rem 0 .6rem; }
 .insignia-story { display: grid; gap: .7rem; margin-top: .5rem; text-align: left; }
 .insignia-story p { margin: 0; color: var(--text-muted); font-size: .95rem; line-height: 1.5; }
-.insignia-story p strong { color: var(--text); font-weight: 700; }
-.insignia-story .claver { padding-top: .8rem; border-top: 1px dashed var(--border-strong); }
 .career-slot button.slot-btn { cursor: pointer; }
 
 /* La canción de cada persona: en el pasaporte y en la lista de Inductores */
@@ -4415,7 +4413,6 @@ button.pp-icon-btn.ghost:disabled { opacity: .35; }
 .pp-screen .dni-body { gap: 0; }
 .pp-screen .member-id { margin-top: 0; gap: .9rem; align-items: center; }
 .pp-screen .member-alias { gap: .25rem; }
-.group-label { margin-top: .55rem !important; }
 .group-chip { display: inline-flex; align-items: center; gap: .45rem; margin: 0; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
 .group-chip i { background: var(--dot); }
 .pp-screen .member-grid { gap: .5rem .9rem; margin: .55rem 0 .1rem; padding: .6rem 0; }
@@ -4463,7 +4460,6 @@ button.song-toast-btn.ghost:hover:not(:disabled) { background: var(--foil); bord
 .insignia-big { display: grid; place-items: center; filter: drop-shadow(0 20px 20px rgba(3, 29, 68, .3)); }
 .insignia-story.page { gap: .6rem; margin-top: 0; }
 .pp-screen .insignia-story.page p { color: var(--text); font-size: .98rem; line-height: 1.5; text-align: justify; text-justify: inter-word; hyphens: none; -webkit-hyphens: none; }
-.pp-screen .insignia-story.page .claver { color: var(--text-muted); font-style: italic; }
 .folk-block { width: 100%; display: grid; gap: .5rem; }
 .folk-block .alias-label { text-align: center; }
 /* the people of a page as the photos of a document: square portraits of one size in centred rows, the name under each */
@@ -4507,7 +4503,7 @@ button.song-toast-btn.ghost:hover:not(:disabled) { background: var(--foil); bord
 .letter-to { height: 3.5rem; margin: 0; color: var(--culture-ink); font-family: 'Great Vibes', cursive; font-size: 2rem; line-height: 3.5rem; }
 .pp-screen .letter-page .words-text { margin: 0; font-size: 1.03rem; line-height: 1.75rem; }
 .pp-screen .letter-page .words-text.empty { margin-top: 1.75rem; }
-.pp-screen .letter-signature { width: min(16rem, 100%); margin-top: auto; padding-top: 1.2rem; background: color-mix(in srgb, var(--surface) 90%, transparent); }
+.pp-screen .letter-signature { width: min(16rem, 100%); margin-top: auto; padding-top: 1.2rem; } /* written straight on the paper: no box behind it */
 
 /* el cierre de cada inducción */
 .closing-seal { display: grid; place-items: center; }
@@ -4638,7 +4634,6 @@ button.pp-cover.ghost:active .pp-cover-hint { transform: scale(.97); }
 .pp-screen .dni-body.two-careers .dni-card .avatar { width: 96px !important; height: 96px !important; min-width: 96px !important; font-size: 36px !important; }
 .pp-screen .dni-body.two-careers .dni-card { padding: .6rem .75rem; }
 .pp-screen .dni-body.two-careers .dni-card .alias-name { font-size: 1.9rem; }
-.pp-screen .dni-body.two-careers .dni-card .group-label { margin-top: .3rem !important; }
 .pp-screen .dni-body.two-careers .dni-fields { gap: .4rem; }
 .pp-screen .dni-body.two-careers .dni-fields > div { padding: .28rem .7rem .32rem; }
 @media (max-height: 760px) {
@@ -4660,7 +4655,6 @@ button.pp-cover.ghost:active .pp-cover-hint { transform: scale(.97); }
   .pp-screen .dni-fields dd { font-size: .88rem; }
   .pp-screen .dni-fields .inductions-count { font-size: 1.1rem; }
   .pp-screen .dni-card .group-chip { padding-block: .12rem; font-size: .85rem; }
-  .pp-screen .dni-card .group-label { margin-top: .3rem !important; }
   .pp-screen .leaf-body.dni-body { gap: .25rem; padding-top: .35rem; }
   .pp-screen .dni-head { padding-bottom: .2rem; }
 }
@@ -4691,3 +4685,36 @@ button.pp-cover.ghost:active .pp-cover-hint { transform: scale(.97); }
 .pp-screen .committee-intro li { gap: .75rem; }
 .pp-screen .committee-intro li > :first-child { flex: none; }
 .pp-screen .committee-intro li > :first-child svg, .pp-screen .committee-intro li > :first-child img { width: 78px; height: 78px; }
+
+/* A medal or the seal of a generation opened big: the piece alone on the navy velvet of a medal case, under a warm light, and a red way out. */
+.spotlight { position: fixed; inset: 0; z-index: 130; display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 1.25rem 1rem calc(1.25rem + env(safe-area-inset-bottom)); overflow-y: auto;
+  background: radial-gradient(60% 46% at 50% 42%, color-mix(in srgb, var(--pass-gold) 22%, transparent), transparent 100%), radial-gradient(130% 100% at 50% 40%, var(--pass-navy-3), var(--pass-navy) 55%, color-mix(in srgb, var(--pass-navy) 55%, black));
+  animation: spotlight-on .25s ease-out both; }
+.spotlight-piece { margin: auto; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; }
+.spotlight-piece.medal svg { width: min(82vw, 40dvh, 340px); height: auto; }
+.spotlight-piece.medal { transform-origin: 50% 0; animation: medal-hang 1.1s cubic-bezier(.23, 1, .32, 1) both; }
+.spotlight-piece.seal { --emblem-paper: var(--surface); --seal-paper: var(--surface); width: min(88vw, 64dvh, 400px); aspect-ratio: 1; gap: 2%; border-radius: 50%; background: var(--surface);
+  box-shadow: 0 0 0 5px var(--pass-gold), 0 0 0 11px color-mix(in srgb, var(--pass-gold) 28%, transparent), 0 24px 60px color-mix(in srgb, black 55%, transparent); animation: stamp-slam .6s cubic-bezier(.2, .9, .2, 1) both; }
+.spotlight-piece.seal > * { flex: 0 1 76%; min-width: 0; text-align: center; }
+.spotlight-piece.seal > :not(:only-child) { flex-basis: 46%; }
+.spotlight-piece.seal svg { width: 100%; height: auto; }
+button.spotlight-close { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-width: 11rem; min-height: 52px; border: 0; border-radius: 999px; background: var(--close-red); color: white; font-size: 1.05rem; font-weight: 800; box-shadow: 0 10px 24px color-mix(in srgb, black 40%, transparent); }
+button.spotlight-close:hover:not(:disabled) { background: color-mix(in srgb, var(--close-red) 86%, black); } /* over the gold hover of every button: it stays red */
+button.spotlight-close:focus-visible { outline: 3px solid var(--pass-gold); outline-offset: 3px; }
+@keyframes spotlight-on { from { opacity: 0; } }
+/* it drops in hanging from its clasp and settles with one swing */
+@keyframes medal-hang { 0% { opacity: 0; transform: translateY(-28px) rotate(-7deg); } 30% { opacity: 1; } 55% { transform: translateY(0) rotate(3.5deg); } 78% { transform: rotate(-1.4deg); } 100% { transform: rotate(0); } }
+@media (prefers-reduced-motion: reduce) { .spotlight-piece.medal, .spotlight-piece.seal { animation: spotlight-on .25s ease-out both; } }
+
+/* a person of the passport: the portrait is the button, and opened big it is their photo, their name and what they study */
+button.ghost.portrait-btn, button.ghost.portrait-btn:hover:not(:disabled) { display: grid; justify-items: center; align-content: start; gap: .15rem; width: 100%; min-height: 0; padding: 0; color: inherit; font: inherit; line-height: normal; text-align: center; background: none; border: 0; border-radius: 16px; }
+.person-card { display: grid; justify-items: center; gap: 1rem; margin: 0; text-align: center; }
+.person-photo { display: grid; place-items: center; width: min(76vw, 46dvh, 340px); aspect-ratio: 1; padding: 5px; overflow: hidden; border-radius: 28px; color: var(--on-gold); background: var(--foil); box-shadow: 0 24px 60px color-mix(in srgb, black 55%, transparent); font-size: 5rem; font-weight: 800; font-stretch: 76%; }
+.person-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: 23px; }
+.person-card figcaption { display: grid; justify-items: center; gap: .35rem; max-width: 22rem; color: white; }
+.person-card figcaption strong { font-size: 2.4rem; font-weight: 800; font-stretch: 76%; line-height: 1; overflow-wrap: anywhere; }
+.person-name { opacity: .82; font-weight: 600; }
+.person-career { padding: .4rem .9rem; color: var(--pass-navy); background: var(--pass-gold); border-radius: 999px; font-size: .95rem; font-weight: 800; }
+.spotlight-piece.person { animation: rise .3s cubic-bezier(.23, 1, .32, 1) both; }
+@media (prefers-reduced-motion: reduce) { .spotlight-piece.person { animation: spotlight-on .25s ease-out both; } }
+
