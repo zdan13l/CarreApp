@@ -2,6 +2,10 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El sello ya no pasa por encima de las fotos (2026-12-24)
+
+- En las hojas, el sello caía desde el doble de su tamaño y, todavía invisible, quedaba encima de las fotos: el teléfono las volvía a dibujar y saltaban hasta que terminaba. Ahora cae desde cerca y por encima de todo, sin tapar ninguna foto (generación, comité y grupo). En la ventana emergente sigue la caída grande.
+
 ## Las imágenes del pasaporte ya no se ven a medio cargar (2026-12-24)
 
 - Con una conexión lenta, la foto grande de una persona se pintaba por mitades y dejaba el marco dorado vacío abajo. Ahora se ve primero la copia pequeña (que ya está en el teléfono) y cambia a la grande cuando llega completa.
