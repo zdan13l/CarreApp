@@ -78,6 +78,7 @@
   --plate-a: #0a1f4a; --plate-b: #031538; --plate-line: rgba(242, 207, 122, .28); --plate-disc: rgba(2, 12, 36, .55); /* the career plates are always navy and gold */
   --pass-navy: #031d44; --pass-navy-2: #062a5c; --pass-navy-3: #0a2a5c; --pass-gold: #f2cf7a; /* el pase de abordar */
   --puj-yellow: #f6cd00; --puj-blue: #2d5799; --puj-white: #ffffff; /* the flag of the Pontificia Universidad Javeriana: the same in both modes */
+  --cruz-celeste: #72c3de; /* the sky blue of the ribbon of the Cruz San Pedro Claver, as the real medal has it */
 }
 
 /* Modo claro: mismas variables, otros valores (el dorado de marca sigue en botones; como texto usa --gold-ink). */
@@ -137,6 +138,7 @@
   --plate-a: #0a1f4a; --plate-b: #031538; --plate-line: rgba(242, 207, 122, .28); --plate-disc: rgba(2, 12, 36, .55); /* the career plates are always navy and gold */
   --pass-navy: #031d44; --pass-navy-2: #062a5c; --pass-navy-3: #0a2a5c; --pass-gold: #f2cf7a; /* el pase de abordar */
   --puj-yellow: #f6cd00; --puj-blue: #2d5799; --puj-white: #ffffff; /* the flag of the Pontificia Universidad Javeriana: the same in both modes */
+  --cruz-celeste: #72c3de; /* the sky blue of the ribbon of the Cruz San Pedro Claver, as the real medal has it */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -4674,8 +4676,9 @@ button.pp-cover.ghost:active .pp-cover-hint { transform: scale(.97); }
 .pp-screen .insignia-story.page p { font-size: .94rem; line-height: 1.48; }
 .pp-screen .leaf-body.insignia-page { justify-content: flex-start; gap: .5rem; padding-top: .3rem; }
 .pp-screen .insignia-page .insignia-big { margin: 0; padding: 0; min-height: 0; }
+.pp-screen .insignia-page .insignia-story.page { margin-bottom: 0; padding-block: 0; } /* the air it saves is what the long ribbon of the medals needs: the sheet does not scroll */
 .pp-screen .cruz-page .insignia-story.page { gap: .5rem; }
-.pp-screen .cruz-page .insignia-story.page p { font-size: .84rem; line-height: 1.4; }
+.pp-screen .cruz-page .insignia-story.page p { font-size: .8rem; line-height: 1.38; }
 
 /* el pop-up del texto de una insignia (Insignias, administración) */
 .badge-text-form { display: grid; gap: .8rem; }

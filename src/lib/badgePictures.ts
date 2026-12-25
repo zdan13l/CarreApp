@@ -3,9 +3,6 @@
 // passport can use them wherever it is drawn. The PDF draws its pages apart from the page and cannot fetch a picture: it embeds them as data URLs first.
 let pictures: Record<string, string> = {}
 
-/** The Cruz San Pedro Claver has the crest of the University in the middle of its medal: it is always there, with the key `cruz`. */
-export const CRUZ_KEY = 'cruz'
-const CRUZ_CREST = '/crest-dorado.svg'
 let embedded: Record<string, string> = {}
 
 export function setBadgePictures(rows: { key: string; image_path: string | null }[], urlOf: (path: string) => string | null) {
@@ -19,13 +16,13 @@ export function setBadgePictures(rows: { key: string; image_path: string | null 
 }
 
 /** The picture of the insignia with this key, or null: it keeps its drawing. */
-export const badgePicture = (key: string): string | null => embedded[key] ?? pictures[key] ?? (key === CRUZ_KEY ? CRUZ_CREST : null)
+export const badgePicture = (key: string): string | null => embedded[key] ?? pictures[key] ?? null
 
 /** Fetches the pictures and keeps them as data URLs, so a medal drawn inside an isolated SVG (the PDF) shows them. */
 export async function embedBadgePictures(): Promise<void> {
   const next: Record<string, string> = {}
   await Promise.all(
-    Object.entries({ ...pictures, [CRUZ_KEY]: CRUZ_CREST }).map(async ([key, url]) => {
+    Object.entries(pictures).map(async ([key, url]) => {
       try {
         const res = await fetch(url)
         if (!res.ok) return

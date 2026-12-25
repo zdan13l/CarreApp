@@ -28,10 +28,12 @@ import { cultureOf, isMythology, themeOf, type CultureKey } from '../lib/themes'
 import Avatar from './Avatar'
 import { careerKey } from './CareerEmblem'
 import { medalsOf, type PersonMedal } from '../lib/careers'
+import { MEDAL_SIZE } from '../lib/medalSize'
 import GroupLogo from './GroupLogo'
 import { groupLogoOf } from '../lib/groupLogo'
 import { isStampSeen, markStampsSeen } from '../lib/stampSeen'
-import Insignia, { CruzClaver } from './Insignia'
+import CruzClaver from './CruzMedal'
+import Insignia from './Insignia'
 import InsigniaStory, { CruzStory } from './InsigniaStory'
 import GenerationSeals from './GenerationSeal'
 import CommitteeLogo from './CommitteeLogo'
@@ -328,7 +330,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
         </header>
         <div className="leaf-body insignia-page cruz-page">
           <button type="button" className="seal-btn insignia-big" aria-haspopup="dialog" aria-label="Ver la Cruz San Pedro Claver en grande" onClick={() => setZoom(<CruzStory />)}>
-            <CruzClaver size={104} />
+            <CruzClaver size={MEDAL_SIZE.sheet} />
           </button>
           <div className="insignia-story page">
             {CRUZ_TEXT.map((p, i) => <p key={i}>{p}</p>)}
@@ -350,7 +352,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
         </header>
         <div className="leaf-body insignia-page">
           <button type="button" className="seal-btn insignia-big" aria-haspopup="dialog" aria-label={m.other ? 'Ver tu otra insignia en grande' : 'Ver tu insignia de la carrera en grande'} onClick={() => setZoom(<InsigniaStory career={m.career} other={m.other} />)}>
-            <Insignia career={m.career} size={150} other={m.other} />
+            <Insignia career={m.career} size={MEDAL_SIZE.sheet} other={m.other} />
           </button>
           <div className="insignia-story page">
             {t.paragraphs.map((p, i) => <p key={i}>{p}</p>)}

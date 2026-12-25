@@ -101,7 +101,7 @@ export function InsigniasView({ items, loading = false, error = null, busy = fal
           const has = Boolean(item.badge?.image_path)
           return (
             <section key={item.key} className={`card badge-card${item.general ? ' general' : ''}${tone.className ? ` ${tone.className}` : ''}`} style={tone.style}>
-              <div className="badge-art"><BadgeArt item={item} size={140} /></div>
+              <div className="badge-art"><BadgeArt item={item} size={112} /></div>
               <div className="badge-info">
                 <h2>{item.general ? 'Insignia general' : item.name}</h2>
                 <small className="muted">{item.general ? 'Las carreras que no son ingenierías' : item.careers.length === 0 ? 'Sin carreras todavía' : <Link to={inductorsFilterLink({ careers: item.careers })} title={`Ver en Inductores a quienes son de ${item.name}`}>{item.careers.length === 1 ? '1 carrera' : `${item.careers.length} carreras`}</Link>}</small>

@@ -22,7 +22,9 @@ import GroupSeal from '../components/GroupSeal'
 import { groupLogoOf } from './groupLogo'
 import { CAREERS } from './passportWords'
 import { CRUZ_TEXT, insigniaText } from './insigniaTexts'
-import Insignia, { CruzClaver } from '../components/Insignia'
+import { MEDAL_SIZE } from './medalSize'
+import CruzClaver from '../components/CruzMedal'
+import Insignia from '../components/Insignia'
 import GenerationSeals from '../components/GenerationSeal'
 import { eventSealFilesOf } from './eventSealStore'
 import CultureEmblem, { CultureOrnament } from '../components/CultureEmblem'
@@ -180,7 +182,7 @@ function css(font: string, script?: string): string {
   const inks = INKS.map((c, i) => (i ? `--ink-${i}:${c};` : '')).join('') + Object.entries(SEAL_COLORS).map(([k, c]) => `--seal-${k}:${c};`).join('')
   return `
 @font-face{font-family:'Archivo Variable';src:url(${font}) format('woff2');font-weight:100 900;font-stretch:62% 125%}
-svg{--puj-yellow:#f6cd00;--puj-blue:#2d5799;--puj-white:#ffffff;${inks}--seal-paper:${PAPER};--emblem-paper:${PAPER};--stamp-paper:${PAPER};--surface:${PAPER};--foil-a:${FOIL[0]};--foil-b:${FOIL[1]};--foil-c:${FOIL[2]};--foil-d:${FOIL[3]};--plate-a:#0a1f4a;--plate-b:#031538;--plate-line:rgba(242,207,122,.28);--plate-disc:rgba(2,12,36,.55)}
+svg{--puj-yellow:#f6cd00;--puj-blue:#2d5799;--puj-white:#ffffff;--cruz-celeste:#72c3de;${inks}--seal-paper:${PAPER};--emblem-paper:${PAPER};--stamp-paper:${PAPER};--surface:${PAPER};--foil-a:${FOIL[0]};--foil-b:${FOIL[1]};--foil-c:${FOIL[2]};--foil-d:${FOIL[3]};--plate-a:#0a1f4a;--plate-b:#031538;--plate-line:rgba(242,207,122,.28);--plate-disc:rgba(2,12,36,.55)}
 text{font-family:'Archivo Variable',Helvetica,Arial,sans-serif}
 ${script ? `@font-face{font-family:'Great Vibes';src:url(${script}) format('woff2')}` : ''}
 .script{font-family:'Great Vibes',cursive}
@@ -417,7 +419,7 @@ function insigniaPage(ctx: PageContext, medal: { career: string; other: boolean 
     ${text(56, 82, medal.other ? 'TU OTRA INSIGNIA' : 'TU INSIGNIA', { size: 12, mono: true, spacing: 3, fill: FAINT })}
     ${lines(56, 124, wrap((medal.career || 'Ingeniería').toUpperCase(), 24).slice(0, 2), 38, { size: 34, weight: 800, fill: ink, stretch: true })}
     <path d="M56 ${medal.career.length > 24 ? 176 : 148}H544" stroke="${LINE}" stroke-dasharray="3 4"/>
-    ${pieces(ctx).piece(createElement(Insignia, { career: medal.career, other: medal.other, size: 260 }), 170, 190, 260, 300, 0)}
+    ${pieces(ctx).piece(createElement(Insignia, { career: medal.career, other: medal.other, size: MEDAL_SIZE.pdf }), (PAGE_W - MEDAL_SIZE.pdf) / 2, 184, MEDAL_SIZE.pdf, 322, 0)}
     ${lines(56, 522, rows, step, { size, fill: INK })}`
   return page(ctx, { culture: 'general', mrz: mrzOf(ctx.data.person.full_name, `PUJ<<${careerKey(medal.career).toUpperCase()}<<INSIGNIA`) }, body, no, total, ink)
 }
@@ -430,7 +432,7 @@ function cruzPage(ctx: PageContext, no: number, total: number): string {
     ${text(56, 82, 'DE DÓNDE VIENE TU INSIGNIA', { size: 12, mono: true, spacing: 3, fill: FAINT })}
     ${lines(56, 124, ['CRUZ SAN PEDRO CLAVER'], 38, { size: 30, weight: 800, fill: ink, stretch: true })}
     <path d="M56 148H544" stroke="${LINE}" stroke-dasharray="3 4"/>
-    ${pieces(ctx).piece(createElement(CruzClaver, { size: 232 }), 184, 168, 232, 316, 0)}
+    ${pieces(ctx).piece(createElement(CruzClaver, { size: MEDAL_SIZE.pdf }), (PAGE_W - MEDAL_SIZE.pdf) / 2, 184, MEDAL_SIZE.pdf, 292, 0)}
     ${lines(56, 508, rows, step, { size, fill: INK })}`
   return page(ctx, { culture: 'general', mrz: mrzOf(ctx.data.person.full_name, 'PUJ<<CRUZ<<SAN<<PEDRO<<CLAVER') }, body, no, total, ink)
 }
