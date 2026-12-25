@@ -2,6 +2,17 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## La gente en grande, la identidad sin rótulos y las firmas sobre el papel (2026-12-24)
+
+- La hoja de identidad ya no escribe «Apodo» ni «Grupo de carrera»: quedan el apodo y el grupo, en pantalla y en el PDF.
+- Al tocar a una persona (generación, comité, grupo o base) sale su foto en grande, su nombre y su carrera. La carrera necesita la migración `0074` aplicada en Supabase.
+- Las firmas de las cartas ya no van en un cuadro blanco: se escriben sobre el papel. La vista previa de la firma del coordinador usa el mismo papel.
+
+## Las medallas, en grande y solas (2026-12-24)
+
+- Al tocar la Cruz, una insignia o el sello de la generación, ya no se abre la tarjeta con texto: sale solo la pieza, grande, sobre el azul del estuche, y un botón rojo «Cerrar». Los textos siguen en sus hojas.
+- La medalla cae colgada de su broche y se balancea una vez (sin movimiento si el teléfono lo pide). El sello va sobre un círculo de papel, donde su tinta se lee.
+
 ## La Cruz San Pedro Claver, como la de verdad (2026-12-24)
 
 - La hoja de la Cruz (en la app, en grande y en el PDF) ya no usa la medalla genérica con el escudo: es la medalla real, dibujada a partir de una foto. Broche dorado, cinta amarilla, blanca y celeste, disco dorado liso, la cruz de ocho barras en relieve y «S. PEDRO CLAVER» grabado.
