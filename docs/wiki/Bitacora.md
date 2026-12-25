@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Las ventanas del pasaporte, como las de los sellos, y cada sello se estampa (2026-12-24)
+
+- Todo lo que se toca en el pasaporte (medallas, sellos, personas y el sello de la temática en la portada de la inducción) se abre en la misma ventana que los sellos del coordinador: cabecera con qué es, la X roja y la pieza sobre papel.
+- La medalla sigue balanceándose. Cada sello, en la hoja y en la ventana, cae y se estampa cuando aparece (sin movimiento si el teléfono lo pide).
+
 ## La gente en grande, la identidad sin rótulos y las firmas sobre el papel (2026-12-24)
 
 - La hoja de identidad ya no escribe «Apodo» ni «Grupo de carrera»: quedan el apodo y el grupo, en pantalla y en el PDF.
