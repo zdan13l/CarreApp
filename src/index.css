@@ -4467,7 +4467,7 @@ button.song-toast-btn.ghost:hover:not(:disabled) { background: var(--foil); bord
 .portraits.l { --gap: .9rem; --w: min(8.5rem, calc((100% - var(--gap)) / 2)); }
 .portraits.l.n3 { --w: calc((100% - 2 * var(--gap)) / 3); }
 .portrait { position: relative; display: block; width: 100%; aspect-ratio: 1; margin-bottom: .2rem; padding: 3px; border-radius: 16px; background: var(--surface); box-shadow: 0 0 0 1px color-mix(in srgb, var(--culture-ink) 30%, var(--border)), 0 12px 18px -12px rgba(3, 29, 68, .6); }
-.portrait-photo { display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; border-radius: 13px; color: var(--culture-ink); background: color-mix(in srgb, var(--culture-ink) 13%, var(--surface-2)); font-size: 1.35rem; font-weight: 800; font-stretch: 76%; letter-spacing: .02em; }
+.portrait-photo { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; width: 100%; height: 100%; overflow: hidden; border-radius: 13px; color: var(--culture-ink); background: color-mix(in srgb, var(--culture-ink) 13%, var(--surface-2)); font-size: 1.35rem; font-weight: 800; font-stretch: 76%; letter-spacing: .02em; }
 .portrait-photo img { width: 100%; height: 100%; object-fit: cover; }
 .portraits.l .portrait-photo { font-size: 2.4rem; }
 .portraits.m .portrait-photo { font-size: 1.8rem; }
@@ -4516,7 +4516,7 @@ button.song-toast-btn.ghost:hover:not(:disabled) { background: var(--foil); bord
 /* el momento en que un sello se estampa: cae grande, golpea la hoja y deja un anillo de tinta */
 .slot.striking { animation: stamp-thud .26s ease-out calc(.35s + var(--n, 0) * .32s) both; }
 .slot.striking .slot-btn > :first-child { animation: stamp-slam .62s cubic-bezier(.2, .9, .2, 1) calc(var(--n, 0) * .32s) both; }
-.slot.striking::after { content: ''; position: absolute; left: 50%; top: 2.6rem; width: 5rem; height: 5rem; margin: -2.5rem 0 0 -2.5rem; border: 2px solid var(--culture-ink); border-radius: 50%; opacity: 0; pointer-events: none; animation: stamp-ring .7s ease-out calc(.4s + var(--n, 0) * .32s) both; }
+.slot.striking::after { content: ''; position: absolute; left: 50%; top: 2.6rem; width: 5rem; height: 5rem; margin: -2.5rem 0 0 -2.5rem; border: 2px solid var(--culture-ink); border-radius: 50%; opacity: 0; pointer-events: none; animation: stamp-ring .7s ease-out calc(.4s + var(--n, 0) * .32s) forwards; }
 @keyframes stamp-slam { 0% { opacity: 0; transform: translateY(-26px) scale(2.3) rotate(-16deg); filter: blur(3px); } 52% { opacity: 1; transform: translateY(0) scale(.92) rotate(2deg); filter: blur(0); } 74% { transform: scale(1.05); } 100% { opacity: 1; transform: none; } }
 @keyframes stamp-thud { 0%, 100% { transform: none; } 40% { transform: translateY(2px) scale(.992); } }
 @keyframes stamp-ring { 0% { opacity: .7; transform: scale(.4); } 100% { opacity: 0; transform: scale(1.7); } }
@@ -4683,7 +4683,7 @@ button.pp-cover.ghost:active .pp-cover-hint { transform: scale(.97); }
 .pp-screen .committee-intro li > :first-child svg, .pp-screen .committee-intro li > :first-child img { width: 78px; height: 78px; }
 
 /* a person of the passport: the portrait is the button, and opened big it is their photo, their name and what they study */
-button.ghost.portrait-btn, button.ghost.portrait-btn:hover:not(:disabled) { display: grid; justify-items: center; align-content: start; gap: .15rem; width: 100%; min-height: 0; padding: 0; color: inherit; font: inherit; line-height: normal; text-align: center; background: none; border: 0; border-radius: 16px; }
+button.ghost.portrait-btn, button.ghost.portrait-btn:hover:not(:disabled) { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: .15rem; width: 100%; min-height: 0; padding: 0; color: inherit; font: inherit; line-height: normal; text-align: center; background: none; border: 0; border-radius: 16px; }
 
 /* Whatever is tapped in the passport opens in the window of the seals (SealModal): centred on a phone too, over the open passport */
 .seal-modal-backdrop.over-passport { z-index: 130; place-items: center; padding: 1rem; }
@@ -4699,8 +4699,8 @@ button.ghost.portrait-btn, button.ghost.portrait-btn:hover:not(:disabled) { disp
 .pp-show.seal .pp-show-piece > * { max-width: 100%; height: auto; }
 .pp-show-note { margin: 0; padding: .9rem 1.4rem 1.2rem; color: var(--text-muted); text-align: center; }
 .person-card { position: relative; display: grid; justify-items: center; gap: .9rem; margin: 0; text-align: center; }
-.person-photo { display: grid; place-items: center; width: min(64vw, 40dvh, 18rem); aspect-ratio: 1; padding: 5px; overflow: hidden; border-radius: 28px; color: var(--on-gold); background: var(--foil); box-shadow: 0 18px 36px -16px color-mix(in srgb, black 55%, transparent); font-size: 4.5rem; font-weight: 800; font-stretch: 76%; }
-.person-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: 23px; }
+.person-photo { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; width: min(64vw, 40dvh, 18rem); aspect-ratio: 1; padding: 5px; overflow: hidden; border-radius: 28px; color: var(--on-gold); background: var(--foil); box-shadow: 0 18px 36px -16px color-mix(in srgb, black 55%, transparent); font-size: 4.5rem; font-weight: 800; font-stretch: 76%; }
+.person-photo img { width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: cover; border-radius: 23px; }
 .person-card figcaption { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem; }
 .person-career { padding: .4rem .9rem; color: var(--pass-navy); background: var(--pass-gold); border-radius: 999px; font-size: .95rem; font-weight: 800; }
 .pp-show.person .pp-show-piece { animation: rise .3s cubic-bezier(.23, 1, .32, 1) both; }
@@ -4709,17 +4709,24 @@ button.ghost.portrait-btn, button.ghost.portrait-btn:hover:not(:disabled) { disp
 
 /* Every seal is put on the paper as it appears: it comes down, hits and leaves a ring of ink. The last frame says nothing about the transform, so
    each seal ends with its own tilt. */
-@keyframes seal-press { 0% { opacity: 0; transform: translateY(-26px) scale(2.1) rotate(-16deg); filter: blur(3px); } 52% { opacity: 1; transform: scale(.92) rotate(2deg); filter: blur(0); } 74% { transform: scale(1.05); } }
+@keyframes seal-press { 0% { opacity: 0; transform: translateY(-26px) scale(2.1) rotate(-16deg); } 52% { opacity: 1; transform: scale(.92) rotate(2deg); } 74% { transform: scale(1.05); } }
 .pp-show.seal .pp-show-piece > * { animation: seal-press .66s cubic-bezier(.2, .9, .2, 1) .18s backwards; }
 .pp-screen .leaf :is(.theme-medallion > .seal-btn, .subtheme-seal > .seal-btn, .committee-seal-row > .seal-btn, .generation-page > .seal-btn, .team-seal, .closing-seal) > * { animation: seal-press .66s cubic-bezier(.2, .9, .2, 1) .34s backwards; }
 .pp-screen .leaf .slot:not(.striking) button.slot-btn > :first-child { animation: seal-press .66s cubic-bezier(.2, .9, .2, 1) .34s backwards; }
 .pp-screen .leaf .slot:not(.striking):nth-child(2) button.slot-btn > :first-child { animation-delay: .52s; }
 .pp-screen .leaf .slot:not(.striking):nth-child(3) button.slot-btn > :first-child { animation-delay: .7s; }
 .pp-screen .leaf .slot:not(.striking):nth-child(4) button.slot-btn > :first-child { animation-delay: .88s; }
-.pp-show.seal .pp-show-piece::after, .pp-screen .leaf :is(.subtheme-seal > .seal-btn, .generation-page > .seal-btn, button.team-seal, .closing-seal)::after { content: ''; position: absolute; left: 50%; top: 50%; width: 8.5rem; height: 8.5rem; margin: -4.25rem 0 0 -4.25rem; border: 2px solid var(--culture-ink, var(--accent)); border-radius: 50%; opacity: 0; pointer-events: none; animation: stamp-ring .7s ease-out .5s both; }
+.pp-show.seal .pp-show-piece::after, .pp-screen .leaf :is(.subtheme-seal > .seal-btn, .generation-page > .seal-btn, button.team-seal, .closing-seal)::after { content: ''; position: absolute; left: 50%; top: 50%; width: 8.5rem; height: 8.5rem; margin: -4.25rem 0 0 -4.25rem; border: 2px solid var(--culture-ink, var(--accent)); border-radius: 50%; opacity: 0; pointer-events: none; animation: stamp-ring .7s ease-out .5s forwards; }
 .pp-screen .leaf :is(.subtheme-seal > .seal-btn, .generation-page > .seal-btn, button.team-seal, .closing-seal) { position: relative; }
 .pp-screen .leaf :is(.subtheme-seal > .seal-btn, .generation-page > .seal-btn, button.team-seal, .closing-seal)::after { animation-delay: .66s; }
 @media (prefers-reduced-motion: reduce) {
   .pp-show .pp-show-piece, .pp-show .pp-show-piece > *, .pp-screen .leaf .seal-btn > *, .pp-screen .leaf .team-seal > *, .pp-screen .leaf .closing-seal > *, .pp-screen .leaf .slot button.slot-btn > :first-child { animation: none !important; }
   .pp-show .pp-show-piece::after, .pp-screen .leaf .seal-btn::after, .pp-screen .leaf .closing-seal::after { display: none; }
 }
+
+/* Two generations: their seals go side by side (one under the other they pushed the people out of the sheet), with no ring between them */
+.pp-screen .generation-page > .seal-btn { display: flex; justify-content: center; align-items: center; gap: .9rem; border-radius: 16px; }
+.pp-screen .leaf .generation-page > .seal-btn:has(> :nth-child(2))::after, .pp-show.seal .pp-show-piece:has(> :nth-child(2))::after { display: none; }
+/* identity: the nickname and the group of careers, centred beside the photo */
+.pp-screen .dni-card .member-alias { justify-items: center; text-align: center; }
+

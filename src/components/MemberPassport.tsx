@@ -378,7 +378,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
         </header>
         <div className="leaf-body generation-page">
           {generation ? (
-            <button type="button" className="seal-btn" aria-haspopup="dialog" aria-label="Ver el sello de tu generación" onClick={() => setShown({ eyebrow: 'Sello de tu generación', title: generation, subtitle: 'Quienes entraron contigo a la inducción', kind: 'seal', piece: seal(250) })}>
+            <button type="button" className="seal-btn" aria-haspopup="dialog" aria-label="Ver el sello de tu generación" onClick={() => setShown({ eyebrow: 'Sello de tu generación', title: generation, subtitle: 'Quienes entraron contigo a la inducción', kind: 'seal', piece: seal(sealed.length > 1 ? 132 : 250) })}>
               {seal(sealed.length > 1 ? 112 : folk.length > 4 ? 132 : 196)}
             </button>
           ) : (

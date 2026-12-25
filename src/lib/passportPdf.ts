@@ -387,6 +387,7 @@ function identity(ctx: PageContext, no: number, total: number): string {
   const nick = wrap(person.nickname?.trim() ?? '', 12).slice(0, 2)
   const nameY = nick.length > 1 ? 252 : 274
   const chipY = nameY + (nick.length > 1 ? 44 : 0) + 46
+  const groupRows = wrap(group.name ?? career, 22).slice(0, 2)
   const body = `
     <g opacity=".1">${groupLogoPiece(ctx, career, 70, 250, 460, raw)}</g>
     ${text(300, 82, 'PONTIFICIA UNIVERSIDAD JAVERIANA', { size: 11, mono: true, spacing: 2.4, fill: ink, anchor: 'middle' })}
@@ -394,8 +395,9 @@ function identity(ctx: PageContext, no: number, total: number): string {
     <path d="M56 142H544" stroke="${LINE}" stroke-dasharray="3 4"/>
     <rect x="56" y="158" width="488" height="240" rx="20" fill="${mixHex(raw, '#ffffff', 0.9)}" fill-opacity=".85" stroke="${raw}" stroke-opacity=".55" stroke-width="1.6"/>
     ${photo}<rect x="76" y="178" width="160" height="200" rx="16" fill="none" stroke="${raw}" stroke-width="4"/>
-    ${person.nickname?.trim() ? lines(262, nameY, nick, 44, { size: 44, weight: 800, fill: ink, stretch: true }) : text(262, nameY, 'Sin apodo', { size: 20, fill: FAINT })}
-    <circle cx="272" cy="${chipY - 5}" r="6" fill="${raw}"/>${lines(286, chipY, wrap(group.name ?? career, 22).slice(0, 2), 18, { size: 16, weight: 800, fill: INK })}
+    ${person.nickname?.trim() ? lines(390, nameY, nick, 44, { size: 44, weight: 800, fill: ink, stretch: true, anchor: 'middle' }) : text(390, nameY, 'Sin apodo', { size: 20, fill: FAINT, anchor: 'middle' })}
+    <text x="390" y="${chipY}" font-size="16" font-weight="800" fill="${INK}" text-anchor="middle"><tspan fill="${raw}">● </tspan>${esc(groupRows[0] ?? '')}</text>
+    ${lines(390, chipY + 18, groupRows.slice(1), 18, { size: 16, weight: 800, fill: INK, anchor: 'middle' })}
     ${cells}
     ${person.song ? `${text(56, 672, 'CANCIÓN', { size: 9.5, mono: true, spacing: 2, fill: ink })}${text(140, 672, `${person.song.title} · ${person.song.artist}`.slice(0, 52), { size: 13, weight: 800, fill: INK })}` : ''}
     ${barcode(code, 56, 684, 488, 30, INK)}
