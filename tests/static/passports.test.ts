@@ -197,6 +197,14 @@ describe('one passport for the whole life in the induction', () => {
     expect(pass.slice(pass.indexOf('const passportLines'), pass.indexOf('let footer = passportLines'))).not.toMatch(/term|theme/)
   })
 
+  it('paints the cover of an induction for the whole theme, navy and gold, with nothing of the subtheme of the person, also in the PDF', () => {
+    const cover = pass.slice(pass.indexOf("if (spec.kind === 'induction') {"), pass.indexOf("} else if (spec.kind === 'subtheme')"))
+    expect(cover).toMatch(/articleStyle = WHOLE_THEME\s*articleClass = ' theme-page'\s*ornament = 'general'/)
+    expect(css).toMatch(/\.pp-screen \.leaf\.theme-page, :root:not\(\[data-theme='light'\]\) \.pp-screen \.leaf\.theme-page \{/)
+    expect(css).toMatch(/\.pp-screen \.leaf\.theme-page > \.leaf-mark \{ display: none; \}/)
+    expect(read('src/lib/passportPdf.ts')).toMatch(/const l = \{ \.\.\.look\(ctx, record\), culture: 'general', night: true \}/)
+  })
+
   it('draws the logo of the group of careers: in gold on the cover, in its colour on the subtheme page, and loads it with the catalog', () => {
     const catalog = read('src/lib/catalog.ts')
     expect(catalog).toMatch(/badgeKey: badge\?\.key \?\? null/)
