@@ -4774,3 +4774,18 @@ button.ghost.portrait-btn, button.ghost.portrait-btn:hover:not(:disabled) { disp
 @keyframes seal-land { 0% { opacity: 0; transform: translateY(-8px) scale(1.25) rotate(-10deg); } 52% { opacity: 1; transform: scale(.94) rotate(2deg); } 74% { transform: scale(1.04); } }
 .pp-screen .leaf :is(.theme-medallion > .seal-btn, .subtheme-seal > .seal-btn, .committee-seal-row > .seal-btn, .generation-page > .seal-btn, .team-seal, .closing-seal) { position: relative; z-index: 2; }
 
+/* La portada de una inducción es de la temática entera, no de la subtemática de quien la mira: esmalte azul y oro, como su medalla, en modo claro y oscuro */
+.pp-screen .leaf.theme-page, :root:not([data-theme='light']) .pp-screen .leaf.theme-page {
+  --text: var(--on-hero); --text-muted: var(--on-hero-muted); --text-faint: var(--on-hero-muted); --gold-ink: var(--on-hero-gold); --border-strong: color-mix(in srgb, var(--on-hero-gold) 55%, transparent);
+  color: var(--on-hero);
+  background:
+    url(/papel.svg),
+    repeating-radial-gradient(circle at 50% 46%, transparent 0 8px, color-mix(in srgb, var(--on-hero-gold) 13%, transparent) 8px 8.8px),
+    radial-gradient(120% 75% at 50% 44%, var(--hero-a), var(--hero-b) 78%);
+  background-blend-mode: soft-light, normal, normal;
+}
+.pp-screen .leaf.theme-page::after { border: 1.5px solid var(--on-hero-gold); box-shadow: inset 0 0 0 4px transparent, inset 0 0 0 5px color-mix(in srgb, var(--on-hero-gold) 42%, transparent); }
+.pp-screen .leaf.theme-page > .leaf-mark { display: none; } /* the medal is the only figure of this sheet */
+.pp-screen .theme-page .theme-number, .pp-screen .theme-page .theme-name { color: transparent; background: var(--foil); -webkit-background-clip: text; background-clip: text; }
+.pp-screen .theme-page .theme-medallion { color: var(--on-hero-gold); filter: drop-shadow(0 0 22px color-mix(in srgb, var(--on-hero-gold) 34%, transparent)) drop-shadow(0 14px 16px rgba(0, 0, 0, .45)); }
+

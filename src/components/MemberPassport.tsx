@@ -201,6 +201,8 @@ export function photoSealOf(record: MemberRecord, ctx: PassportContextRow | unde
 }
 
 const NEUTRAL = { '--culture-ink': 'var(--ink-1)' } as CSSProperties
+/** The cover of an induction belongs to the theme as a whole: gold on navy, whatever subtheme the person got. */
+const WHOLE_THEME = { '--culture-ink': 'var(--on-hero-gold)' } as CSSProperties
 /** The identity page is printed in the colour of the group of careers: the raw colour for the drawings and a deeper one for the letters, so a light group (yellow) still reads on the paper. */
 const groupStyle = (colour: string) => ({ '--group-ink': colour, '--culture-ink': `color-mix(in srgb, ${colour} 52%, var(--text))` }) as CSSProperties
 const inkOf = (culture: { ink: number }) => ({ '--culture-ink': `var(--ink-${culture.ink})` }) as CSSProperties
@@ -439,8 +441,11 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
     ornament = culture.key
     footer = [`P<PUJ<<${mrzText(person.full_name, 23)}`, `${mrzText(record.term.name, 8).replace(/<+$/, '')}<<${mrzText(theme.name, 10).replace(/<+$/, '')}`.padEnd(30, '<').slice(0, 30)]
     if (spec.kind === 'induction') {
-      // the cover of the induction: its number and its theme, the same for everybody who took part
-      articleClass += ' theme-page'
+      // the cover of the induction: its number and its theme, the same for everybody who took part. It stands for the whole theme, so it wears
+      // none of the person's subtheme: always the navy and the gold of its seal
+      articleStyle = WHOLE_THEME
+      articleClass = ' theme-page'
+      ornament = 'general'
       content = (
         <div className="leaf-body theme-cover">
           <p className="theme-kicker mono">Inducción</p>
@@ -451,7 +456,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
             <i />
           </span>
           <div className="theme-medallion">
-            <button type="button" className="seal-btn" aria-haspopup="dialog" aria-label="Ver el sello de la temática" onClick={() => setShown({ eyebrow: 'Sello de la temática', title: theme.name, subtitle: `Carrera ${record.term.name}`, kind: 'seal', piece: isMythology(theme) ? <MythologySeal size={270} /> : <CultureEmblem culture="general" size={220} /> })}>
+            <button type="button" className="seal-btn" aria-haspopup="dialog" aria-label="Ver el sello de la temática" onClick={() => setShown({ eyebrow: 'Sello de la temática', title: theme.name, subtitle: `Carrera ${record.term.name}`, kind: 'seal', piece: isMythology(theme) ? <MythologySeal size={270} /> : <CultureEmblem culture="general" size={220} />, accent: 'var(--pass-navy)' })}>
               {isMythology(theme) ? <MythologySeal size={220} /> : <CultureEmblem culture="general" size={150} />}
             </button>
           </div>

@@ -118,6 +118,7 @@ function portraitRows(ctx: PageContext, prefix: string, people: Sitter[], at: { 
 
 const NAVY = ['#234bb5', '#0c1c55']
 const GOLD = '#ffc53d'
+const ON_NIGHT = '#c9d6ff' // the quiet letters on the navy
 const FOIL = ['#a47c28', '#f7de8f', '#b98b30', '#f4d575']
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -293,22 +294,28 @@ function cover(ctx: PageContext): string {
 interface PageLook {
   culture: string // the ornament and the ink of the page ('general' for the pages that belong to no induction)
   mrz: [string, string]
+  night?: boolean // the cover of an induction: navy enamel and gold instead of paper
 }
 
 /** A line of the machine-readable zone: the «<» of the filler are fainter, so the words stand out and the two lines do not look crammed. */
-function ocrLine(y: number, s: string): string {
+function ocrLine(y: number, s: string, fill = FAINT): string {
   const parts = s.split(/(<+)/).filter(Boolean).map((p) => (p.startsWith('<') ? `<tspan fill-opacity=".34">${esc(p)}</tspan>` : esc(p)))
-  return `<text x="300" y="${y}" font-size="11" font-weight="700" fill="${FAINT}" text-anchor="middle" letter-spacing="3.6" class="mono">${parts.join('')}</text>`
+  return `<text x="300" y="${y}" font-size="11" font-weight="700" fill="${fill}" text-anchor="middle" letter-spacing="3.6" class="mono">${parts.join('')}</text>`
 }
 
 function footer(look: PageLook, no: number, total: number): string {
-  return `${ocrLine(777, look.mrz[0])}${ocrLine(799, look.mrz[1])}${text(300, 826, `${no} / ${total}`, { size: 10, mono: true, spacing: 3, fill: FAINT, anchor: 'middle' })}`
+  const fill = look.night ? ON_NIGHT : FAINT
+  return `${ocrLine(777, look.mrz[0], fill)}${ocrLine(799, look.mrz[1], fill)}${text(300, 826, `${no} / ${total}`, { size: 10, mono: true, spacing: 3, fill, anchor: 'middle' })}`
 }
 
 function page(ctx: PageContext, look: PageLook, body: string, no: number, total: number, ink: string): string {
   const { piece } = pieces(ctx)
   const strip = (y: number) => piece(createElement(CultureOrnament, { culture: look.culture as never, height: 14 }), 36, y, 528, 14, 0, ink)
-  return frame(`<rect x="20" y="20" width="560" height="800" fill="none" stroke="${LINE}" stroke-width="1.6" rx="6"/>${strip(34)}${strip(802)}${body}${footer(look, no, total)}`)
+  const inner = `<rect x="20" y="20" width="560" height="800" fill="none" stroke="${look.night ? GOLD : LINE}" stroke-width="1.6" rx="6"/>${strip(34)}${strip(802)}${body}${footer(look, no, total)}`
+  if (!look.night) return frame(inner)
+  const enamel = `<radialGradient id="enamel" cx=".5" cy=".46" r=".75"><stop offset="0" stop-color="${NAVY[0]}"/><stop offset="1" stop-color="${NAVY[1]}"/></radialGradient>${foilDefs}`
+  const rings = Array.from({ length: 62 }, (_, i) => `<circle cx="300" cy="436" r="${8 + i * 9}"/>`).join('')
+  return frame(`<rect width="${PAGE_W}" height="${PAGE_H}" fill="url(#enamel)"/><g fill="none" stroke="${GOLD}" stroke-width=".8" opacity=".12">${rings}</g>${inner}`, enamel, NAVY[1])
 }
 
 const mrzOf = (name: string, second: string): [string, string] => [`P<PUJ<<${mrzText(name, 23)}`, second.padEnd(30, '<').slice(0, 30)]
@@ -503,19 +510,19 @@ function look(ctx: PageContext, record: MemberRecord): PageLook & { ink: string 
 /** The cover of an induction: its number and its theme (the same for everybody who took part). */
 function induction(ctx: PageContext, record: MemberRecord, no: number, total: number): string {
   const theme = themeOf(record.term.theme)
-  const l = look(ctx, record)
+  const l = { ...look(ctx, record), culture: 'general', night: true } // the theme as a whole: navy and gold, none of the person's subtheme
   const { piece } = pieces(ctx)
   const medallion = isMythology(theme) ? createElement(MythologySeal, { size: 250 }) : createElement(CultureEmblem, { culture: 'general', size: 200 })
   const body = `
-    ${text(300, 140, 'INDUCCIÓN', { size: 14, mono: true, spacing: 9, fill: FAINT, anchor: 'middle' })}
-    ${text(300, 242, record.term.name, { size: 104, weight: 800, fill: l.ink, stretch: true, anchor: 'middle' })}
-    <path d="M190 276H278M322 276H410" stroke="${LINE}" stroke-width="1.2"/><path d="M300 268l2.6 5.2 5.8.8-4.2 4 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.2-4 5.8-.8z" fill="${GOLD}"/>
-    ${piece(medallion, 170, 306, 260, 260, 0, l.ink, PAPER)}
-    ${text(300, 620, 'TEMÁTICA', { size: 13, mono: true, spacing: 7, fill: FAINT, anchor: 'middle' })}
-    ${lines(300, 684, wrap(theme.name.toUpperCase(), 14).slice(0, 2), 56, { size: 52, weight: 800, anchor: 'middle', stretch: true })}
-    <path d="M120 730H480" stroke="${LINE}" stroke-dasharray="3 4"/>
-    ${text(300, 756, `${PASSPORT_ROLE_LONG[record.role]} · ${record.career}`.toUpperCase().slice(0, 52), { size: 10.5, mono: true, spacing: 2, fill: MUTED, anchor: 'middle' })}`
-  return page(ctx, l, body, no, total, l.ink)
+    ${text(300, 140, 'INDUCCIÓN', { size: 14, mono: true, spacing: 9, fill: ON_NIGHT, anchor: 'middle' })}
+    ${text(300, 242, record.term.name, { size: 104, weight: 800, fill: 'url(#foil)', stretch: true, anchor: 'middle' })}
+    <path d="M190 276H278M322 276H410" stroke="${GOLD}" stroke-width="1.2"/><path d="M300 268l2.6 5.2 5.8.8-4.2 4 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.2-4 5.8-.8z" fill="${GOLD}"/>
+    ${piece(medallion, 170, 306, 260, 260, 0, GOLD, NAVY[1])}
+    ${text(300, 620, 'TEMÁTICA', { size: 13, mono: true, spacing: 7, fill: ON_NIGHT, anchor: 'middle' })}
+    ${lines(300, 684, wrap(theme.name.toUpperCase(), 14).slice(0, 2), 56, { size: 52, weight: 800, fill: 'url(#foil)', anchor: 'middle', stretch: true })}
+    <path d="M120 730H480" stroke="${GOLD}" stroke-opacity=".55" stroke-dasharray="3 4"/>
+    ${text(300, 756, `${PASSPORT_ROLE_LONG[record.role]} · ${record.career}`.toUpperCase().slice(0, 52), { size: 10.5, mono: true, spacing: 2, fill: ON_NIGHT, anchor: 'middle' })}`
+  return page(ctx, l, body, no, total, GOLD)
 }
 
 /** The subtheme (culture) they got, with the group of their career. */
