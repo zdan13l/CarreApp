@@ -182,12 +182,12 @@ describe('one passport for the whole life in the induction', () => {
     expect(pass).toMatch(/stopSong\(\)\s*setShown\(null\)\s*setIndexOpen\(false\)\s*setPhase\('closed'\)/) // closing stops the music and gives the cover back
   })
 
-  it('lies on the same patterned page as the base, closed or open, with its bars floating on it', () => {
+  it('lies on the patterned page of the base; open, its background is the opposite of the theme so the sheet stands out', () => {
     expect(read('src/components/MemberPage.tsx')).toMatch(/className="member-view"/)
     expect(css).toMatch(/html:has\(\.member-view\), body:has\(\.member-view\) \{ background: #fff url\(\/login-pattern\.svg\)/)
     expect(css).toMatch(/:root:not\(\[data-theme='light'\]\) html:has\(\.member-view\) \{\s*background: linear-gradient/)
-    expect(css).toMatch(/\.pp-screen \{[^}]*background: #fff url\(\/login-pattern\.svg\)/)
-    expect(css).toMatch(/:root:not\(\[data-theme='light'\]\) \.pp-screen \{[^}]*login-pattern-dark\.svg/)
+    expect(css).toMatch(/\.pp-screen \{[^}]*url\(\/login-pattern-dark\.svg\)/) // light theme: night behind the paper
+    expect(css).toMatch(/:root:not\(\[data-theme='light'\]\) \.pp-screen \{ background: #fff url\(\/login-pattern\.svg\)/) // dark theme: day
     expect(css).toMatch(/\.pp-bar, \.pp-foot \{ background: var\(--pass-navy\)/) // their white letters need the navy under them
   })
 
