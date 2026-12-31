@@ -182,6 +182,15 @@ describe('one passport for the whole life in the induction', () => {
     expect(pass).toMatch(/stopSong\(\)\s*setShown\(null\)\s*setIndexOpen\(false\)\s*setPhase\('closed'\)/) // closing stops the music and gives the cover back
   })
 
+  it('lies on the same patterned page as the base, closed or open, with its bars floating on it', () => {
+    expect(read('src/components/MemberPage.tsx')).toMatch(/className="member-view"/)
+    expect(css).toMatch(/html:has\(\.member-view\), body:has\(\.member-view\) \{ background: #fff url\(\/login-pattern\.svg\)/)
+    expect(css).toMatch(/:root:not\(\[data-theme='light'\]\) html:has\(\.member-view\) \{\s*background: linear-gradient/)
+    expect(css).toMatch(/\.pp-screen \{[^}]*background: #fff url\(\/login-pattern\.svg\)/)
+    expect(css).toMatch(/:root:not\(\[data-theme='light'\]\) \.pp-screen \{[^}]*login-pattern-dark\.svg/)
+    expect(css).toMatch(/\.pp-bar, \.pp-foot \{ background: var\(--pass-navy\)/) // their white letters need the navy under them
+  })
+
   it('draws the logo of the group of careers: in gold on the cover, in its colour on the subtheme page, and loads it with the catalog', () => {
     const catalog = read('src/lib/catalog.ts')
     expect(catalog).toMatch(/badgeKey: badge\?\.key \?\? null/)
@@ -400,7 +409,7 @@ describe('Mi perfil, the password and the @', () => {
   it('the page has the two tabs and keeps the passport mounted while the profile is open', () => {
     const page = read('src/components/MemberPage.tsx')
     expect(page).toMatch(/id: 'pasaporte'[\s\S]*id: 'perfil'/)
-    expect(page).toMatch(/<div hidden=\{tab !== 'pasaporte'\}>/)
+    expect(page).toMatch(/<div className="member-view" hidden=\{tab !== 'pasaporte'\}>/)
   })
 })
 
