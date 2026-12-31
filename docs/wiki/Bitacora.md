@@ -2,6 +2,12 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Ajustes de Mi perfil (2026-12-31)
+
+- El cuadro de la foto es más bajo: la foto a un lado y el nombre, el @ y la carrera al otro. Ya no muestra la generación ni el botón de texto: la foto se cambia con la cámara.
+- En *Mi usuario* queda solo «Puedes cambiarlo si el nuevo está libre», y el botón lleva una persona en vez del chulo.
+- Se quitó el cuadro de «Este es tu pasaporte personal» de debajo de la portada.
+
 ## Mi perfil completo: foto, ojo en las contraseñas y tarjetas (2026-12-31)
 
 - **Foto propia:** arriba va la persona en una tarjeta azul, con su foto en el círculo dorado y un botón de cámara. La foto se acomoda (mover y acercar) antes de guardarla, y también se puede quitar. La cambia el servidor (`api/account.ts`), sin SQL nuevo; la anterior se borra.
