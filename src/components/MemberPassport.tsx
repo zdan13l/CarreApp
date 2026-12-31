@@ -272,7 +272,10 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
   let articleStyle: CSSProperties = NEUTRAL
   let articleClass = ''
   let ornament: CultureKey = 'general'
-  let footer: [string, string] = [`P<PUJ<<${mrzText(person.full_name, 23)}`, `PUJ<<${careerKey(career).toUpperCase()}<<${personNumber(person.id, person.birth_date).slice(4)}`.padEnd(30, '<').slice(0, 30)]
+  // The lines of the passport itself, for the cover and every general page: it is the passport of their whole life in the induction, so they
+  // name no induction. Only the pages of one induction write its number and theme.
+  const passportLines: [string, string] = [`P<PUJ<<${mrzText(person.full_name, 23)}`, `PUJ<<${careerKey(career).toUpperCase()}<<${personNumber(person.id, person.birth_date).slice(4)}`.padEnd(30, '<').slice(0, 30)]
+  let footer = passportLines
 
   if (spec.kind === 'dni') {
     const generation = person.generation?.trim()
@@ -715,7 +718,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
             {career}
           </span>
           <span className="pp-cover-bottom">
-            <Mrz lines={footer} />
+            <Mrz lines={passportLines} />
             <span className="pp-cover-hint"><Fingerprint size={20} strokeWidth={1.9} aria-hidden="true" />Toca para abrir</span>
           </span>
         </button>
