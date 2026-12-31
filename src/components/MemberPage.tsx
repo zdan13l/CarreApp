@@ -1,4 +1,4 @@
-import { BookMarked, Info, UserRound } from 'lucide-react'
+import { BookMarked, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import AppShell from './AppShell'
 import BottomNav, { type NavTab } from './BottomNav'
@@ -30,18 +30,11 @@ export default function MemberPage({
   actions?: MemberActions
 }) {
   const [tab, setTab] = useState<Tab>(startTab)
-  const role = data.records[0]?.role
   return (
     <AppShell title={tab === 'perfil' ? 'Mi perfil' : 'Mi pasaporte'} showTitle={false} user={user}>
       {/* both stay mounted: the passport keeps its page when the person looks at their profile and comes back */}
       <div className="member-view" hidden={tab !== 'pasaporte'}>
         <MemberPassport data={data} startOpen={startOpen} startPage={startPage} />
-        {role && role !== 'coordinator' && (
-          <p className="member-note muted">
-            <Info size={16} aria-hidden="true" />
-            Este es tu pasaporte personal. Para entrar a la carrera usas el usuario de tu grupo o de tu base, que te da el coordi.
-          </p>
-        )}
       </div>
       {tab === 'perfil' && <MemberProfile person={data.person} actions={actions} />}
       <BottomNav tabs={TABS} active={tab} onChange={setTab} />

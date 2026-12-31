@@ -1,4 +1,4 @@
-import { AtSign, Camera, Check, Download, GraduationCap, KeyRound, Sparkles, Trash2, X } from 'lucide-react'
+import { AtSign, Camera, Check, Download, GraduationCap, KeyRound, Trash2, UserRound, X } from 'lucide-react'
 import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { confirmDialog } from '../lib/dialog'
 import type { PassportPerson } from '../lib/passports'
@@ -115,28 +115,22 @@ export default function MemberProfile({ person, actions }: { person: PassportPer
       <section className="profile-hero" aria-label="Mi foto">
         <div className="profile-photo">
           <span className="account-photo">
-            <Avatar name={person.full_name} photoPath={person.photo_path} size={132} />
+            <Avatar name={person.full_name} photoPath={person.photo_path} size={88} />
           </span>
-          <button type="button" className="ghost photo-badge" onClick={() => picker.current?.click()} disabled={busy} aria-label="Cambiar mi foto" title="Cambiar mi foto">
-            <Camera size={20} aria-hidden="true" />
+          <button type="button" className="ghost photo-badge" onClick={() => picker.current?.click()} disabled={busy} aria-label={person.photo_path ? 'Cambiar mi foto' : 'Agregar mi foto'} title={person.photo_path ? 'Cambiar mi foto' : 'Agregar mi foto'}>
+            <Camera size={19} aria-hidden="true" />
           </button>
           <input ref={picker} type="file" accept="image/*" hidden onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) setCropping(file) }} />
         </div>
-        <h2>{person.full_name}</h2>
-        <p className="profile-handle">@{person.username}</p>
-        {(person.career || person.generation) && (
-          <ul className="profile-chips">
-            {person.career && <li><GraduationCap size={15} aria-hidden="true" /> {person.career}</li>}
-            {person.generation && <li><Sparkles size={15} aria-hidden="true" /> {person.generation}</li>}
-          </ul>
-        )}
-        <div className="profile-photo-actions">
-          <button type="button" className="ghost" onClick={() => picker.current?.click()} disabled={busy}>
-            <Camera size={18} aria-hidden="true" /> {person.photo_path ? 'Cambiar foto' : 'Agregar foto'}
-          </button>
+        <div className="profile-who">
+          <h2>{person.full_name}</h2>
+          <p className="profile-handle">@{person.username}</p>
+          {person.career && (
+            <p className="profile-career"><GraduationCap size={15} aria-hidden="true" /> {person.career}</p>
+          )}
           {person.photo_path && (
-            <button type="button" className="ghost" onClick={() => void onRemovePhoto()} disabled={busy}>
-              <Trash2 size={18} aria-hidden="true" /> Quitar
+            <button type="button" className="ghost profile-remove" onClick={() => void onRemovePhoto()} disabled={busy}>
+              <Trash2 size={15} aria-hidden="true" /> Quitar foto
             </button>
           )}
         </div>
@@ -146,7 +140,7 @@ export default function MemberProfile({ person, actions }: { person: PassportPer
 
       <section className="card profile-card">
         <CardHead icon={<AtSign size={20} />} title="Mi usuario">
-          Con él entras a tu pasaporte. Puedes cambiarlo si el nuevo está libre.
+          Puedes cambiarlo si el nuevo está libre.
         </CardHead>
         <form className="form" onSubmit={onUsername}>
           <label>
@@ -168,7 +162,7 @@ export default function MemberProfile({ person, actions }: { person: PassportPer
             <PasswordInput value={userPassword} autoComplete="current-password" onChange={(e) => setUserPassword(e.target.value)} />
           </label>
           <button type="submit" className="btn-block" disabled={busy || !usernameOk || !userPassword}>
-            <Check size={18} aria-hidden="true" /> Cambiar mi usuario
+            <UserRound size={18} aria-hidden="true" /> Cambiar mi usuario
           </button>
           {answer('username')}
         </form>
