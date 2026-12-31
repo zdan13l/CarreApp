@@ -1,14 +1,17 @@
-// api/account.ts: an inductor changes THEIR OWN @ and password, proving who they are with the token and the current password.
+// api/account.ts: an inductor changes THEIR OWN @ and password, proving who they are with the token and the current password, and their
+// own photo with the token.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mockReq, mockRes, queryBuilder } from './fakes'
 
 const state = vi.hoisted(() => ({
   user: { id: 'me', email: 'ana.gomez@carreapp.test' } as { id: string; email: string } | null,
   authError: null as { message: string } | null,
-  passport: { id: 'me', username: 'ana.gomez' } as { id: string; username: string } | null,
+  passport: { id: 'me', username: 'ana.gomez' } as { id: string; username: string; photo_path?: string | null } | null,
   signIn: vi.fn(),
   updateUserById: vi.fn(),
   updatePassport: vi.fn(),
+  upload: vi.fn(),
+  remove: vi.fn(),
   clients: [] as string[],
 }))
 
@@ -21,10 +24,11 @@ vi.mock('@supabase/supabase-js', () => ({
         signInWithPassword: state.signIn,
         admin: { updateUserById: state.updateUserById },
       },
+      storage: { from: () => ({ upload: state.upload, remove: state.remove }) },
       from: (table: string) => {
         if (table !== 'passports') throw new Error(`unexpected table ${table}`)
         const select = queryBuilder(() => ({ data: state.passport }))
-        return { select: select.select, update: () => ({ eq: () => Promise.resolve(state.updatePassport()) }) }
+        return { select: select.select, update: (values: unknown) => ({ eq: () => Promise.resolve(state.updatePassport(values)) }) }
       },
     }
   },
@@ -51,6 +55,8 @@ beforeEach(() => {
   state.signIn.mockReset().mockResolvedValue({ error: null })
   state.updateUserById.mockReset().mockResolvedValue({ error: null })
   state.updatePassport.mockReset().mockReturnValue({ error: null })
+  state.upload.mockReset().mockResolvedValue({ error: null })
+  state.remove.mockReset().mockResolvedValue({ error: null })
 })
 
 describe('who can call it', () => {
@@ -148,5 +154,63 @@ describe('changing the password', () => {
     const res = await call({ current_password: 'clave', username: 'ana.nueva', new_password: 'otraclave1' })
     expect(res.statusCode).toBe(200)
     expect(state.updateUserById).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('changing the own photo', () => {
+  const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]).toString('base64')
+
+  it('uploads both sizes and saves it on their own passport, without asking for the password', async () => {
+    const res = await call({ photo: jpeg, photo_small: jpeg })
+    expect(res.statusCode).toBe(200)
+    const path = (res.body as { photo_path: string }).photo_path
+    expect(path).toMatch(/^users\/[0-9a-f-]{36}\.jpg$/)
+    expect(state.upload.mock.calls.map((c) => c[0])).toEqual([path, path.replace('.jpg', '-s.jpg')])
+    expect(state.updatePassport).toHaveBeenCalledWith({ photo_path: path })
+    expect(state.signIn).not.toHaveBeenCalled()
+    expect(state.updateUserById).not.toHaveBeenCalled()
+  })
+
+  it('deletes the previous files of the person, and never anything outside their folder', async () => {
+    state.passport = { id: 'me', username: 'ana.gomez', photo_path: 'users/old.jpg' }
+    await call({ photo: jpeg, photo_small: jpeg })
+    expect(state.remove).toHaveBeenCalledWith(['users/old.jpg', 'users/old-s.jpg'])
+    state.remove.mockClear()
+    state.passport = { id: 'me', username: 'ana.gomez', photo_path: 'teams/group.jpg' }
+    await call({ photo: jpeg, photo_small: jpeg })
+    expect(state.remove).not.toHaveBeenCalled()
+  })
+
+  it('takes the photo off', async () => {
+    state.passport = { id: 'me', username: 'ana.gomez', photo_path: 'users/old.jpg' }
+    const res = await call({ remove_photo: true })
+    expect(res.body).toEqual({ ok: true, photo_path: null })
+    expect(state.updatePassport).toHaveBeenCalledWith({ photo_path: null })
+    expect(state.upload).not.toHaveBeenCalled()
+    expect(state.remove).toHaveBeenCalledWith(['users/old.jpg', 'users/old-s.jpg'])
+  })
+
+  it('accepts only a JPEG of a reasonable size', async () => {
+    for (const photo of ['', Buffer.from('<svg/>').toString('base64'), 'A'.repeat(4 * 1024 * 1024)]) {
+      expect((await call({ photo })).statusCode).toBe(400)
+    }
+    expect(state.upload).not.toHaveBeenCalled()
+    expect(state.updatePassport).not.toHaveBeenCalled()
+  })
+
+  it('leaves no orphan file when the passport cannot be saved', async () => {
+    state.updatePassport.mockReturnValue({ error: { message: 'boom' } })
+    const res = await call({ photo: jpeg, photo_small: jpeg })
+    expect(res.statusCode).toBe(500)
+    const path = state.upload.mock.calls[0][0] as string
+    expect(state.remove).toHaveBeenCalledWith([path, path.replace('.jpg', '-s.jpg')])
+  })
+
+  it('is not mixed with the @ or the password, and still needs a token and a passport', async () => {
+    expect((await call({ photo: jpeg, username: 'otro.nombre' })).statusCode).toBe(400)
+    expect((await call({ photo: jpeg }, {})).statusCode).toBe(401)
+    state.passport = null
+    expect((await call({ photo: jpeg })).statusCode).toBe(403)
+    expect(state.upload).not.toHaveBeenCalled()
   })
 })

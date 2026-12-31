@@ -390,8 +390,17 @@ describe('Mi perfil, the password and the @', () => {
   it('the server checks the current password with the PUBLIC key and only serves logins that have a passport', () => {
     expect(api).toMatch(/process\.env\.VITE_SUPABASE_ANON_KEY/)
     expect(api).toMatch(/signInWithPassword/)
-    expect(api).toMatch(/from\('passports'\)\.select\('id, username'\)/)
+    expect(api).toMatch(/from\('passports'\)\.select\('id, username, photo_path'\)/)
     expect(read('.env.example')).toContain('VITE_SUPABASE_ANON_KEY')
+  })
+
+  it('lets the person change their own photo through the server, framing it first, and shows the eye on every password', () => {
+    expect(profile).toMatch(/<PhotoCropDialog file=\{cropping\}/)
+    expect(profile).toMatch(/className="account-photo"/) // the golden circle around the photo
+    expect(profile.match(/<PasswordInput /g)).toHaveLength(4)
+    expect(profile).not.toMatch(/type="password"/)
+    expect(read('src/components/PasswordInput.tsx')).toMatch(/Mostrar contraseña/)
+    expect(home).toMatch(/await updatePhoto\(file\)\s*await supabase!\.auth\.refreshSession\(\)/) // the top bar shows the new one
   })
 
   it('does not edit the nickname or the symbol (they are set once, by the coordinator) and never writes to the passport row', () => {
