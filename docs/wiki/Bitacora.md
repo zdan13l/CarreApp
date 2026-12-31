@@ -2,6 +2,12 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El pasaporte con el mismo fondo de la base (2026-12-31)
+
+- La pantalla del pasaporte personal (portada cerrada, *Mi perfil* y el pasaporte abierto) tiene ahora el fondo con el patrón, como la base y el corredor, y sigue el modo claro u oscuro. Antes la portada estaba sobre un color plano y el pasaporte abierto sobre un azul casi liso.
+- Abierto, la barra de arriba y la de abajo son dos píldoras azules flotantes, como la navegación de la base.
+- La nota de «Este es tu pasaporte personal» va en su propia tarjeta para que se lea sobre el patrón.
+
 ## El sello ya no pasa por encima de las fotos (2026-12-24)
 
 - En las hojas, el sello caía desde el doble de su tamaño y, todavía invisible, quedaba encima de las fotos: el teléfono las volvía a dibujar y saltaban hasta que terminaba. Ahora cae desde cerca y por encima de todo, sin tapar ninguna foto (generación, comité y grupo). En la ventana emergente sigue la caída grande.
