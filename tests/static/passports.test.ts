@@ -191,6 +191,12 @@ describe('one passport for the whole life in the induction', () => {
     expect(css).toMatch(/\.pp-bar, \.pp-foot \{ background: var\(--pass-navy\)/) // their white letters need the navy under them
   })
 
+  it('the cover never names an induction: its machine-readable lines are the ones of the passport, whatever page was left open', () => {
+    expect(pass).toMatch(/const passportLines: \[string, string\] = \[/)
+    expect(pass).toMatch(/<Mrz lines=\{passportLines\} \/>\s*<span className="pp-cover-hint">/)
+    expect(pass.slice(pass.indexOf('const passportLines'), pass.indexOf('let footer = passportLines'))).not.toMatch(/term|theme/)
+  })
+
   it('draws the logo of the group of careers: in gold on the cover, in its colour on the subtheme page, and loads it with the catalog', () => {
     const catalog = read('src/lib/catalog.ts')
     expect(catalog).toMatch(/badgeKey: badge\?\.key \?\? null/)
