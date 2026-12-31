@@ -34,7 +34,7 @@ export default function MemberPage({
   return (
     <AppShell title={tab === 'perfil' ? 'Mi perfil' : 'Mi pasaporte'} showTitle={false} user={user}>
       {/* both stay mounted: the passport keeps its page when the person looks at their profile and comes back */}
-      <div hidden={tab !== 'pasaporte'}>
+      <div className="member-view" hidden={tab !== 'pasaporte'}>
         <MemberPassport data={data} startOpen={startOpen} startPage={startPage} />
         {role && role !== 'coordinator' && (
           <p className="member-note muted">

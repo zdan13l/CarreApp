@@ -1761,8 +1761,8 @@ html:has(.login-screen), body:has(.login-screen) { overflow: hidden; overscroll-
 .top-others .team-names li.mine::after { content: 'Tu equipo'; margin-left: auto; color: var(--pass-gold); font: 700 .75rem/1 ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; }
 
 /* Top: el patrón de la entrada detrás de las tarjetas */
-html:has(.tab-view), body:has(.tab-view) { background: #fff url(/login-pattern.svg) 0 0 / 520px 520px fixed; }
-:root:not([data-theme='light']) body:has(.tab-view), :root:not([data-theme='light']) html:has(.tab-view) { background: var(--bg) url(/login-pattern-dark.svg) 0 0 / 520px 520px fixed; }
+html:has(.tab-view), body:has(.tab-view), html:has(.member-view), body:has(.member-view) { background: #fff url(/login-pattern.svg) 0 0 / 520px 520px fixed; }
+:root:not([data-theme='light']) body:has(.tab-view), :root:not([data-theme='light']) html:has(.tab-view), :root:not([data-theme='light']) body:has(.member-view), :root:not([data-theme='light']) html:has(.member-view) { background: var(--bg) url(/login-pattern-dark.svg) 0 0 / 520px 520px fixed; }
 .top-others { box-shadow: var(--shadow-pop); }
 
 /* ---- Visado más liviano, sellos grandes y pestañas flotantes ---- */
@@ -2047,7 +2047,7 @@ button.stop-share.ghost { width: auto; min-width: 16rem; max-width: 100%; justif
 .account-photo { background: var(--foil); box-shadow: 0 14px 26px -14px rgba(3, 29, 68, .6); } /* the golden circle around the photo of the person */
 
 /* el fondo de las pestañas, más quieto en modo oscuro */
-:root:not([data-theme='light']) body:has(.tab-view), :root:not([data-theme='light']) html:has(.tab-view) {
+:root:not([data-theme='light']) body:has(.tab-view), :root:not([data-theme='light']) html:has(.tab-view), :root:not([data-theme='light']) body:has(.member-view), :root:not([data-theme='light']) html:has(.member-view) {
   background: linear-gradient(rgba(6, 10, 27, .62), rgba(6, 10, 27, .62)), var(--bg) url(/login-pattern-dark.svg) 0 0 / 520px 520px fixed;
 }
 
@@ -2235,7 +2235,7 @@ button:disabled:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.accoun
 .notice { margin: .6rem 0; padding: .6rem .8rem; color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); border-radius: var(--radius-sm); font-weight: 600; }
 .member .slot .seal { margin: .1rem 0; }
 .member-hint { margin: .9rem 0 0; font-size: .9rem; }
-.member-note { display: flex; gap: .5rem; align-items: flex-start; margin: 1rem .25rem 0; font-size: .9rem; }
+.member-note { display: flex; gap: .5rem; align-items: flex-start; margin: 1rem 0 0; padding: .75rem .9rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: .9rem; }
 .member-note svg { flex: none; margin-top: .15rem; }
 .member-history { list-style: none; display: grid; gap: .55rem; margin: .9rem 0 0; padding: 0; }
 .member-history li { display: flex; align-items: center; gap: .8rem; padding: .6rem .75rem; background: var(--surface-2); border: 1px solid var(--border); border-left: 4px solid var(--culture-ink); border-radius: var(--radius-sm); }
@@ -4237,7 +4237,7 @@ body.radar-lock { overflow: hidden; }
 
 /* =====================================================================
    Pasaporte personal: la portada del tamaño del teléfono y, al abrirlo, el pasaporte ocupa TODA la pantalla (hay que cerrarlo para salir),
-   con índice, una hoja por tema y un papel con más detalle. El fondo es siempre azul de noche; el papel sigue el modo claro u oscuro.
+   con índice, una hoja por tema y un papel con más detalle. El fondo es el de la base (el patrón de la entrada) y, como el papel, sigue el modo claro u oscuro.
    ===================================================================== */
 .pp { display: grid; justify-items: center; margin-top: .4rem; }
 
@@ -4275,20 +4275,21 @@ button.pp-cover.ghost::before { content: ''; position: absolute; inset: 0; z-ind
 .pp-screen {
   position: fixed; inset: 0; z-index: 100; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; overflow: hidden; isolation: isolate;
   padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); color: var(--on-hero);
-  background: radial-gradient(120% 80% at 50% 0%, var(--pass-navy-2), var(--pass-navy) 72%);
+  background: #fff url(/login-pattern.svg) 0 0 / 520px 520px;
   animation: pp-in .42s cubic-bezier(.2, .8, .2, 1) both;
 }
-.pp-screen::before { content: ''; position: absolute; inset: 0; z-index: -1; background: url(/login-pattern-dark.svg) 0 0 / 380px 380px; mix-blend-mode: soft-light; opacity: .5; pointer-events: none; }
+:root:not([data-theme='light']) .pp-screen { background: linear-gradient(rgba(6, 10, 27, .62), rgba(6, 10, 27, .62)), var(--bg) url(/login-pattern-dark.svg) 0 0 / 520px 520px; }
 @keyframes pp-in { from { opacity: 0; transform: scale(.96); } }
 button.pp-icon-btn.ghost { display: grid; place-items: center; flex: none; width: 44px; height: 44px; min-height: 44px; padding: 0; color: var(--on-hero); background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .22); border-radius: 50%; }
 button.pp-icon-btn.ghost:hover:not(:disabled) { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .4); }
 button.pp-icon-btn.ghost:disabled { opacity: .35; }
-.pp-bar { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: .75rem; width: min(100%, 460px); padding: .65rem .9rem .5rem; }
+.pp-bar { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: .75rem; width: min(calc(100% - 16px), 444px); margin: 10px 0; padding: 4px; }
 .pp-bar-title { display: grid; min-width: 0; margin: 0; text-align: center; line-height: 1.2; }
 .pp-bar-title small { color: var(--on-hero-gold); font: 700 .75rem/1.2 ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .16em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pp-bar-title strong { overflow: hidden; font-size: 1rem; text-overflow: ellipsis; white-space: nowrap; }
 .pp-stage { width: min(100%, 460px); min-height: 0; padding: 0 .75rem; perspective: 1700px; touch-action: pan-y; }
-.pp-foot { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto 44px; align-items: center; gap: .7rem; width: min(100%, 460px); padding: .65rem .9rem .85rem; }
+.pp-foot { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto 44px; align-items: center; gap: .7rem; width: min(calc(100% - 16px), 444px); margin: 10px 0; padding: 4px; }
+.pp-bar, .pp-foot { background: var(--pass-navy); border: 1px solid rgba(255, 255, 255, .14); border-radius: 30px; box-shadow: 0 16px 32px -10px rgba(3, 29, 68, .6); }
 .pp-progress { height: 6px; overflow: hidden; background: rgba(255, 255, 255, .16); border-radius: 3px; }
 .pp-progress i { display: block; height: 100%; background: var(--foil); border-radius: 3px; transition: width .35s cubic-bezier(.2, .8, .2, 1); }
 .pp-count { min-width: 3.4rem; color: var(--on-hero-gold); font-size: .8125rem; font-weight: 700; letter-spacing: .08em; text-align: right; }
@@ -4418,7 +4419,7 @@ button.pp-icon-btn.ghost:disabled { opacity: .35; }
 .pp-screen .slots .slot-btn { padding: .9rem .4rem .55rem; gap: .25rem; }
 
 /* la canción: un botón redondo en la barra y un aviso que baja solo, así no ocupa nada de ninguna hoja */
-.pp-bar { grid-template-columns: 44px minmax(0, 1fr) auto; gap: .6rem; }
+.pp-bar { grid-template-columns: 44px minmax(0, 1fr) auto; gap: .5rem; }
 .pp-bar-actions { display: flex; align-items: center; gap: .5rem; }
 .pp-bar-title strong { font-size: .98rem; }
 button.song-chip.ghost { --played: 0%; position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; min-height: 44px; padding: 0; color: var(--on-hero); background: conic-gradient(var(--on-hero-gold) var(--played), rgba(255, 255, 255, .24) 0); border: 0; border-radius: 50%; box-shadow: 0 8px 14px -8px rgba(0, 0, 0, .7); transition: transform .15s cubic-bezier(.23, 1, .32, 1); }
@@ -4430,7 +4431,7 @@ button.song-chip.ghost:active { transform: scale(.94); }
 .song-chip.playing .song-chip-disc, .song-toast.playing .song-toast-disc { animation: song-spin 6s linear infinite; }
 .song-chip-glyph { position: absolute; right: -2px; bottom: -2px; display: grid; place-items: center; width: 19px; height: 19px; color: var(--on-gold); background: var(--foil); border: 2px solid var(--pass-navy); border-radius: 50%; }
 @keyframes song-spin { to { transform: rotate(360deg); } }
-.song-toast { position: absolute; z-index: 6; top: calc(env(safe-area-inset-top) + 3.9rem); left: 0; right: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: .7rem; width: min(calc(100% - 1.6rem), 420px); margin: 0 auto; padding: .5rem .55rem .5rem .5rem; color: var(--on-hero); background: color-mix(in srgb, var(--pass-navy) 84%, transparent); border: 1px solid color-mix(in srgb, var(--on-hero-gold) 55%, transparent); border-radius: 24px; box-shadow: 0 20px 32px -14px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .16); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); animation: toast-in .45s cubic-bezier(.23, 1, .32, 1) both, toast-out .4s cubic-bezier(.23, 1, .32, 1) 3.8s forwards; }
+.song-toast { position: absolute; z-index: 6; top: calc(env(safe-area-inset-top) + 4.6rem); left: 0; right: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: .7rem; width: min(calc(100% - 1.6rem), 420px); margin: 0 auto; padding: .5rem .55rem .5rem .5rem; color: var(--on-hero); background: color-mix(in srgb, var(--pass-navy) 84%, transparent); border: 1px solid color-mix(in srgb, var(--on-hero-gold) 55%, transparent); border-radius: 24px; box-shadow: 0 20px 32px -14px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .16); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); animation: toast-in .45s cubic-bezier(.23, 1, .32, 1) both, toast-out .4s cubic-bezier(.23, 1, .32, 1) 3.8s forwards; }
 .song-toast-disc { width: 46px; height: 46px; box-shadow: 0 0 0 2px color-mix(in srgb, var(--on-hero-gold) 70%, transparent); }
 .song-toast-info { display: grid; min-width: 0; line-height: 1.25; }
 .song-toast-info small { color: var(--on-hero-gold); font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
