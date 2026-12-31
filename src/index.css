@@ -4271,7 +4271,7 @@ body.radar-lock { overflow: hidden; }
 
 /* =====================================================================
    Pasaporte personal: la portada del tamaño del teléfono y, al abrirlo, el pasaporte ocupa TODA la pantalla (hay que cerrarlo para salir),
-   con índice, una hoja por tema y un papel con más detalle. El fondo es el de la base (el patrón de la entrada) y, como el papel, sigue el modo claro u oscuro.
+   con índice, una hoja por tema y un papel con más detalle. El fondo es el patrón de la entrada: cerrado sigue el modo claro u oscuro; abierto va al contrario que el papel, para que la hoja resalte.
    ===================================================================== */
 .pp { display: grid; justify-items: center; margin-top: .4rem; }
 
@@ -4309,10 +4309,10 @@ button.pp-cover.ghost::before { content: ''; position: absolute; inset: 0; z-ind
 .pp-screen {
   position: fixed; inset: 0; z-index: 100; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; overflow: hidden; isolation: isolate;
   padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); color: var(--on-hero);
-  background: #fff url(/login-pattern.svg) 0 0 / 520px 520px;
+  background: linear-gradient(rgba(6, 10, 27, .62), rgba(6, 10, 27, .62)), rgb(6, 10, 27) url(/login-pattern-dark.svg) 0 0 / 520px 520px; /* the opposite of the theme, so the sheet stands out: night behind the light paper */
   animation: pp-in .42s cubic-bezier(.2, .8, .2, 1) both;
 }
-:root:not([data-theme='light']) .pp-screen { background: linear-gradient(rgba(6, 10, 27, .62), rgba(6, 10, 27, .62)), var(--bg) url(/login-pattern-dark.svg) 0 0 / 520px 520px; }
+:root:not([data-theme='light']) .pp-screen { background: #fff url(/login-pattern.svg) 0 0 / 520px 520px; } /* and day behind the night paper */
 @keyframes pp-in { from { opacity: 0; transform: scale(.96); } }
 button.pp-icon-btn.ghost { display: grid; place-items: center; flex: none; width: 44px; height: 44px; min-height: 44px; padding: 0; color: var(--on-hero); background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .22); border-radius: 50%; }
 button.pp-icon-btn.ghost:hover:not(:disabled) { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .4); }
