@@ -4,7 +4,7 @@ import LoadFailed from '../components/LoadFailed'
 import MemberPage from '../components/MemberPage'
 import type { MemberPassportData, MemberRecord } from '../components/MemberPassport'
 import type { MemberActions } from '../components/MemberProfile'
-import { updateAccount } from '../lib/accountApi'
+import { removeMyPhoto, updateAccount, updatePhoto } from '../lib/accountApi'
 import { useAuth } from '../lib/auth'
 import {
   missingColumn,
@@ -147,6 +147,18 @@ export default function MemberHome() {
     error,
     notice,
     pdfBusy,
+    changePhoto: (file) =>
+      void run(async () => {
+        await updatePhoto(file)
+        await supabase!.auth.refreshSession() // the top bar reads the new photo again
+        return 'Foto guardada. Ya está en tu pasaporte.'
+      }),
+    removePhoto: () =>
+      void run(async () => {
+        await removeMyPhoto()
+        await supabase!.auth.refreshSession()
+        return 'Quitaste tu foto.'
+      }),
     changeUsername: (username, currentPassword) =>
       void run(async () => {
         await updateAccount({ current_password: currentPassword, username })
