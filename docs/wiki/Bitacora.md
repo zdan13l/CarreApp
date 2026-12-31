@@ -2,6 +2,10 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## La portada de la inducción, de toda la temática (2026-12-31)
+
+- La hoja «Inducción 2710 · Temática Mitologías» tomaba el color y los adornos de la subtemática de cada persona. Representa la temática entera: ahora es de esmalte azul y oro, como la medalla de Mitologías, igual para todos, en modo claro y oscuro y en el PDF. Las demás hojas conservan su subtemática.
+
 ## La portada no nombra ninguna inducción (2026-12-31)
 
 - Al cerrar el pasaporte desde una hoja de inducción, la portada quedaba con sus líneas OCR («2710<<MITOLOGIAS»). La portada es del pasaporte de toda la vida: ahora muestra siempre las suyas (nombre, carrera y código). El PDF ya estaba bien.
