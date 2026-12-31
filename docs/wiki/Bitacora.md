@@ -2,6 +2,10 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El pasaporte abierto, en el color contrario al tema (2026-12-31)
+
+- Con el fondo igual al tema, la hoja se perdía. Abierto, el fondo va al contrario: azul de noche en modo claro y claro en modo oscuro. La portada cerrada y *Mi perfil* siguen el tema como la base.
+
 ## Ajustes de Mi perfil (2026-12-31)
 
 - El cuadro de la foto es más bajo: la foto a un lado y el nombre, el @ y la carrera al otro. Ya no muestra la generación ni el botón de texto: la foto se cambia con la cámara.
