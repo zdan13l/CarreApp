@@ -2,6 +2,12 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Mi perfil completo: foto, ojo en las contraseñas y tarjetas (2026-12-31)
+
+- **Foto propia:** arriba va la persona en una tarjeta azul, con su foto en el círculo dorado y un botón de cámara. La foto se acomoda (mover y acercar) antes de guardarla, y también se puede quitar. La cambia el servidor (`api/account.ts`), sin SQL nuevo; la anterior se borra.
+- **Ojo** en los cuatro campos de contraseña.
+- Cada cosa en su tarjeta, con avisos al escribir («Quedarás como @…», «Mínimo 8 caracteres», «Todavía no coinciden») y la respuesta del servidor dentro de la tarjeta donde se hizo el cambio.
+
 ## El pasaporte con el mismo fondo de la base (2026-12-31)
 
 - La pantalla del pasaporte personal (portada cerrada, *Mi perfil* y el pasaporte abierto) tiene ahora el fondo con el patrón, como la base y el corredor, y sigue el modo claro u oscuro. Antes la portada estaba sobre un color plano y el pasaporte abierto sobre un azul casi liso.
