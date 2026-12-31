@@ -2,6 +2,10 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## La portada no nombra ninguna inducción (2026-12-31)
+
+- Al cerrar el pasaporte desde una hoja de inducción, la portada quedaba con sus líneas OCR («2710<<MITOLOGIAS»). La portada es del pasaporte de toda la vida: ahora muestra siempre las suyas (nombre, carrera y código). El PDF ya estaba bien.
+
 ## El pasaporte abierto, en el color contrario al tema (2026-12-31)
 
 - Con el fondo igual al tema, la hoja se perdía. Abierto, el fondo va al contrario: azul de noche en modo claro y claro en modo oscuro. La portada cerrada y *Mi perfil* siguen el tema como la base.
