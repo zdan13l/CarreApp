@@ -2,6 +2,13 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El pase dorado: la hoja de tu grupo o tu base (2026-12-31)
+
+- La hoja del grupo (o de la base) es ahora un **pase de abordar dorado**: «Pase dorado · Inducción 2710», la foto completa, la ruta PUJ → grupo, el nombre y el código de barras. Al tocar la foto se abre el sello dorado de siempre.
+- Los compañeros van como **tarjetas**: foto, apodo, carrera y puesto, con la persona primero («Tú»). Para una base dice «Tripulación». Con más de tres van de a cuatro, sin la carrera.
+- Ya no se repite el nombre del grupo, y en un teléfono bajo la foto se achica para que todo quepa.
+- Sin grupo o sin base todavía, y para quien coordinó, la hoja sigue como antes. Igual en el PDF.
+
 ## La hoja que revela tu comité, a todo color (2026-12-31)
 
 - La hoja es entera del **color del comité** y **negra y dorada para quien lo coordinó**: «En 2710 fuiste de» (o «eres de», si la inducción sigue en curso), el logo grande, el nombre, el lema y el **equipo como fotos instantáneas**, con la persona incluida («Tú») y los coordis primero, con marco dorado y corona.
