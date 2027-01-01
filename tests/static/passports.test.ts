@@ -460,11 +460,21 @@ describe('the stamps of the passport', () => {
   it('the committees show their logo: golden for who coordinates the committee, in its colour for everyone else (in the booklet and in the PDF)', () => {
     const page = read('src/components/MemberPassport.tsx')
     expect(page).toMatch(/<CommitteeLogo committee=\{committee\.key\} gold=\{lead\}/)
-    expect(page).toMatch(/<CommitteeLogo committee=\{c\.key\} size=\{92\}/)
+    expect(page).toMatch(/<CommitteeLogo committee=\{c\.key\} gold=\{lead\} size=\{220\}/) // the window of a stamp
     const pdf = read('src/lib/passportPdf.ts')
     expect(pdf).toMatch(/logoImage\(ctx, committee\.key, which\.lead,/)
     expect(pdf).toMatch(/loadLogos\(data\)/)
     expect(read('src/index.css')).toMatch(/--foil-a: #a47c28; --foil-b: #f7de8f; --foil-c: #b98b30; --foil-d: #f4d575;/)
+  })
+
+  it('the collection of committee stamps: gold where the person coordinated, on the screen and in the PDF, and it is stamped as it appears', () => {
+    const page = read('src/components/MemberPassport.tsx')
+    expect(page).toMatch(/ink: \(c, lead\) => \(lead \? 'var\(--stamp-gold\)'/)
+    expect(page).toMatch(/<CommitteeStamps sheet=\{stampSheetsOf\(data\.records\)\[spec\.index\]\} palette=\{STAMP_SCREEN\} art=\{stampArtOf\} onOpen=\{openCommittee\}/)
+    expect(read('src/lib/passportPdf.ts')).toMatch(/ink: \(c, lead\) => \(lead \? '#8a6008'/)
+    const css = read('src/index.css')
+    expect(css.match(/--stamp-gold: #[0-9a-f]{6};/g)).toHaveLength(2) // both themes
+    expect(css).toMatch(/\.pp-screen \.pp-stamp \{[^}]*animation: seal-land/)
   })
 
   it('a real passport has pages left: empty visa pages in every induction and blank pages for the next ones', () => {
