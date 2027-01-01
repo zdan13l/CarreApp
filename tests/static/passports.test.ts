@@ -66,12 +66,15 @@ describe('one passport for the whole life in the induction', () => {
     expect(dni).toMatch(/<dt>Ingresó<\/dt>/) // only the word «Ingresó»
     expect(dni).not.toMatch(/Inductor<|dni-band|Documento de identidad ·/) // no golden tags on the identity sheet
     expect(dni).toMatch(/Generación/)
-    expect(dni).not.toMatch(/<GroupLogo|<Insignia|SongPlayer|TextSeal|GenerationSeals|«/) // no seals, no song and no guillemets around the nickname here
+    expect(dni).not.toMatch(/<Insignia|SongPlayer|TextSeal|GenerationSeals|«/) // no seals, no song and no guillemets around the nickname here
     // the identity page is printed in the colour of the group of careers, with its logo as the watermark
     expect(dni).toMatch(/groupStyle\(logo\.colour\)/)
-    expect(pass).toMatch(/spec\.kind === 'dni' \? <GroupLogo career=\{career\} size=\{300\} \/>/)
+    expect(dni).toMatch(/className="dni-mark" aria-hidden="true"><GroupLogo career=\{career\} size=\{300\} \/>/) // centred behind the four figures
+    expect(dni).toMatch(/<p className="dni-group">/) // the group they belong to is written...
+    expect(dni).not.toMatch(/dni-careers|secondCareer/) // ...and the careers are left to the insignias
     expect(css).toMatch(/\.dni-hero \{[^}]*background: var\(--group-ink\)/)
-    expect(css).toMatch(/\.dni-careers \.group-chip \{[^}]*var\(--group-ink\)/)
+    expect(css).toMatch(/\.dni-group \{[^}]*var\(--group-ink\)/)
+    expect(css).not.toMatch(/\.dni-stats[^{]*\{[^}]*border/) // no lines cutting the figures apart
   })
 
   it('it looks the same for everyone: no version per role and no control tower', () => {
@@ -192,10 +195,9 @@ describe('one passport for the whole life in the induction', () => {
     expect(css).toMatch(/\.profile-card \.form\[hidden\] \{ display: none; \}/)
   })
 
-  it('on a short phone the photo of the identity sheet gives way, never the data; the logo of the group lies whole behind the data', () => {
+  it('on a short phone the photo of the identity sheet gives way, never the data; nothing of the data is squeezed', () => {
     expect(css).toMatch(/\.pp-screen \.leaf > \.dni-hero \{[^}]*flex: 100 1 0;[^}]*max-height: calc\(100cqw \+ 1\.9rem\)/) // a whole square when it fits
     expect(css).toMatch(/\.leaf\.dni-leaf \{ container-type: size;/)
-    expect(css).toMatch(/\.leaf\.dni-leaf > \.leaf-mark\.group \{ top: auto; bottom: 3\.9rem; height: 10\.5rem;/) // never behind the photo
     expect(css).not.toMatch(/\.leaf \.dni-stats \{[^}]*grid-auto-flow: column/) // two by two on every phone
     expect(read('src/components/MemberPassport.tsx')).not.toContain('dni-hero-blur') // no side bars
   })
