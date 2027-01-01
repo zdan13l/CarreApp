@@ -8,6 +8,7 @@ Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 - Los compañeros van como **tarjetas**: foto, apodo, carrera y puesto, con la persona primero («Tú»). Para una base dice «Tripulación». Con más de tres van de a cuatro, sin la carrera.
 - Ya no se repite el nombre del grupo, y en un teléfono bajo la foto se achica para que todo quepa.
 - Sin grupo o sin base todavía, y para quien coordinó, la hoja sigue como antes. Igual en el PDF.
+- En el PDF el pie de las hojas (las dos líneas de lectura y el número) se montaba sobre la franja de abajo y el borde: ahora queda dentro. La portada de cada inducción y las hojas en blanco se acomodaron.
 
 ## La hoja que revela tu comité, a todo color (2026-12-31)
 
