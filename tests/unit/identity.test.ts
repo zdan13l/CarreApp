@@ -107,10 +107,10 @@ describe('the pages of the booklet', () => {
   it('the visa pages of an induction grow with its stamps and never fall below the empty ones that wait', () => {
     expect(MIN_VISA_PAGES).toBe(2)
     expect(visaPagesFor(1)).toBe(2)
-    expect(visaPagesFor(8)).toBe(2)
-    expect(visaPagesFor(9)).toBe(3)
-    const stamps = Array.from({ length: 9 }, (_, i) => ({ record_id: 'r2710', event_id: 'e', event_name: 'Carrera', kind: 'visited' as const, base_name: `B${i}`, base_key: `b${i}`, round_number: i + 1, stamped_at: '2026-11-10T10:00:00Z' }))
-    expect(pageSpecsOf(data([record('2710')], stamps)).filter((s) => s.kind === 'visa')).toHaveLength(3) // entry + 9 stamps = 10 visas
+    expect(visaPagesFor(12)).toBe(2) // six to a page
+    expect(visaPagesFor(13)).toBe(3)
+    const stamps = Array.from({ length: 12 }, (_, i) => ({ record_id: 'r2710', event_id: 'e', event_name: 'Carrera', kind: 'visited' as const, base_name: `B${i}`, base_key: `b${i}`, round_number: i + 1, stamped_at: '2026-11-10T10:00:00Z' }))
+    expect(pageSpecsOf(data([record('2710')], stamps)).filter((s) => s.kind === 'visa')).toHaveLength(3) // entry + 12 stamps = 13 visas
   })
 
   it('the stamps of an induction go to ITS pages only', () => {

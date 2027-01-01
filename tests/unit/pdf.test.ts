@@ -262,12 +262,14 @@ describe('the pages of the passport', () => {
     expect(pages(data('runner', {}, Array.from({ length: 20 }, (_, i) => stamp(i + 1)))).length).toBe(22) // 21 visas: four pages
   })
 
-  it('each visa carries a small generic message', () => {
+  it('stand on the visa page with no card nor caption, each one with its own tilt', () => {
     const stamp = (n: number) => ({ record_id: 'r2710', event_id: 'e', event_name: 'Carrera', kind: 'visited' as const, base_name: `Base ${n}`, base_key: `b${n}`, round_number: n, stamped_at: '2026-11-10T10:00:00Z' })
     const visa = pages(data('runner', {}, [stamp(1), stamp(2)]))[15]
-    expect(visa).toContain('Atrio · tu primera llegada')
-    expect(visa).toContain('Primera base: ya rompiste el hielo')
-    expect(visa).toContain('Tu grupo le va cogiendo el ritmo')
+    expect(visa).toContain('VISADOS ·')
+    expect(visa).toContain('BASE 2')
+    expect(visa).not.toContain('ya rompiste el hielo') // what a stamp means is said on the screen, when it is tapped
+    const turns = [...visa.matchAll(/rotate\((-?\d+)/g)].map((m) => Number(m[1]))
+    expect(new Set(turns).size).toBeGreaterThan(1)
   })
 
   it('the general pages of the committees show the symbol, the name, the general phrase and the description of each one, the same for every induction', () => {
