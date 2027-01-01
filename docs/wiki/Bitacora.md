@@ -2,6 +2,13 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## La próxima parada y la carta a tu yo del futuro (2026-12-31)
+
+- La primera hoja en blanco del pasaporte es ahora un **pase secreto** de la siguiente inducción: azul noche, con el destino en «???», temática, grupo y comité tachados y el sello «Clasificado».
+- Lo único que sube a bordo es una **carta a tu yo del futuro**: se escribe a pantalla completa, se confirma y queda **sellada**. Nadie la lee desde la app hasta que empiece esa inducción, ni quien la escribió ni el coordi.
+- Cuando empieza, la carta aparece en el pasaporte en su sobre, antes del pase de la que sigue.
+- En el PDF salen el pase y las cartas ya abiertas. Necesita la migración 0076 (sin ella el pase sale sin el botón).
+
 ## Las cartas van en un sobre (2026-12-31)
 
 - La hoja de cada carta es ahora un **sobre cerrado** del color de la subtemática, con lacre dorado, «Para …» y quién la envía. **No se ve nada de lo que dice** hasta abrirlo.

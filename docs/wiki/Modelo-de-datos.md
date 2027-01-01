@@ -110,6 +110,7 @@ erDiagram
   teams ||--o{ passport_records : "hasta dos corredores"
   bases ||--o{ passport_records : "su inductor"
   passport_records ||--o{ passport_stamps : "sellos para siempre"
+  passports ||--o{ future_letters : "cartas a su yo del futuro"
   terms {
     uuid id PK
     text name "2026-2"
@@ -124,6 +125,13 @@ erDiagram
     text message "hasta 3000"
     uuid author_id
     text author_name "apodo con el que firma"
+  }
+  future_letters {
+    uuid passport_id PK
+    text opens_in PK "código de la inducción que la abre"
+    text message "hasta 3000; sellada hasta entonces"
+    timestamptz written_at
+    timestamptz opened_at
   }
   term_committees {
     uuid term_id PK
