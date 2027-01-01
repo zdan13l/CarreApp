@@ -2,6 +2,13 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Sellos de generación centrados (2027-01-01)
+
+- Los sellos que edita el coordinador se dibujaban en la parte de arriba de su caja (las siluetas dejan sitio abajo para el nombre de un sello de base) y quedaban altos en todas partes; los de arco y escudo de la app quedaban bajos.
+- En teléfonos bajos se encogía el dibujo pero no su caja, y el sello quedaba corrido arriba y a la izquierda.
+- Ahora los cinco quedan en el centro del círculo, en pantalla y en el PDF. La corrección vale para todos los sellos de una silueta, no solo los de generación.
+- De paso, en el PDF dos dibujos de una misma hoja compartían identificadores: con doble generación el segundo sello salía con el dibujo del primero (y lo mismo podía pasar con las dos medallas).
+
 ## Generación: quien no tiene foto, con el color de su carrera (2027-01-01)
 
 - En vez de un cuadro gris con las iniciales: una tarjeta del color del grupo de carrera, con su dibujo tenue y las iniciales en relieve. Si la carrera no es de ningún grupo, usa el color de la generación.
