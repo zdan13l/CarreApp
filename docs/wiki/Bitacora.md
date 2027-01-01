@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## La insignia, como un diploma (2027-01-01)
+
+- La hoja de la insignia de carrera pasa a ser un diploma: doble marco dorado con esquinas, la Universidad y la carrera arriba, la medalla, «Insignia de» con el primer nombre y el primer apellido, y el texto completo. Se eligió entre tres propuestas (estuche, diploma y a todo color).
+- La segunda carrera tiene la misma hoja («Otra insignia de»). Igual en el PDF. En un teléfono bajo las medallas se achican (la de la Cruz también, para que sigan iguales). Sin migración.
+
 ## El sello de bienvenida, una medalla (2027-01-01)
 
 - El primer sello del pasaporte pasa del barquito de líneas a una medalla de borde ondulado: «Bienvenida a la inducción», el símbolo de la subtemática en su color y una banda «PUJ · 2710».
