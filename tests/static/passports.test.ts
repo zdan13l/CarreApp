@@ -224,8 +224,19 @@ describe('one passport for the whole life in the induction', () => {
     expect(pass).toMatch(/kind: 'generation'/)
     // the same portraits on the four lists of the screen, and drawn the same way on the three pages of the PDF
     for (const list of ['folk', 'leads', 'others', 'mates']) expect(pass, list).toMatch(new RegExp(`<PeoplePortraits people=\\{${list}\\}`))
-    for (const prefix of ['g', 'm', 'lead', 'crew']) expect(read('src/lib/passportPdf.ts'), prefix).toContain(`portraitRows(ctx, '${prefix}',`)
+    for (const prefix of ['m', 'lead', 'crew']) expect(read('src/lib/passportPdf.ts'), prefix).toContain(`portraitRows(ctx, '${prefix}',`)
+    expect(read('src/lib/passportPdf.ts')).toContain('yearCard(ctx, i, m,') // the generation is a page of a yearbook: cards, not portraits
     expect(read('supabase/migrations/0072_gente_del_pasaporte.sql')).toMatch(/only security definer|security definer/i)
+  })
+
+  it('draws the generation as a page of a yearbook in the colour of its seal, with the nickname in the letters of the app', () => {
+    const css = read('src/index.css')
+    const pass = read('src/components/MemberPassport.tsx')
+    expect(pass).toMatch(/articleStyle = \{ '--gen': tint, '--culture-ink': tint \}/)
+    expect(pass).toMatch(/articleClass = ' yearbook'/)
+    expect(pass).not.toContain('personas de tu generación') // the photos already say how many
+    const name = css.split('\n').find((line) => line.startsWith('.pp-screen .leaf.yearbook .portraits strong {'))!
+    expect(name).not.toMatch(/cursive|Great Vibes|font-family/)
   })
 
   it('has a closing page for every induction, after its visas, in the booklet and in the PDF', () => {
@@ -239,7 +250,7 @@ describe('one passport for the whole life in the induction', () => {
     const css = read('src/index.css')
     for (const box of ['.person-photo', '.portrait-photo']) expect(css, box).toMatch(new RegExp(`\\${box} \\{ display: grid; grid-template: minmax\\(0, 1fr\\) / minmax\\(0, 1fr\\);`)) // a tall picture is cropped, not the frame
     expect(css).toMatch(/button\.ghost\.portrait-btn[^{]*\{ display: grid; grid-template-columns: minmax\(0, 1fr\);/) // without it a portrait with initials shrinks to its name
-    expect(css).toMatch(/\.pp-screen \.generation-page > \.seal-btn \{ display: flex;/)
+    expect(css).toMatch(/\.pp-screen \.year-disc > \.seal-btn \{ display: flex;/)
     expect(css).not.toMatch(/animation: stamp-ring [^;]* both;/) // the ring of ink does not show before the seal comes down
   })
   it('never shows a picture halfway: the seal waits for it and the big photo waits behind the small copy', () => {

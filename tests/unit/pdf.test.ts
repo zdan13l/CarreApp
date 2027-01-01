@@ -255,7 +255,7 @@ describe('the pages of the passport', () => {
     expect(svgs[3]).not.toContain('Claver') // the insignia of a career does not repeat it
     expect(svgs[4]).toContain('TU OTRA INSIGNIA')
     expect(svgs[5]).toContain('TU GENERACIÓN')
-    expect(svgs[5]).toContain('Generación 7')
+    expect(svgs[5]).toContain('GENERACIÓN 7')
     expect(svgs[5]).toContain('Cami')
     expect(svgs[5]).toContain('>Tú<')
     const committee = svgs.find((s) => s.includes('TU COMITÉ · 2710'))!
