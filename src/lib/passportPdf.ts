@@ -19,7 +19,7 @@ import { logoDataUrl } from './committeeLogo'
 import { bakedLogoUrl, COMMITTEES, committeeIntroPages, committeeOf, committeesOfRecord, fileNameMatches, hasFileLogo, hasLogo, logoUrl, type Committee } from './committees'
 import { stampArtOf, stampSheetsOf, type StampSheet } from './committeeStamps'
 import CommitteeStamps, { type StampPalette } from '../components/CommitteeStamps'
-import { assetUrl, embedSealAssets, generationPicture, generationsOf, sealedGenerationsOf, sealForSeed, sealInkVar } from './seals'
+import { assetUrl, embedSealAssets, generationPicture, generationsOf, initialsOf, sealedGenerationsOf, sealForSeed, sealInkVar } from './seals'
 import { ageOf } from './birthday'
 import { callName, personNumber, PASSPORT_ROLE_LONG } from './passports'
 import { jpegPdf } from './pdf'
@@ -55,8 +55,9 @@ import {
 import MythologySeal, { MYTHOLOGY_SEAL_FILE, subthemeMedalFile, subthemeSymbolFile } from '../components/MythologySeal'
 import { CultureSeal, SubthemeSeal, TextSeal } from '../components/Seals'
 import EntryMedal from '../components/EntryMedal'
-import MilestonePin from '../components/MilestonePin'
-import { earnedCount, milestonesOf, milestoneStatus } from './milestones'
+import MilestoneSticker from '../components/MilestoneSticker'
+import MilestoneSuitcase from '../components/MilestoneSuitcase'
+import { earnedCount, FAMILY_NAMES, MILESTONE_COUNT, milestonePages, milestonesOf, milestoneStatus, nextMilestone, suitcasesOf } from './milestones'
 import Stamp from '../components/Stamp'
 
 export const PAGE_W = 600
@@ -163,7 +164,7 @@ function css(font: string, script?: string): string {
   const inks = INKS.map((c, i) => (i ? `--ink-${i}:${c};` : '')).join('') + Object.entries(SEAL_COLORS).map(([k, c]) => `--seal-${k}:${c};`).join('')
   return `
 @font-face{font-family:'Archivo Variable';src:url(${font}) format('woff2');font-weight:100 900;font-stretch:62% 125%}
-svg{--puj-yellow:#f6cd00;--puj-blue:#2d5799;--puj-white:#ffffff;--cruz-celeste:#72c3de;${inks}--seal-paper:${PAPER};--emblem-paper:${PAPER};--stamp-paper:${PAPER};--surface:${PAPER};--ok:#066543;--danger:#a71c26;--medal-ink:#3a2a02;--text:${INK};--text-muted:${MUTED};--text-faint:${FAINT};--foil-a:${FOIL[0]};--foil-b:${FOIL[1]};--foil-c:${FOIL[2]};--foil-d:${FOIL[3]};--plate-a:#0a1f4a;--plate-b:#031538;--plate-line:rgba(242,207,122,.28);--plate-disc:rgba(2,12,36,.55)}
+svg{--puj-yellow:#f6cd00;--puj-blue:#2d5799;--puj-white:#ffffff;--cruz-celeste:#72c3de;--sticker-blue:#1f49b8;--sticker-green:#1b7a52;--sticker-purple:#6a3fa0;--sticker-red:#b3261e;--sticker-orange:#a85a00;--case:#1c3a80;--case-light:#2e56ae;--case-deep:#0b1a47;--case-strap:#a8652f;--case-strap-deep:#633619;${inks}--seal-paper:${PAPER};--emblem-paper:${PAPER};--stamp-paper:${PAPER};--surface:${PAPER};--ok:#066543;--danger:#a71c26;--medal-ink:#3a2a02;--text:${INK};--text-muted:${MUTED};--text-faint:${FAINT};--foil-a:${FOIL[0]};--foil-b:${FOIL[1]};--foil-c:${FOIL[2]};--foil-d:${FOIL[3]};--plate-a:#0a1f4a;--plate-b:#031538;--plate-line:rgba(242,207,122,.28);--plate-disc:rgba(2,12,36,.55)}
 text{font-family:'Archivo Variable',Helvetica,Arial,sans-serif}
 ${script ? `@font-face{font-family:'Great Vibes';src:url(${script}) format('woff2')}` : ''}
 .script{font-family:'Great Vibes',cursive}
@@ -421,25 +422,48 @@ function paragraphRows(paragraphs: string[], limit: number): { rows: string[]; s
   return { rows: [], size: 10, step: 13 }
 }
 
-/** The milestones collected along the inductions: the same patches as the booklet, three to a row. */
-function milestonesPage(ctx: PageContext, no: number, total: number): string {
+/** A suitcase of the milestones with its stickers, as in the booklet; the last one carries the tag of the next sticker. */
+function suitcasePage(ctx: PageContext, index: number, count: number, no: number, total: number): string {
   const ink = INKS[1]
   const milestones = milestonesOf(ctx.data)
   const { piece } = pieces(ctx)
+  const next = index === count - 1 ? nextMilestone(milestones) : null
+  const tag = next
+    ? `<rect x="80" y="664" width="440" height="66" rx="14" fill="none" stroke="#633619" stroke-width="1.6"/><path d="M92 664H94V730H92C85 730 80 724 80 716V678C80 670 85 664 92 664Z" fill="#a8652f"/><circle cx="108" cy="697" r="6" fill="none" stroke="${GOLD}" stroke-width="3"/>
+      ${text(126, 688, 'TU PRÓXIMO STICKER', { size: 10, mono: true, spacing: 2, fill: MUTED })}
+      ${text(126, 709, next.name.toUpperCase(), { size: 17, weight: 800, fill: INK, stretch: true })}
+      <rect x="126" y="716" width="300" height="6" rx="3" fill="${LINE}"/><rect x="126" y="716" width="${Math.round((next.have / next.need) * 300)}" height="6" rx="3" fill="${ink}"/>
+      ${text(500, 704, `${next.have}/${next.need}`, { size: 20, weight: 800, fill: ink, anchor: 'end' })}`
+    : ''
+  const body = `
+    ${text(56, 82, `TU EQUIPAJE${count > 1 ? ` · ${index + 1} DE ${count}` : ''}`, { size: 12, mono: true, spacing: 3, fill: FAINT })}
+    ${lines(56, 124, ['TUS HITOS'], 38, { size: 34, weight: 800, fill: ink, stretch: true })}
+    ${text(544, 124, `${earnedCount(milestones)} de ${MILESTONE_COUNT}`, { size: 22, weight: 800, fill: ink, anchor: 'end', stretch: true })}
+    <path d="M56 148H544" stroke="${LINE}" stroke-dasharray="3 4"/>
+    ${piece(createElement(MilestoneSuitcase, { stickers: suitcasesOf(milestones)[index], initials: initialsOf(diplomaName(ctx.data.person.full_name)) }), 70, 172, 460, 470, 0)}
+    ${tag}`
+  return page(ctx, { culture: 'general', mrz: mrzOf(ctx.data.person.full_name, 'PUJ<<EQUIPAJE') }, body, no, total, ink)
+}
+
+/** The list of all the milestones, earned and to come, twelve to a page: a page cannot be tapped, so it has them all. */
+function milestonesPage(ctx: PageContext, index: number, no: number, total: number): string {
+  const ink = INKS[1]
+  const milestones = milestonesOf(ctx.data)
+  const list = milestonePages(milestones)[index]
+  const { piece } = pieces(ctx)
   const size = 100
-  const cells = milestones
+  const cells = list
     .map((m, i) => {
       const x = 130 + (i % 3) * 170
       const y = 168 + Math.floor(i / 3) * 140
-      return `${piece(createElement(MilestonePin, { milestone: m.key, family: m.family, earned: m.earned, size }), x - size / 2, y, size, size, 0)}
+      return `${piece(createElement(MilestoneSticker, { milestone: m, size }), x - size / 2, y, size, size, 0)}
       ${text(x, y + size + 18, m.name, { size: 13, weight: 800, fill: m.earned ? INK : MUTED, anchor: 'middle' })}
       ${text(x, y + size + 32, milestoneStatus(m), { size: 9, mono: true, spacing: 1, fill: MUTED, anchor: 'middle' })}`
     })
     .join('')
   const body = `
-    ${text(56, 82, 'SE GANAN CON EL TIEMPO', { size: 12, mono: true, spacing: 3, fill: FAINT })}
-    ${lines(56, 124, ['TUS HITOS'], 38, { size: 34, weight: 800, fill: ink, stretch: true })}
-    ${text(544, 124, `${earnedCount(milestones)} de ${milestones.length}`, { size: 22, weight: 800, fill: ink, anchor: 'end', stretch: true })}
+    ${text(56, 82, [...new Set(list.map((m) => FAMILY_NAMES[m.family].toUpperCase()))].join(' · '), { size: 12, mono: true, spacing: 3, fill: FAINT })}
+    ${lines(56, 124, ['TODOS LOS HITOS'], 38, { size: 34, weight: 800, fill: ink, stretch: true })}
     <path d="M56 148H544" stroke="${LINE}" stroke-dasharray="3 4"/>
     ${cells}`
   return page(ctx, { culture: 'general', mrz: mrzOf(ctx.data.person.full_name, 'PUJ<<HITOS') }, body, no, total, ink)
@@ -1050,14 +1074,17 @@ export function passportPageSvgs(ctx: PageContext): string[] {
   const medals = medalSheetsOf(ctx.data)
   const past = (ctx.data.future?.letters ?? []).filter((l) => l.opened && l.message)
   const pastSheets = past.reduce((n, l) => n + letterSheets(paragraphs((l.message ?? '').trim())).length, 0)
-  const total = 4 + (medals.length ? 1 : 0) + medals.length + sheets.length + intro.length + records.reduce((n, r) => n + 4 + letterCount(r) + committeesOfRecord(r).length + visaCount(r), 0) + pastSheets + BLANK_PAGES_PDF
+  const found = milestonesOf(ctx.data)
+  const cases = suitcasesOf(found).length
+  const total = 3 + cases + milestonePages(found).length + (medals.length ? 1 : 0) + medals.length + sheets.length + intro.length + records.reduce((n, r) => n + 4 + letterCount(r) + committeesOfRecord(r).length + visaCount(r), 0) + pastSheets + BLANK_PAGES_PDF
   const svgs = [cover(ctx), identity(ctx, 2, total)]
   let no = 3
   if (medals.length) svgs.push(cruzPage(ctx, no++, total)) // the Cruz San Pedro Claver, once, before the insignias
   for (const m of medals) svgs.push(insigniaPage(ctx, m, no++, total)) // the insignia of the career (and of the other career) on a sheet of its own
   svgs.push(generationPage(ctx, no++, total))
   sheets.forEach((sheet, i) => svgs.push(stampsPage(ctx, sheet, i, sheets.length, no++, total))) // the collection of stamps, as on the screen
-  svgs.push(milestonesPage(ctx, no++, total)) // and the milestones
+  for (let i = 0; i < cases; i++) svgs.push(suitcasePage(ctx, i, cases, no++, total)) // the suitcases of the milestones
+  milestonePages(found).forEach((_, i) => svgs.push(milestonesPage(ctx, i, no++, total))) // and the list of all of them
   intro.forEach((items, i) => svgs.push(committeesIntro(ctx, items, i, intro.length, no++, total))) // and who each committee is: a page cannot be tapped
   // the same order as the booklet of the screen: the cover of the induction, the words of all the coordis, the subtheme with the group of the career,
   // the words of the coordi of that group, each committee with its words, the group or base they run with or staff, the visas and the closing page

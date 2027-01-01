@@ -60,8 +60,9 @@ import { CultureSeal, PhotoSeal, SubthemeSeal, TextSeal } from './Seals'
 import SongPill from './SongPill'
 import { playSong, stopSong } from '../lib/songPlayer'
 import Stamp from './Stamp'
-import MilestonePin from './MilestonePin'
-import { earnedCount, milestonesOf, milestoneStatus, type Milestone } from '../lib/milestones'
+import MilestoneSticker from './MilestoneSticker'
+import MilestoneSuitcase from './MilestoneSuitcase'
+import { earnedCount, FAMILY_NAMES, MILESTONE_COUNT, milestonePages, milestonesOf, milestoneStatus, nextMilestone, suitcasesOf, type Milestone } from '../lib/milestones'
 
 // The passport of an inductor is the passport of THEIR LIFE IN THE INDUCTION, so it is built in two layers:
 //   general   the cover and the identity page (the DNI): name, photo, nickname, career, entry and generation; then ONE sheet for the insignia of
@@ -141,7 +142,8 @@ export type PageSpec =
   | { kind: 'insignia'; medal: PersonMedal }
   | { kind: 'generation' }
   | { kind: 'committees'; index: number; count: number }
-  | { kind: 'milestones' } // what they have collected along the inductions
+  | { kind: 'suitcase'; index: number; count: number } // the stickers of the milestones earned
+  | { kind: 'milestones'; index: number; count: number } // all the milestones, earned and to come
   | { kind: 'induction'; record: MemberRecord }
   | { kind: 'subtheme'; record: MemberRecord }
   | { kind: 'committee'; record: MemberRecord; committee: string; lead: boolean }
@@ -196,7 +198,9 @@ export function pageSpecsOf(data: MemberPassportData): PageSpec[] {
   for (const medal of medalSheetsOf(data)) specs.push({ kind: 'insignia', medal }) // the insignia of the career, and the one of the other career, each on its own sheet
   specs.push({ kind: 'generation' }) // the seal of the generation and who is in it
   stampSheetsOf(data.records).forEach((_, index, all) => specs.push({ kind: 'committees', index, count: all.length })) // their collection of committee stamps
-  specs.push({ kind: 'milestones' }) // and the milestones collected with time
+  const milestones = milestonesOf(data) // what is collected with time: the suitcases with what was earned, then the list of all of them
+  suitcasesOf(milestones).forEach((_, index, all) => specs.push({ kind: 'suitcase', index, count: all.length }))
+  milestonePages(milestones).forEach((_, index, all) => specs.push({ kind: 'milestones', index, count: all.length }))
   for (const record of data.records) {
     const slots = visaSlotsOf(record, data.stamps, data.records)
     specs.push({ kind: 'induction', record })
@@ -501,44 +505,84 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
         </div>
       </>
     )
-  } else if (spec.kind === 'milestones') {
+  } else if (spec.kind === 'suitcase' || spec.kind === 'milestones') {
     articleClass = ' stamps-leaf'
     const milestones = milestonesOf(data)
     const open = (m: Milestone) =>
       setShown({
-        eyebrow: 'Hito',
+        eyebrow: `Hito · ${FAMILY_NAMES[m.family]}`,
         title: m.name,
         subtitle: m.earned ? (m.term ? `Lo ganaste en ${m.term}` : 'Ya es tuyo') : `Por ganar${m.need > 1 ? ` · ${m.have} de ${m.need}` : ''}`,
         kind: 'seal',
-        piece: <MilestonePin milestone={m.key} family={m.family} earned={m.earned} size={220} />,
+        piece: <MilestoneSticker milestone={m} named size={230} />,
         note: <p className="slot-note">{m.earned ? m.what : m.how}</p>,
       })
-    content = (
-      <>
-        <header className="leaf-head milestones-head">
-          <div className="grow">
-            <p className="doc-kicker">Se ganan con el tiempo</p>
-            <h2 className="leaf-title">Tus hitos</h2>
-          </div>
-          <p className="milestones-count">
-            <strong>{earnedCount(milestones)}</strong> de {milestones.length}
-          </p>
-        </header>
-        <div className="leaf-body milestones-body">
-          <ul className="milestones">
-            {milestones.map((m, i) => (
-              <li key={m.key} className={`milestone${m.earned ? ' done' : ''}`} style={{ ['--i' as string]: i }}>
-                <button type="button" className="milestone-btn" aria-haspopup="dialog" aria-label={`${m.name}: ${m.earned ? 'ganado' : 'por ganar'}`} onClick={() => open(m)}>
-                  <MilestonePin milestone={m.key} family={m.family} earned={m.earned} />
-                  <span className="milestone-name">{m.name}</span>
-                  <span className="milestone-status mono">{milestoneStatus(m)}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </>
+    const count = (
+      <p className="milestones-count">
+        <strong>{earnedCount(milestones)}</strong> de {MILESTONE_COUNT}
+      </p>
     )
+    if (spec.kind === 'suitcase') {
+      const next = spec.index === spec.count - 1 ? nextMilestone(milestones) : null
+      content = (
+        <>
+          <header className="leaf-head milestones-head">
+            <div className="grow">
+              <p className="doc-kicker">Tu equipaje{spec.count > 1 ? ` · ${spec.index + 1} de ${spec.count}` : ''}</p>
+              <h2 className="leaf-title">Tus hitos</h2>
+            </div>
+            {count}
+          </header>
+          <div className="leaf-body suitcase-body">
+            <MilestoneSuitcase stickers={suitcasesOf(milestones)[spec.index]} initials={initialsOf(diplomaName(person.full_name))} onOpen={open} />
+            {next && (
+              <button type="button" className="luggage-tag" aria-haspopup="dialog" onClick={() => open(next)}>
+                <span className="tag-hole" aria-hidden="true" />
+                <span className="tag-text">
+                  <span className="tag-kicker">Tu próximo sticker</span>
+                  <span className="tag-name">{next.name}</span>
+                  <span className="tag-bar" aria-hidden="true">
+                    <i style={{ width: `${Math.round((next.have / next.need) * 100)}%` }} />
+                  </span>
+                </span>
+                <span className="tag-count">
+                  {next.have}/{next.need}
+                </span>
+              </button>
+            )}
+            <button type="button" className="all-milestones" onClick={() => go(specs.findIndex((x) => x.kind === 'milestones'))}>
+              Ver los {MILESTONE_COUNT} hitos
+            </button>
+          </div>
+        </>
+      )
+    } else {
+      const list = milestonePages(milestones)[spec.index]
+      content = (
+        <>
+          <header className="leaf-head milestones-head">
+            <div className="grow">
+              <p className="doc-kicker">{[...new Set(list.map((m) => FAMILY_NAMES[m.family]))].join(' · ')}</p>
+              <h2 className="leaf-title">Todos los hitos</h2>
+            </div>
+            {count}
+          </header>
+          <div className="leaf-body milestones-body">
+            <ul className="milestones">
+              {list.map((m) => (
+                <li key={m.key} className={`milestone${m.earned ? ' done' : ''}`}>
+                  <button type="button" className="milestone-btn" aria-haspopup="dialog" aria-label={`${m.name}: ${m.earned ? 'ganado' : 'por ganar'}`} onClick={() => open(m)}>
+                    <MilestoneSticker milestone={m} />
+                    <span className="milestone-name">{m.name}</span>
+                    <span className="milestone-status mono">{milestoneStatus(m)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </>
+      )
+    }
   } else if (spec.kind === 'induction' || spec.kind === 'subtheme' || spec.kind === 'committee' || spec.kind === 'team' || spec.kind === 'letter' || spec.kind === 'visa' || spec.kind === 'closing') {
     const record = spec.record
     const theme = themeOf(record.term.theme)

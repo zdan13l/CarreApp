@@ -29,8 +29,10 @@ export function pageLabel(spec: PageSpec): string {
       return 'Tu generación'
     case 'committees':
       return spec.count > 1 ? `Tus comités · ${spec.index + 1}` : 'Tus comités'
+    case 'suitcase':
+      return spec.count > 1 ? `Tu maleta · ${spec.index + 1}` : 'Tu maleta'
     case 'milestones':
-      return 'Tus hitos'
+      return `Todos los hitos · ${spec.index + 1}`
     case 'induction':
       return 'Portada de la inducción'
     case 'subtheme':
@@ -64,6 +66,7 @@ export function chapterOf(spec: PageSpec): { key: string; title: string; subtitl
       return { key: 'dni', title: 'Tu identidad', subtitle: null }
     case 'committees':
       return { key: 'committees', title: 'Los comités', subtitle: 'Tu colección de sellos' }
+    case 'suitcase':
     case 'milestones':
       return { key: 'milestones', title: 'Los hitos', subtitle: 'Se ganan con el tiempo' }
     case 'past':

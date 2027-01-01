@@ -79,6 +79,7 @@
   --pass-navy: #031d44; --pass-navy-2: #062a5c; --pass-navy-3: #0a2a5c; --pass-gold: #f2cf7a; /* el pase de abordar */
   --puj-yellow: #f6cd00; --puj-blue: #2d5799; --puj-white: #ffffff; /* the flag of the Pontificia Universidad Javeriana: the same in both modes */
   --cruz-celeste: #72c3de; --medal-ink: #3a2a02;
+  --sticker-blue: #1f49b8; --sticker-green: #1b7a52; --sticker-purple: #6a3fa0; --sticker-red: #b3261e; --sticker-orange: #a85a00; --case: #1c3a80; --case-light: #2e56ae; --case-deep: #0b1a47; --case-strap: #a8652f; --case-strap-deep: #633619; /* the suitcase of the milestones: the same in both modes */
 }
 
 /* Modo claro: mismas variables, otros valores (el dorado de marca sigue en botones; como texto usa --gold-ink). */
@@ -139,6 +140,7 @@
   --pass-navy: #031d44; --pass-navy-2: #062a5c; --pass-navy-3: #0a2a5c; --pass-gold: #f2cf7a; /* el pase de abordar */
   --puj-yellow: #f6cd00; --puj-blue: #2d5799; --puj-white: #ffffff; /* the flag of the Pontificia Universidad Javeriana: the same in both modes */
   --cruz-celeste: #72c3de; --medal-ink: #3a2a02;
+  --sticker-blue: #1f49b8; --sticker-green: #1b7a52; --sticker-purple: #6a3fa0; --sticker-red: #b3261e; --sticker-orange: #a85a00; --case: #1c3a80; --case-light: #2e56ae; --case-deep: #0b1a47; --case-strap: #a8652f; --case-strap-deep: #633619; /* the suitcase of the milestones: the same in both modes */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -5146,20 +5148,33 @@ button.envelope:active:not(.opening) > .env-seal { transform: scale(.95); }
   .dni-stats dd { font-size: 1.1rem; }
 }
 
-/* los hitos: parches de viaje, tres por fila; los que faltan esperan en línea punteada */
+/* los hitos: la maleta con los stickers ganados y, después, la lista de todos (los que faltan en línea punteada) */
 .pp-screen .milestones-head { display: flex; align-items: end; justify-content: space-between; gap: .6rem; }
 .milestones-count { flex: none; margin: 0; color: var(--text-muted); font-size: .8125rem; font-weight: 700; white-space: nowrap; }
 .milestones-count strong { color: var(--culture-ink); font-size: 1.7rem; font-weight: 900; font-stretch: 76%; font-variant-numeric: tabular-nums; }
-.pp-screen .leaf > .leaf-body.milestones-body { display: flex; flex-direction: column; }
+.pp-screen .leaf > .leaf-body.suitcase-body, .pp-screen .leaf > .leaf-body.milestones-body { display: flex; flex-direction: column; }
+.suitcase { display: block; flex: 1 1 0; width: 100%; min-height: 11rem; overflow: visible; }
+.sticker-on { --i: 0; }
+.case-sticker[role='button'] { cursor: pointer; }
+.case-sticker:focus-visible { outline: 2px solid var(--puj-white); outline-offset: 2px; }
+.pp-screen .leaf .sticker-on { animation: seal-press .66s cubic-bezier(.2, .9, .2, 1) backwards; animation-delay: calc(var(--i) * 140ms + .25s); }
+.pp-screen .luggage-tag, .pp-screen .luggage-tag:hover:not(:disabled) { display: flex; flex: none; align-items: center; gap: .6rem; width: 100%; min-height: 0; margin: .4rem 0 0; padding: .45rem .7rem .45rem .6rem; color: var(--text); text-align: left; background: var(--surface); border: 1.5px solid var(--case-strap-deep); border-left: .5rem solid var(--case-strap); border-radius: 8px 16px 16px 8px; box-shadow: none; }
+.tag-hole { flex: none; width: .75rem; height: .75rem; border: 2.5px solid var(--foil-c); border-radius: 50%; }
+.tag-text { display: flex; flex: 1; flex-direction: column; gap: .15rem; min-width: 0; }
+.tag-kicker { color: var(--text-muted); font-size: .75rem; font-weight: 700; }
+.tag-name { font-size: 1rem; font-weight: 900; font-stretch: 76%; text-transform: uppercase; line-height: 1.05; }
+.tag-bar { display: block; height: .35rem; overflow: hidden; background: var(--border); border-radius: 3px; }
+.tag-bar i { display: block; height: 100%; background: var(--culture-ink); }
+.tag-count { flex: none; color: var(--culture-ink); font-weight: 900; font-variant-numeric: tabular-nums; }
+.pp-screen .all-milestones, .pp-screen .all-milestones:hover:not(:disabled) { flex: none; align-self: center; min-height: 2rem; margin: .2rem 0 0; padding: .2rem .8rem; color: var(--culture-ink); font-size: .8125rem; font-weight: 800; background: transparent; border: 0; box-shadow: none; text-decoration: underline; text-underline-offset: 3px; }
 .milestones { display: grid; flex: 1 0 auto; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: space-evenly; gap: .35rem .25rem; margin: 0; padding: 0; list-style: none; }
-.milestone { --i: 0; min-width: 0; }
+.milestone { min-width: 0; }
 .pp-screen .milestone-btn, .pp-screen .milestone-btn:hover:not(:disabled) { display: flex; flex-direction: column; align-items: center; gap: .1rem; width: 100%; min-height: 0; padding: 0; color: var(--text); background: transparent; border: 0; box-shadow: none; }
 .milestone-btn svg { width: min(3.6rem, 100%); height: auto; aspect-ratio: 1; }
 .milestone-name { font-size: .75rem; font-weight: 800; line-height: 1.05; text-align: center; }
 .milestone-status { color: var(--text-muted); font-size: .75rem; font-weight: 700; line-height: 1.05; }
 .milestone:not(.done) .milestone-name { color: var(--text-muted); }
-.pp-screen .leaf .milestone.done svg { animation: seal-press .66s cubic-bezier(.2, .9, .2, 1) backwards; animation-delay: calc(var(--i) * 70ms + .25s); }
-@media (prefers-reduced-motion: reduce) { .pp-screen .leaf .milestone.done svg { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .pp-screen .leaf .sticker-on { animation: none; } }
 @media (min-height: 880px) { .milestone-btn svg { width: min(4.6rem, 100%); } }
-@media (max-height: 740px) { .milestone-btn svg { width: min(2.7rem, 100%); } .milestones { gap: .2rem; } }
-@media (max-height: 700px) { .pp-screen .milestones-head .doc-kicker { display: none; } .milestone-btn svg { width: min(1.95rem, 100%); } .milestones { gap: .1rem .2rem; } }
+@media (max-height: 740px) { .milestone-btn svg { width: min(2.7rem, 100%); } .milestones { gap: .2rem; } .suitcase { min-height: 9rem; } }
+@media (max-height: 700px) { .pp-screen .milestones-head .doc-kicker { display: none; } .milestone-btn svg { width: min(1.95rem, 100%); } .milestones { gap: .1rem .2rem; } .tag-kicker { display: none; } .pp-screen .all-milestones { min-height: 1.6rem; margin: 0; } }
