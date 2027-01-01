@@ -107,10 +107,10 @@ describe('one passport for the whole life in the induction', () => {
   })
 
   it('the identity sheet stays still: the whole photo with the names centred on it, and it only scrolls as a last resort', () => {
-    expect(css).toMatch(/\.dni-hero img \{[^}]*object-fit: contain/)
+    expect(css).toMatch(/\.dni-hero img \{[^}]*object-fit: cover/)
     expect(css).toMatch(/\.dni-hero-name \{[^}]*text-align: center/)
     expect(css).toMatch(/\.leaf\.dni-leaf \{[^}]*overflow: hidden auto/)
-    expect(css).toMatch(/@media \(max-height: 680px\) \{[^}]*\.dni-bars \{ display: none/) // short phones lose the barcode bars before they lose data
+    expect(css).not.toMatch(/\.dni-bars \{ display: none/) // the barcode is on every phone: what gives way is the photo
     expect(css).not.toMatch(/\.dni-band|\.dni-chip|\.dni-micro/)
   })
 
@@ -192,12 +192,12 @@ describe('one passport for the whole life in the induction', () => {
     expect(css).toMatch(/\.profile-card \.form\[hidden\] \{ display: none; \}/)
   })
 
-  it('the photo of the identity sheet is a whole square and the logo of the group lies whole under it, on screen and in the PDF', () => {
-    expect(css).toMatch(/\.pp-screen \.leaf > \.dni-hero \{[^}]*aspect-ratio: 1;/)
+  it('on a short phone the photo of the identity sheet gives way, never the data; the logo of the group lies whole behind the data', () => {
+    expect(css).toMatch(/\.pp-screen \.leaf > \.dni-hero \{[^}]*flex: 100 1 0;[^}]*max-height: calc\(100cqw \+ 1\.9rem\)/) // a whole square when it fits
     expect(css).toMatch(/\.leaf\.dni-leaf \{ container-type: size;/)
-    expect(css).toMatch(/\.leaf\.dni-leaf > \.leaf-mark\.group \{ top: min\(100cqw \+ 1\.9rem, 100cqh - 9\.5rem\)/) // never behind the photo
-    expect(css).toMatch(/@container \(min-aspect-ratio: 1 \/ 2\) \{[\s\S]*?grid-auto-flow: column/) // short sheets: the four figures in one row
-    expect(read('src/lib/passportPdf.ts')).toMatch(/const HERO = PAGE_W/)
+    expect(css).toMatch(/\.leaf\.dni-leaf > \.leaf-mark\.group \{ top: auto; bottom: 3\.9rem; height: 10\.5rem;/) // never behind the photo
+    expect(css).not.toMatch(/\.leaf \.dni-stats \{[^}]*grid-auto-flow: column/) // two by two on every phone
+    expect(read('src/components/MemberPassport.tsx')).not.toContain('dni-hero-blur') // no side bars
   })
 
   it('lies on the patterned page of the base; open, its background is the opposite of the theme so the sheet stands out', () => {
