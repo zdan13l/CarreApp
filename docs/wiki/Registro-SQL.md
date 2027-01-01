@@ -87,7 +87,7 @@ Historial de **todos los scripts SQL aplicados** en el proyecto de Supabase. Cad
 | 0072 | [`0072_gente_del_pasaporte.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0072_gente_del_pasaporte.sql) | 2026-12-12 | El pasaporte enseña con foto a la pareja del grupo, al coordi y a los compañeros de cada comité y a la generación |
 | 0073 | [`0073_texto_de_la_insignia.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0073_texto_de_la_insignia.sql) | 2026-12-23 | Cada insignia puede llevar el texto que el pasaporte enseña bajo la medalla, escrito por el coordinador |
 | 0074 | [`0074_carrera_de_la_gente.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0074_carrera_de_la_gente.sql) | 2026-12-24 | El pasaporte sabe qué estudia cada persona que enseña, para mostrarlo al tocar su foto |
-| 0075 | [`0075_cartas_largas.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0075_cartas_largas.sql) | pendiente | Las cartas del pasaporte pueden ser largas: de 700 a 3000 caracteres |
+| 0075 | [`0075_cartas_largas.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0075_cartas_largas.sql) | 2026-12-31 | Las cartas del pasaporte pueden ser largas: de 700 a 3000 caracteres |
 | — | [`push_setup.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/push_setup.sql) | _pendiente_ | Guarda la clave del envío y programa la revisión cada 10 s (se corre una vez, con tu clave) |
 | — | [`seed_admin.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/seed_admin.sql) | 2026-11-15 | Crea el primer administrador y la Carrera inicial (no es una migración; se corre una vez) |
 
@@ -1087,7 +1087,7 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 
 **Verificación.** `tests/db/cartas-largas-0075.test.ts` (entra una carta de 3000, no una de 3001 ni una vacía). A mano: `select pg_get_constraintdef(oid) from pg_constraint where conname = 'passport_words_message_check';` debe decir 3000. Si no se aplica, la app sigue funcionando: solo falla al guardar un texto de más de 700 caracteres, y lo dice.
 
-**Aplicada en producción:** pendiente.
+**Aplicada en producción:** sí, el 2026-12-31 (la aplicó el mantenedor a mano en el SQL Editor).
 
 **Cómo revertir.** Solo si ningún texto pasa de 700: `alter table public.passport_words drop constraint passport_words_message_check; alter table public.passport_words add constraint passport_words_message_check check (length(trim(message)) between 1 and 700);`
 
