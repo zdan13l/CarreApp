@@ -6,7 +6,7 @@ Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
 - A nadie le aparecía la carta de su carrera: no había ninguna escrita y, a diferencia de las demás, esa no tenía sobre en espera.
 - Quien coordina una carrera es quien estudia ahí y coordina un comité distinto del Chalecómite. Quien solo coordina el Chalecómite le escribe solo a su comité.
-- El sobre espera desde ya y dice «Carta de Sara» (el nombre sale de la base de datos: migración 0078, **pendiente de aplicar**).
+- El sobre espera desde ya y dice «Carta de Sara» (el nombre sale de la base de datos: migración 0078, aplicada el 2027-01-01).
 - Con el mapa completo de cartas: el Chalecómite ya no escribe a los neoinductores; ellos le escriben a cada persona del comité y solo esa persona la lee. Quien coordina un comité no recibe un sobre de sí mismo. La carta a un comité la lee solo su gente. Todo entra en la misma 0078.
 - Comprobado con la estructura real de la 2710 en una base local (una carta en cada casilla): ninguna entrega equivocada.
 
