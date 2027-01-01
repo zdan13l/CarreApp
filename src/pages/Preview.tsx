@@ -253,6 +253,8 @@ function memberData(role: PassportRole, culture: string, career: string, query: 
         { kind: 'committee' as const, record_id: 'rec2', committee: key, person_id: `n-${key}`, full_name: 'Valentina Gómez', nickname: 'Vane', photo_path: null, is_lead: false },
         { kind: 'committee' as const, record_id: 'rec2', committee: key, person_id: `o-${key}`, full_name: 'Camilo Mora', nickname: null, photo_path: null, is_lead: false },
       ]),
+      // the coordi of their career, who has not written yet (migration 0078)
+      { kind: 'career' as const, record_id: 'rec2', committee: null, person_id: 'coordi-carrera', full_name: 'Sara Lucía Montes', nickname: 'Sara', photo_path: null, is_lead: true, career: 'Ingeniería de Sistemas' },
       ...['Cami', 'Jorchi', 'Dianita', 'Luchi', 'Pablo', 'Santi', 'Isa', 'Tomás'].map((nick, i) => ({ kind: 'generation' as const, record_id: null, committee: null, person_id: `g${i}`, full_name: `${nick} Apellido`, nickname: nick, photo_path: i % 3 === 0 ? '/campus-800.jpg' : null, is_lead: false, career: ['Bioingeniería', 'Ingeniería de Sistemas', 'Ingeniería Electrónica', 'Ingeniería Civil', 'Ingeniería Industrial', 'Microbiología'][i % 6] })),
     ],
     words: [

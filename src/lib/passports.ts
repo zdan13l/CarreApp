@@ -92,10 +92,11 @@ export interface PassportContextRow {
   event_active: boolean
 }
 
-/** One person the passport shows, from `my_passport_people()` (migration 0072): a mate of the group or the base, of a committee, or of the generation. */
+/** One person the passport shows, from `my_passport_people()` (migrations 0072 and 0078): a mate of the group or the base, of a committee or of the
+ * generation, or the coordi of their career. */
 export interface PassportPersonRow {
-  kind: 'partner' | 'committee' | 'generation'
-  record_id: string | null // MY record (partner and committee)
+  kind: 'partner' | 'committee' | 'generation' | 'career'
+  record_id: string | null // MY record (partner, committee and career)
   committee: string | null // the committee key (committee)
   person_id: string
   full_name: string

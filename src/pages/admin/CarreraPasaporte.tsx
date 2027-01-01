@@ -12,7 +12,7 @@ import { allCommittees, committeeColour, committeeOf, committeesOfRecord, type C
 import { confirmDialog } from '../../lib/dialog'
 import { toneColourOf } from '../../lib/groupTone'
 import {
-  authorsFor, careerGroupOf, careerGroupName, COORDIS_SIGNATURE, coordisOf, letterTitle, NEO_COMMITTEE, nickOf, signatureOf, signOff, wordOf, WORDS_MAX,
+  authorsFor, careerGroupOf, careerGroupName, COORDIS_SIGNATURE, coordisOf, isCareerCoordi, letterTitle, NEO_COMMITTEE, nickOf, signatureOf, signOff, wordOf, WORDS_MAX,
   type Candidate, type CareerGroup, type Careers, type PassportWord, type WordKind,
 } from '../../lib/passportWords'
 import { photoUrl } from '../../lib/storage'
@@ -134,7 +134,7 @@ export interface Slots {
 
 /**
  * The texts of an induction, in the order they are shown: the one of all the coordis; the ones of each committee (a letter from and to each of its
- * coordis; the committee of the new inductors also writes with them); and the ones of each group of careers with the coordis who study it. A text
+ * coordis; the committee of the new inductors also writes with them); and the ones of each group of careers with its coordi (`isCareerCoordi`). A text
  * already written for somebody who no longer coordinates keeps its card, so that it can be seen and removed.
  */
 export function slotsOf(committees: Committee[], people: Candidate[], careers: Careers, words: PassportWord[], termId: string, termName: string): Slots {
@@ -168,13 +168,16 @@ export function slotsOf(committees: Committee[], people: Candidate[], careers: C
 
   const groupOf = (p: Candidate) => careerGroupOf(p.career, careers.list)
   const letters = written(['to_group', 'from_group'], null)
+  const heads = coordis.filter(isCareerCoordi) // who writes to a career: not whoever only coordinates the committee of the new inductors
+  const neoName = committees.find((c) => c.key === NEO_COMMITTEE)?.name ?? 'Bienvenida'
+  const nobodyHeads = (group: string) => `${group} todavía no tiene coordi: es quien estudia ahí y coordina un comité distinto de ${neoName}.`
   const pair = (id: string | null, group: CareerGroup): Slot[] => [
-    slot('to_group', null, id, group.name, `Los inductores de ${group.name}`, `Ningún coordi estudia en ${group.name} todavía.`),
-    slot('from_group', null, id, group.name, id ? `Solo ${nameOf(id)}` : 'Solo su coordi', id ? `Nadie más es de ${group.name} en esta inducción.` : `Ningún coordi estudia en ${group.name} todavía.`),
+    slot('to_group', null, id, group.name, `Los inductores de ${group.name}`, nobodyHeads(group.name)),
+    slot('from_group', null, id, group.name, id ? `Solo ${nameOf(id)}` : 'Solo su coordi', id ? `Nadie más es de ${group.name} en esta inducción.` : nobodyHeads(group.name)),
   ]
   const placed = new Set<string>()
   const boxes = careers.groups.map((group) => {
-    const now = coordis.filter((p) => groupOf(p) === group.id).map((p) => p.passport_id)
+    const now = heads.filter((p) => groupOf(p) === group.id).map((p) => p.passport_id)
     // a letter of somebody of this group who stopped coordinating stays in its box
     const old = letters.map((w) => w.coordi_id ?? '').filter((id) => id && !now.includes(id) && people.some((p) => p.passport_id === id && groupOf(p) === group.id))
     const ids = [...now, ...new Set(old)]
@@ -190,7 +193,7 @@ export function slotsOf(committees: Committee[], people: Candidate[], careers: C
     committees: committees.map((c) => ({ committee: c, slots: of(c) })),
     careers: boxes,
     stray: letters.filter((w) => w.coordi_id && !placed.has(w.coordi_id)).map((w) => slot(w.kind, null, w.coordi_id!, null, `Solo se ve si ${nameOf(w.coordi_id!)} vuelve a un grupo`, 'Ya no tiene grupo de carrera.')),
-    groupless: coordis.filter((p) => !groupOf(p)).map(nickOf),
+    groupless: heads.filter((p) => !groupOf(p)).map(nickOf),
   }
 }
 

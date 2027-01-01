@@ -191,6 +191,7 @@ export const generationMatesOf = (data: MemberPassportData) => (data.people ?? [
 export const readerOf = (data: MemberPassportData, record: MemberRecord) => ({
   name: data.person.nickname?.trim() || data.person.full_name.split(' ')[0],
   group: careerGroupName(record.career, data.careers ?? CAREERS),
+  coordis: (data.people ?? []).filter((p) => p.kind === 'career' && p.record_id === record.id).map((p) => ({ id: p.person_id, name: callName(p) })),
 })
 
 /** The pages of the booklet in order: the identity page, the collection of committee stamps, then three or more pages for each induction, then the blank ones. */
@@ -738,7 +739,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
       const to = readerOf(data, record).name
       const mark = symbol ? <span className="mark-symbol" style={{ '--symbol': `url(${assetUrl(symbol)})` } as CSSProperties} /> : <CultureEmblem culture={ornament} size={64} />
       articleClass += ' envelope-leaf'
-      content = <LetterEnvelope term={record.term.name} title={title} from={from} to={to} waiting={written ? null : emptyLetter(kind, of)} mark={mark} onOpen={() => setReading(true)} />
+      content = <LetterEnvelope term={record.term.name} title={title} from={from} to={to} waiting={written ? null : emptyLetter(kind, of, spec.letter.author)} mark={mark} onOpen={() => setReading(true)} />
       if (reading && written) {
         letter = (
           <LetterReader term={record.term.name} title={title} from={from} to={to} message={written.message} signature={signatureOf(written)} signOff={signOff(kind, of, group)} author={written.author_name ?? null} mark={mark} style={articleStyle} onClose={() => setReading(false)} />

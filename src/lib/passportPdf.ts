@@ -916,7 +916,7 @@ export function letterSheets(rows: string[]): string[][] {
 }
 
 const paragraphs = (message: string) => message.split('\n').flatMap((part) => (part.trim() ? wrap(part, 56) : ['']))
-const letterRows = ({ kind, committee, word }: Letter) => paragraphs(word ? word.message.trim() : emptyLetter(kind, committee))
+const letterRows = ({ kind, committee, author, word }: Letter) => paragraphs(word ? word.message.trim() : emptyLetter(kind, committee, author))
 
 /** One letter of the induction: what was written to this person, signed by its author, on as many sheets as it takes. */
 function letterPages(ctx: PageContext, record: MemberRecord, letter: Letter, no: number, total: number): string[] {
