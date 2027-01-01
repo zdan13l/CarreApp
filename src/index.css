@@ -2247,6 +2247,15 @@ button.profile-remove.ghost:hover:not(:disabled) { color: var(--on-hero); backgr
 .profile-card-head h2 { margin: 0; font-size: 1.15rem; line-height: 1.2; }
 .profile-card-head p { margin: .2rem 0 0; font-size: .875rem; line-height: 1.4; }
 .profile-card .form { gap: .9rem; }
+.profile-card .form[hidden] { display: none; }
+.profile-card-head.folds { position: relative; align-items: center; margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+.profile-card-head.folds:has([aria-expanded='true']) { margin-bottom: .9rem; padding-bottom: .85rem; border-bottom: 1px solid var(--border); }
+.profile-card-head.folds > div { flex: 1; min-width: 0; }
+.profile-card-head .profile-toggle, .profile-card-head .profile-toggle:hover:not(:disabled) { display: inline; min-height: 0; margin: 0; padding: 0; color: inherit; font: inherit; text-align: left; background: none; border: 0; border-radius: 0; box-shadow: none; transform: none; }
+.profile-card-head .profile-toggle::after { content: ''; position: absolute; inset: -1rem; }
+.profile-chevron { flex: none; color: var(--text-muted); transition: transform .2s cubic-bezier(.23, 1, .32, 1); }
+.profile-card-head.folds:has([aria-expanded='true']) .profile-chevron { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .profile-chevron { transition: none; } }
 .profile-card .form label { gap: .35rem; }
 .profile-card input { min-height: 48px; }
 .profile-card .pass-field, .at-field { display: block; position: relative; }
@@ -5189,3 +5198,27 @@ button.envelope:active:not(.opening) > .env-seal { transform: scale(.95); }
 .ms-done small { font-size: .75rem; font-weight: 800; }
 .ms-done strong { font-size: .95rem; font-weight: 900; font-stretch: 76%; line-height: 1; }
 .ms-empty { margin: 2rem 1rem; color: var(--text-muted); text-align: center; }
+
+/* la pestaña del pasaporte es fija: el teléfono no se desliza ni rebota, y la portada toma el alto que queda entre la barra de arriba y la
+   de abajo (en un teléfono acostado no cabe: ahí sí se desliza) */
+@media (min-height: 30rem) {
+  html:has(.member-view:not([hidden])), body:has(.member-view:not([hidden])) { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  .page:has(> .member-view:not([hidden])) { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0; }
+  .page > .member-view:not([hidden]) { display: flex; flex: 1; flex-direction: column; min-height: 0; touch-action: none; }
+  .page:has(> .member-view:not([hidden])) > .nav-spacer { flex: none; }
+  .member-view .pp { flex: 1; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: center; min-height: 0; }
+  .member-view button.pp-cover.ghost { height: min(100%, 780px); }
+}
+/* (the height a container query reads is the one inside the padding of the cover) */
+@container (max-height: 430px) {
+  .pp-cover .mrz, .pp-cover-rule { display: none; }
+  .pp-cover-bottom { grid-row: 8; } /* it stays at the foot even when something above it is gone */
+  .pp-plate { width: clamp(84px, min(36cqw, 22cqh), 130px); }
+  .pp-cover-medal { margin: 0; }
+  .pp-cover-title { font-size: 2rem; }
+  .pp-cover-name { margin: .35rem 0 0; font-size: 1.15rem; }
+}
+@container (max-height: 290px) {
+  .pp-cover-top, .pp-cover-career { display: none; }
+}
+@media (max-height: 40rem) { .member-view button.pp-cover.ghost { padding: 1.4rem 1.5rem; } }

@@ -1,4 +1,4 @@
-import { AtSign, Camera, Check, Download, GraduationCap, KeyRound, Trash2, UserRound, X } from 'lucide-react'
+import { AtSign, Camera, Check, ChevronDown, Download, GraduationCap, KeyRound, Trash2, UserRound, X } from 'lucide-react'
 import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { confirmDialog } from '../lib/dialog'
 import type { PassportPerson } from '../lib/passports'
@@ -48,14 +48,24 @@ function Rule({ state, children }: { state: 'idle' | 'ok' | 'bad'; children: Rea
   )
 }
 
-function CardHead({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
+/** The head of a card. With `onToggle` the card folds: the whole head opens and closes what is under it. */
+function CardHead({ icon, title, open, controls, onToggle, children }: { icon: ReactNode; title: string; open?: boolean; controls?: string; onToggle?: () => void; children: ReactNode }) {
   return (
-    <header className="profile-card-head">
+    <header className={`profile-card-head${onToggle ? ' folds' : ''}`}>
       <span className="profile-card-icon" aria-hidden="true">{icon}</span>
       <div>
-        <h2>{title}</h2>
+        <h2>
+          {onToggle ? (
+            <button type="button" className="profile-toggle" aria-expanded={open} aria-controls={controls} onClick={onToggle}>
+              {title}
+            </button>
+          ) : (
+            title
+          )}
+        </h2>
         <p className="muted">{children}</p>
       </div>
+      {onToggle && <ChevronDown className="profile-chevron" size={22} aria-hidden="true" />}
     </header>
   )
 }
@@ -69,6 +79,8 @@ export default function MemberProfile({ person, actions }: { person: PassportPer
   const [local, setLocal] = useState<string | null>(null)
   const [section, setSection] = useState<Section | null>(null) // where the last answer belongs: it is shown in that card, not up in the page
   const [cropping, setCropping] = useState<File | null>(null)
+  const [open, setOpen] = useState<'username' | 'password' | null>(null) // both start folded: one is opened when the person wants it
+  const toggle = (which: 'username' | 'password') => setOpen((now) => (now === which ? null : which))
   const picker = useRef<HTMLInputElement>(null)
   const { busy } = actions
 
@@ -141,10 +153,10 @@ export default function MemberProfile({ person, actions }: { person: PassportPer
       {cropping && <PhotoCropDialog file={cropping} title="Acomoda tu foto" onCancel={() => setCropping(null)} onConfirm={(cropped) => { setCropping(null); start('photo'); actions.changePhoto(cropped) }} />}
 
       <section className="card profile-card">
-        <CardHead icon={<AtSign size={20} />} title="Mi usuario">
+        <CardHead icon={<AtSign size={20} />} title="Mi usuario" open={open === 'username'} controls="profile-username" onToggle={() => toggle('username')}>
           Puedes cambiarlo si el nuevo está libre.
         </CardHead>
-        <form className="form" onSubmit={onUsername}>
+        <form id="profile-username" className="form" hidden={open !== 'username'} onSubmit={onUsername}>
           <label>
             Usuario
             <span className="at-field">
@@ -171,10 +183,10 @@ export default function MemberProfile({ person, actions }: { person: PassportPer
       </section>
 
       <section className="card profile-card">
-        <CardHead icon={<KeyRound size={20} />} title="Contraseña">
+        <CardHead icon={<KeyRound size={20} />} title="Contraseña" open={open === 'password'} controls="profile-password" onToggle={() => toggle('password')}>
           Si la olvidas, el coordi te genera una nueva.
         </CardHead>
-        <form className="form" onSubmit={onPassword}>
+        <form id="profile-password" className="form" hidden={open !== 'password'} onSubmit={onPassword}>
           <label>
             Contraseña actual
             <PasswordInput value={current} autoComplete="current-password" onChange={(e) => setCurrent(e.target.value)} />
