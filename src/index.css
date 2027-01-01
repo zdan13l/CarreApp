@@ -68,7 +68,7 @@
   --ink-4: #c7a6ff;
   --ink-5: #ffb862;
   /* the colour of each committee: the one of its logo (public/comites/<key>-color.svg) and of its card in Comités; Bienvenida is the periwinkle blue the coordi chose */
-  --committee-meraki: #8948d4; --committee-carrera: #d93545; --committee-conzumo: #ad3156; --committee-caos: #df7e3e; --committee-clausura: #3259c2; --committee-bienvenida: #6c98e3;
+  --committee-meraki: #8948d4; --committee-carrera: #d93545; --committee-conzumo: #ad3156; --committee-caos: #df7e3e; --committee-clausura: #3259c2; --committee-bienvenida: #6c98e3; --stamp-gold: #e5b94a;
   /* colour of each group of careers in Carreras y temáticas (and a few more for the groups that may come) */
   --tone-orange: #ff8a1f; --tone-yellow: #ffe033; --tone-red: #ff5b57; --tone-green: #35d98a; --tone-blue: #5b8dff; --tone-purple: #c7a6ff; --tone-teal: #3fd0d0; --tone-pink: #ff8fc8;
   --bright-1: #86adff; --bright-2: #ff8f86; --bright-3: #62e3ac; --bright-4: #c7a6ff; --bright-5: #ffb862; /* the inks on a dark cover */
@@ -129,7 +129,7 @@
   --ink-4: #6a3fa0;
   --ink-5: #a85a00;
   /* the colour of each committee: the one of its logo (public/comites/<key>-color.svg) and of its card in Comités; Bienvenida is the periwinkle blue the coordi chose */
-  --committee-meraki: #8948d4; --committee-carrera: #d93545; --committee-conzumo: #ad3156; --committee-caos: #df7e3e; --committee-clausura: #3259c2; --committee-bienvenida: #6c98e3;
+  --committee-meraki: #8948d4; --committee-carrera: #d93545; --committee-conzumo: #ad3156; --committee-caos: #df7e3e; --committee-clausura: #3259c2; --committee-bienvenida: #6c98e3; --stamp-gold: #8a6008;
   --tone-orange: #f27405; --tone-yellow: #f2c400; --tone-red: #d92b2b; --tone-green: #1e9e5a; --tone-blue: #2458d6; --tone-purple: #6a3fa0; --tone-teal: #0f7f87; --tone-pink: #b5338a;
   --bright-1: #86adff; --bright-2: #ff8f86; --bright-3: #62e3ac; --bright-4: #c7a6ff; --bright-5: #ffb862; /* the inks on a dark cover */
   --logo-ink: #013c9c;
@@ -3887,13 +3887,6 @@ button.seal-add:disabled { cursor: default; opacity: 1; } /* the card stays as i
 .logo-version small { color: var(--text-muted); }
 
 /* Pasaporte: la parte general de los comités (el símbolo, la frase y qué es cada uno; igual en todas las inducciones) */
-.committee-intro { display: grid; gap: 1.6rem; margin: 0; padding: 0; list-style: none; }
-.committee-intro li { display: flex; align-items: flex-start; gap: 1rem; padding-bottom: 1.3rem; border-bottom: 1px dashed var(--border-strong); }
-.committee-intro li:last-child { padding-bottom: 0; border-bottom: 0; }
-.committee-intro li > div { min-width: 0; }
-.committee-intro-name { margin: 0; color: var(--text); font-size: 1.5rem; font-stretch: 76%; font-weight: 800; letter-spacing: 0; text-transform: none; line-height: 1.1; }
-.committee-intro-phrase { margin: .25rem 0 .5rem; color: var(--text-muted); font-size: .95rem; font-style: italic; line-height: 1.35; }
-.committee-intro-text { margin: 0; color: var(--text); font-size: .9rem; line-height: 1.5; }
 
 /* ---------- Bases (step 4): a card per base with the photo of the place, what it has and lacks and the seal it prints; edited in a window with tabs ---------- */
 .config-section-head .base-seals-link { margin: 0 0 0 auto; min-height: 34px; padding: .3rem .8rem; font-size: .8125rem; }
@@ -4432,7 +4425,7 @@ button.pp-icon-btn.ghost:disabled { opacity: .35; }
 .pp-screen .leaf-body > :last-child { margin-bottom: .6rem; }
 
 /* texto justificado en todas las hojas, con guiones para que nunca choque con el margen */
-.pp-screen .words-text, .pp-screen .subtheme-myth, .pp-screen .pp-about, .pp-screen .committee-intro-text, .pp-screen .committee-intro-phrase, .pp-screen .muted, .pp-screen .slot-note, .pp-screen .team-note { text-align: justify; text-justify: inter-word; hyphens: none; -webkit-hyphens: none; overflow-wrap: break-word; word-break: normal; }
+.pp-screen .words-text, .pp-screen .subtheme-myth, .pp-screen .pp-about, .pp-screen .muted, .pp-screen .slot-note, .pp-screen .team-note { text-align: justify; text-justify: inter-word; hyphens: none; -webkit-hyphens: none; overflow-wrap: break-word; word-break: normal; }
 .pp-screen .slot-note { text-align: center; text-wrap: balance; hyphens: manual; }
 .pp-screen .subtheme-myth, .pp-screen .team-note { text-align: center; hyphens: manual; }
 .pp-screen .leaf-title, .pp-screen .doc-kicker { text-align: left; overflow-wrap: anywhere; }
@@ -4693,7 +4686,7 @@ button.pp-cover.ghost:active .pp-cover-hint { transform: scale(.97); }
 .pp-screen .leaf, .pp-screen .insignia-story, .committee-zoom-info, .insignia-story { hyphens: none; -webkit-hyphens: none; }
 .pp-screen .leaf p { text-wrap: pretty; }
 .pp-screen .leaf { padding-inline: .95rem; }
-.pp-screen .insignia-story.page p, .pp-screen .words-text, .pp-screen .committee-intro-text, .pp-screen .pp-about { text-align: justify; text-justify: inter-word; word-spacing: -.02em; letter-spacing: -.003em; }
+.pp-screen .insignia-story.page p, .pp-screen .words-text, .pp-screen .pp-about { text-align: justify; text-justify: inter-word; word-spacing: -.02em; letter-spacing: -.003em; }
 .pp-screen .insignia-story.page p { font-size: .94rem; line-height: 1.48; }
 .pp-screen .leaf-body.insignia-page { justify-content: flex-start; gap: .5rem; padding-top: .3rem; }
 .pp-screen .insignia-page .insignia-big { margin: 0; padding: 0; min-height: 0; }
@@ -4708,10 +4701,6 @@ button.pp-cover.ghost:active .pp-cover-hint { transform: scale(.97); }
 .badge-text-form .muted { margin: 0; font-size: .875rem; }
 .badge-text-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
 .badge-text-btn { min-height: 40px; }
-.pp-screen .committee-intro-phrase { text-align: left; text-justify: auto; }
-.pp-screen .committee-intro li { gap: .75rem; }
-.pp-screen .committee-intro li > :first-child { flex: none; }
-.pp-screen .committee-intro li > :first-child svg, .pp-screen .committee-intro li > :first-child img { width: 78px; height: 78px; }
 
 /* a person of the passport: the portrait is the button, and opened big it is their photo, their name and what they study */
 button.ghost.portrait-btn, button.ghost.portrait-btn:hover:not(:disabled) { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: .15rem; width: 100%; min-height: 0; padding: 0; color: inherit; font: inherit; line-height: normal; text-align: center; background: none; border: 0; border-radius: 16px; }
@@ -4863,3 +4852,14 @@ button.ghost.portrait-btn, button.ghost.portrait-btn:hover:not(:disabled) { disp
   .pp-screen .leaf.yearbook .year-disc.two { width: auto; }
   .pp-screen .leaf.yearbook .year-disc svg { max-width: 5rem; max-height: 5rem; }
 }
+
+/* «Tus comités»: one rubber stamp for every induction in a committee */
+.pp-screen .leaf.stamps-leaf > .leaf-mark { display: none; }
+.pp-screen .leaf .stamps-head .grow { flex: 1; text-align: center; }
+.pp-screen .leaf .leaf-body.committee-stamps { display: flex; align-items: stretch; justify-content: center; padding: 0; overflow: hidden; -webkit-mask-image: none; mask-image: none; }
+.committee-stamps .stamp-sheet { display: block; flex: 1; width: 100%; height: 100%; min-height: 0; max-width: none; overflow: visible; }
+.stamp-hit { cursor: pointer; outline: none; }
+.stamp-hit:focus-visible path { stroke-width: 5; }
+.pp-screen .pp-stamp { transform-box: fill-box; transform-origin: center; animation: seal-land .66s cubic-bezier(.2, .9, .2, 1) backwards; }
+.pp-show-note em { display: block; margin-bottom: .45rem; color: var(--text); font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .pp-screen .pp-stamp { animation: none; } }

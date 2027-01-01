@@ -3,7 +3,7 @@ import { committeeOf } from './committees'
 import { themeOf } from './themes'
 
 // The index of the passport: the pages of the booklet grouped by chapter, so a passport that grows with every induction can be crossed in two taps.
-// A chapter is the identity page, the general pages of the committees, ONE induction (its own pages, in order) or the blank pages at the end.
+// A chapter is the identity page, the collection of committee stamps, ONE induction (its own pages, in order) or the blank pages at the end.
 export interface IndexEntry {
   page: number // the position in the booklet, from 0
   label: string
@@ -28,7 +28,7 @@ export function pageLabel(spec: PageSpec): string {
     case 'generation':
       return 'Tu generación'
     case 'committees':
-      return `Los comités · ${spec.index + 1}`
+      return spec.count > 1 ? `Tus comités · ${spec.index + 1}` : 'Tus comités'
     case 'induction':
       return 'Portada de la inducción'
     case 'subtheme':
@@ -59,7 +59,7 @@ export function chapterOf(spec: PageSpec): { key: string; title: string; subtitl
     case 'generation':
       return { key: 'dni', title: 'Tu identidad', subtitle: null }
     case 'committees':
-      return { key: 'committees', title: 'Los comités', subtitle: 'Quiénes son' }
+      return { key: 'committees', title: 'Los comités', subtitle: 'Tu colección de sellos' }
     case 'blank':
       return { key: 'blank', title: 'Lo que viene', subtitle: 'Páginas para tus próximas inducciones' }
     default:

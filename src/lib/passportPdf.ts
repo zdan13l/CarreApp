@@ -10,6 +10,8 @@ import { airportCode } from './flight'
 import { embedBadgePictures } from './badgePictures'
 import { logoDataUrl } from './committeeLogo'
 import { bakedLogoUrl, COMMITTEES, committeeIntroPages, committeeOf, committeesOfRecord, fileNameMatches, hasFileLogo, hasLogo, logoUrl, type Committee } from './committees'
+import { stampArtOf, stampSheetsOf, type StampSheet } from './committeeStamps'
+import CommitteeStamps, { type StampPalette } from '../components/CommitteeStamps'
 import { assetUrl, embedSealAssets, generationPicture, generationsOf, sealedGenerationsOf, sealForSeed, sealInkVar } from './seals'
 import { ageOf } from './birthday'
 import { callName, personNumber, PASSPORT_ROLE_LONG } from './passports'
@@ -158,6 +160,7 @@ export interface PdfAssets {
   photo: string | null // the picture of the person as a data URL
   photos?: Record<string, string> // the photos of groups and bases (by storage path) as data URLs
   logos?: Record<string, string> // the logos of the committees as data URLs: `meraki` (the coloured one) and `meraki-gold` (the golden one, for who coordinates)
+  stampArt?: Record<string, string> // the drawing of each committee inside its stamp, by key
   font: string // the data URL of the font
   script?: string // and of the cursive one of the signatures
 }
@@ -541,6 +544,26 @@ function logoImage(ctx: PageContext, key: string, gold: boolean, x: number, y: n
   return `<circle cx="${x + r}" cy="${y + r}" r="${r - 4}" fill="none" stroke="${gold ? '#a47c28' : committeeInk(key, c?.ink ?? 1, c?.color)}" stroke-width="3"/>${text(x + r, y + r + size * 0.14, initial, { size: size * 0.4, weight: 800, fill: gold ? '#a47c28' : committeeInk(key, c?.ink ?? 1, c?.color), anchor: 'middle' })}`
 }
 
+// The inks of the committee stamps on the paper of the PDF: the colour of the committee, and gold for who coordinated it.
+const STAMP_PDF: StampPalette = { ink: (c, lead) => (lead ? '#8a6008' : committeeInk(c.key, c.ink, c.color)), gold: '#8a6008', paper: PAPER, faint: FAINT, line: LINE }
+
+/** «Tus comités»: the collection of stamps, the same drawing as the sheet of the screen. */
+function stampsPage(ctx: PageContext, sheet: StampSheet, index: number, count: number, no: number, total: number): string {
+  const { person } = ctx.data
+  const career = person.career?.trim() || ctx.data.records[0]?.career || ''
+  const { piece } = pieces(ctx)
+  const art = (c: Committee) => {
+    const href = ctx.assets.stampArt?.[c.key]
+    return href ? { href, kind: c.logoPath ? ('picture' as const) : ('logo' as const) } : null
+  }
+  const body = `
+    ${text(300, 82, `TU COLECCIÓN${count > 1 ? ` · ${index + 1} DE ${count}` : ''}`, { size: 12, mono: true, spacing: 3, fill: FAINT, anchor: 'middle' })}
+    ${text(300, 124, 'Tus comités', { size: 40, weight: 800, fill: INKS[1], anchor: 'middle', stretch: true })}
+    <path d="M56 148H544" stroke="${LINE}" stroke-dasharray="3 4"/>
+    ${piece(createElement(CommitteeStamps, { sheet, palette: STAMP_PDF, art }), 82, 158, 436, 594)}`
+  return page(ctx, { culture: 'general', mrz: mrzOf(person.full_name, `PUJ<<${careerKey(career).toUpperCase()}<<${personNumber(person.id, person.birth_date).slice(4)}`) }, body, no, total, INKS[1])
+}
+
 /** A general page of the committees: the symbol, the name, the general phrase and what the committee is, two to a page. */
 function committeesIntro(ctx: PageContext, items: Committee[], index: number, count: number, no: number, total: number): string {
   const { person } = ctx.data
@@ -688,15 +711,15 @@ function committeeFolk(ctx: PageContext, record: MemberRecord, key: string, lead
   return out
 }
 
-function committeePage(ctx: PageContext, record: MemberRecord, which: { key: string | null; lead: boolean }, no: number, total: number): string {
+function committeePage(ctx: PageContext, record: MemberRecord, which: { key: string; lead: boolean }, no: number, total: number): string {
   const committee = committeeOf(which.key)
   const l = look(ctx, record)
   const body = `
     ${text(56, 82, `TU COMITÉ · ${record.term.name}`.toUpperCase(), { size: 12, mono: true, spacing: 3, fill: FAINT })}
-    ${text(56, 124, committee ? committee.name : 'Sin comité todavía', { size: 40, weight: 800, fill: l.ink, stretch: true })}
+    ${text(56, 124, committee?.name ?? 'Tu comité', { size: 40, weight: 800, fill: l.ink, stretch: true })}
     ${which.lead ? `<rect x="400" y="96" width="144" height="26" rx="6" fill="#f4d575"/>${text(472, 114, 'COORDI', { size: 11, mono: true, spacing: 2, fill: '#1a1200', anchor: 'middle' })}` : ''}
     ${rule(l, 148)}
-    ${committee ? logoImage(ctx, committee.key, which.lead, 56, 172, 220) : `<circle cx="166" cy="282" r="100" fill="none" stroke="${LINE}" stroke-width="2" stroke-dasharray="6 6"/>${text(166, 288, 'COMITÉ', { size: 15, mono: true, spacing: 2, fill: FAINT, anchor: 'middle' })}`}
+    ${committee ? logoImage(ctx, committee.key, which.lead, 56, 172, 220) : ''}
     ${committee ? lines(310, 250, wrap(committee.tagline, 18), 34, { size: 30, weight: 800, fill: l.ink, stretch: true }) : ''}
     ${committee ? lines(310, 330, wrap(committee.myth, 34), 17, { size: 13, italic: true, fill: MUTED }) : ''}
     ${committee ? committeeFolk(ctx, record, committee.key, which.lead, l.ink) : ''}`
@@ -793,27 +816,23 @@ function blankPage(ctx: PageContext, n: number, no: number, total: number): stri
 }
 
 /** Every page of the passport as an SVG document (before it becomes a picture). */
-/** One page for each committee of a record (a person with none gets the page that waits for it). */
-function committeePagesOf(record: MemberRecord): { key: string | null; lead: boolean }[] {
-  const mine = committeesOfRecord(record)
-  return mine.length === 0 ? [{ key: null, lead: false }] : mine.map((m) => ({ key: m.key, lead: m.lead }))
-}
-
 export function passportPageSvgs(ctx: PageContext): string[] {
   const { records, stamps } = ctx.data
   const visaCount = (r: MemberRecord) => Math.max(MIN_VISA_PAGES_PDF, Math.ceil(visaSlotsOf(r, stamps, records).length / PER_PAGE_PDF))
   const intro = committeeIntroPages()
+  const sheets = stampSheetsOf(records)
   const lettersFor = (r: MemberRecord) => lettersOf(r, ctx.data.person.joined_term, ctx.data.words ?? [], readerOf(ctx.data, r))
   const letterCount = (r: MemberRecord) => lettersFor(r).general.length + Object.values(lettersFor(r).byCommittee).reduce((n, list) => n + list.length, 0)
   // the cover, the identity page, one sheet per insignia and the generation; then per induction: the cover, the subtheme, the team page and the closing page, plus the letters, the committee pages and the visas
   const medals = medalSheetsOf(ctx.data)
-  const total = 3 + (medals.length ? 1 : 0) + medals.length + intro.length + records.reduce((n, r) => n + 4 + letterCount(r) + committeePagesOf(r).length + visaCount(r), 0) + BLANK_PAGES_PDF
+  const total = 3 + (medals.length ? 1 : 0) + medals.length + sheets.length + intro.length + records.reduce((n, r) => n + 4 + letterCount(r) + committeesOfRecord(r).length + visaCount(r), 0) + BLANK_PAGES_PDF
   const svgs = [cover(ctx), identity(ctx, 2, total)]
   let no = 3
   if (medals.length) svgs.push(cruzPage(ctx, no++, total)) // the Cruz San Pedro Claver, once, before the insignias
   for (const m of medals) svgs.push(insigniaPage(ctx, m, no++, total)) // the insignia of the career (and of the other career) on a sheet of its own
   svgs.push(generationPage(ctx, no++, total))
-  intro.forEach((items, i) => svgs.push(committeesIntro(ctx, items, i, intro.length, no++, total)))
+  sheets.forEach((sheet, i) => svgs.push(stampsPage(ctx, sheet, i, sheets.length, no++, total))) // the collection of stamps, as on the screen
+  intro.forEach((items, i) => svgs.push(committeesIntro(ctx, items, i, intro.length, no++, total))) // and who each committee is: a page cannot be tapped
   // the same order as the booklet of the screen: the cover of the induction, the words of all the coordis, the subtheme with the group of the career,
   // the words of the coordi of that group, each committee with its words, the group or base they run with or staff, the visas and the closing page
   for (const r of records) {
@@ -822,9 +841,9 @@ export function passportPageSvgs(ctx: PageContext): string[] {
     for (const letter of letters.general.filter((x) => x.kind === 'coordis' || x.kind === 'to_neos')) svgs.push(letterPage(ctx, r, letter, no++, total))
     svgs.push(subthemePage(ctx, r, no++, total))
     for (const letter of letters.general.filter((x) => x.kind === 'to_group' || x.kind === 'from_group')) svgs.push(letterPage(ctx, r, letter, no++, total))
-    for (const w of committeePagesOf(r)) {
+    for (const w of committeesOfRecord(r)) {
       svgs.push(committeePage(ctx, r, w, no++, total))
-      for (const letter of (w.key ? letters.byCommittee[w.key] : undefined) ?? []) svgs.push(letterPage(ctx, r, letter, no++, total))
+      for (const letter of letters.byCommittee[w.key] ?? []) svgs.push(letterPage(ctx, r, letter, no++, total))
     }
     svgs.push(teamPage(ctx, r, no++, total))
     const slots = visaSlotsOf(r, stamps, records)
@@ -931,6 +950,19 @@ export async function loadLogos(data: MemberPassportData): Promise<Record<string
   return logos
 }
 
+/** The drawing of every committee offered or lived, for the stamps of the collection (an SVG used as a picture cannot fetch it itself). */
+export async function loadStampArt(data: MemberPassportData): Promise<Record<string, string>> {
+  const wanted = new Set([...COMMITTEES.map((c) => c.key), ...data.records.flatMap((r) => committeesOfRecord(r).map((m) => m.key))])
+  const out: Record<string, string> = {}
+  await Promise.all([...wanted].map(async (key) => {
+    const c = committeeOf(key)
+    const art = c ? stampArtOf(c) : null
+    const d = art ? await dataUrl(art.href) : null
+    if (d) out[key] = d
+  }))
+  return out
+}
+
 /** The picture files of the seals this passport shows: the base stamps and the generation. */
 function sealFilesOf(data: MemberPassportData): string[] {
   const files = data.stamps.filter((s) => s.kind !== 'coordinated').map((s) => sealForSeed(s.base_key ?? s.base_name ?? '').file)
@@ -953,16 +985,17 @@ function sealFilesOf(data: MemberPassportData): string[] {
 
 /** The passport as a PDF (A5, one page per page of the booklet). */
 export async function buildPassportPdf(data: MemberPassportData, scale = 2.2): Promise<Blob> {
-  const [{ renderToStaticMarkup }, fontModule, scriptModule, photos, logos] = await Promise.all([
+  const [{ renderToStaticMarkup }, fontModule, scriptModule, photos, logos, stampArt] = await Promise.all([
     import('react-dom/server'),
     import('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?inline'),
     import('@fontsource/great-vibes/files/great-vibes-latin-400-normal.woff2?inline'),
     loadPhotos(data),
     loadLogos(data),
+    loadStampArt(data),
     embedBadgePictures(), // the pictures inside the medals of the insignias, for the same reason
     embedSealAssets(sealFilesOf(data)), // the seals are pictures turned into ink: an SVG drawn as a picture cannot fetch them itself
   ])
-  const svgs = passportPageSvgs({ data, assets: { ...photos, logos, font: fontModule.default, script: scriptModule.default }, render: (el) => renderToStaticMarkup(el) })
+  const svgs = passportPageSvgs({ data, assets: { ...photos, logos, stampArt, font: fontModule.default, script: scriptModule.default }, render: (el) => renderToStaticMarkup(el) })
   const pages = []
   for (const svg of svgs) pages.push({ jpeg: await svgToJpeg(svg, scale), width: Math.round(PAGE_W * scale), height: Math.round(PAGE_H * scale) })
   const bytes = jpegPdf(pages, { width: 420, height: 588, title: `Pasaporte de ${data.person.full_name}` })

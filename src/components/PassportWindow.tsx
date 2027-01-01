@@ -10,7 +10,7 @@ export type PassportShow = {
   piece: ReactNode
   /** The colour of the head band (the gold of the app when there is none). */
   accent?: string
-  note?: string
+  note?: ReactNode
 }
 
 // Whatever is tapped in the passport opens big in the same window as the seals of the coordinator: a head in the colour of the piece that says what
@@ -22,7 +22,7 @@ export default function PassportWindow({ shown, style, onClose }: { shown: Passp
       <div className={`pp-show ${kind}`} style={style}>
         <div className="pp-show-piece">{piece}</div>
       </div>
-      {note && <p className="pp-show-note">{note}</p>}
+      {note && <div className="pp-show-note">{note}</div>}
     </SealModal>
   )
 }

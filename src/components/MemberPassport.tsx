@@ -3,7 +3,9 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Reac
 import { createPortal } from 'react-dom'
 import { ageOf } from '../lib/birthday'
 import { airportCode } from '../lib/flight'
-import { committeeIntroPages, committeeOf, committeesOfRecord, type Committee } from '../lib/committees'
+import { committeeOf, committeesOfRecord, type Committee } from '../lib/committees'
+import { committeeStampsOf, stampArtOf, stampSheetsOf } from '../lib/committeeStamps'
+import CommitteeStamps, { type StampPalette } from './CommitteeStamps'
 import { assetUrl, generationPicture, sealedGenerationsOf } from '../lib/seals'
 import {
   callName,
@@ -125,15 +127,24 @@ export type PageSpec =
   | { kind: 'cruz' }
   | { kind: 'insignia'; medal: PersonMedal }
   | { kind: 'generation' }
-  | { kind: 'committees'; items: Committee[]; index: number }
+  | { kind: 'committees'; index: number; count: number }
   | { kind: 'induction'; record: MemberRecord }
   | { kind: 'subtheme'; record: MemberRecord }
-  | { kind: 'committee'; record: MemberRecord; committee: string | null; lead: boolean }
+  | { kind: 'committee'; record: MemberRecord; committee: string; lead: boolean }
   | { kind: 'team'; record: MemberRecord }
   | { kind: 'letter'; record: MemberRecord; letter: Letter }
   | { kind: 'visa'; record: MemberRecord; index: number; slots: VisaSlot[] }
   | { kind: 'closing'; record: MemberRecord }
   | { kind: 'blank'; n: number }
+
+/** The inks of the committee stamps on the paper of the screen: the colour of the committee, deeper, or the gold of who coordinated it. */
+const STAMP_SCREEN: StampPalette = {
+  ink: (c, lead) => (lead ? 'var(--stamp-gold)' : `color-mix(in srgb, ${committeeColour(c.key, c.ink, c.color)} 78%, var(--text))`),
+  gold: 'var(--stamp-gold)',
+  paper: 'var(--surface)',
+  faint: 'var(--text-faint)',
+  line: 'var(--border-strong)',
+}
 
 /** The career of the person is one for their whole life in the induction (0043); before it, the one of their latest induction. */
 export const careerOfData = (data: MemberPassportData) => data.person.career?.trim() || data.records[0]?.career || ''
@@ -163,13 +174,13 @@ export const readerOf = (data: MemberPassportData, record: MemberRecord) => ({
   group: careerGroupName(record.career, data.careers ?? CAREERS),
 })
 
-/** The pages of the booklet in order: the identity page, the general pages of the committees, then three or more pages for each induction, then the blank ones. */
+/** The pages of the booklet in order: the identity page, the collection of committee stamps, then three or more pages for each induction, then the blank ones. */
 export function pageSpecsOf(data: MemberPassportData): PageSpec[] {
   const specs: PageSpec[] = [{ kind: 'dni' }]
   if (medalSheetsOf(data).length) specs.push({ kind: 'cruz' }) // the Cruz San Pedro Claver the insignias come from, explained once
   for (const medal of medalSheetsOf(data)) specs.push({ kind: 'insignia', medal }) // the insignia of the career, and the one of the other career, each on its own sheet
   specs.push({ kind: 'generation' }) // the seal of the generation and who is in it
-  committeeIntroPages().forEach((items, index) => specs.push({ kind: 'committees', items, index })) // who the committees are: general, the same for ever
+  stampSheetsOf(data.records).forEach((_, index, all) => specs.push({ kind: 'committees', index, count: all.length })) // their collection of committee stamps
   for (const record of data.records) {
     const slots = visaSlotsOf(record, data.stamps, data.records)
     specs.push({ kind: 'induction', record })
@@ -178,9 +189,7 @@ export function pageSpecsOf(data: MemberPassportData): PageSpec[] {
     write(letters.general.filter((l) => l.kind === 'coordis' || l.kind === 'to_neos')) // the words of all the coordis (and the welcome of the neoinductores)
     specs.push({ kind: 'subtheme', record })
     write(letters.general.filter((l) => l.kind === 'to_group' || l.kind === 'from_group')) // the words of the coordi of their group of careers
-    const mine = committeesOfRecord(record)
-    if (mine.length === 0) specs.push({ kind: 'committee', record, committee: null, lead: false })
-    mine.forEach((m) => {
+    committeesOfRecord(record).forEach((m) => { // who was in no committee has no sheet: the collection already shows them all
       specs.push({ kind: 'committee', record, committee: m.key, lead: m.lead })
       write(letters.byCommittee[m.key] ?? [])
     })
@@ -268,6 +277,24 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
   })
   const openPerson = (eyebrow: string) => (m: PassportPersonRow) =>
     setShown({ eyebrow, title: callName(m), subtitle: callName(m) === m.full_name ? undefined : m.full_name, kind: 'person', piece: <PersonCard person={m} /> })
+
+  const openCommittee = (c: Committee, lead: boolean) => {
+    const history = committeeStampsOf(data.records).filter((x) => x.committee === c.key).map((x) => (x.lead ? `${x.term} (coordi)` : x.term))
+    setShown({
+      eyebrow: 'Comité',
+      title: c.name,
+      subtitle: history.length ? `Tu historia: ${history.join(' · ')}` : 'Todavía no has estado en él',
+      kind: 'seal',
+      piece: <CommitteeLogo committee={c.key} gold={lead} size={220} />,
+      accent: committeeColour(c.key, c.ink, c.color),
+      note: (
+        <>
+          {c.phrase && <em>{c.phrase}</em>}
+          {c.description}
+        </>
+      ),
+    })
+  }
 
   // ---- the pages ----
   let content: ReactNode
@@ -413,27 +440,17 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
       </>
     )
   } else if (spec.kind === 'committees') {
+    articleClass = ' stamps-leaf'
     content = (
       <>
-        <header className="leaf-head">
+        <header className="leaf-head stamps-head">
           <div className="grow">
-            <p className="doc-kicker">Los comités · {spec.index + 1} de {committeeIntroPages().length}</p>
-            <h2 className="leaf-title">Quiénes son</h2>
+            <p className="doc-kicker">Tu colección{spec.count > 1 ? ` · ${spec.index + 1} de ${spec.count}` : ''}</p>
+            <h2 className="leaf-title">Tus comités</h2>
           </div>
         </header>
-        <div className="leaf-body">
-          <ul className="committee-intro">
-            {spec.items.map((c) => (
-              <li key={c.key}>
-                <CommitteeLogo committee={c.key} size={92} />
-                <div>
-                  <p className="committee-intro-name">{c.name}</p>
-                  {c.phrase && <p className="committee-intro-phrase">{c.phrase}</p>}
-                  <p className="committee-intro-text">{c.description}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
+        <div className="leaf-body committee-stamps">
+          <CommitteeStamps sheet={stampSheetsOf(data.records)[spec.index]} palette={STAMP_SCREEN} art={stampArtOf} onOpen={openCommittee} />
         </div>
       </>
     )
@@ -514,7 +531,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
           <header className="leaf-head">
             <div className="grow">
               <p className="doc-kicker">Tu comité · {record.term.name}</p>
-              <h2 className="leaf-title">{committee ? committee.name : 'Sin comité todavía'}</h2>
+              <h2 className="leaf-title">{committee ? committee.name : 'Tu comité'}</h2>
             </div>
             {lead && <span className="flap-mini gold">Coordi</span>}
           </header>
@@ -524,9 +541,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
                 <button type="button" className="seal-btn" aria-haspopup="dialog" aria-label="Ver el sello de tu comité" onClick={() => setShown({ eyebrow: 'Sello del comité', title: committee.name, subtitle: lead ? 'Coordinas este comité' : 'Eres parte de este comité', kind: 'seal', piece: seal(250), accent: committeeColour(committee.key, committee.ink, committee.color), note: committee.myth })}>
                   {seal(116)}
                 </button>
-              ) : (
-                <span className="slot-ghost big" aria-hidden="true"><b>COMITÉ</b></span>
-              )}
+              ) : null}
               {committee && (
                 <div className="committee-id">
                   <p className="committee-tagline">{committee.tagline}</p>
@@ -551,7 +566,6 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
             )}
             {committee && <p className="subtheme-myth">{committee.myth}</p>}
             {committee?.description && <p className="pp-about">{committee.description}</p>}
-            {!committee && <p className="muted">Cuando te asignen un comité, aquí estarán sus sellos y sus cartas.</p>}
           </div>
         </>
       )
