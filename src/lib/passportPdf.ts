@@ -224,10 +224,12 @@ export interface PageContext {
   render: Render
 }
 
+// every piece numbers its own ids: two drawings of one page that share them would both show the first one
+let pieceNo = 0
+
 function pieces(ctx: PageContext) {
-  let n = 0
   const piece = (el: ReactElement, x: number, y: number, w: number, h = w, tilt = 0, color?: string, paper?: string) => {
-    const svg = place(svgOf(ctx.render(el)), ++n, x, y, w, h)
+    const svg = place(svgOf(ctx.render(el)), ++pieceNo, x, y, w, h)
     const style = `${color ? `color:${color};` : ''}${paper ? `--emblem-paper:${paper};--seal-paper:${paper};` : ''}`
     return `<g${style ? ` style="${style}"` : ''}${tilt ? ` transform="rotate(${tilt} ${x + w / 2} ${y + h / 2})"` : ''}>${svg}</g>`
   }
@@ -515,7 +517,7 @@ function careerTile(ctx: PageContext, i: number, career: string | null | undefin
   const drawing = grouped && !logo.image && logo.key && GROUP_MEDAL_CAREER[logo.key] ? createElement(GroupSeal, { groupKey: logo.key, initial: logo.initial, size: 100, color: 'currentColor' }) : null
   const side = at.w * 1.05
   const mark = drawing
-    ? `<g opacity=".3" clip-path="url(#${id}box)" style="color:#ffffff">${place(svgOf(ctx.render(drawing)), 100 + i, at.x + at.w * 0.17, at.y + at.h * 0.17, side, side)}</g>`
+    ? `<g opacity=".3" clip-path="url(#${id}box)" style="color:#ffffff">${place(svgOf(ctx.render(drawing)), ++pieceNo, at.x + at.w * 0.17, at.y + at.h * 0.17, side, side)}</g>`
     : ''
   return `<linearGradient id="${id}tile" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="${mixHex(tile, '#ffffff', 0.12)}"/><stop offset=".45" stop-color="${tile}"/><stop offset="1" stop-color="${mixHex(tile, '#000000', 0.38)}"/></linearGradient>
     <clipPath id="${id}box"><rect ${box}/></clipPath><rect ${box} fill="url(#${id}tile)"/>${mark}
@@ -1081,6 +1083,7 @@ function blankPage(ctx: PageContext, n: number, no: number, total: number): stri
 
 /** Every page of the passport as an SVG document (before it becomes a picture). */
 export function passportPageSvgs(ctx: PageContext): string[] {
+  pieceNo = 0
   const { records, stamps } = ctx.data
   const visaCount = (r: MemberRecord) => Math.max(MIN_VISA_PAGES_PDF, Math.ceil(visaSlotsOf(r, stamps, records).length / PER_PAGE_PDF))
   const intro = committeeIntroPages()

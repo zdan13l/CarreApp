@@ -61,6 +61,10 @@ export const FRAMES: Record<FrameKind, Frame> = {
   medal: { outer: '', inner: '', box: [13, 3, 74, 74] },
 }
 
+/** Where the middle of each silhouette is, top to bottom: they are drawn for a stamp with its name below, so a seal shown alone centres its view here. */
+const FRAME_MIDDLE: Partial<Record<FrameKind, number>> = { pentagon: 38.3, shield: 41, arch: 39.5 }
+export const frameMiddle = (shape: FrameKind) => FRAME_MIDDLE[shape] ?? 40
+
 // ---------- a picture that is already ink ----------
 export interface InkSource {
   file: string // under /sellos/: white = ink, transparent = paper

@@ -4771,7 +4771,7 @@ button.ghost.portrait-btn, button.ghost.portrait-btn:hover:not(:disabled) { disp
   .pp-screen .leaf.yearbook .year-band .leaf-title { font-size: 1.7rem; }
   .pp-screen .leaf.yearbook .year-disc { width: 6rem; height: 6rem; margin-top: -1.9rem; }
   .pp-screen .leaf.yearbook .year-disc.two { width: auto; }
-  .pp-screen .leaf.yearbook .year-disc svg { max-width: 5rem; max-height: 5rem; }
+  .pp-screen .leaf.yearbook .year-disc :is(.seal, .event-seal) { max-width: 5rem; max-height: 5rem; } /* the box shrinks, not only its drawing: or it sits off centre */
 }
 
 /* «Tus comités»: one rubber stamp for every induction in a committee */

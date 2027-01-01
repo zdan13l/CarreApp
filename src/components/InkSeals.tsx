@@ -128,6 +128,9 @@ const T = ({ x, y, size, children, spacing = 1.2, mono = false }: { x: number; y
   </text>
 )
 
+/** The silhouettes that are not drawn around the middle of their 200 x 200 box: the view moves to them, or they would sit low. */
+const SHAPE_MIDDLE: Partial<Record<ShapeKind, number>> = { arch: 110, shield: 105 }
+
 export default function ShapeSeal({
   kind,
   ink = 1,
@@ -237,7 +240,7 @@ export default function ShapeSeal({
   }
   return (
     <span className={`seal shape-seal ink-${ink}${gold ? ' gold' : ''}`} style={{ width: size, height: size, transform: `rotate(${tilt}deg)` }} role="img" aria-label={label}>
-      <svg viewBox="0 0 200 200" width="100%" height="100%" aria-hidden="true">
+      <svg viewBox={`0 ${(SHAPE_MIDDLE[kind] ?? 100) - 100} 200 200`} width="100%" height="100%" aria-hidden="true">
         <defs>
           <linearGradient id={`sg${uid}`} gradientUnits="userSpaceOnUse" x1="10" y1="10" x2="190" y2="190">
             <stop offset="0" style={{ stopColor: 'var(--foil-a)' }} />

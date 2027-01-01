@@ -1,5 +1,5 @@
 import { useId, type CSSProperties } from 'react'
-import { FRAMES } from '../lib/seals'
+import { FRAMES, frameMiddle } from '../lib/seals'
 import type { SealShape } from '../lib/eventSeals'
 import { InkPicture } from './InkSeals'
 
@@ -28,7 +28,7 @@ export default function EventSealView({
   const style = { width: size, height: size, '--stamp-ink': paint } as CSSProperties
   return (
     <span className="event-seal" style={style} role="img" aria-label={label ?? 'Sello'}>
-      <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
+      <svg viewBox={`0 ${frameMiddle(shape) - 50} 100 100`} width="100%" height="100%" aria-hidden="true">
         <defs>
           {gold && (
             <linearGradient id={`gold${uid}`} gradientUnits="userSpaceOnUse" x1="8" y1="6" x2="92" y2="94">
