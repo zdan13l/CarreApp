@@ -279,6 +279,18 @@ describe('one passport for the whole life in the induction', () => {
     expect(read('src/lib/passportPdf.ts')).toContain("'PASE DORADO'")
   })
 
+  it('who has no photo in the generation gets a tile in the colour of their career group, on the sheet, in their window and in the PDF', () => {
+    const tile = read('src/components/CareerInitials.tsx')
+    expect(tile).toMatch(/'--tile': grouped \? logo\.colour : fallback/) // a career in no group takes the colour of the generation
+    expect(tile).toMatch(/<GroupSeal groupKey=\{logo\.key\}/)
+    const pass = read('src/components/MemberPassport.tsx')
+    expect(pass).toMatch(/<PeoplePortraits people=\{folk\} size="s" blank=\{blank\} onOpen=\{openPerson\('Tu generación', blank\)\} \/>/)
+    expect(read('src/components/PeoplePortraits.tsx')).toMatch(/blank && !hasPhoto\(m\.photo_path\) \? blank\(m\)/)
+    expect(read('src/components/PersonCard.tsx')).toMatch(/: blank \?\? <span/)
+    expect(read('src/index.css')).toMatch(/\.career-initials b \{[^}]*font-size: 42cqw[^}]*text-shadow/)
+    expect(read('src/lib/passportPdf.ts')).toMatch(/: careerTile\(ctx, i, person\.career, initials, inner, tint\)/)
+  })
+
   it('draws the generation as a page of a yearbook in the colour of its seal, with the nickname in the letters of the app', () => {
     const css = read('src/index.css')
     const pass = read('src/components/MemberPassport.tsx')

@@ -337,6 +337,10 @@ describe('the pages of the passport', () => {
     expect(svgs[4]).toContain('GENERACIÓN 7')
     expect(svgs[4]).toContain('Cami')
     expect(svgs[4]).toContain('>Tú<')
+    // nobody here has a photo: each one a tile of colour with ids of its own, or they would borrow the first drawing
+    expect(svgs[4]).toContain('id="year0tile"')
+    expect(svgs[4]).toContain('id="year1tile"')
+    expect(svgs[4]).toContain('id="p100-gm')
     const committee = svgs.find((s) => s.includes('EN 2710 ERES DE'))!
     expect(committee).toContain('>Lau<') // who coordinates first, with a golden frame
     expect(committee.indexOf('>Lau<')).toBeLessThan(committee.indexOf('>Tú<'))
