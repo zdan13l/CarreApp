@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Los hitos (2027-01-01)
+
+- Una hoja nueva, «Tus hitos», después de los comités: doce parches en cuatro familias (el viaje, el rol, las colecciones y los logros). Los ganados van en color y los que faltan quedan en línea punteada, con cuánto llevan; al tocar uno se ve qué significa o cómo se gana.
+- Salen solos de lo que el pasaporte ya lee (inducciones, sellos, comités, resultados anunciados y cartas abiertas): nadie los entrega a mano y no hace falta migración. Igual en el PDF.
+
 ## El documento, con la foto de protagonista (2027-01-01)
 
 - La hoja del documento de identidad pasa a ser como una credencial: la foto ocupa media hoja, entera, con el apodo grande y el nombre encima; debajo la carrera, cuatro cifras (ingresó, generación, inducciones, edad), el código de barras, el @ y el número.
