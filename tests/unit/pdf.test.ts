@@ -320,9 +320,9 @@ describe('the pages of the passport', () => {
     expect(svgs[2]).toContain('CRUZ SAN PEDRO CLAVER')
     expect(svgs[2]).toContain('distinciones más altas')
     expect(svgs[2]).toContain('S. PEDRO CLAVER</text>') // the medal as the real one, with its name engraved
-    expect(svgs[3]).toContain('TU INSIGNIA')
+    expect(svgs[3]).toContain('INSIGNIA DE')
     expect(svgs[3]).not.toContain('Claver') // the insignia of a career does not repeat it
-    expect(svgs[4]).toContain('TU OTRA INSIGNIA')
+    expect(svgs[4]).toContain('OTRA INSIGNIA DE')
     expect(svgs[5]).toContain('TU GENERACIÓN')
     expect(svgs[5]).toContain('GENERACIÓN 7')
     expect(svgs[5]).toContain('Cami')
