@@ -41,6 +41,7 @@ import LetterReader from './LetterReader'
 import NextStop from './NextStop'
 import { spotOf, STAMPS_PER_PAGE } from '../lib/visaSpots'
 import { ArrivalMap, ArrivalMedal } from './Arrival'
+import EntryMedal from './EntryMedal'
 import { arrivalOf, NEOS_LINE, NEOS_TITLE, OUTCOME_WORD, tallyText, type PassportResult } from '../lib/arrival'
 import FutureLetterEditor from './FutureLetterEditor'
 import { nextInduction, writtenOn, type FutureLetter, type FutureLetters } from '../lib/futureLetters'
@@ -758,7 +759,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
             </p>
           </header>
           <div className="leaf-body visa-body">
-            <VisaSlots key={`${record.id}-${spec.index}`} spec={spec} role={role} theme={theme.name} onOpen={setShown} />
+            <VisaSlots key={`${record.id}-${spec.index}`} spec={spec} role={role} onOpen={setShown} />
             {earned === 0 && spec.index === 0 && (
               <p className="muted member-hint">
                 {role === 'runner' ? 'Cada base que tu grupo termine deja un sello aquí.' : role === 'base' ? 'Cada cruce que se termine en tu base deja un sello aquí.' : 'Cada Carrera que cierres deja un sello aquí.'} Las páginas en blanco se llenan con el tiempo.
@@ -919,7 +920,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
  * The stamps of a visa page, straight on the paper in three rows of two. The ones this phone has not shown yet are struck one after the other
  * the first time the page is opened; where the next one will land there is a faint ring.
  */
-function VisaSlots({ spec, role, theme, onOpen }: { spec: Extract<PageSpec, { kind: 'visa' }>; role: PassportRole; theme: string; onOpen: (shown: PassportShow) => void }) {
+function VisaSlots({ spec, role, onOpen }: { spec: Extract<PageSpec, { kind: 'visa' }>; role: PassportRole; onOpen: (shown: PassportShow) => void }) {
   const [fresh] = useState(() => spec.slots.map((s) => !isStampSeen(s.key)))
   useEffect(() => {
     const quiet = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -947,7 +948,7 @@ function VisaSlots({ spec, role, theme, onOpen }: { spec: Extract<PageSpec, { ki
         const turn = striking ? order++ : 0
         return (
           <li key={s.key} className={`slot done${striking ? ' striking' : ''}`} style={{ ...at(i), ...(striking ? ({ ['--n' as string]: turn } as CSSProperties) : {}) }}>
-            <SlotView slot={s} theme={theme} note={visaNote(s, spec.index * PER_PAGE + i, role)} onOpen={onOpen} />
+            <SlotView slot={s} note={visaNote(s, spec.index * PER_PAGE + i, role)} onOpen={onOpen} />
           </li>
         )
       })}
@@ -960,7 +961,7 @@ function VisaSlots({ spec, role, theme, onOpen }: { spec: Extract<PageSpec, { ki
   )
 }
 
-function SlotView({ slot, theme, note, onOpen }: { slot: VisaSlot; theme: string; note: string; onOpen: (shown: PassportShow) => void }) {
+function SlotView({ slot, note, onOpen }: { slot: VisaSlot; note: string; onOpen: (shown: PassportShow) => void }) {
   // the page carries only the stamp; what it means is said in the window that opens
   const open = (label: string, children: ReactNode, detail: PassportShow) => (
     <button type="button" className="slot-btn" aria-haspopup="dialog" aria-label={label} onClick={() => onOpen({ ...detail, note: <p className="slot-note">{note}</p> })}>
@@ -968,8 +969,8 @@ function SlotView({ slot, theme, note, onOpen }: { slot: VisaSlot; theme: string
     </button>
   )
   if (slot.kind === 'entry') {
-    const seal = (size: number, tilt: number) => <CultureSeal culture={slot.culture} theme={slot.theme} top="Visado de entrada" bottom={`${slot.term} · ${theme}`} size={size} tilt={tilt} />
-    return open('Ver el visado de entrada', seal(92, -5), { eyebrow: 'Visado de entrada', title: slot.term, subtitle: 'Tu pasaporte se abrió en esta inducción', kind: 'seal', piece: seal(250, 0), accent: `var(--ink-${cultureOf(slot.theme, slot.culture).ink})` })
+    const seal = (size: number, tilt: number) => <EntryMedal culture={slot.culture} theme={slot.theme} term={slot.term} size={size} tilt={tilt} />
+    return open('Ver el sello de bienvenida', seal(92, -5), { eyebrow: 'Sello de bienvenida', title: slot.term, subtitle: 'Tu pasaporte se abrió en esta inducción', kind: 'seal', piece: seal(250, 0), accent: `var(--ink-${cultureOf(slot.theme, slot.culture).ink})` })
   }
   if (slot.kind === 'coordinated') {
     const seal = (size: number, tilt: number) => <CultureSeal culture={slot.culture} theme={slot.theme} top="Carrera coordinada" bottom={slot.event} size={size} tilt={tilt} />

@@ -54,6 +54,7 @@ import {
 } from '../components/MemberPassport'
 import MythologySeal, { MYTHOLOGY_SEAL_FILE, subthemeMedalFile, subthemeSymbolFile } from '../components/MythologySeal'
 import { CultureSeal, SubthemeSeal, TextSeal } from '../components/Seals'
+import EntryMedal from '../components/EntryMedal'
 import Stamp from '../components/Stamp'
 
 export const PAGE_W = 600
@@ -866,7 +867,6 @@ const VISA_AREA = { x: 56, y: 112, w: 488, h: 620 }
 
 function visaPageSvg(ctx: PageContext, record: MemberRecord, index: number, slots: VisaSlot[], no: number, total: number): string {
   const l = look(ctx, record)
-  const theme = themeOf(record.term.theme)
   const { piece } = pieces(ctx)
   const side = Math.round(Math.min(STAMP_OF_WIDTH * VISA_AREA.w, STAMP_OF_HEIGHT * VISA_AREA.h))
   const spot = (i: number) => {
@@ -882,9 +882,10 @@ function visaPageSvg(ctx: PageContext, record: MemberRecord, index: number, slot
       const stamp = piece(createElement(Stamp, { seed, name: s.base_name ?? '', round: s.round_number, time: stampTime(s.stamped_at), state: 'done', size: side, straight: true }), x, y, side, side, stampLook(seed).tilt, sealInkVar(seed))
       return `<g style="--stamp-ink:${sealInkVar(seed)}">${stamp}</g>`
     }
-    const top = slot.kind === 'entry' ? 'Visado de entrada' : 'Carrera coordinada'
-    const bottom = slot.kind === 'entry' ? `${slot.term} · ${theme.name}` : slot.event
-    return piece(createElement(CultureSeal, { culture: slot.culture, theme: slot.theme, top, bottom, size: side, tilt: 0 }), x, y, side, side, i % 2 ? 4 : -5, l.ink, PAPER)
+    const seal = slot.kind === 'entry'
+      ? createElement(EntryMedal, { culture: slot.culture, theme: slot.theme, term: slot.term, size: side, tilt: 0 })
+      : createElement(CultureSeal, { culture: slot.culture, theme: slot.theme, top: 'Carrera coordinada', bottom: slot.event, size: side, tilt: 0 })
+    return piece(seal, x, y, side, side, i % 2 ? 4 : -5, l.ink, PAPER)
   })
   if (slots.length < PER_PAGE_PDF) {
     const { x, y } = spot(slots.length)
