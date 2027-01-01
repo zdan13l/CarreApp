@@ -540,9 +540,9 @@ describe('the stamps of the passport', () => {
 
   it('the collection of committee stamps: gold where the person coordinated, on the screen and in the PDF, and it is stamped as it appears', () => {
     const page = read('src/components/MemberPassport.tsx')
-    expect(page).toMatch(/ink: \(c, lead\) => \(lead \? 'var\(--stamp-gold\)'/)
+    expect(page).toMatch(/medal: \{ foil: \['var\(--foil-a\)'/)
     expect(page).toMatch(/<CommitteeStamps sheet=\{stampSheetsOf\(data\.records\)\[spec\.index\]\} palette=\{STAMP_SCREEN\} art=\{stampArtOf\} onOpen=\{openCommittee\}/)
-    expect(read('src/lib/passportPdf.ts')).toMatch(/ink: \(c, lead\) => \(lead \? '#8a6008'/)
+    expect(read('src/lib/passportPdf.ts')).toMatch(/medal: \{ foil: \['#a47c28'/)
     const css = read('src/index.css')
     expect(css.match(/--stamp-gold: #[0-9a-f]{6};/g)).toHaveLength(2) // both themes
     expect(css).toMatch(/\.pp-screen \.pp-stamp \{[^}]*animation: seal-land/)

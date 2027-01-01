@@ -284,17 +284,20 @@ describe('the pages of the passport', () => {
     }
   })
 
-  it('draw the collection of committee stamps, in the colour of each committee and in gold where the person coordinated', () => {
+  it('draw the collection of committee stamps, in the colour of each committee and as a golden medal where the person coordinated', () => {
     const plain = pages(data())[5]
     expect(plain).toContain('>Tus comités<')
     expect(plain).toContain('>CAOS<')
     expect(plain).toContain('>INDUCCIÓN<')
     expect(plain).toContain('>2710<')
     expect(plain).toContain('LOS OTROS COMITÉS')
-    expect(plain).not.toContain('#8a6008')
+    expect(plain).not.toContain('#fffaf0')
     const lead = pages(data('runner', {}, [], { committee_lead: true }))[5]
     expect(lead).toContain('>COORDI<')
-    expect(lead).toContain('#8a6008')
+    expect(lead).toContain('fill:#fffaf0') // the face of the medal
+    const foil = /fill="url\(#(p\d+-cs[^)]*m0)\)"/.exec(lead)![1] // the rosette and the crown take the foil of their own piece
+    expect(lead).toContain(`id="${foil}"`)
+    expect(lead).toContain('M-17 -60L-21 -81') // the crown
   })
 
   it('a person who was never in a committee has every one waiting on the collection, and no empty sheet in the induction', () => {
