@@ -96,7 +96,7 @@ describe('one passport for the whole life in the induction', () => {
     expect(at.every((i) => i > 0)).toBe(true)
     expect([...at].sort((a, b) => a - b)).toEqual(at)
     expect(pass).toMatch(/Tu subtemática · /)
-    expect(pass).toMatch(/Tu grupo de carrera/)
+    expect(pass).toMatch(/<div className="pp-career">/)
     expect(pass).toMatch(/Con quién estás en la base/)
     expect(pass).toMatch(/Con quién corres/)
   })
@@ -202,15 +202,15 @@ describe('one passport for the whole life in the induction', () => {
     expect(cover).toMatch(/articleStyle = WHOLE_THEME\s*articleClass = ' theme-page'\s*ornament = 'general'/)
     expect(css).toMatch(/\.pp-screen \.leaf\.theme-page, :root:not\(\[data-theme='light'\]\) \.pp-screen \.leaf\.theme-page \{/)
     expect(css).toMatch(/\.pp-screen \.leaf\.theme-page > \.leaf-mark \{ display: none; \}/)
-    expect(read('src/lib/passportPdf.ts')).toMatch(/const l = \{ \.\.\.look\(ctx, record\), culture: 'general', night: true \}/)
+    expect(read('src/lib/passportPdf.ts')).toMatch(/const l = \{ \.\.\.look\(ctx, record\), culture: 'general', enamel: NAVY, symbol: null \}/)
   })
 
-  it('draws the logo of the group of careers: in gold on the cover, in its colour on the subtheme page, and loads it with the catalog', () => {
+  it('draws the logo of the group of careers: in gold on the cover and on the sheet of a medal, in its colour otherwise, and loads it with the catalog', () => {
     const catalog = read('src/lib/catalog.ts')
     expect(catalog).toMatch(/badgeKey: badge\?\.key \?\? null/)
     expect(catalog).toMatch(/select\('key, image_path, group_id'\)/)
     const subtheme = pass.slice(pass.indexOf("} else if (spec.kind === 'subtheme')"), pass.indexOf("} else if (spec.kind === 'committee')"))
-    expect(subtheme).toMatch(/<GroupLogo career=\{record\.career\} size=\{\d+\} \/>/)
+    expect(subtheme).toMatch(/<GroupLogo career=\{record\.career\} size=\{\d+\} gold=\{Boolean\(symbol\)\} \/>/)
     expect(read('src/components/GroupLogo.tsx')).toMatch(/<GroupSeal /) // the same seal as «Carreras y temáticas»
     expect(read('src/lib/passportPdf.ts')).toMatch(/groupLogoPiece\(ctx, career, 168, 158, 264, GOLD\)/) // and the gold one on the PDF cover, alone (no plate around it)
   })
@@ -498,10 +498,45 @@ describe('the seal of the theme Mitologías (the picture of the five cultures)',
   it('is the coordinator drawing already in gold, keeps its own colours, and the PDF embeds the picture before drawing', () => {
     const seal = read('src/components/MythologySeal.tsx')
     expect(seal).toContain("MYTHOLOGY_SEAL_FILE = 'mitologias-oro.webp'")
-    expect(seal).toMatch(/<image href=\{assetUrl\(MYTHOLOGY_SEAL_FILE\)\}/)
+    expect(seal).toMatch(/file = MYTHOLOGY_SEAL_FILE \}/) // the picture of the theme unless a subtheme asks for its own
+    expect(seal).toMatch(/<image href=\{assetUrl\(file\)\}/)
     for (const file of ['src/components/MemberPassport.tsx', 'src/lib/passportPdf.ts']) expect(read(file), file).not.toMatch(/MythologySeal[^\n]{0,40}color/)
     expect(fs.existsSync(rootPath('public/sellos/mitologias-oro.webp'))).toBe(true)
     expect(read('src/lib/passportPdf.ts')).toMatch(/files\.push\(MYTHOLOGY_SEAL_FILE\)/)
+  })
+
+  it('the seal of a subtheme is shown through SubthemeSeal everywhere (passport, PDF, panel), a seal of the carrera first, and the PDF embeds its medal', () => {
+    expect(read('src/components/Seals.tsx')).toMatch(/if \(!file \|\| sealOverride\(eventOfTheme\(props\.theme\), 'subtheme', props\.culture\)\) return <CultureSeal \{\.\.\.props\} \/>/)
+    expect(read('src/components/MemberPassport.tsx')).toMatch(/<SubthemeSeal culture=\{culture\.key\}/)
+    expect(read('src/components/ElementSeal.tsx')).toMatch(/<SubthemeSeal culture=\{e\.ref\}/)
+    expect(read('src/pages/admin/CarreraTematica.tsx')).toMatch(/<SubthemeSeal culture=\{s\.key\}/)
+    expect(read('src/lib/passportPdf.ts')).toMatch(/createElement\(SubthemeSeal,/)
+    expect(read('src/lib/passportPdf.ts')).toMatch(/if \(medal\) files\.push\(medal\)/)
+  })
+
+  it('«Tu subtemática» says nothing twice: the medal, then the logo and the name of the group in gold, with no myth line, label or sentence', () => {
+    const screen = read('src/components/MemberPassport.tsx')
+    expect(screen).toMatch(/<GroupLogo career=\{record\.career\} size=\{104\} gold=\{Boolean\(symbol\)\} \/>/)
+    for (const source of [screen, read('src/lib/passportPdf.ts')]) {
+      expect(source).not.toMatch(/Con tu grupo te tocó|Tu grupo de carrera<|TU GRUPO DE CARRERA/)
+    }
+    expect(screen).not.toMatch(/\{culture\.myth\}\./)
+  })
+
+  it('«Tu subtemática» of a medal hangs in a banner of the colour of the subtheme over the navy, with the career on a plate, also in the PDF', () => {
+    expect(read('src/components/MemberPassport.tsx')).toMatch(/content = symbol \? <div className="pp-banner">\{sheet\}<\/div> : sheet/)
+    const css = read('src/index.css')
+    expect(css).toMatch(/\.pp-banner::after \{[^}]*var\(--enamel-a\), var\(--enamel-b\)/)
+    expect(css).toMatch(/\.leaf\.subtheme-leaf \.pp-career \{ flex: none; flex-direction: row;/)
+    expect(read('src/lib/passportPdf.ts')).toMatch(/fill="url\(#banner\)"/)
+  })
+
+  it('the sheets of a subtheme with a medal carry its symbol as watermark, on the screen and in the PDF', () => {
+    expect(read('src/components/MemberPassport.tsx')).toMatch(/symbol = subthemeSymbolFile\(record\.term\.theme, culture\.key\)/)
+    expect(read('src/lib/passportPdf.ts')).toMatch(/if \(symbol\) files\.push\(symbol\)/)
+    for (const key of ['nordica', 'griega', 'mexicana', 'china', 'egipcia']) {
+      expect(fs.existsSync(rootPath(`public/sellos/subtemas/simbolo-${key}.webp`)), key).toBe(true)
+    }
   })
 })
 })

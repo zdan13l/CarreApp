@@ -162,10 +162,10 @@ describe('the pages of the passport', () => {
   it('then the subtheme they got with the group of their career', () => {
     const sub = pages(data())[10]
     expect(sub).toContain('TU SUBTEMÁTICA · 2710')
-    expect(sub).toContain('Nórdica')
-    expect(sub).toContain('TU GRUPO DE CARRERA')
-    expect(sub).toContain('Sistemas') // the group of careers; without the catalog the career says it
-    expect(sub).toContain('Con tu grupo te tocó la cultura Nórdica')
+    expect(sub).toContain('NÓRDICA') // a subtheme with a medal: its name in gold, centred
+    expect(sub).toContain('SISTEMAS') // the group of careers, on its plate; without the catalog the career says it
+    // nothing said twice: no label, no sentence, no myth line
+    expect(sub).not.toMatch(/TU GRUPO DE CARRERA|Con tu grupo te tocó|Runas, martillos/)
     expect(sub).not.toContain('Dioses Nórdicos')
   })
 
