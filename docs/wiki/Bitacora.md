@@ -2,6 +2,12 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El sello de coordi es una medalla dorada (2027-01-01)
+
+- En «Tus comités», el sello de quien coordinó era el mismo de tinta en un dorado oscuro plano y sobre el papel se veía café.
+- Ahora es una medalla: roseta dorada, centro crema, letras doradas oscuras y una corona. Carrera y Clausura usan centro redondo para que no se salgan las esquinas. Igual en el PDF.
+- Se eligió entre tres propuestas (lámina de oro, negro y oro, roseta con corona): quedó la roseta.
+
 ## Sellos de generación centrados (2027-01-01)
 
 - Los sellos que edita el coordinador se dibujaban en la parte de arriba de su caja (las siluetas dejan sitio abajo para el nombre de un sello de base) y quedaban altos en todas partes; los de arco y escudo de la app quedaban bajos.
