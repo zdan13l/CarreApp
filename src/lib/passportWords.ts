@@ -2,13 +2,13 @@
 // functions: who writes each text, who reads it, how it is called and how it ends, the same for the screen of the coordinator, the passport and its PDF.
 import { committeeOf, committeesOfRecord } from './committees'
 
-export type WordKind = 'coordis' | 'committee' | 'to_lead' | 'to_neos' | 'from_neos' | 'to_group' | 'from_group'
+export type WordKind = 'coordis' | 'committee' | 'to_lead' | 'from_neos' | 'to_group' | 'from_group'
 
 export interface PassportWord {
   term_id: string
   kind: WordKind
   committee: string | null // null for the coordis and for the letters of a group of careers
-  coordi_id?: string | null // whose letter it is: the coordi who writes it or who receives it (migration 0065)
+  coordi_id?: string | null // whose letter it is: who writes it or who receives it (0065; in `from_neos`, the member who receives it, 0078)
   message: string
   author_id?: string | null
   author_name?: string | null // the nickname of whoever signs; for the letter of all the coordis, all of theirs (the database writes them)
@@ -44,11 +44,10 @@ function letterEnds(kind: WordKind, committee: string | null, who: LetterNames):
   const [from, to] =
     kind === 'coordis' ? ['los coordis', 'sus inductores']
       : kind === 'committee' ? [who.author || who.coordi || 'su coordi', team]
-        : kind === 'to_neos' ? [who.author || who.coordi || 'su coordi', 'los neoinductores']
-          : kind === 'to_group' ? [who.author || who.coordi || 'su coordi', who.group || 'su carrera']
+        : kind === 'to_group' ? [who.author || who.coordi || 'su coordi', who.group || 'su carrera']
             : kind === 'to_lead' ? [who.author || `el comité ${team}`, who.coordi || 'su coordi']
               : kind === 'from_group' ? [who.author || who.group || 'su carrera', who.coordi || 'su coordi']
-                : [who.author || 'los neoinductores', team]
+                : [who.author || 'los neoinductores', who.coordi || team]
   return [from, to]
 }
 
@@ -85,14 +84,14 @@ interface Holder { term_id: string; passport_id?: string; committee?: string | n
  * The coordis' and the committee's always have their page; the others appear when they are written, or while the induction is open.
  * `me` is what the reader is called, the group of their career and who coordinates it (migration 0078).
  */
-export function lettersOf(record: Holder, joinedTerm: string | null | undefined, words: PassportWord[], me: { name?: string | null; group?: string | null; coordis?: { id: string; name: string }[] } = {}): { general: Letter[]; byCommittee: Record<string, Letter[]> } {
+export function lettersOf(record: Holder, words: PassportWord[], me: { name?: string | null; group?: string | null; coordis?: { id: string; name: string }[] } = {}): { general: Letter[]; byCommittee: Record<string, Letter[]> } {
   const id = record.passport_id
   const of = (kind: WordKind, committee: string | null) => words
     .filter((w) => w.term_id === record.term_id && w.kind === kind && (w.committee ?? null) === committee)
     .sort((a, b) => (a.author_name ?? '').localeCompare(b.author_name ?? '', 'es'))
   // the letters written TO a coordi carry the name of the reader; the ones a coordi writes are signed by them (`writer`: before they do)
   const one = (kind: WordKind, committee: string | null, word: PassportWord | null, writer: string | null = null): Letter => {
-    const toMe = kind === 'to_lead' || kind === 'from_group'
+    const toMe = kind === 'to_lead' || kind === 'from_group' || kind === 'from_neos'
     const group = kind === 'to_group' || kind === 'from_group' ? (me.group ?? null) : null
     const author = kind === 'coordis' ? null : (word?.author_name ?? writer)
     const who = { coordi: toMe ? me.name : null, author, group }
@@ -104,7 +103,6 @@ export function lettersOf(record: Holder, joinedTerm: string | null | undefined,
   const mine = committeesOfRecord(record)
 
   const general = letters('coordis', null, of('coordis', null).slice(0, 1), true)
-  if (isNeo(joinedTerm, record.term.name)) general.push(...letters('to_neos', NEO_COMMITTEE, of('to_neos', NEO_COMMITTEE), open))
   // the one of the coordi of their career: what is written (the database gives only their group's) and, while it is open, an envelope for who has not
   const written = of('to_group', null).filter((w) => w.coordi_id !== id)
   const waiting = open ? (me.coordis ?? []).filter((c) => c.id !== id && !written.some((w) => w.coordi_id === c.id)) : []
@@ -113,9 +111,10 @@ export function lettersOf(record: Holder, joinedTerm: string | null | undefined,
 
   const byCommittee: Record<string, Letter[]> = {}
   for (const c of mine) {
-    const list = letters('committee', c.key, of('committee', c.key), true)
+    // who coordinates it does not get an envelope from themselves; a second coordi's letter shows when it is written
+    const list = letters('committee', c.key, of('committee', c.key).filter((w) => !id || w.coordi_id !== id), !c.lead)
     if (c.lead) list.push(...letters('to_lead', c.key, of('to_lead', c.key).filter((w) => !w.coordi_id || w.coordi_id === id), open))
-    if (c.key === NEO_COMMITTEE) list.push(...letters('from_neos', c.key, of('from_neos', c.key), open))
+    if (c.key === NEO_COMMITTEE) list.push(...letters('from_neos', c.key, of('from_neos', c.key).filter((w) => w.coordi_id === id), open)) // one for each member
     byCommittee[c.key] = list
   }
   return { general, byCommittee }
@@ -180,8 +179,8 @@ export function authorsFor(kind: WordKind, committee: string | null, coordi: str
   const sorted = byName(people)
   const of = (p: Candidate) => committeesOfRecord(p).find((c) => c.key === committee)
   if (kind === 'coordis') return [] // all of them: nobody is chosen
-  if (kind === 'committee' || kind === 'to_neos' || kind === 'to_group') return sorted.filter((p) => p.passport_id === coordi)
-  if (kind === 'from_neos') return sorted.filter((p) => isNeo(p.passports?.joined_term, termName))
+  if (kind === 'committee' || kind === 'to_group') return sorted.filter((p) => p.passport_id === coordi)
+  if (kind === 'from_neos') return coordi ? sorted.filter((p) => p.passport_id !== coordi && isNeo(p.passports?.joined_term, termName)) : []
   if (kind === 'to_lead') {
     const members = sorted.filter((p) => of(p) && !of(p)!.lead)
     return members.length ? members : sorted.filter((p) => of(p) && p.passport_id !== coordi)
@@ -192,11 +191,10 @@ export function authorsFor(kind: WordKind, committee: string | null, coordi: str
 }
 
 /** What the page of a letter says while nobody has written it. */
-export function emptyLetter(kind: WordKind, committee: string | null, author: string | null = null): string {
+export function emptyLetter(kind: WordKind, author: string | null = null): string {
   if (kind === 'coordis') return 'Tus coordis te dejarán aquí unas palabras.'
   if (kind === 'committee') return 'Quien coordina tu comité te dejará aquí unas palabras.'
   if (kind === 'to_lead') return 'Tu comité te dejará aquí unas palabras.'
-  if (kind === 'to_neos') return `Aquí te escribirá quien coordina ${committeeName(committee ?? '')}.`
   if (kind === 'to_group') return `${author ?? 'Tu coordi'} te dejará aquí unas palabras.`
   if (kind === 'from_group') return 'Tu grupo de carrera te dejará aquí unas palabras.'
   return 'Los neoinductores dejarán aquí sus palabras.'

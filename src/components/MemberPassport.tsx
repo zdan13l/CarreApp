@@ -205,9 +205,9 @@ export function pageSpecsOf(data: MemberPassportData): PageSpec[] {
   for (const record of data.records) {
     const slots = visaSlotsOf(record, data.stamps, data.records)
     specs.push({ kind: 'induction', record })
-    const letters = lettersOf(record, data.person.joined_term, data.words ?? [], readerOf(data, record))
+    const letters = lettersOf(record, data.words ?? [], readerOf(data, record))
     const write = (list: Letter[]) => list.forEach((letter) => specs.push({ kind: 'letter', record, letter }))
-    write(letters.general.filter((l) => l.kind === 'coordis' || l.kind === 'to_neos')) // the words of all the coordis (and the welcome of the neoinductores)
+    write(letters.general.filter((l) => l.kind === 'coordis')) // the words of all the coordis
     specs.push({ kind: 'subtheme', record })
     write(letters.general.filter((l) => l.kind === 'to_group' || l.kind === 'from_group')) // the words of the coordi of their group of careers
     committeesOfRecord(record).forEach((m) => { // who was in no committee has no sheet: the collection already shows them all
@@ -739,7 +739,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
       const to = readerOf(data, record).name
       const mark = symbol ? <span className="mark-symbol" style={{ '--symbol': `url(${assetUrl(symbol)})` } as CSSProperties} /> : <CultureEmblem culture={ornament} size={64} />
       articleClass += ' envelope-leaf'
-      content = <LetterEnvelope term={record.term.name} title={title} from={from} to={to} waiting={written ? null : emptyLetter(kind, of, spec.letter.author)} mark={mark} onOpen={() => setReading(true)} />
+      content = <LetterEnvelope term={record.term.name} title={title} from={from} to={to} waiting={written ? null : emptyLetter(kind, spec.letter.author)} mark={mark} onOpen={() => setReading(true)} />
       if (reading && written) {
         letter = (
           <LetterReader term={record.term.name} title={title} from={from} to={to} message={written.message} signature={signatureOf(written)} signOff={signOff(kind, of, group)} author={written.author_name ?? null} mark={mark} style={articleStyle} onClose={() => setReading(false)} />

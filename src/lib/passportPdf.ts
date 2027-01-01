@@ -916,7 +916,7 @@ export function letterSheets(rows: string[]): string[][] {
 }
 
 const paragraphs = (message: string) => message.split('\n').flatMap((part) => (part.trim() ? wrap(part, 56) : ['']))
-const letterRows = ({ kind, committee, author, word }: Letter) => paragraphs(word ? word.message.trim() : emptyLetter(kind, committee, author))
+const letterRows = ({ kind, author, word }: Letter) => paragraphs(word ? word.message.trim() : emptyLetter(kind, author))
 
 /** One letter of the induction: what was written to this person, signed by its author, on as many sheets as it takes. */
 function letterPages(ctx: PageContext, record: MemberRecord, letter: Letter, no: number, total: number): string[] {
@@ -1092,7 +1092,7 @@ export function passportPageSvgs(ctx: PageContext): string[] {
   const visaCount = (r: MemberRecord) => Math.max(MIN_VISA_PAGES_PDF, Math.ceil(visaSlotsOf(r, stamps, records).length / PER_PAGE_PDF))
   const intro = committeeIntroPages()
   const sheets = stampSheetsOf(records)
-  const lettersFor = (r: MemberRecord) => lettersOf(r, ctx.data.person.joined_term, ctx.data.words ?? [], readerOf(ctx.data, r))
+  const lettersFor = (r: MemberRecord) => lettersOf(r, ctx.data.words ?? [], readerOf(ctx.data, r))
   const letterCount = (r: MemberRecord) => [...lettersFor(r).general, ...Object.values(lettersFor(r).byCommittee).flat()].reduce((n, letter) => n + letterSheets(letterRows(letter)).length, 0)
   // the cover, the identity page, the sheet of the insignias, the one of the Cruz and the generation; then per induction: the cover, the subtheme, the team page and the closing page, plus the letters, the committee pages and the visas
   const medals = medalSheetsOf(ctx.data)
@@ -1117,7 +1117,7 @@ export function passportPageSvgs(ctx: PageContext): string[] {
       svgs.push(...written)
       no += written.length
     })
-    write(letters.general.filter((x) => x.kind === 'coordis' || x.kind === 'to_neos'))
+    write(letters.general.filter((x) => x.kind === 'coordis'))
     svgs.push(subthemePage(ctx, r, no++, total))
     write(letters.general.filter((x) => x.kind === 'to_group' || x.kind === 'from_group'))
     for (const w of committeesOfRecord(r)) {

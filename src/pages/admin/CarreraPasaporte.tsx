@@ -134,7 +134,7 @@ export interface Slots {
 
 /**
  * The texts of an induction, in the order they are shown: the one of all the coordis; the ones of each committee (a letter from and to each of its
- * coordis; the committee of the new inductors also writes with them); and the ones of each group of careers with its coordi (`isCareerCoordi`). A text
+ * coordis; in the committee of the new inductors, also one from them to each member); and the ones of each group of careers with its coordi (`isCareerCoordi`). A text
  * already written for somebody who no longer coordinates keeps its card, so that it can be seen and removed.
  */
 export function slotsOf(committees: Committee[], people: Candidate[], careers: Careers, words: PassportWord[], termId: string, termName: string): Slots {
@@ -150,20 +150,22 @@ export function slotsOf(committees: Committee[], people: Candidate[], careers: C
     ({ kind, committee, coordi, group, seen, empty, title: letterTitle(kind, committee, { coordi: coordi ? nameOf(coordi) : null, author: kind === 'coordis' ? null : authorOf(kind, committee, coordi), group }) })
 
   const of = (c: Committee): Slot[] => {
-    const neo = c.key === NEO_COMMITTEE
-    const kinds: WordKind[] = neo ? ['committee', 'to_lead', 'to_neos'] : ['committee', 'to_lead']
+    const kinds: WordKind[] = ['committee', 'to_lead']
     const now = coordis.filter((p) => committeesOfRecord(p).some((m) => m.key === c.key && m.lead)).map((p) => p.passport_id)
     const old = written(kinds, c.key).map((w) => w.coordi_id ?? null).filter((id) => id === null || !now.includes(id))
     const ids: (string | null)[] = now.length || old.length ? [...now, ...new Set(old)] : [null]
     // each kind in turn, so that the letters of two coordis sit side by side
     const slots = kinds.flatMap((kind) => ids.map((id) => {
-      const nobody = `Nadie coordina ${c.name} todavía.`
-      if (kind === 'committee') return slot(kind, c.key, id, null, `Todo ${c.name}`, nobody)
-      if (kind === 'to_neos') return slot(kind, c.key, id, null, 'Solo los neoinductores', nobody)
+      if (kind === 'committee') return slot(kind, c.key, id, null, `Todo ${c.name}`, `Nadie coordina ${c.name} todavía.`)
       return slot(kind, c.key, id, null, id ? `Solo ${nameOf(id)}` : 'Solo quien coordina', `Nadie más está en ${c.name} todavía.`)
     }))
-    if (neo) slots.push(slot('from_neos', c.key, null, null, `Todo ${c.name}`, `Nadie entró a inducción en ${termName || 'este semestre'}.`))
-    return slots
+    if (c.key !== NEO_COMMITTEE) return slots
+    // the new inductors write to EACH member of their committee, and only that member reads it
+    const members = [...people].filter((p) => p.passports && committeesOfRecord(p).some((m) => m.key === c.key)).sort((x, y) => nickOf(x).localeCompare(nickOf(y), 'es'))
+    const left = written(['from_neos'], c.key).map((w) => w.coordi_id ?? '').filter((id) => id && !members.some((p) => p.passport_id === id))
+    const receivers: (string | null)[] = members.length || left.length ? [...members.map((p) => p.passport_id), ...new Set(left)] : [null]
+    const nobody = `Nadie más entró a inducción en ${termName || 'este semestre'}.`
+    return [...slots, ...receivers.map((id) => slot('from_neos', c.key, id, null, id ? `Solo ${nameOf(id)}` : 'Solo cada persona del comité', id ? nobody : `Nadie está en ${c.name} todavía.`))]
   }
 
   const groupOf = (p: Candidate) => careerGroupOf(p.career, careers.list)
@@ -242,7 +244,7 @@ export function CarreraPasaporteView({ eventName, termId, termName, words, peopl
     <>
       <PageTitle step={8}>Pasaporte</PageTitle>
       <InfoBox icon={<Feather size={24} aria-hidden="true" />} title="¿Qué palabras lleva el pasaporte?">
-        <p>Las que se escriben las personas de esta inducción: los coordis a sus inductores, cada comité con sus coordis, cada grupo de carrera con su coordi y los neoinductores con {neoName}.</p>
+        <p>Las que se escriben las personas de esta inducción: los coordis a sus inductores, cada comité con sus coordis, cada grupo de carrera con su coordi y los neoinductores con cada persona de {neoName}.</p>
         <p>Cada texto sale en el pasaporte firmado con el apodo de quien lo escribió, y solo lo ve a quien va dirigido.</p>
       </InfoBox>
       {error && <p className="error" role="alert">{error}</p>}
@@ -399,7 +401,7 @@ function LetterForm({ slot, word, authors, names, group, busy, onSave, onRemove 
   onRemove: () => void
 }) {
   const together = slot.kind === 'coordis'
-  const fixed = slot.kind === 'committee' || slot.kind === 'to_neos' || slot.kind === 'to_group' // the coordi whose letter it is
+  const fixed = slot.kind === 'committee' || slot.kind === 'to_group' // the coordi whose letter it is
   const [author, setAuthor] = useState(fixed ? (authors[0]?.passport_id ?? '') : (word?.author_id ?? (authors.length === 1 ? authors[0].passport_id : '')))
   const [message, setMessage] = useState(word?.message ?? '')
   const chosen = authors.find((a) => a.passport_id === author)
