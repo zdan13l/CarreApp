@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Generación: quien no tiene foto, con el color de su carrera (2027-01-01)
+
+- En vez de un cuadro gris con las iniciales: una tarjeta del color del grupo de carrera, con su dibujo tenue y las iniciales en relieve. Si la carrera no es de ningún grupo, usa el color de la generación.
+- Igual al tocar a la persona y en el PDF. Las demás hojas (comité, grupo, base) no cambian.
+
 ## Insignias: dobles carreras y nombres largos (2027-01-01)
 
 - Una carrera principal sin dibujo propio (Microbiología) sacaba la placa vieja, gigante y rotulada «Ingeniería». Ahora sale la medalla genérica con su nombre, igual que como segunda carrera.
