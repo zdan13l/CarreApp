@@ -10,7 +10,7 @@ import { airportCode } from './flight'
 import { embedBadgePictures } from './badgePictures'
 import { logoDataUrl } from './committeeLogo'
 import { bakedLogoUrl, COMMITTEES, committeeIntroPages, committeeOf, committeesOfRecord, fileNameMatches, hasFileLogo, hasLogo, logoUrl, type Committee } from './committees'
-import { embedSealAssets, generationPicture, generationsOf, sealedGenerationsOf, sealForSeed, sealInkVar } from './seals'
+import { assetUrl, embedSealAssets, generationPicture, generationsOf, sealedGenerationsOf, sealForSeed, sealInkVar } from './seals'
 import { ageOf } from './birthday'
 import { callName, personNumber, PASSPORT_ROLE_LONG } from './passports'
 import { jpegPdf } from './pdf'
@@ -44,8 +44,8 @@ import {
   readerOf,
   careerOfData,
 } from '../components/MemberPassport'
-import MythologySeal, { MYTHOLOGY_SEAL_FILE } from '../components/MythologySeal'
-import { CultureSeal, PhotoSeal, TextSeal } from '../components/Seals'
+import MythologySeal, { MYTHOLOGY_SEAL_FILE, subthemeMedalFile, subthemeSymbolFile } from '../components/MythologySeal'
+import { CultureSeal, PhotoSeal, SubthemeSeal, TextSeal } from '../components/Seals'
 import Stamp from '../components/Stamp'
 
 export const PAGE_W = 600
@@ -116,7 +116,9 @@ function portraitRows(ctx: PageContext, prefix: string, people: Sitter[], at: { 
     .join('')
 }
 
-const NAVY = ['#234bb5', '#0c1c55']
+const NAVY: [string, string] = ['#234bb5', '#0c1c55']
+// the banner of «Tu subtemática» in each subtheme of Mitologías, the same as --enamel-a / --enamel-b on the screen
+const ENAMEL: Record<string, [string, string]> = { nordica: ['#4a2c8f', '#1a0f40'], griega: ['#1766a8', '#072b52'], mexicana: ['#17734f', '#06301f'], china: ['#a3261f', '#430a09'], egipcia: ['#8d5c0c', '#351f02'] }
 const GOLD = '#ffc53d'
 const ON_NIGHT = '#c9d6ff' // the quiet letters on the navy
 const FOIL = ['#a47c28', '#f7de8f', '#b98b30', '#f4d575']
@@ -294,7 +296,9 @@ function cover(ctx: PageContext): string {
 interface PageLook {
   culture: string // the ornament and the ink of the page ('general' for the pages that belong to no induction)
   mrz: [string, string]
-  night?: boolean // the cover of an induction: navy enamel and gold instead of paper
+  enamel?: [string, string] // a dark sheet instead of paper, with gold: the cover of an induction and «Tu subtemática», both navy
+  bare?: boolean // without the strips of the culture at the top and the bottom
+  symbol?: string | null // the sheets of a subtheme with a medal of its own: its symbol as watermark, a double gold frame and a dotted rule
 }
 
 /** A line of the machine-readable zone: the «<» of the filler are fainter, so the words stand out and the two lines do not look crammed. */
@@ -304,18 +308,32 @@ function ocrLine(y: number, s: string, fill = FAINT): string {
 }
 
 function footer(look: PageLook, no: number, total: number): string {
-  const fill = look.night ? ON_NIGHT : FAINT
+  const fill = look.enamel ? ON_NIGHT : FAINT
   return `${ocrLine(777, look.mrz[0], fill)}${ocrLine(799, look.mrz[1], fill)}${text(300, 826, `${no} / ${total}`, { size: 10, mono: true, spacing: 3, fill, anchor: 'middle' })}`
 }
 
 function page(ctx: PageContext, look: PageLook, body: string, no: number, total: number, ink: string): string {
   const { piece } = pieces(ctx)
   const strip = (y: number) => piece(createElement(CultureOrnament, { culture: look.culture as never, height: 14 }), 36, y, 528, 14, 0, ink)
-  const inner = `<rect x="20" y="20" width="560" height="800" fill="none" stroke="${look.night ? GOLD : LINE}" stroke-width="1.6" rx="6"/>${strip(34)}${strip(802)}${body}${footer(look, no, total)}`
-  if (!look.night) return frame(inner)
-  const enamel = `<radialGradient id="enamel" cx=".5" cy=".46" r=".75"><stop offset="0" stop-color="${NAVY[0]}"/><stop offset="1" stop-color="${NAVY[1]}"/></radialGradient>${foilDefs}`
+  const border = look.enamel ? GOLD : look.symbol ? FOIL[2] : LINE
+  const double = look.symbol ? `<rect x="25" y="25" width="550" height="790" fill="none" stroke="${border}" stroke-opacity=".45" rx="4"/>` : ''
+  const watermark = look.symbol && !look.enamel
+    ? `<mask id="symbol" maskUnits="userSpaceOnUse" x="0" y="0" width="${PAGE_W}" height="${PAGE_H}"><image href="${assetUrl(look.symbol)}" x="48" y="230" width="504" height="470"/></mask><rect width="${PAGE_W}" height="${PAGE_H}" fill="${ink}" opacity=".11" mask="url(#symbol)"/>`
+    : ''
+  const strips = look.bare ? '' : `${strip(34)}${strip(802)}`
+  const inner = `${watermark}<rect x="20" y="20" width="560" height="800" fill="none" stroke="${border}" stroke-width="1.6" rx="6"/>${double}${strips}${body}${footer(look, no, total)}`
+  if (!look.enamel) return frame(inner)
+  const [light, deep] = look.enamel
+  const enamel = `<radialGradient id="enamel" cx=".5" cy=".46" r=".75"><stop offset="0" stop-color="${light}"/><stop offset="1" stop-color="${deep}"/></radialGradient>${foilDefs}`
   const rings = Array.from({ length: 62 }, (_, i) => `<circle cx="300" cy="436" r="${8 + i * 9}"/>`).join('')
-  return frame(`<rect width="${PAGE_W}" height="${PAGE_H}" fill="url(#enamel)"/><g fill="none" stroke="${GOLD}" stroke-width=".8" opacity=".12">${rings}</g>${inner}`, enamel, NAVY[1])
+  return frame(`<rect width="${PAGE_W}" height="${PAGE_H}" fill="url(#enamel)"/><g fill="none" stroke="${GOLD}" stroke-width=".8" opacity=".12">${rings}</g>${inner}`, enamel, deep)
+}
+
+/** The line under the header of a sheet: dashed, or the dotted ring of the medal on the sheets of a subtheme that has one. */
+function rule(look: PageLook, y: number): string {
+  return look.symbol
+    ? `<path d="M58 ${y}H542" stroke="${FOIL[2]}" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="0 9"/>`
+    : `<path d="M56 ${y}H544" stroke="${LINE}" stroke-dasharray="3 4"/>`
 }
 
 const mrzOf = (name: string, second: string): [string, string] => [`P<PUJ<<${mrzText(name, 23)}`, second.padEnd(30, '<').slice(0, 30)]
@@ -502,6 +520,7 @@ function look(ctx: PageContext, record: MemberRecord): PageLook & { ink: string 
   const culture = cultureOf(record.term.theme, record.culture)
   return {
     culture: culture.key,
+    symbol: subthemeSymbolFile(record.term.theme, culture.key),
     ink: INKS[culture.ink],
     mrz: mrzOf(ctx.data.person.full_name, `${mrzText(record.term.name, 8).replace(/<+$/, '')}<<${mrzText(themeOf(record.term.theme).name, 10).replace(/<+$/, '')}`),
   }
@@ -510,7 +529,7 @@ function look(ctx: PageContext, record: MemberRecord): PageLook & { ink: string 
 /** The cover of an induction: its number and its theme (the same for everybody who took part). */
 function induction(ctx: PageContext, record: MemberRecord, no: number, total: number): string {
   const theme = themeOf(record.term.theme)
-  const l = { ...look(ctx, record), culture: 'general', night: true } // the theme as a whole: navy and gold, none of the person's subtheme
+  const l = { ...look(ctx, record), culture: 'general', enamel: NAVY, symbol: null } // the theme as a whole: navy and gold, none of the person's subtheme
   const { piece } = pieces(ctx)
   const medallion = isMythology(theme) ? createElement(MythologySeal, { size: 250 }) : createElement(CultureEmblem, { culture: 'general', size: 200 })
   const body = `
@@ -525,24 +544,46 @@ function induction(ctx: PageContext, record: MemberRecord, no: number, total: nu
   return page(ctx, l, body, no, total, GOLD)
 }
 
-/** The subtheme (culture) they got, with the group of their career. */
+/** The subtheme (culture) they got, with the group of their career. With a medal of its own: navy and gold like the medal, everything on a
+ * banner in the colour of the subtheme, and the career on a plate (its logo and its name in one line). */
 function subthemePage(ctx: PageContext, record: MemberRecord, no: number, total: number): string {
   const culture = cultureOf(record.term.theme, record.culture)
-  const l = look(ctx, record)
+  const base = look(ctx, record)
+  const medal = Boolean(base.symbol)
+  const l = medal ? { ...base, enamel: NAVY, bare: true } : base
   const { piece } = pieces(ctx)
   const group = readerOf(ctx.data, record).group ?? record.career
-  const body = `
+  const kicker = `TU SUBTEMÁTICA · ${record.term.name}`.toUpperCase()
+  const seal = (x: number, y: number, size: number, tilt: number) => piece(createElement(SubthemeSeal, { culture: culture.key, theme: record.term.theme, top: `Cultura ${culture.name}`, bottom: `Te tocó · ${record.term.name}`, size, tilt: 0 }), x, y, size, size, tilt, l.ink, PAPER)
+  if (!medal) {
+    const body = `
     ${piece(createElement(CultureEmblem, { culture: culture.key, size: 64 }), 52, 62, 70, 70, 0, l.ink)}
-    ${text(136, 82, `TU SUBTEMÁTICA · ${record.term.name}`.toUpperCase(), { size: 12, mono: true, spacing: 3, fill: FAINT })}
+    ${text(136, 82, kicker, { size: 12, mono: true, spacing: 3, fill: FAINT })}
     ${lines(136, 120, wrap(culture.name, 20).slice(0, 2), 38, { size: 38, weight: 800, fill: l.ink, stretch: true })}
-    <path d="M56 148H544" stroke="${LINE}" stroke-dasharray="3 4"/>
-    ${piece(createElement(CultureSeal, { culture: culture.key, theme: record.term.theme, top: `Cultura ${culture.name}`, bottom: `Te tocó · ${record.term.name}`, size: 250, tilt: 0 }), 175, 172, 250, 250, -3, l.ink, PAPER)}
-    ${lines(300, 462, wrap(`${culture.myth}.`, 52).slice(0, 2), 19, { size: 14, italic: true, fill: MUTED, anchor: 'middle' })}
-    <rect x="56" y="520" width="488" height="150" rx="14" fill="#eef1fb" stroke="${LINE}"/><rect x="56" y="520" width="5" height="150" fill="${l.ink}"/>
-    ${groupLogoPiece(ctx, record.career, 84, 548, 96)}
-    ${text(204, 568, 'TU GRUPO DE CARRERA', { size: 10, mono: true, spacing: 2.4, fill: FAINT })}
-    ${lines(204, 604, wrap(group, 20).slice(0, 2), 30, { size: 28, weight: 800, fill: l.ink, stretch: true })}
-    ${text(204, 650, `Con tu grupo te tocó la cultura ${culture.name}.`.slice(0, 46), { size: 12.5, fill: MUTED })}`
+    ${rule(l, 148)}
+    ${seal(150, 208, 300, -3)}
+    ${groupLogoPiece(ctx, record.career, 228, 550, 144)}
+    ${lines(300, 728, wrap(group, 24).slice(0, 1), 32, { size: 30, weight: 800, fill: l.ink, anchor: 'middle', stretch: true })}`
+    return page(ctx, l, body, no, total, l.ink)
+  }
+  const [light, deep] = ENAMEL[culture.key]
+  // the plate is as wide as the name needs: a long one goes on two smaller lines
+  const names = wrap(group.toUpperCase(), 15).slice(0, 2)
+  const size = names.length > 1 ? 21 : 28
+  const width = 88 + Math.max(...names.map((n) => n.length)) * (size * 0.62 + 2)
+  const x = Math.round(300 - (width + 14) / 2)
+  const body = `
+    <defs><radialGradient id="banner" cx=".5" cy=".4" r=".75"><stop offset="0" stop-color="${light}"/><stop offset="1" stop-color="${deep}"/></radialGradient></defs>
+    <path d="M66 20H534V748L300 692L66 748Z" fill="url(#foil)"/>
+    <path d="M70 20H530V742L300 687L70 742Z" fill="url(#banner)"/>
+    ${text(300, 96, kicker, { size: 12, mono: true, spacing: 4, fill: ON_NIGHT, anchor: 'middle' })}
+    ${text(300, 150, culture.name.toUpperCase(), { size: 48, weight: 800, fill: 'url(#foil)', anchor: 'middle', stretch: true })}
+    <path d="M110 176H490" stroke="${GOLD}" stroke-opacity=".5"/>
+    ${seal(160, 214, 280, 0)}
+    <rect x="${x - 10}" y="544" width="${Math.round(width + 34)}" height="92" rx="46" fill="#000000" fill-opacity=".3" stroke="${GOLD}" stroke-width="1.6"/>
+    <rect x="${x - 5}" y="549" width="${Math.round(width + 24)}" height="82" rx="41" fill="none" stroke="${GOLD}" stroke-opacity=".35"/>
+    ${groupLogoPiece(ctx, record.career, x, 554, 72, GOLD)}
+    ${lines(x + 88, names.length > 1 ? 585 : 600, names, size + 4, { size, weight: 800, fill: 'url(#foil)', stretch: true, spacing: 2 })}`
   return page(ctx, l, body, no, total, l.ink)
 }
 
@@ -575,7 +616,7 @@ function teamPage(ctx: PageContext, record: MemberRecord, no: number, total: num
   const body = `
     ${text(56, 82, `${kicker} · ${record.term.name}`, { size: 12, mono: true, spacing: 3, fill: FAINT })}
     ${lines(56, 124, wrap(name, 22).slice(0, 2), 40, { size: 40, weight: 800, fill: l.ink, stretch: true })}
-    <path d="M56 148H544" stroke="${LINE}" stroke-dasharray="3 4"/>
+    ${rule(l, 148)}
     ${seal}
     ${people}`
   return page(ctx, l, body, no, total, l.ink)
@@ -608,7 +649,7 @@ function committeePage(ctx: PageContext, record: MemberRecord, which: { key: str
     ${text(56, 82, `TU COMITÉ · ${record.term.name}`.toUpperCase(), { size: 12, mono: true, spacing: 3, fill: FAINT })}
     ${text(56, 124, committee ? committee.name : 'Sin comité todavía', { size: 40, weight: 800, fill: l.ink, stretch: true })}
     ${which.lead ? `<rect x="400" y="96" width="144" height="26" rx="6" fill="#f4d575"/>${text(472, 114, 'COORDI', { size: 11, mono: true, spacing: 2, fill: '#1a1200', anchor: 'middle' })}` : ''}
-    <path d="M56 148H544" stroke="${LINE}" stroke-dasharray="3 4"/>
+    ${rule(l, 148)}
     ${committee ? logoImage(ctx, committee.key, which.lead, 56, 172, 220) : `<circle cx="166" cy="282" r="100" fill="none" stroke="${LINE}" stroke-width="2" stroke-dasharray="6 6"/>${text(166, 288, 'COMITÉ', { size: 15, mono: true, spacing: 2, fill: FAINT, anchor: 'middle' })}`}
     ${committee ? lines(310, 250, wrap(committee.tagline, 18), 34, { size: 30, weight: 800, fill: l.ink, stretch: true }) : ''}
     ${committee ? lines(310, 330, wrap(committee.myth, 34), 17, { size: 13, italic: true, fill: MUTED }) : ''}
@@ -632,7 +673,7 @@ function letterPage(ctx: PageContext, record: MemberRecord, letter: Letter, no: 
   const body = `
     ${text(56, 82, `CARTA · ${record.term.name}`.toUpperCase(), { size: 12, mono: true, spacing: 3, fill: FAINT })}
     ${lines(56, 124, wrap(title, 24).slice(0, 2), 34, { size: 32, weight: 800, fill: l.ink, stretch: true })}
-    <path d="M56 176H544" stroke="${LINE}" stroke-dasharray="3 4"/>
+    ${rule(l, 176)}
     ${lines(56, 214, rows, 21, word ? { size: 15 } : { size: 15, italic: true, fill: FAINT })}
     ${signed}`
   return page(ctx, l, body, no, total, l.ink)
@@ -689,7 +730,7 @@ function closingPage(ctx: PageContext, record: MemberRecord, no: number, total: 
   const body = `
     ${text(56, 82, `CIERRE · ${record.term.name}`, { size: 12, mono: true, spacing: 3, fill: FAINT })}
     ${text(56, 124, done ? 'Hasta la próxima' : 'Sigue la aventura', { size: 40, weight: 800, fill: l.ink, stretch: true })}
-    <path d="M56 148H544" stroke="${LINE}" stroke-dasharray="3 4"/>
+    ${rule(l, 148)}
     ${piece(createElement(TextSeal, { center: record.term.name, top: done ? 'Inducción completada' : 'Inducción en curso', bottom: 'Pontificia Universidad Javeriana', size: 220, tilt: 0 }), 190, 172, 220, 220, -4, l.ink, PAPER)}
     ${tiles.map(tile).join('')}
     ${lines(56, 584, wrap(message, 62), 22, { size: 15, fill: INK })}
@@ -853,6 +894,13 @@ function sealFilesOf(data: MemberPassportData): string[] {
     if (own) files.push(own) // the picture the coordi gave to the generation's seal
   }
   if (data.records.some((r) => isMythology(themeOf(r.term.theme)))) files.push(MYTHOLOGY_SEAL_FILE) // the seal of the theme on the cover of its induction
+  for (const r of data.records) { // and the medal of the subtheme each one got
+    const culture = cultureOf(r.term.theme, r.culture).key
+    const medal = subthemeMedalFile(r.term.theme, culture)
+    if (medal) files.push(medal)
+    const symbol = subthemeSymbolFile(r.term.theme, culture)
+    if (symbol) files.push(symbol)
+  }
   files.push(...eventSealFilesOf(data.records.map((r) => r.term_id))) // the seals this carrera gave to its subthemes
   return files
 }

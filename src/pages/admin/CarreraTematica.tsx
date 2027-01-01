@@ -6,7 +6,7 @@ import ChoicePicker from '../../components/ChoicePicker'
 import ElementSeal, { sealNote } from '../../components/ElementSeal'
 import InfoBox from '../../components/InfoBox'
 import SealModal from '../../components/SealModal'
-import { CultureSeal } from '../../components/Seals'
+import { SubthemeSeal } from '../../components/Seals'
 import StepGaps from '../../components/StepGaps'
 import { loadCatalog } from '../../lib/catalog'
 import { useCatalogVersion } from '../../lib/catalogStore'
@@ -267,7 +267,7 @@ function ThemeName({ name, busy, onSave }: { name: string; busy: boolean; onSave
 function SubSeal({ theme, s, size }: { theme: Theme; s: Sub; size: number }) {
   return (
     <span className="sub-seal" style={inkStyle(s.ink)} aria-hidden="true">
-      <CultureSeal culture={s.key} theme={theme.key} top={s.name.toUpperCase()} bottom={theme.name.toUpperCase().slice(0, 14)} size={size} tilt={0} />
+      <SubthemeSeal culture={s.key} theme={theme.key} top={s.name.toUpperCase()} bottom={theme.name.toUpperCase().slice(0, 14)} size={size} tilt={0} />
     </span>
   )
 }

@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react'
 import EventSealView from './EventSealView'
+import MythologySeal, { subthemeMedalFile } from './MythologySeal'
 import { imageUrl } from '../lib/eventSeals'
 import { eventOfTheme, sealOverride } from '../lib/eventSealStore'
 import { cultureOf, type CultureKey } from '../lib/themes'
@@ -47,6 +48,13 @@ export function CultureSeal({ culture, theme, top, bottom, size = 108, tilt = -4
       </g>
     </SealFrame>
   )
+}
+
+/** The seal of a subtheme itself: in Mitologías its medal; in any other theme, or once the carrera made its own, the stamp above. */
+export function SubthemeSeal(props: Parameters<typeof CultureSeal>[0]) {
+  const file = subthemeMedalFile(props.theme, props.culture)
+  if (!file || sealOverride(eventOfTheme(props.theme), 'subtheme', props.culture)) return <CultureSeal {...props} />
+  return <MythologySeal size={props.size ?? 108} file={file} label={`Sello de la subtemática ${cultureOf(props.theme, props.culture).name}`} />
 }
 
 /** Splits a long text into two lines at the space nearest to the middle. */

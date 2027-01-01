@@ -4359,10 +4359,9 @@ button.pp-icon-btn.ghost:disabled { opacity: .35; }
 /* subtemática y grupo de carrera */
 .subtheme-seal { display: grid; place-items: center; margin: .3rem 0 .2rem; }
 .subtheme-myth { margin: .5rem .4rem 1rem; color: var(--text-muted); font-style: italic; text-align: center; line-height: 1.4; }
-.pp-group { display: flex; align-items: center; gap: .9rem; padding: .8rem .9rem; background: var(--surface-2); border: 1px solid var(--border); border-left: 3px solid var(--culture-ink); border-radius: 12px; }
-.pp-group > svg { flex: none; }
-.pp-group .alias-name { margin: .1rem 0; }
-.pp-group p { margin: 0; }
+.pp-career { display: flex; flex-direction: column; align-items: center; gap: .55rem; text-align: center; }
+.pp-career > svg { flex: none; }
+.pp-career .alias-name { margin: 0; font-size: 1.9rem; line-height: 1.05; }
 
 /* tu grupo o tu base, y con quién */
 .pp-screen .team-page { align-items: center; gap: 1rem; text-align: center; }
@@ -4435,8 +4434,7 @@ button.pp-icon-btn.ghost:disabled { opacity: .35; }
 /* texto justificado en todas las hojas, con guiones para que nunca choque con el margen */
 .pp-screen .words-text, .pp-screen .subtheme-myth, .pp-screen .pp-about, .pp-screen .committee-intro-text, .pp-screen .committee-intro-phrase, .pp-screen .muted, .pp-screen .slot-note, .pp-screen .team-note { text-align: justify; text-justify: inter-word; hyphens: none; -webkit-hyphens: none; overflow-wrap: break-word; word-break: normal; }
 .pp-screen .slot-note { text-align: center; text-wrap: balance; hyphens: manual; }
-.pp-screen .subtheme-myth, .pp-screen .team-note, .pp-screen .pp-group .muted { text-align: center; hyphens: manual; }
-.pp-screen .pp-group .muted { text-align: left; }
+.pp-screen .subtheme-myth, .pp-screen .team-note { text-align: center; hyphens: manual; }
 .pp-screen .leaf-title, .pp-screen .doc-kicker { text-align: left; overflow-wrap: anywhere; }
 .pp-screen .doc-kicker { letter-spacing: .1em; line-height: 1.3; }
 .pp-screen .leaf-title { font-size: clamp(1.25rem, 6.6vw, 1.7rem); line-height: 1.08; }
@@ -4528,7 +4526,6 @@ button.song-toast-btn.ghost:hover:not(:disabled) { background: var(--foil); bord
 .pp-about { margin: 0 0 .9rem; color: var(--text); font-size: .98rem; line-height: 1.55; }
 .pp-role { display: flex; align-items: center; justify-content: center; gap: .5rem; margin: .2rem 0 0; padding: .6rem .9rem; color: var(--culture-ink); font-weight: 800; background: color-mix(in srgb, var(--culture-ink) 10%, var(--surface-2)); border: 1px solid color-mix(in srgb, var(--culture-ink) 35%, var(--border)); border-radius: 12px; }
 .pp-role.gold { color: var(--on-gold); background: var(--foil); border-color: transparent; }
-.pp-screen .pp-group { margin-top: .2rem; }
 
 /* las cartas: renglones de cuaderno en toda la hoja, saludo y la firma al pie */
 .pp-screen .leaf-body.letter-page { padding-top: 0; background-image: repeating-linear-gradient(to bottom, transparent 0 calc(1.75rem - 1px), color-mix(in srgb, var(--culture-ink) 16%, transparent) calc(1.75rem - 1px) 1.75rem); background-attachment: local; }
@@ -4789,3 +4786,50 @@ button.ghost.portrait-btn, button.ghost.portrait-btn:hover:not(:disabled) { disp
 .pp-screen .theme-page .theme-number, .pp-screen .theme-page .theme-name { color: transparent; background: var(--foil); -webkit-background-clip: text; background-clip: text; }
 .pp-screen .theme-page .theme-medallion { color: var(--on-hero-gold); filter: drop-shadow(0 0 22px color-mix(in srgb, var(--on-hero-gold) 34%, transparent)) drop-shadow(0 14px 16px rgba(0, 0, 0, .45)); }
 
+
+/* Las hojas de una subtemática de Mitologías, a juego con su medalla: marco doble dorado, su símbolo de marca de agua y la línea de puntos del aro */
+.culture-nordica { --enamel-a: rgb(74 44 143); --enamel-b: rgb(26 15 64); }
+.culture-griega { --enamel-a: rgb(23 102 168); --enamel-b: rgb(7 43 82); }
+.culture-mexicana { --enamel-a: rgb(23 115 79); --enamel-b: rgb(6 48 31); }
+.culture-china { --enamel-a: rgb(163 38 31); --enamel-b: rgb(67 10 9); }
+.culture-egipcia { --enamel-a: rgb(141 92 12); --enamel-b: rgb(53 31 2); }
+.pp-screen .leaf.mythic::after { border: 1.5px solid var(--pass-gold); box-shadow: inset 0 0 0 3px transparent, inset 0 0 0 4px color-mix(in srgb, var(--pass-gold) 45%, transparent); }
+.pp-screen .leaf.mythic > .leaf-mark { opacity: .11; }
+.mark-symbol { --symbol: none; width: 84%; height: 56%; margin-top: 16%; background: var(--culture-ink); -webkit-mask: var(--symbol) center / contain no-repeat; mask: var(--symbol) center / contain no-repeat; }
+.pp-screen .leaf.mythic > .leaf-head { position: relative; padding-bottom: .85rem; border-bottom: 0; }
+.pp-screen .leaf.mythic > .leaf-head::after { content: ''; position: absolute; inset: auto 0 0; height: 6px; background: radial-gradient(circle, var(--pass-gold) 1.6px, transparent 2px) 0 50% / 9px 6px repeat-x; }
+
+/* «Tu subtemática»: azul y oro como la medalla y, colgando desde arriba, un estandarte del color de la subtemática, en modo claro y oscuro */
+.pp-screen .leaf.subtheme-leaf, :root:not([data-theme='light']) .pp-screen .leaf.subtheme-leaf {
+  --text: var(--on-hero); --text-muted: var(--on-hero-muted); --text-faint: var(--on-hero-muted); --border-strong: color-mix(in srgb, var(--on-hero-gold) 55%, transparent);
+  padding-top: 0;
+  color: var(--on-hero);
+  background:
+    url(/papel.svg),
+    repeating-radial-gradient(circle at 50% 40%, transparent 0 8px, color-mix(in srgb, var(--on-hero-gold) 9%, transparent) 8px 8.8px),
+    radial-gradient(120% 75% at 50% 40%, var(--hero-a), var(--hero-b) 78%);
+  background-blend-mode: soft-light, normal, normal;
+}
+.pp-screen .leaf.subtheme-leaf::after { border-color: var(--on-hero-gold); }
+.pp-screen .leaf.subtheme-leaf > .leaf-mark, .pp-screen .leaf.subtheme-leaf > .ornament { display: none; } /* the medal is the only figure of this sheet */
+.pp-screen .leaf.subtheme-leaf > .pp-banner { position: relative; z-index: 2; isolation: isolate; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; margin: 0 .75rem .2rem; padding: 1.5rem .6rem 2.7rem; }
+.pp-banner::before, .pp-banner::after { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--foil); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 2.4rem), 0 100%); }
+.pp-banner::after { inset: 0 3px 3.5px; background: radial-gradient(110% 70% at 50% 40%, var(--enamel-a), var(--enamel-b) 85%); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 2.35rem), 0 100%); }
+.pp-screen .leaf.subtheme-leaf .leaf-head { justify-content: center; text-align: center; }
+.pp-screen .leaf.subtheme-leaf .leaf-head .grow { flex: 1; min-width: 0; text-align: center; }
+.pp-screen .leaf.subtheme-leaf .leaf-head .grow > * { text-align: center; }
+.pp-screen .leaf.subtheme-leaf .leaf-head .head-emblem { display: none; }
+.pp-screen .leaf.subtheme-leaf .doc-kicker { letter-spacing: .14em; }
+.pp-screen .leaf.subtheme-leaf .leaf-title, .pp-screen .leaf.subtheme-leaf .pp-career .alias-name { color: transparent; background: var(--foil); -webkit-background-clip: text; background-clip: text; }
+.pp-screen .leaf.subtheme-leaf .leaf-title { font-size: 2.3rem; line-height: 1.05; }
+.pp-screen .leaf.subtheme-leaf .leaf-body.subtheme-page { margin: 0; padding: .5rem 0 .2rem; }
+.pp-screen .leaf.subtheme-leaf .subtheme-seal { filter: drop-shadow(0 0 22px color-mix(in srgb, var(--on-hero-gold) 26%, transparent)) drop-shadow(0 14px 16px rgba(0, 0, 0, .45)); }
+.pp-screen .leaf.subtheme-leaf .subtheme-seal svg { width: clamp(9rem, 28dvh, 14.25rem); height: auto; }
+/* la carrera, en una placa: su logo y su nombre en una sola línea */
+.pp-screen .leaf.subtheme-leaf .pp-career { flex: none; flex-direction: row; justify-content: center; align-self: center; max-width: 100%; gap: .7rem; padding: .4rem 1.25rem .4rem .45rem; border: 1.5px solid var(--on-hero-gold); border-radius: 2.5rem; background: rgba(0, 0, 0, .3); box-shadow: inset 0 0 0 3px transparent, inset 0 0 0 4px color-mix(in srgb, var(--on-hero-gold) 35%, transparent); }
+.pp-screen .leaf.subtheme-leaf .pp-career > svg { width: 3.4rem; height: 3.4rem; }
+.pp-screen .leaf.subtheme-leaf .pp-career .alias-name { min-width: 0; font-size: 1.35rem; letter-spacing: .08em; text-transform: uppercase; text-align: left; overflow-wrap: anywhere; }
+@media (max-height: 760px) {
+  .pp-screen .leaf.subtheme-leaf > .pp-banner { padding-top: 1rem; }
+  .pp-screen .leaf.subtheme-leaf .leaf-title { font-size: 1.8rem; }
+}

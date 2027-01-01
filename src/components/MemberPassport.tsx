@@ -41,12 +41,12 @@ import WhenPicturesReady from './WhenPicturesReady'
 import CommitteeLogo from './CommitteeLogo'
 import CultureEmblem, { CultureOrnament } from './CultureEmblem'
 import Mrz from './Mrz'
-import MythologySeal from './MythologySeal'
+import MythologySeal, { subthemeSymbolFile } from './MythologySeal'
 import PassportIndex from './PassportIndex'
 import PeoplePortraits from './PeoplePortraits'
 import PersonCard from './PersonCard'
 import Signature from './Signature'
-import { CultureSeal, PhotoSeal, TextSeal } from './Seals'
+import { CultureSeal, PhotoSeal, SubthemeSeal, TextSeal } from './Seals'
 import SongPill from './SongPill'
 import { playSong, stopSong } from '../lib/songPlayer'
 import Stamp from './Stamp'
@@ -274,6 +274,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
   let articleStyle: CSSProperties = NEUTRAL
   let articleClass = ''
   let ornament: CultureKey = 'general'
+  let symbol: string | null = null // the watermark of a subtheme with a medal of its own
   // The lines of the passport itself, for the cover and every general page: it is the passport of their whole life in the induction, so they
   // name no induction. Only the pages of one induction write its number and theme.
   const passportLines: [string, string] = [`P<PUJ<<${mrzText(person.full_name, 23)}`, `PUJ<<${careerKey(career).toUpperCase()}<<${personNumber(person.id, person.birth_date).slice(4)}`.padEnd(30, '<').slice(0, 30)]
@@ -439,6 +440,8 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
     articleStyle = inkOf(culture)
     articleClass = ` culture-${culture.key}`
     ornament = culture.key
+    symbol = subthemeSymbolFile(record.term.theme, culture.key)
+    if (symbol) articleClass += ' mythic'
     footer = [`P<PUJ<<${mrzText(person.full_name, 23)}`, `${mrzText(record.term.name, 8).replace(/<+$/, '')}<<${mrzText(theme.name, 10).replace(/<+$/, '')}`.padEnd(30, '<').slice(0, 30)]
     if (spec.kind === 'induction') {
       // the cover of the induction: its number and its theme, the same for everybody who took part. It stands for the whole theme, so it wears
@@ -446,6 +449,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
       articleStyle = WHOLE_THEME
       articleClass = ' theme-page'
       ornament = 'general'
+      symbol = null
       content = (
         <div className="leaf-body theme-cover">
           <p className="theme-kicker mono">Inducción</p>
@@ -467,8 +471,9 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
       )
     } else if (spec.kind === 'subtheme') {
       const group = readerOf(data, record).group
-      const seal = (size: number, tilt: number) => <CultureSeal culture={culture.key} theme={record.term.theme} top={`Cultura ${culture.name}`} bottom={`Te tocó · ${record.term.name}`} size={size} tilt={tilt} />
-      content = (
+      if (symbol) articleClass += ' subtheme-leaf' // the medal's own sheet: navy and gold, with a banner in the colour of the subtheme
+      const seal = (size: number, tilt: number) => <SubthemeSeal culture={culture.key} theme={record.term.theme} top={`Cultura ${culture.name}`} bottom={`Te tocó · ${record.term.name}`} size={size} tilt={tilt} />
+      const sheet = (
         <>
           <header className="leaf-head member-head">
             <CultureEmblem culture={culture.key} size={62} className="head-emblem" />
@@ -480,21 +485,17 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
           <div className="leaf-body subtheme-page">
             <div className="subtheme-seal">
               <button type="button" className="seal-btn" aria-haspopup="dialog" aria-label="Ver el sello de tu cultura" onClick={() => setShown({ eyebrow: 'La cultura que te tocó', title: culture.name, subtitle: `Inducción ${record.term.name}`, kind: 'seal', piece: seal(250, 0), accent: `var(--ink-${culture.ink})`, note: culture.myth })}>
-                {seal(224, -3)}
+                {seal(symbol ? 244 : 224, -3) /* the medal of Mitologías stands straight; only the ring stamp leans */}
               </button>
             </div>
-            <p className="subtheme-myth">{culture.myth}.</p>
-            <div className="pp-group">
-              <GroupLogo career={record.career} size={74} />
-              <div>
-                <p className="alias-label mono">Tu grupo de carrera</p>
-                <p className="alias-name">{group ?? record.career}</p>
-                <p className="muted">Con tu grupo te tocó la cultura {culture.name}.</p>
-              </div>
+            <div className="pp-career">
+              <GroupLogo career={record.career} size={104} gold={Boolean(symbol)} />
+              <p className="alias-name">{group ?? record.career}</p>
             </div>
           </div>
         </>
       )
+      content = symbol ? <div className="pp-banner">{sheet}</div> : sheet
     } else if (spec.kind === 'committee') {
       const crew = committeeMatesOf(data, record, committee?.key ?? null)
       const leads = crew.filter((m) => m.is_lead)
@@ -765,7 +766,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
             <article key={page} className={`leaf ${dir === 'next' ? 'turn-next' : 'turn-prev'}${articleClass}`} style={articleStyle}>
               {spec.kind !== 'blank' && (
                 <span className={`leaf-mark${spec.kind === 'dni' ? ' group' : ''}`} aria-hidden="true">
-                  {spec.kind === 'dni' ? <GroupLogo career={career} size={300} /> : <CultureEmblem culture={ornament} size={300} />}
+                  {spec.kind === 'dni' ? <GroupLogo career={career} size={300} /> : symbol ? <span className="mark-symbol" style={{ '--symbol': `url(${assetUrl(symbol)})` } as CSSProperties} /> : <CultureEmblem culture={ornament} size={300} />}
                 </span>
               )}
               {spec.kind !== 'blank' && <CultureOrnament culture={ornament} />}

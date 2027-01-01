@@ -1,17 +1,36 @@
 import { useId, type CSSProperties } from 'react'
 import { assetUrl } from '../lib/seals'
+import { isMythology, themeOf } from '../lib/themes'
 
 // The seal of the theme MITOLOGÍAS, the general one (the theme of the induction 2710): the coordinator's own drawing — the name and the induction
 // inside a rope, the tree of life in the middle and one symbol for each of its five cultures — struck as a medal in gold foil over blue enamel. It
-// is the theme's own seal, not a culture's: the cultures keep their drawings of a place. Unlike the stamps of the app it keeps its own colours on
-// every page. The picture already carries the gold, the enamel and the relief: the drawing has very fine engraving (the helmet, the sun stone),
+// stands for the whole theme; each of its five subthemes has a medal of its own made from this same picture (below). Unlike the stamps of the app
+// they keep their own colours on every page. The picture already carries the gold, the enamel and the relief: the drawing has very fine engraving (the helmet, the sun stone),
 // which is lost if it is cut into a one-colour shape and painted again, so only the rim and the shine are drawn here.
 export const MYTHOLOGY_SEAL_FILE = 'mitologias-oro.webp'
+
+// The medal of each of its five subthemes: the frame of the seal of the theme with its own name, and its symbol of that seal large. The name is
+// painted in the picture, so a subtheme the coordi renamed goes back to the ring stamp.
+const SUBTHEME_MEDALS: Record<string, string> = { nordica: 'Nórdica', griega: 'Griega', mexicana: 'Mexicana', china: 'China', egipcia: 'Egipcia' }
+const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase()
+
+/** The picture of the medal of a subtheme of Mitologías, or null when that theme or that name has none. */
+export function subthemeMedalFile(theme: string | null | undefined, culture: string): string | null {
+  const t = themeOf(theme)
+  const name = SUBTHEME_MEDALS[culture]
+  if (!name || !isMythology(t)) return null
+  return t.cultures.some((c) => c.key === culture && plain(c.name) === plain(name)) ? `subtemas/${culture}.webp` : null
+}
+
+/** The symbol of that medal alone, cut out to be the watermark of the sheets of its subtheme (white where there is gold): only where the medal is. */
+export function subthemeSymbolFile(theme: string | null | undefined, culture: string): string | null {
+  return subthemeMedalFile(theme, culture) ? `subtemas/simbolo-${culture}.webp` : null
+}
 
 // the same gold as the medals of the insignias (variables of the design system, which the PDF defines too)
 const RIM = ['var(--foil-b)', 'var(--foil-c)', 'var(--foil-b)', 'var(--foil-c)', 'var(--foil-d)', 'var(--foil-a)']
 
-export default function MythologySeal({ size = 96, label = 'Sello de la temática Mitologías' }: { size?: number; label?: string }) {
+export default function MythologySeal({ size = 96, label = 'Sello de la temática Mitologías', file = MYTHOLOGY_SEAL_FILE }: { size?: number; label?: string; file?: string }) {
   const uid = useId().replace(/:/g, '')
   const [foil, sheen, disc] = ['foil', 'sheen', 'disc'].map((part) => `myth-${part}-${uid}`)
   return (
@@ -29,7 +48,7 @@ export default function MythologySeal({ size = 96, label = 'Sello de la temátic
         </clipPath>
       </defs>
       <circle cx="50" cy="50" r="49.8" fill={`url(#${foil})`} />
-      <image href={assetUrl(MYTHOLOGY_SEAL_FILE)} x="-0.95" y="-0.95" width="101.9" height="101.9" clipPath={`url(#${disc})`} />
+      <image href={assetUrl(file)} x="-0.95" y="-0.95" width="101.9" height="101.9" clipPath={`url(#${disc})`} />
       <circle cx="50" cy="50" r="48.5" fill={`url(#${sheen})`} />
     </svg>
   )
