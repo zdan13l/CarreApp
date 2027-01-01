@@ -2,6 +2,16 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Las hojas de cada subtemática, a juego con su medalla (2026-12-31)
+- «Tu subtemática» es azul y oro como la medalla y todo cuelga de un estandarte del color de la cultura: la medalla y, debajo, una placa con el logo y el nombre del grupo de carrera en dorado (elegido entre tres propuestas). Se quitaron la frase de la cultura, «Tu grupo de carrera» y «Con tu grupo te tocó…», que repetían lo que ya se ve.
+- Las demás hojas de esa subtemática llevan marco doble dorado, línea de puntos y el símbolo de su medalla como marca de agua. Igual en el PDF.
+- Solo para las subtemáticas de Mitologías que tienen medalla; las otras temáticas siguen en papel (también sin los tres textos).
+
+## Una medalla para cada subtemática de Mitologías (2026-12-31)
+
+- Nórdica, Griega, Mexicana, China y Egipcia tienen ahora su propia medalla, hecha a partir de la general: el mismo marco (cuerda, laureles, estrellas, «2710») con su nombre y su símbolo en grande. Se ven en la hoja de la subtemática del pasaporte, en su ventana, en el PDF, en Temática y en el taller de sellos. Archivos en `public/sellos/subtemas/`.
+- Si una carrera hace su propio sello para una subtemática, ese manda. Si la subtemática se renombra, vuelve el sello de aro (el nombre va pintado en la medalla). Las demás temáticas no cambian, ni los visados.
+
 ## La portada de la inducción, de toda la temática (2026-12-31)
 
 - La hoja «Inducción 2710 · Temática Mitologías» tomaba el color y los adornos de la subtemática de cada persona. Representa la temática entera: ahora es de esmalte azul y oro, como la medalla de Mitologías, igual para todos, en modo claro y oscuro y en el PDF. Las demás hojas conservan su subtemática.
