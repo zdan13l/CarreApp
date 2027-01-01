@@ -279,7 +279,9 @@ function ocrLine(y: number, s: string, fill = FAINT): string {
 
 function footer(look: PageLook, no: number, total: number): string {
   const fill = look.enamel ? ON_NIGHT : FAINT
-  return `${ocrLine(777, look.mrz[0], fill)}${ocrLine(799, look.mrz[1], fill)}${text(300, 826, `${no} / ${total}`, { size: 10, mono: true, spacing: 3, fill, anchor: 'middle' })}`
+  // everything stays inside the border (ends at 820) and, on a sheet with strips, above the bottom one (starts at 802)
+  const [first, second, number] = look.bare ? [776, 794, 812] : [762, 780, 795]
+  return `${ocrLine(first, look.mrz[0], fill)}${ocrLine(second, look.mrz[1], fill)}${text(300, number, `${no} / ${total}`, { size: 10, mono: true, spacing: 3, fill, anchor: 'middle' })}`
 }
 
 function page(ctx: PageContext, look: PageLook, body: string, no: number, total: number, ink: string): string {
@@ -573,10 +575,10 @@ function induction(ctx: PageContext, record: MemberRecord, no: number, total: nu
     ${text(300, 242, record.term.name, { size: 104, weight: 800, fill: 'url(#foil)', stretch: true, anchor: 'middle' })}
     <path d="M190 276H278M322 276H410" stroke="${GOLD}" stroke-width="1.2"/><path d="M300 268l2.6 5.2 5.8.8-4.2 4 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.2-4 5.8-.8z" fill="${GOLD}"/>
     ${piece(medallion, 170, 306, 260, 260, 0, GOLD, NAVY[1])}
-    ${text(300, 620, 'TEMÁTICA', { size: 13, mono: true, spacing: 7, fill: ON_NIGHT, anchor: 'middle' })}
-    ${lines(300, 684, wrap(theme.name.toUpperCase(), 14).slice(0, 2), 56, { size: 52, weight: 800, fill: 'url(#foil)', anchor: 'middle', stretch: true })}
-    <path d="M120 730H480" stroke="${GOLD}" stroke-opacity=".55" stroke-dasharray="3 4"/>
-    ${text(300, 756, `${PASSPORT_ROLE_LONG[record.role]} · ${record.career}`.toUpperCase().slice(0, 52), { size: 10.5, mono: true, spacing: 2, fill: ON_NIGHT, anchor: 'middle' })}`
+    ${text(300, 604, 'TEMÁTICA', { size: 13, mono: true, spacing: 7, fill: ON_NIGHT, anchor: 'middle' })}
+    ${lines(300, 658, wrap(theme.name.toUpperCase(), 14).slice(0, 2), 50, { size: 48, weight: 800, fill: 'url(#foil)', anchor: 'middle', stretch: true })}
+    <path d="M120 724H480" stroke="${GOLD}" stroke-opacity=".55" stroke-dasharray="3 4"/>
+    ${text(300, 744, `${PASSPORT_ROLE_LONG[record.role]} · ${record.career}`.toUpperCase().slice(0, 52), { size: 10.5, mono: true, spacing: 2, fill: ON_NIGHT, anchor: 'middle' })}`
   return page(ctx, l, body, no, total, GOLD)
 }
 
@@ -671,9 +673,9 @@ function boardingPass(ctx: PageContext, record: MemberRecord, name: string, path
   const title = name.toUpperCase()
   const role = record.role
   return `<linearGradient id="passGold" x1="0" y1="0" x2="1" y2=".7">${['#c59e3b', '#f9e39a', '#d6ac4c', '#fdf0bd', '#c9a040', '#f3d479'].map((c, i) => `<stop offset="${[0, 0.22, 0.4, 0.55, 0.74, 1][i]}" stop-color="${c}"/>`).join('')}</linearGradient>
-    <rect x="56" y="66" width="488" height="690" rx="22" fill="url(#passGold)" stroke="#5c4306" stroke-opacity=".5"/>
-    <clipPath id="passShape"><rect x="56" y="66" width="488" height="690" rx="22"/></clipPath>
-    <g clip-path="url(#passShape)" fill="none" stroke="#5c4306" stroke-opacity=".12">${rings(544, 66)}${rings(56, 756)}</g>
+    <rect x="56" y="66" width="488" height="684" rx="22" fill="url(#passGold)" stroke="#5c4306" stroke-opacity=".5"/>
+    <clipPath id="passShape"><rect x="56" y="66" width="488" height="684" rx="22"/></clipPath>
+    <g clip-path="url(#passShape)" fill="none" stroke="#5c4306" stroke-opacity=".12">${rings(544, 66)}${rings(56, 750)}</g>
     <path d="M62 118V89Q62 72 79 72H521Q538 72 538 89V118Z" fill="#1a1405"/>
     <path transform="translate(90 95)" d="M0 -8L2.4 -2.6L8 -2L3.8 1.8L5 7.4L0 4.4L-5 7.4L-3.8 1.8L-8 -2L-2.4 -2.6Z" fill="${GOLD}"/>
     ${text(106, 100, 'PASE DORADO', { size: 13, mono: true, weight: 800, spacing: 2, fill: GOLD })}
@@ -690,7 +692,7 @@ function boardingPass(ctx: PageContext, record: MemberRecord, name: string, path
     ${text(78, 496, role === 'base' ? 'TRIPULACIÓN' : 'PASAJEROS', { size: 11, mono: true, weight: 800, spacing: 2.4, fill: PASS_INK })}
     ${mates.length ? '' : text(522, 496, role === 'base' ? 'Nadie más contigo en esta base todavía.' : 'Todavía nadie más en tu grupo.', { size: 12, weight: 700, fill: PASS_INK, anchor: 'end' })}
     ${cards}
-    ${barcode(`${record.id}${name}`, 78, 722, 444, 22, PASS_INK)}`
+    ${barcode(`${record.id}${name}`, 78, 718, 444, 20, PASS_INK)}`
 }
 
 /** The group a runner runs with or the base an inductor staffs, as a golden boarding pass; a sheet of its own while there is none yet, or for who coordinates. */
@@ -855,7 +857,7 @@ function visaPageSvg(ctx: PageContext, record: MemberRecord, index: number, slot
   }).join('')
   const earned = visaSlotsOf(record, ctx.data.stamps, ctx.data.records).filter((s) => s.kind !== 'entry').length
   const word = STAMP_WORD[record.role]
-  return page(ctx, l, `${text(56, 96, `VISADOS · ${record.term.name} · PÁGINA ${index + 1}`, { size: 11, mono: true, spacing: 2.4, fill: FAINT })}${text(544, 96, `${earned} ${earned === 1 ? word.one : word.many}`.toUpperCase(), { size: 10, mono: true, spacing: 1.6, fill: l.ink, anchor: 'end' })}<g style="color:${l.ink}">${cells}</g>${index === 0 && earned === 0 ? text(300, 752, 'Las páginas en blanco se llenan con el tiempo.', { size: 12, italic: true, fill: MUTED, anchor: 'middle' }) : ''}`, no, total, l.ink)
+  return page(ctx, l, `${text(56, 96, `VISADOS · ${record.term.name} · PÁGINA ${index + 1}`, { size: 11, mono: true, spacing: 2.4, fill: FAINT })}${text(544, 96, `${earned} ${earned === 1 ? word.one : word.many}`.toUpperCase(), { size: 10, mono: true, spacing: 1.6, fill: l.ink, anchor: 'end' })}<g style="color:${l.ink}">${cells}</g>${index === 0 && earned === 0 ? text(300, 744, 'Las páginas en blanco se llenan con el tiempo.', { size: 12, italic: true, fill: MUTED, anchor: 'middle' }) : ''}`, no, total, l.ink)
 }
 
 /** The closing page of an induction: its seal, what the person did in it, a farewell and their own signature. */
@@ -892,7 +894,7 @@ function closingPage(ctx: PageContext, record: MemberRecord, no: number, total: 
 function blankPage(ctx: PageContext, n: number, no: number, total: number): string {
   const { person } = ctx.data
   const body = n === 0 ? text(300, 420, 'PÁGINAS PARA TUS PRÓXIMAS INDUCCIONES', { size: 12, mono: true, spacing: 3, fill: FAINT, anchor: 'middle' }) : ''
-  return frame(`<rect x="20" y="20" width="560" height="800" fill="none" stroke="${LINE}" stroke-width="1.6" rx="6" opacity=".7"/>${body}${text(300, 826, `${no} / ${total}`, { size: 10, mono: true, spacing: 3, fill: FAINT, anchor: 'middle' })}<title>${esc(person.full_name)}</title>`)
+  return frame(`<rect x="20" y="20" width="560" height="800" fill="none" stroke="${LINE}" stroke-width="1.6" rx="6" opacity=".7"/>${body}${text(300, 812, `${no} / ${total}`, { size: 10, mono: true, spacing: 3, fill: FAINT, anchor: 'middle' })}<title>${esc(person.full_name)}</title>`)
 }
 
 /** Every page of the passport as an SVG document (before it becomes a picture). */
