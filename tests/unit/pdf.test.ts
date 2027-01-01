@@ -340,7 +340,7 @@ describe('the pages of the passport', () => {
     // nobody here has a photo: each one a tile of colour with ids of its own, or they would borrow the first drawing
     expect(svgs[4]).toContain('id="year0tile"')
     expect(svgs[4]).toContain('id="year1tile"')
-    expect(svgs[4]).toContain('id="p100-gm')
+    expect(svgs[4]).toMatch(/id="p\d+-gm/) // the drawing of the group inside the tile
     const committee = svgs.find((s) => s.includes('EN 2710 ERES DE'))!
     expect(committee).toContain('>Lau<') // who coordinates first, with a golden frame
     expect(committee.indexOf('>Lau<')).toBeLessThan(committee.indexOf('>Tú<'))
@@ -349,6 +349,14 @@ describe('the pages of the passport', () => {
     const team = svgs.find((s) => s.includes('PASE DORADO'))!
     expect(team).toContain('data:image/jpeg;base64,SARA') // her photo
     expect(team).toContain('>SARITA<')
+  })
+
+  it('no two drawings of a page share an id: two medals, two generation seals or two tiles would both show the first one', () => {
+    const svgs = pages(data('runner', { second_career: 'Mecatrónica', generation: 'Barbies / Peluches' }, [], { career: 'Bioingeniería' }))
+    for (const [n, svg] of svgs.entries()) {
+      const ids = [...svg.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])
+      expect(ids.filter((id, i) => ids.indexOf(id) !== i), `page ${n + 1}`).toEqual([])
+    }
   })
 
   it('the cover prints the logo in gold, the same for every group of careers', () => {
