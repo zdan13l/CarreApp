@@ -380,7 +380,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
     const tint = first?.color ?? `var(--ink-${first?.ink ?? 1})`
     articleStyle = { '--gen': tint, '--culture-ink': tint } as CSSProperties
     articleClass = ' yearbook'
-    const size = sealed.length > 1 ? 82 : 100
+    const size = sealed.length > 1 ? 74 : 88
     content = (
       <>
         <header className="leaf-head year-band">

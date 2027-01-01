@@ -467,11 +467,13 @@ function cruzPage(ctx: PageContext, no: number, total: number): string {
 }
 
 /** One photo of the yearbook: a card, a little crooked, with the photo, a golden dash and the nickname; the reader's is gold. */
-function yearCard(ctx: PageContext, i: number, person: Sitter, x: number, y: number, w: number, h: number, nameSize: number, tint: string): string {
+function yearCard(ctx: PageContext, i: number, person: Sitter, x: number, y: number, side: number, nameSize: number, tint: string): string {
+  const w = side + 10
+  const h = side + nameSize + 22
   const n = i + 1
   const tilt = n % 3 === 0 ? -0.8 : n % 2 === 0 ? 1.6 : -1.8
   const cx = x + w / 2
-  const inner = { x: x + 5, y: y + 5, w: w - 10, h: h - nameSize - 22 }
+  const inner = { x: x + 5, y: y + 5, w: side, h: side } // square, as the photos are saved: nothing is cut
   const box = `x="${inner.x}" y="${inner.y}" width="${inner.w}" height="${inner.h}" rx="2"`
   const href = person.photo_path ? ctx.assets.photos?.[person.photo_path] : null
   const initials = (person.full_name.split(/\s+/).slice(0, 2).map((word) => word[0]).join('') || '?').toUpperCase()
@@ -499,13 +501,14 @@ function generationPage(ctx: PageContext, no: number, total: number): string {
   const folk: Sitter[] = [{ full_name: person.full_name, nickname: person.nickname ?? null, photo_path: person.photo_path, me: true }, ...generationMatesOf(ctx.data)]
   const shown = folk.slice(0, 20)
   // three to a row as on the phone; more people, smaller cards, so that all of them stay on the one page
-  const grid = shown.length <= 9 ? { perRow: 3, w: 140, h: 142, gap: 18, name: 17 } : shown.length <= 16 ? { perRow: 4, w: 112, h: 104, gap: 14, name: 14 } : { perRow: 5, w: 90, h: 100, gap: 11, name: 12 }
+  const grid = shown.length <= 9 ? { perRow: 3, side: 108, gap: 26, name: 16 } : shown.length <= 12 ? { perRow: 4, side: 100, gap: 14, name: 14 } : { perRow: 5, side: 76, gap: 12, name: 12 }
+  const card = { w: grid.side + 10, h: grid.side + grid.name + 22 }
   const cards = shown
     .map((m, i) => {
       const row = Math.floor(i / grid.perRow)
       const inRow = Math.min(grid.perRow, shown.length - row * grid.perRow)
-      const x = 300 - (inRow * grid.w + (inRow - 1) * grid.gap) / 2 + (i % grid.perRow) * (grid.w + grid.gap)
-      return yearCard(ctx, i, m, x, 300 + row * (grid.h + 11), grid.w, grid.h, grid.name, tint)
+      const x = 300 - (inRow * card.w + (inRow - 1) * grid.gap) / 2 + (i % grid.perRow) * (card.w + grid.gap)
+      return yearCard(ctx, i, m, x, 290 + row * (card.h + 8), grid.side, grid.name, tint)
     })
     .join('')
   const title = (generation || 'Por definir').toUpperCase()
