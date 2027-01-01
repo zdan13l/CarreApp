@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## La pestaña del pasaporte fija y el perfil plegado (2027-01-01)
+
+- La pestaña «Pasaporte» ya no se desliza: la portada toma el alto que queda en el teléfono (en los bajitos se quitan primero las líneas de lectura). Solo un teléfono acostado desliza.
+- En «Mi perfil», «Mi usuario» y «Contraseña» empiezan plegadas y se abren al tocar su encabezado, una a la vez.
+
 ## La lista de hitos, en una ventana (2027-01-01)
 
 - Las tres hojas con todos los hitos salen del pasaporte (y del PDF). La maleta se queda, y «Ver los 36 hitos» abre una ventana con tres pestañas: ganados, en camino (el más cercano primero) y por ganar, cada uno con cómo se gana y su avance. Se eligió entre tres bocetos.
