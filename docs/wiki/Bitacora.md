@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El documento, con la foto de protagonista (2027-01-01)
+
+- La hoja del documento de identidad pasa a ser como una credencial: la foto ocupa media hoja, entera, con el apodo grande y el nombre encima; debajo la carrera, cuatro cifras (ingresó, generación, inducciones, edad), el código de barras, el @ y el número.
+- La carrera ya no sale dos veces. En un teléfono bajo la foto se angosta sin cortar la cabeza y desaparece el código de barras. Igual en el PDF. Se eligió entre tres propuestas. Sin migración.
+
 ## La insignia, como un diploma (2027-01-01)
 
 - La hoja de la insignia de carrera pasa a ser un diploma: doble marco dorado con esquinas, la Universidad y la carrera arriba, la medalla, «Insignia de» con el primer nombre y el primer apellido, y el texto completo. Se eligió entre tres propuestas (estuche, diploma y a todo color).
