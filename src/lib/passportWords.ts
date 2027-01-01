@@ -16,7 +16,7 @@ export interface PassportWord {
 
 /** The committee that inducts the new inductors (the user may rename it: the key stays). */
 export const NEO_COMMITTEE = 'bienvenida'
-export const WORDS_MAX = 700
+export const WORDS_MAX = 3000 // what the database accepts since migration 0075 (700 before it)
 
 export const committeeName = (key: string) => committeeOf(key)?.name ?? key
 /** One text of an induction; `coordi` narrows it to the letter of one coordi (null: the one that names none). */
@@ -32,8 +32,8 @@ export interface LetterNames { coordi?: string | null; author?: string | null; g
 // «de el comité» is said «del comité»
 const wordsFrom = (who: string) => (who.startsWith('el ') ? `del ${who.slice(3)}` : `de ${who}`)
 
-/** «Palabras de Fulano para tal»: how a letter is called. */
-export function letterTitle(kind: WordKind, committee: string | null, who: LetterNames = {}): string {
+/** Who sends a letter and who receives it. */
+function letterEnds(kind: WordKind, committee: string | null, who: LetterNames): [string, string] {
   const team = committeeName(committee ?? '')
   const [from, to] =
     kind === 'coordis' ? ['los coordis', 'sus inductores']
@@ -43,6 +43,12 @@ export function letterTitle(kind: WordKind, committee: string | null, who: Lette
             : kind === 'to_lead' ? [who.author || `el comité ${team}`, who.coordi || 'su coordi']
               : kind === 'from_group' ? [who.author || who.group || 'su carrera', who.coordi || 'su coordi']
                 : [who.author || 'los neoinductores', team]
+  return [from, to]
+}
+
+/** «Palabras de Fulano para tal»: how a letter is called. */
+export function letterTitle(kind: WordKind, committee: string | null, who: LetterNames = {}): string {
+  const [from, to] = letterEnds(kind, committee, who)
   return `Palabras ${wordsFrom(from)} para ${to}`
 }
 
@@ -60,6 +66,7 @@ export interface Letter {
   kind: WordKind
   committee: string | null
   title: string
+  from: string // «de los coordis»: what a closed envelope says
   group: string | null // the group of careers of the letter, when it is one of those
   word: PassportWord | null
 }
@@ -81,7 +88,8 @@ export function lettersOf(record: Holder, joinedTerm: string | null | undefined,
     (rows.length ? rows : waits ? [null] : []).map((word) => {
       const toMe = kind === 'to_lead' || kind === 'from_group'
       const group = kind === 'to_group' || kind === 'from_group' ? (me.group ?? null) : null
-      return { kind, committee, group, word, title: letterTitle(kind, committee, { coordi: toMe ? me.name : null, author: word?.author_name && kind !== 'coordis' ? word.author_name : null, group }) }
+      const who = { coordi: toMe ? me.name : null, author: word?.author_name && kind !== 'coordis' ? word.author_name : null, group }
+      return { kind, committee, group, word, title: letterTitle(kind, committee, who), from: wordsFrom(letterEnds(kind, committee, who)[0]) }
     })
   const open = record.term.is_current
   const mine = committeesOfRecord(record)

@@ -1,0 +1,79 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+
+// The sheet of a letter is a closed envelope: it says who it is for and who sends it, and not one word of what it says. Tapping it breaks the seal,
+// lifts the flap and draws the paper out; then the letter is read full screen (LetterReader). A letter nobody has written yet cannot be opened.
+const OPENING_MS = 900
+
+export default function LetterEnvelope({ term, title, from, to, waiting, mark, onOpen }: {
+  term: string
+  title: string // «Palabras de X para Y»
+  from: string // «de los coordis»
+  to: string // what the reader is called
+  waiting: string | null // what the sheet says while nobody has written the letter
+  mark: ReactNode // the symbol pressed into the seal
+  onOpen: () => void
+}) {
+  const [opening, setOpening] = useState(false)
+  const pressedAt = useRef(0)
+  const timers = useRef<number[]>([])
+  useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), [])
+
+  const open = () => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return onOpen()
+    setOpening(true)
+    // the envelope closes again once the letter covers it, so it is waiting when the reader comes back
+    timers.current = [window.setTimeout(onOpen, OPENING_MS), window.setTimeout(() => setOpening(false), OPENING_MS + 450)]
+  }
+
+  const face = (
+    <>
+      <span className="env-letter" aria-hidden="true">
+        <b>{to},</b>
+        <i />
+      </span>
+      <svg className="env-pocket" viewBox="0 0 100 150" preserveAspectRatio="none" aria-hidden="true">
+        <path className="env-left" d="M0 0L52 75L0 150Z" />
+        <path className="env-right" d="M100 0L48 75L100 150Z" />
+        <path className="env-bottom" d="M0 150L50 70L100 150Z" />
+      </svg>
+      <svg className="env-flap" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 0L50 100L100 0Z" />
+      </svg>
+      <span className="env-kicker mono">{waiting ? 'Carta por llegar' : 'Carta sellada'} · {term}</span>
+      <span className="env-seal" aria-hidden="true">
+        <span>{mark}</span>
+      </span>
+      <span className="env-names">
+        <b>Para {to}</b>
+        <span className="mono">{from}</span>
+      </span>
+      <span className={`env-hint${waiting ? '' : ' mono'}`}>{waiting ?? 'Toca el sello'}</span>
+    </>
+  )
+
+  return (
+    <div className="envelope-wrap">
+      <h2 className="sr-only">{title}</h2>
+      {waiting ? (
+        <div className="envelope waiting">{face}</div>
+      ) : (
+        <button
+          type="button"
+          className={`envelope${opening ? ' opening' : ''}`}
+          aria-haspopup="dialog"
+          aria-label={`Abrir la carta: ${title}`}
+          onPointerDown={(e) => {
+            pressedAt.current = e.clientX
+          }}
+          onClick={(e) => {
+            // a swipe to turn the page that started on the envelope does not open it
+            if (e.detail !== 0 && Math.abs(e.clientX - pressedAt.current) > 10) return
+            if (!opening) open()
+          }}
+        >
+          {face}
+        </button>
+      )}
+    </div>
+  )
+}

@@ -72,16 +72,20 @@ export default function CarreraPasaporte() {
     void load()
   }, [load])
 
-  async function run(action: () => PromiseLike<{ error: unknown }>, failure: string): Promise<boolean> {
+  async function run(action: () => PromiseLike<{ error: unknown }>, failure: string | ((error: unknown) => string)): Promise<boolean> {
     setBusy(true)
     setError(null)
     const r = await action()
-    if (r.error) setError(failure)
+    if (r.error) setError(typeof failure === 'string' ? failure : failure(r.error))
     else await load()
     setBusy(false)
     return !r.error
   }
-  const save = (d: Draft) => run(() => supabase!.from('passport_words').upsert({ term_id: termId, ...d }, { onConflict: 'term_id,kind,committee,coordi_id' }), 'No se pudo guardar el texto.')
+  const save = (d: Draft) => run(() => supabase!.from('passport_words').upsert({ term_id: termId, ...d }, { onConflict: 'term_id,kind,committee,coordi_id' }), (e) =>
+    // a database that still stops at 700 characters (before migration 0075)
+    /passport_words_message_check/.test((e as { message?: string }).message ?? '') && d.message.trim().length > 700
+      ? 'No se guardó: para textos de más de 700 caracteres falta aplicar la migración 0075 en Supabase.'
+      : 'No se pudo guardar el texto.')
   const remove = (kind: WordKind, committee: string | null, coordi: string | null) => run(() => {
     let q = supabase!.from('passport_words').delete().eq('term_id', termId!).eq('kind', kind)
     q = committee ? q.eq('committee', committee) : q.is('committee', null)
@@ -422,7 +426,7 @@ function LetterForm({ slot, word, authors, names, group, busy, onSave, onRemove 
       {!together && authors.length === 0 && <p className="warn">{slot.empty} Se arregla en Inductores.</p>}
       <label>
         Las palabras
-        <textarea rows={7} maxLength={WORDS_MAX} value={message} onChange={(e) => setMessage(e.target.value)} />
+        <textarea rows={12} maxLength={WORDS_MAX} value={message} onChange={(e) => setMessage(e.target.value)} />
         <small className="muted letter-count">{message.length}/{WORDS_MAX}</small>
       </label>
       <div className="letter-sign">

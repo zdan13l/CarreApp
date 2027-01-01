@@ -808,11 +808,29 @@ function committeePage(ctx: PageContext, record: MemberRecord, which: { key: str
   return page(ctx, { culture: 'general', mrz: l.mrz, enamel, bare: true }, body, no, total, accent)
 }
 
-/** One letter of the induction: what was written to this person, signed by its author. */
-function letterPage(ctx: PageContext, record: MemberRecord, letter: Letter, no: number, total: number): string {
+// how many rows fit on a sheet of a letter: the first one carries the title, and the last one the signature
+const LETTER_ROWS = { first: { plain: 25, signed: 17 }, next: { plain: 28, signed: 20 } }
+
+/** The rows of a letter shared out in the sheets it needs: nothing is cut, and the signature never goes alone. */
+export function letterSheets(rows: string[]): string[][] {
+  const sheets: string[][] = []
+  let rest = rows
+  for (;;) {
+    const room = sheets.length ? LETTER_ROWS.next : LETTER_ROWS.first
+    if (rest.length <= room.signed) return [...sheets, rest]
+    const take = Math.min(room.plain, Math.max(rest.length - 3, 1))
+    sheets.push(rest.slice(0, take))
+    rest = rest.slice(take)
+    while (rest.length > 1 && !rest[0]) rest = rest.slice(1) // a new sheet does not start with an empty line
+  }
+}
+
+const letterRows = ({ kind, committee, word }: Letter) => (word ? word.message.trim() : emptyLetter(kind, committee)).split('\n').flatMap((part) => (part.trim() ? wrap(part, 56) : ['']))
+
+/** One letter of the induction: what was written to this person, signed by its author, on as many sheets as it takes. */
+function letterPages(ctx: PageContext, record: MemberRecord, letter: Letter, no: number, total: number): string[] {
   const l = look(ctx, record)
   const { kind, committee, title, group, word } = letter
-  const rows = (word ? word.message : emptyLetter(kind, committee)).split('\n').flatMap((part) => (part.trim() ? wrap(part, 56) : [''])).slice(0, 17)
   const signature = word ? signatureOf(word) : null
   const names = word?.author_name ? wrap(word.author_name, kind === 'coordis' ? 40 : 34).slice(0, 3) : [] // all the coordis sign with several lines
   const signed = word
@@ -821,13 +839,20 @@ function letterPage(ctx: PageContext, record: MemberRecord, letter: Letter, no: 
     ${text(420, 680, signOff(kind, committee, group), { size: 11, fill: MUTED, anchor: 'middle' })}
     ${lines(420, 700, names, 17, { size: names.length > 1 ? 13 : 15, weight: 800, anchor: 'middle' })}`
     : ''
-  const body = `
-    ${text(56, 82, `CARTA · ${record.term.name}`.toUpperCase(), { size: 12, mono: true, spacing: 3, fill: FAINT })}
-    ${lines(56, 124, wrap(title, 24).slice(0, 2), 34, { size: 32, weight: 800, fill: l.ink, stretch: true })}
-    ${rule(l, 176)}
-    ${lines(56, 214, rows, 21, word ? { size: 15 } : { size: 15, italic: true, fill: FAINT })}
-    ${signed}`
-  return page(ctx, l, body, no, total, l.ink)
+  const sheets = letterSheets(letterRows(letter))
+  return sheets.map((rows, i) => {
+    const count = sheets.length > 1 ? ` · HOJA ${i + 1} DE ${sheets.length}` : ''
+    const head = i === 0
+      ? `${lines(56, 124, wrap(title, 24).slice(0, 2), 34, { size: 32, weight: 800, fill: l.ink, stretch: true })}
+    ${rule(l, 176)}`
+      : rule(l, 108)
+    const body = `
+    ${text(56, 82, `CARTA · ${record.term.name}${count}`.toUpperCase(), { size: 12, mono: true, spacing: 3, fill: FAINT })}
+    ${head}
+    ${lines(56, i === 0 ? 214 : 146, rows, 21, word ? { size: 15 } : { size: 15, italic: true, fill: FAINT })}
+    ${i === sheets.length - 1 ? signed : ''}`
+    return page(ctx, l, body, no + i, total, l.ink)
+  })
 }
 
 function visaPageSvg(ctx: PageContext, record: MemberRecord, index: number, slots: VisaSlot[], no: number, total: number): string {
@@ -904,7 +929,7 @@ export function passportPageSvgs(ctx: PageContext): string[] {
   const intro = committeeIntroPages()
   const sheets = stampSheetsOf(records)
   const lettersFor = (r: MemberRecord) => lettersOf(r, ctx.data.person.joined_term, ctx.data.words ?? [], readerOf(ctx.data, r))
-  const letterCount = (r: MemberRecord) => lettersFor(r).general.length + Object.values(lettersFor(r).byCommittee).reduce((n, list) => n + list.length, 0)
+  const letterCount = (r: MemberRecord) => [...lettersFor(r).general, ...Object.values(lettersFor(r).byCommittee).flat()].reduce((n, letter) => n + letterSheets(letterRows(letter)).length, 0)
   // the cover, the identity page, one sheet per insignia and the generation; then per induction: the cover, the subtheme, the team page and the closing page, plus the letters, the committee pages and the visas
   const medals = medalSheetsOf(ctx.data)
   const total = 3 + (medals.length ? 1 : 0) + medals.length + sheets.length + intro.length + records.reduce((n, r) => n + 4 + letterCount(r) + committeesOfRecord(r).length + visaCount(r), 0) + BLANK_PAGES_PDF
@@ -920,12 +945,17 @@ export function passportPageSvgs(ctx: PageContext): string[] {
   for (const r of records) {
     svgs.push(induction(ctx, r, no++, total))
     const letters = lettersFor(r)
-    for (const letter of letters.general.filter((x) => x.kind === 'coordis' || x.kind === 'to_neos')) svgs.push(letterPage(ctx, r, letter, no++, total))
+    const write = (list: Letter[]) => list.forEach((letter) => {
+      const written = letterPages(ctx, r, letter, no, total)
+      svgs.push(...written)
+      no += written.length
+    })
+    write(letters.general.filter((x) => x.kind === 'coordis' || x.kind === 'to_neos'))
     svgs.push(subthemePage(ctx, r, no++, total))
-    for (const letter of letters.general.filter((x) => x.kind === 'to_group' || x.kind === 'from_group')) svgs.push(letterPage(ctx, r, letter, no++, total))
+    write(letters.general.filter((x) => x.kind === 'to_group' || x.kind === 'from_group'))
     for (const w of committeesOfRecord(r)) {
       svgs.push(committeePage(ctx, r, w, no++, total))
-      for (const letter of letters.byCommittee[w.key] ?? []) svgs.push(letterPage(ctx, r, letter, no++, total))
+      write(letters.byCommittee[w.key] ?? [])
     }
     svgs.push(teamPage(ctx, r, no++, total))
     const slots = visaSlotsOf(r, stamps, records)

@@ -36,6 +36,8 @@ import { groupLogoOf } from '../lib/groupLogo'
 import { isStampSeen, markStampsSeen } from '../lib/stampSeen'
 import CruzClaver from './CruzMedal'
 import Insignia from './Insignia'
+import LetterEnvelope from './LetterEnvelope'
+import LetterReader from './LetterReader'
 import PassportWindow, { type PassportShow } from './PassportWindow'
 import { committeeColour } from '../lib/committees'
 import GenerationSeals from './GenerationSeal'
@@ -225,6 +227,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
   const [dir, setDir] = useState<'next' | 'prev'>('next')
   const [shown, setShown] = useState<PassportShow | null>(null) // whatever was tapped, big in its window
   const [indexOpen, setIndexOpen] = useState(false)
+  const [reading, setReading] = useState(false) // the letter of this page, out of its envelope
   useEffect(() => () => stopSong(), []) // the song stops when the passport is closed
   const swipe = useRef<number | null>(null)
   useScrollLock(shown !== null || phase === 'open')
@@ -250,8 +253,10 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
     setDir(next > page ? 'next' : 'prev')
     setPage(next)
     setShown(null)
+    setReading(false)
   }
   const close = useCallback(() => {
+    setReading(false)
     stopSong()
     setShown(null)
     setIndexOpen(false)
@@ -265,7 +270,9 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
   useEffect(() => {
     if (phase !== 'open') return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (reading) {
+        if (e.key === 'Escape') setReading(false) // the arrows do not turn the page under a letter
+      } else if (e.key === 'Escape') {
         if (shown !== null) setShown(null)
         else if (indexOpen) setIndexOpen(false)
         else close()
@@ -302,6 +309,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
   let articleClass = ''
   let ornament: CultureKey = 'general'
   let symbol: string | null = null // the watermark of a subtheme with a medal of its own
+  let letter: ReactNode = null // the letter that was taken out of its envelope
   // The lines of the passport itself, for the cover and every general page: it is the passport of their whole life in the induction, so they
   // name no induction. Only the pages of one induction write its number and theme.
   const passportLines: [string, string] = [`P<PUJ<<${mrzText(person.full_name, 23)}`, `PUJ<<${careerKey(career).toUpperCase()}<<${personNumber(person.id, person.birth_date).slice(4)}`.padEnd(30, '<').slice(0, 30)]
@@ -632,28 +640,17 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
         )
       }
     } else if (spec.kind === 'letter') {
-      const { kind, committee: of, title, group, word: written } = spec.letter
-      const signature = written ? signatureOf(written) : null
-      content = (
-        <>
-          <header className="leaf-head">
-            <div className="grow">
-              <p className="doc-kicker">Carta · {record.term.name}</p>
-              <h2 className="leaf-title">{title}</h2>
-            </div>
-          </header>
-          <div className="leaf-body letter-page">
-            {written && <p className="letter-to">{readerOf(data, record).name},</p>}
-            <p className={`words-text${written ? '' : ' empty'}`}>{written ? written.message : emptyLetter(kind, of)}</p>
-            {written && (
-              <div className="letter-signature">
-                {signature && <Signature name={signature} />}
-                <p><small>{signOff(kind, of, group)}</small>{written.author_name && <strong>{written.author_name}</strong>}</p>
-              </div>
-            )}
-          </div>
-        </>
-      )
+      // the sheet is the closed envelope: nothing of what it says is on it
+      const { kind, committee: of, title, from, group, word: written } = spec.letter
+      const to = readerOf(data, record).name
+      const mark = symbol ? <span className="mark-symbol" style={{ '--symbol': `url(${assetUrl(symbol)})` } as CSSProperties} /> : <CultureEmblem culture={ornament} size={64} />
+      articleClass += ' envelope-leaf'
+      content = <LetterEnvelope term={record.term.name} title={title} from={from} to={to} waiting={written ? null : emptyLetter(kind, of)} mark={mark} onOpen={() => setReading(true)} />
+      if (reading && written) {
+        letter = (
+          <LetterReader term={record.term.name} title={title} from={from} to={to} message={written.message} signature={signatureOf(written)} signOff={signOff(kind, of, group)} author={written.author_name ?? null} mark={mark} style={articleStyle} onClose={() => setReading(false)} />
+        )
+      }
     } else if (spec.kind === 'closing') {
       const earned = visaSlotsOf(record, data.stamps, data.records).filter((s) => s.kind !== 'entry').length
       const word = STAMP_WORD[role]
@@ -736,6 +733,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
   }
 
   const progress = pages > 1 ? (current / (pages - 1)) * 100 : 100
+  const printed = spec.kind !== 'blank' && spec.kind !== 'letter' // an envelope carries no watermark, ornament nor reading zone
 
   return (
     <section className="pp" aria-label={`Pasaporte de ${person.full_name}`}>
@@ -802,15 +800,15 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
             }}
           >
             <article key={page} className={`leaf ${dir === 'next' ? 'turn-next' : 'turn-prev'}${articleClass}`} style={articleStyle}>
-              {spec.kind !== 'blank' && (
+              {printed && (
                 <span className={`leaf-mark${spec.kind === 'dni' ? ' group' : ''}`} aria-hidden="true">
                   {spec.kind === 'dni' ? <GroupLogo career={career} size={300} /> : symbol ? <span className="mark-symbol" style={{ '--symbol': `url(${assetUrl(symbol)})` } as CSSProperties} /> : <CultureEmblem culture={ornament} size={300} />}
                 </span>
               )}
-              {spec.kind !== 'blank' && <CultureOrnament culture={ornament} />}
+              {printed && <CultureOrnament culture={ornament} />}
               {content}
-              {spec.kind !== 'blank' && <Mrz lines={footer} />}
-              {spec.kind !== 'blank' && <CultureOrnament culture={ornament} />}
+              {printed && <Mrz lines={footer} />}
+              {printed && <CultureOrnament culture={ornament} />}
             </article>
           </div>
 
@@ -844,6 +842,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
       )}
 
       {shown && <PassportWindow shown={shown} style={articleStyle} onClose={() => setShown(null)} />}
+      {letter && createPortal(letter, document.body)}
     </section>
   )
 }
