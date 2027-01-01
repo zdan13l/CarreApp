@@ -466,23 +466,66 @@ function cruzPage(ctx: PageContext, no: number, total: number): string {
   return page(ctx, { culture: 'general', mrz: mrzOf(ctx.data.person.full_name, 'PUJ<<CRUZ<<SAN<<PEDRO<<CLAVER') }, body, no, total, ink)
 }
 
-/** The seal of the generation and who else belongs to it. */
+/** One photo of the yearbook: a card, a little crooked, with the photo, a golden dash and the nickname; the reader's is gold. */
+function yearCard(ctx: PageContext, i: number, person: Sitter, x: number, y: number, w: number, h: number, nameSize: number, tint: string): string {
+  const n = i + 1
+  const tilt = n % 3 === 0 ? -0.8 : n % 2 === 0 ? 1.6 : -1.8
+  const cx = x + w / 2
+  const inner = { x: x + 5, y: y + 5, w: w - 10, h: h - nameSize - 22 }
+  const box = `x="${inner.x}" y="${inner.y}" width="${inner.w}" height="${inner.h}" rx="2"`
+  const href = person.photo_path ? ctx.assets.photos?.[person.photo_path] : null
+  const initials = (person.full_name.split(/\s+/).slice(0, 2).map((word) => word[0]).join('') || '?').toUpperCase()
+  const picture = href
+    ? `<clipPath id="year${i}"><rect ${box}/></clipPath><image href="${href}" x="${inner.x}" y="${inner.y}" width="${inner.w}" height="${inner.h}" preserveAspectRatio="xMidYMid slice" clip-path="url(#year${i})"/>`
+    : `<rect ${box} fill="#ffffff"/><rect ${box} fill="${tint}" fill-opacity=".13"/>${text(cx, inner.y + inner.h / 2 + inner.h * 0.13, initials, { size: inner.h * 0.36, weight: 800, fill: tint, anchor: 'middle', stretch: true })}`
+  const name = person.me ? 'Tú' : callName(person)
+  return `<g transform="rotate(${tilt} ${cx} ${y + h / 2})">
+    <rect x="${x + 1}" y="${y + 5}" width="${w}" height="${h}" rx="5" fill="${INK}" opacity=".13"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${person.me ? 'url(#foil)' : '#ffffff'}" stroke="${person.me ? FOIL[0] : LINE}" stroke-opacity=".6"/>
+    ${picture}
+    <rect x="${cx - 10}" y="${inner.y + inner.h + 5}" width="20" height="2.4" rx="1.2" fill="${person.me ? '#1a1200' : FOIL[2]}"/>
+    ${text(cx, y + h - 7, name.slice(0, Math.floor(w / (nameSize * 0.52))), { size: nameSize, weight: 800, fill: person.me ? '#1a1200' : mixHex(tint, INK, 0.4), anchor: 'middle', stretch: true })}
+  </g>`
+}
+
+/** The generation as the page of a yearbook, the same as on the screen: a band in the colour of its seal, the seal riding on its edge and
+ * everybody's photo with their nickname. */
 function generationPage(ctx: PageContext, no: number, total: number): string {
   const { person } = ctx.data
-  const ink = INKS[1]
   const generation = person.generation?.trim()
   const sealed = sealedGenerationsOf(generation)
-  const folk: { full_name: string; nickname: string | null; photo_path: string | null; me?: boolean }[] = [{ full_name: person.full_name, nickname: person.nickname ?? null, photo_path: person.photo_path, me: true }, ...generationMatesOf(ctx.data)]
+  const own = sealed[0]?.color
+  const tint = own && /^#[0-9a-f]{6}$/i.test(own) ? own : INKS[sealed[0]?.ink ?? 1]
+  const folk: Sitter[] = [{ full_name: person.full_name, nickname: person.nickname ?? null, photo_path: person.photo_path, me: true }, ...generationMatesOf(ctx.data)]
   const shown = folk.slice(0, 20)
-  const body = `
-    ${text(56, 82, 'TU GENERACIÓN', { size: 12, mono: true, spacing: 3, fill: FAINT })}
-    ${text(56, 124, generation || 'Por definir', { size: 40, weight: 800, fill: ink, stretch: true })}
-    <path d="M56 148H544" stroke="${LINE}" stroke-dasharray="3 4"/>
-    ${sealed.length > 0 ? pieces(ctx).piece(createElement(GenerationSeals, { generation, size: 170 }), 215, 164, 170, 170, 0, ink, PAPER) : generation ? pieces(ctx).piece(createElement(TextSeal, { center: generation, top: 'Generación', bottom: 'Inducción Javeriana', size: 170, tilt: 0 }), 215, 164, 170, 170, -3, ink, PAPER) : `<circle cx="300" cy="268" r="90" fill="none" stroke="${LINE}" stroke-width="2" stroke-dasharray="6 6"/>`}
-    ${generation ? text(300, 362, folk.length > 1 ? `CONTIGO, ${folk.length - 1} ${folk.length === 2 ? 'PERSONA' : 'PERSONAS'} DE TU GENERACIÓN` : 'ERES LA PRIMERA PERSONA DE TU GENERACIÓN EN LA APP', { size: 10.5, mono: true, spacing: 2, fill: FAINT, anchor: 'middle' }) : ''}
-    ${generation ? portraitRows(ctx, 'g', shown, { y: 376, side: 72, perRow: 5, gap: 22, rowHeight: 96, nameSize: 14, ink }) : ''}
-    ${folk.length > shown.length ? text(300, 764, `Y ${folk.length - shown.length} MÁS`, { size: 11, mono: true, spacing: 2, fill: FAINT, anchor: 'middle' }) : ''}`
-  return page(ctx, { culture: 'general', mrz: mrzOf(person.full_name, `PUJ<<GENERACION<<${mrzText(generation ?? '', 10)}`) }, body, no, total, ink)
+  // three to a row as on the phone; more people, smaller cards, so that all of them stay on the one page
+  const grid = shown.length <= 9 ? { perRow: 3, w: 140, h: 142, gap: 18, name: 17 } : shown.length <= 16 ? { perRow: 4, w: 112, h: 104, gap: 14, name: 14 } : { perRow: 5, w: 90, h: 100, gap: 11, name: 12 }
+  const cards = shown
+    .map((m, i) => {
+      const row = Math.floor(i / grid.perRow)
+      const inRow = Math.min(grid.perRow, shown.length - row * grid.perRow)
+      const x = 300 - (inRow * grid.w + (inRow - 1) * grid.gap) / 2 + (i % grid.perRow) * (grid.w + grid.gap)
+      return yearCard(ctx, i, m, x, 300 + row * (grid.h + 11), grid.w, grid.h, grid.name, tint)
+    })
+    .join('')
+  const title = (generation || 'Por definir').toUpperCase()
+  const disc = sealed.length > 1 ? `x="168" width="264"` : `x="224" width="152"`
+  const seals = sealed.length > 0
+    ? sealed.slice(0, 2).map((g, i) => pieces(ctx).piece(createElement(GenerationSeals, { generation: g.name, size: 100 }), sealed.length > 1 ? 188 + i * 124 : 242, sealed.length > 1 ? 148 : 141, sealed.length > 1 ? 100 : 116, sealed.length > 1 ? 100 : 116, 0, tint, PAPER)).join('')
+    : generation
+      ? pieces(ctx).piece(createElement(TextSeal, { center: generation, top: 'Generación', bottom: 'Inducción Javeriana', size: 116, tilt: 0 }), 242, 141, 116, 116, -3, tint, PAPER)
+      : `<circle cx="300" cy="199" r="54" fill="none" stroke="${LINE}" stroke-width="2" stroke-dasharray="6 6"/>`
+  const alone = folk.length === 1 && generation ? text(300, 480, 'Eres la primera persona de tu generación en la app', { size: 14, fill: MUTED, anchor: 'middle' }) : ''
+  const body = `<defs>${foilDefs}<radialGradient id="band" cx=".5" cy="0" r="1"><stop offset="0" stop-color="${mixHex(tint, '#000000', 0.34)}"/><stop offset="1" stop-color="${mixHex(tint, '#000000', 0.6)}"/></radialGradient></defs>
+    <path d="M21 199V27q0-6 6-6h546q6 0 6 6v172z" fill="url(#band)"/>
+    <rect x="21" y="199" width="558" height="4" fill="url(#foil)"/>
+    ${text(300, 64, 'TU GENERACIÓN', { size: 12, mono: true, spacing: 3, fill: '#ffffff', anchor: 'middle' })}
+    ${text(300, 110, title, { size: Math.min(44, Math.round(820 / Math.max(title.length, 1))), weight: 800, fill: '#ffffff', anchor: 'middle', stretch: true })}
+    <rect ${disc} y="123" height="152" rx="76" fill="#ffffff" stroke="url(#foil)" stroke-width="4"/>
+    ${seals}
+    ${generation ? cards : ''}${alone}
+    ${folk.length > shown.length ? text(300, 756, `Y ${folk.length - shown.length} MÁS`, { size: 11, mono: true, spacing: 2, fill: FAINT, anchor: 'middle' }) : ''}`
+  return page(ctx, { culture: 'general', bare: true, mrz: mrzOf(person.full_name, `PUJ<<GENERACION<<${mrzText(generation ?? '', 10)}`) }, body, no, total, tint)
 }
 
 /** The logo of a committee as a picture inside the page (it comes as a data URL: an SVG drawn as a picture cannot load files). A committee without a logo gets a ring with its initial. */

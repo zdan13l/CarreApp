@@ -4486,7 +4486,7 @@ button.song-toast-btn.ghost:hover:not(:disabled) { background: var(--foil); bord
 .pp-screen .member-photo .avatar { border-radius: 18px; }
 
 /* una hoja para la insignia de la carrera (y otra para la otra carrera) y una para la generación */
-.pp-screen .leaf-body.insignia-page, .pp-screen .leaf-body.generation-page { align-items: center; justify-content: space-evenly; gap: 1rem; }
+.pp-screen .leaf-body.insignia-page { align-items: center; justify-content: space-evenly; gap: 1rem; }
 .insignia-big { display: grid; place-items: center; filter: drop-shadow(0 20px 20px rgba(3, 29, 68, .3)); }
 .insignia-story.page { gap: .6rem; margin-top: 0; }
 .pp-screen .insignia-story.page p { color: var(--text); font-size: .98rem; line-height: 1.5; text-align: justify; text-justify: inter-word; hyphens: none; -webkit-hyphens: none; }
@@ -4513,7 +4513,6 @@ button.song-toast-btn.ghost:hover:not(:disabled) { background: var(--foil); bord
 .committee-id { display: grid; gap: .5rem; min-width: 0; }
 .pp-screen .committee-id .committee-tagline { margin: 0; text-align: left; }
 .pp-screen .committee-id .pp-role { justify-content: flex-start; margin: 0; padding: .45rem .6rem; font-size: .875rem; line-height: 1.2; }
-.pp-screen .leaf-body.generation-page { gap: .5rem; }
 .pp-screen .leaf-body.committee-page .folk-block, .team-mates { display: grid; gap: .6rem; margin-top: .9rem; }
 .team-mates .alias-label { text-align: center; }
 
@@ -4743,22 +4742,22 @@ button.ghost.portrait-btn, button.ghost.portrait-btn:hover:not(:disabled) { disp
    each seal ends with its own tilt. */
 @keyframes seal-press { 0% { opacity: 0; transform: translateY(-26px) scale(2.1) rotate(-16deg); } 52% { opacity: 1; transform: scale(.92) rotate(2deg); } 74% { transform: scale(1.05); } }
 .pp-show.seal .pp-show-piece > * { animation: seal-press .66s cubic-bezier(.2, .9, .2, 1) .18s backwards; }
-.pp-screen .leaf :is(.theme-medallion > .seal-btn, .subtheme-seal > .seal-btn, .committee-seal-row > .seal-btn, .generation-page > .seal-btn, .team-seal, .closing-seal) > * { animation: seal-land .66s cubic-bezier(.2, .9, .2, 1) .34s backwards; }
+.pp-screen .leaf :is(.theme-medallion > .seal-btn, .subtheme-seal > .seal-btn, .committee-seal-row > .seal-btn, .year-disc > .seal-btn, .team-seal, .closing-seal) > * { animation: seal-land .66s cubic-bezier(.2, .9, .2, 1) .34s backwards; }
 .pp-screen .leaf .slot:not(.striking) button.slot-btn > :first-child { animation: seal-press .66s cubic-bezier(.2, .9, .2, 1) .34s backwards; }
 .pp-screen .leaf .slot:not(.striking):nth-child(2) button.slot-btn > :first-child { animation-delay: .52s; }
 .pp-screen .leaf .slot:not(.striking):nth-child(3) button.slot-btn > :first-child { animation-delay: .7s; }
 .pp-screen .leaf .slot:not(.striking):nth-child(4) button.slot-btn > :first-child { animation-delay: .88s; }
-.pp-show.seal .pp-show-piece::after, .pp-screen .leaf :is(.subtheme-seal > .seal-btn, .generation-page > .seal-btn, button.team-seal, .closing-seal)::after { content: ''; position: absolute; left: 50%; top: 50%; width: 8.5rem; height: 8.5rem; margin: -4.25rem 0 0 -4.25rem; border: 2px solid var(--culture-ink, var(--accent)); border-radius: 50%; opacity: 0; pointer-events: none; animation: stamp-ring .7s ease-out .5s forwards; }
-.pp-screen .leaf :is(.subtheme-seal > .seal-btn, .generation-page > .seal-btn, button.team-seal, .closing-seal) { position: relative; }
-.pp-screen .leaf :is(.subtheme-seal > .seal-btn, .generation-page > .seal-btn, button.team-seal, .closing-seal)::after { animation-delay: .66s; }
+.pp-show.seal .pp-show-piece::after, .pp-screen .leaf :is(.subtheme-seal > .seal-btn, .year-disc > .seal-btn, button.team-seal, .closing-seal)::after { content: ''; position: absolute; left: 50%; top: 50%; width: 8.5rem; height: 8.5rem; margin: -4.25rem 0 0 -4.25rem; border: 2px solid var(--culture-ink, var(--accent)); border-radius: 50%; opacity: 0; pointer-events: none; animation: stamp-ring .7s ease-out .5s forwards; }
+.pp-screen .leaf :is(.subtheme-seal > .seal-btn, .year-disc > .seal-btn, button.team-seal, .closing-seal) { position: relative; }
+.pp-screen .leaf :is(.subtheme-seal > .seal-btn, .year-disc > .seal-btn, button.team-seal, .closing-seal)::after { animation-delay: .66s; }
 @media (prefers-reduced-motion: reduce) {
   .pp-show .pp-show-piece, .pp-show .pp-show-piece > *, .pp-screen .leaf .seal-btn > *, .pp-screen .leaf .team-seal > *, .pp-screen .leaf .closing-seal > *, .pp-screen .leaf .slot button.slot-btn > :first-child { animation: none !important; }
   .pp-show .pp-show-piece::after, .pp-screen .leaf .seal-btn::after, .pp-screen .leaf .closing-seal::after { display: none; }
 }
 
 /* Two generations: their seals go side by side (one under the other they pushed the people out of the sheet), with no ring between them */
-.pp-screen .generation-page > .seal-btn { display: flex; justify-content: center; align-items: center; gap: .9rem; border-radius: 16px; }
-.pp-screen .leaf .generation-page > .seal-btn:has(> :nth-child(2))::after, .pp-show.seal .pp-show-piece:has(> :nth-child(2))::after { display: none; }
+.pp-screen .year-disc > .seal-btn { display: flex; justify-content: center; align-items: center; gap: .6rem; border-radius: 999px; }
+.pp-screen .leaf .year-disc > .seal-btn:has(> :nth-child(2))::after, .pp-show.seal .pp-show-piece:has(> :nth-child(2))::after { display: none; }
 /* identity: the nickname and the group of careers, centred beside the photo */
 .pp-screen .dni-card .member-alias { justify-items: center; text-align: center; }
 
@@ -4769,7 +4768,7 @@ button.ghost.portrait-btn, button.ghost.portrait-btn:hover:not(:disabled) { disp
 /* On a sheet the seal comes down from close by, above everything else. Starting at twice its size it lay over the photos (even while still
    invisible) and the phone redrew them: they jumped until the stamp was done */
 @keyframes seal-land { 0% { opacity: 0; transform: translateY(-8px) scale(1.25) rotate(-10deg); } 52% { opacity: 1; transform: scale(.94) rotate(2deg); } 74% { transform: scale(1.04); } }
-.pp-screen .leaf :is(.theme-medallion > .seal-btn, .subtheme-seal > .seal-btn, .committee-seal-row > .seal-btn, .generation-page > .seal-btn, .team-seal, .closing-seal) { position: relative; z-index: 2; }
+.pp-screen .leaf :is(.theme-medallion > .seal-btn, .subtheme-seal > .seal-btn, .committee-seal-row > .seal-btn, .year-disc > .seal-btn, .team-seal, .closing-seal) { position: relative; z-index: 2; }
 
 /* La portada de una inducción es de la temática entera, no de la subtemática de quien la mira: esmalte azul y oro, como su medalla, en modo claro y oscuro */
 .pp-screen .leaf.theme-page, :root:not([data-theme='light']) .pp-screen .leaf.theme-page {
@@ -4832,4 +4831,35 @@ button.ghost.portrait-btn, button.ghost.portrait-btn:hover:not(:disabled) { disp
 @media (max-height: 760px) {
   .pp-screen .leaf.subtheme-leaf > .pp-banner { padding-top: 1rem; }
   .pp-screen .leaf.subtheme-leaf .leaf-title { font-size: 1.8rem; }
+}
+
+/* La generación, como la página de un anuario: la franja de su color, su sello montado en el borde y las fotos de álbum */
+.pp-screen .leaf.yearbook { --gen: var(--ink-1); padding-top: 0; }
+.pp-screen .leaf.yearbook > .ornament, .pp-screen .leaf.yearbook > .leaf-mark { display: none; }
+.pp-screen .leaf.yearbook > .year-band { flex: none; justify-content: center; margin: 0 -1.15rem; padding: 1.5rem 1rem 3.4rem; text-align: center; border-bottom: 3px solid var(--pass-gold); background: radial-gradient(120% 130% at 50% 0, color-mix(in srgb, var(--gen) 66%, black), color-mix(in srgb, var(--gen) 40%, black)); }
+.pp-screen .leaf.yearbook .year-band .grow { flex: 1; min-width: 0; }
+.pp-screen .leaf.yearbook .year-band .grow > * { text-align: center; color: var(--on-hero); }
+.pp-screen .leaf.yearbook .year-band .leaf-title { font-size: 2.2rem; line-height: 1.05; }
+.year-disc { position: relative; z-index: 4; flex: none; align-self: center; display: grid; place-items: center; width: 7.8rem; height: 7.8rem; margin-top: -3rem; border-radius: 50%; background: var(--surface); box-shadow: 0 0 0 3px var(--pass-gold), 0 12px 18px -10px rgba(0, 0, 0, .55); }
+.year-disc.two { width: auto; padding: 0 1.4rem; border-radius: 999px; }
+.year-disc .slot-ghost.big { width: 104px; height: 104px; }
+.pp-screen .leaf.yearbook .leaf-body.generation-page { justify-content: flex-start; align-items: stretch; gap: .8rem; padding: .65rem .6rem 1rem .3rem; }
+.pp-screen .leaf.yearbook .portraits { --gap: .55rem; --w: calc((100% - 2 * var(--gap)) / 3); gap: .55rem var(--gap); }
+.pp-screen .leaf.yearbook .portraits li { padding: .3rem .3rem .25rem; background: var(--surface); border-radius: 4px; box-shadow: 0 0 0 1px var(--border), 0 9px 14px -9px rgba(3, 29, 68, .6); transform: rotate(-1.8deg); }
+.pp-screen .leaf.yearbook .portraits li:nth-child(even) { transform: rotate(1.6deg); }
+.pp-screen .leaf.yearbook .portraits li:nth-child(3n) { transform: rotate(-.8deg); }
+.pp-screen .leaf.yearbook .portraits li.me { background: var(--foil); box-shadow: 0 9px 14px -9px rgba(3, 29, 68, .7); }
+.pp-screen .leaf.yearbook .portraits .portrait { width: 100%; aspect-ratio: 1.32; margin: 0; padding: 0; border-radius: 2px; background: none; box-shadow: none; }
+.pp-screen .leaf.yearbook .portraits .portrait-photo { border-radius: 2px; font-size: 1.5rem; }
+/* el apodo, como rótulo del álbum: letra condensada y un trazo dorado encima */
+.pp-screen .leaf.yearbook .portraits strong { line-height: 1.1; color: color-mix(in srgb, var(--gen) 60%, var(--text)); font-stretch: 84%; font-weight: 800; font-size: 1.05rem; letter-spacing: .02em; }
+.pp-screen .leaf.yearbook .portraits strong::before { content: ''; display: block; width: 1.2rem; height: 2px; margin: 0 auto .2rem; border-radius: 2px; background: var(--foil); }
+.pp-screen .leaf.yearbook .portraits li.me strong { color: var(--on-gold); }
+.pp-screen .leaf.yearbook .portraits li.me strong::before { background: var(--on-gold); }
+@media (max-height: 760px) {
+  .pp-screen .leaf.yearbook > .year-band { padding: 1.1rem 1rem 2.6rem; }
+  .pp-screen .leaf.yearbook .year-band .leaf-title { font-size: 1.7rem; }
+  .pp-screen .leaf.yearbook .year-disc { width: 6.6rem; height: 6.6rem; margin-top: -2.3rem; }
+  .pp-screen .leaf.yearbook .year-disc.two { width: auto; }
+  .pp-screen .leaf.yearbook .year-disc svg { max-width: 5rem; max-height: 5rem; }
 }

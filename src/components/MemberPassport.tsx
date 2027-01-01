@@ -375,29 +375,37 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
     const folk: (PassportPersonRow & { me?: boolean })[] = [{ kind: 'generation', record_id: null, committee: null, person_id: person.id, full_name: person.full_name, nickname: person.nickname ?? null, photo_path: person.photo_path, is_lead: false, career, second_career: secondCareer, me: true }, ...generationMatesOf(data)]
     const seal = (size: number) =>
       sealed.length > 0 ? <GenerationSeals generation={generation} size={size} /> : generation ? <TextSeal center={generation} top="Generación" bottom="Inducción Javeriana" size={size} tilt={-3} /> : <span className="slot-ghost big" aria-hidden="true"><b>GENERACIÓN</b></span>
+    // the page of a yearbook, in the colour of the generation's seal: a band with its name, the seal riding on its edge and everybody's photo
+    const first = sealed[0]
+    const tint = first?.color ?? `var(--ink-${first?.ink ?? 1})`
+    articleStyle = { '--gen': tint, '--culture-ink': tint } as CSSProperties
+    articleClass = ' yearbook'
+    const size = sealed.length > 1 ? 82 : 100
     content = (
       <>
-        <header className="leaf-head">
+        <header className="leaf-head year-band">
           <div className="grow">
             <p className="doc-kicker">Tu generación</p>
             <h2 className="leaf-title">{generation || 'Por definir'}</h2>
           </div>
         </header>
-        <div className="leaf-body generation-page">
+        <div className={`year-disc${sealed.length > 1 ? ' two' : ''}`}>
           {generation ? (
-            <WhenPicturesReady urls={sealed.flatMap((g) => { const file = generationPicture(g); return file ? [assetUrl(file)] : [] })} height={sealed.length > 1 ? 112 : folk.length > 4 ? 132 : 196}>
+            <WhenPicturesReady urls={sealed.flatMap((g) => { const file = generationPicture(g); return file ? [assetUrl(file)] : [] })} height={size}>
               <button type="button" className="seal-btn" aria-haspopup="dialog" aria-label="Ver el sello de tu generación" onClick={() => setShown({ eyebrow: 'Sello de tu generación', title: generation, subtitle: 'Quienes entraron contigo a la inducción', kind: 'seal', piece: seal(sealed.length > 1 ? 132 : 250) })}>
-                {seal(sealed.length > 1 ? 112 : folk.length > 4 ? 132 : 196)}
+                {seal(size)}
               </button>
             </WhenPicturesReady>
           ) : (
-            seal(196)
+            seal(size)
           )}
+        </div>
+        <div className="leaf-body generation-page">
           {generation ? (
-            <div className="folk-block">
-              <p className="alias-label mono">{folk.length > 1 ? `Contigo, ${folk.length - 1} ${folk.length === 2 ? 'persona' : 'personas'} de tu generación` : 'Eres la primera persona de tu generación en la app'}</p>
+            <>
               <PeoplePortraits people={folk} size="s" onOpen={openPerson('Tu generación')} />
-            </div>
+              {folk.length === 1 && <p className="muted team-note">Eres la primera persona de tu generación en la app.</p>}
+            </>
           ) : (
             <p className="muted team-note">Cuando el coordi te ponga en una generación, aquí estará su sello y quienes son de ella.</p>
           )}
