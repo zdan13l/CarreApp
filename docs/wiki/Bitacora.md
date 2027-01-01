@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## La foto del documento, cuadrada (2027-01-01)
+
+- La foto del documento de identidad es ahora un cuadrado completo, como las fotos que se suben; antes los teléfonos bajitos la aplastaban a un rectángulo con franjas. En esas hojas los datos se cierran (las cuatro cifras en una fila, sin código de barras) para que quepa.
+- El logo de la carrera queda entero entre la foto y las líneas de lectura; antes la foto le tapaba la parte de arriba. El PDF hace lo mismo.
+
 ## La ventana de tu canción (2027-01-01)
 
 - Al tocar el disco de la barra del pasaporte se abre un «Pase de escucha»: carátula, título, artista, el avance de los 30 segundos, pausar o reproducir, y en el talón «Escuchar en Apple Music» para oírla completa (abre fuera de la app y pausa la muestra). Antes el disco pausaba directamente. Se eligió entre tres bocetos. Se quitó el aviso que bajaba de la barra al sonar o pausar: queda solo la ventana.
