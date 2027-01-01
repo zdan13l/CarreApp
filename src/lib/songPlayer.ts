@@ -71,3 +71,9 @@ export function songProgress(): number {
   if (!audio || !audio.duration || !Number.isFinite(audio.duration)) return 0
   return Math.min(1, audio.currentTime / audio.duration)
 }
+
+/** Where a preview is, in seconds, and how long it lasts (30 while it has not been loaded). */
+export function songTime(src: string): { at: number; of: number } {
+  const loaded = audio && state.src === src && Number.isFinite(audio.duration) && audio.duration > 0
+  return loaded ? { at: audio!.currentTime, of: audio!.duration } : { at: 0, of: 30 }
+}

@@ -58,6 +58,7 @@ import PersonCard from './PersonCard'
 import Signature from './Signature'
 import { CultureSeal, PhotoSeal, SubthemeSeal, TextSeal } from './Seals'
 import SongPill from './SongPill'
+import SongWindow from './SongWindow'
 import { playSong, stopSong } from '../lib/songPlayer'
 import Stamp from './Stamp'
 import MilestoneSticker from './MilestoneSticker'
@@ -245,6 +246,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
   const [shown, setShown] = useState<PassportShow | null>(null) // whatever was tapped, big in its window
   const [indexOpen, setIndexOpen] = useState(false)
   const [albumOpen, setAlbumOpen] = useState(false) // the window with all the milestones
+  const [songOpen, setSongOpen] = useState(false) // the window of the song
   const [reading, setReading] = useState(false) // the letter of this page, out of its envelope
   const [writing, setWriting] = useState(false) // the letter to their future self
   useEffect(() => () => stopSong(), []) // the song stops when the passport is closed
@@ -273,11 +275,13 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
     setPage(next)
     setShown(null)
     setAlbumOpen(false)
+    setSongOpen(false)
     setReading(false)
     setWriting(false)
   }
   const close = useCallback(() => {
     setAlbumOpen(false)
+    setSongOpen(false)
     setReading(false)
     setWriting(false)
     stopSong()
@@ -299,7 +303,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
         if (e.key !== 'Escape') return
         setReading(false)
         setWriting(false)
-      } else if (shown !== null || albumOpen) return
+      } else if (shown !== null || albumOpen || songOpen) return
       else if (e.key === 'Escape') {
         if (indexOpen) setIndexOpen(false)
         else close()
@@ -921,7 +925,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
               <strong>{pageLabel(spec)}</strong>
             </p>
             <div className="pp-bar-actions">
-              <SongPill song={person.song} />
+              <SongPill song={person.song} onOpen={() => setSongOpen(true)} />
               <button type="button" className="pp-icon-btn ghost" onClick={() => setIndexOpen(true)} aria-label="Abrir el índice del pasaporte" aria-haspopup="dialog">
                 <List size={22} aria-hidden="true" />
               </button>
@@ -985,6 +989,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
         document.body,
       )}
 
+      {songOpen && person.song && <SongWindow song={person.song} onClose={() => setSongOpen(false)} />}
       {albumOpen && <MilestonesWindow milestones={milestonesOf(data)} onOpen={openMilestone} onClose={() => setAlbumOpen(false)} />}
       {shown && <PassportWindow shown={shown} style={articleStyle} onClose={() => setShown(null)} />}
       {letter && createPortal(letter, document.body)}

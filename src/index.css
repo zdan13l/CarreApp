@@ -5222,3 +5222,27 @@ button.envelope:active:not(.opening) > .env-seal { transform: scale(.95); }
   .pp-cover-top, .pp-cover-career { display: none; }
 }
 @media (max-height: 40rem) { .member-view button.pp-cover.ghost { padding: 1.4rem 1.5rem; } }
+
+/* la ventana de tu canción: un pase para escucharla, con el talón que lleva a Apple Music */
+.seal-modal.compact.song-window { width: min(22rem, 100%); }
+.sw-main { padding: 1.1rem 1.1rem 1.15rem; }
+.sw-track { display: flex; align-items: center; gap: .9rem; }
+.sw-cover { display: grid; place-items: center; flex: none; width: 6rem; height: 6rem; overflow: hidden; color: var(--on-hero-gold); background: var(--pass-navy); border-radius: 12px; box-shadow: 0 8px 18px -8px rgba(0, 0, 0, .45); }
+.sw-cover img { width: 100%; height: 100%; object-fit: cover; }
+.sw-data { min-width: 0; margin: 0; }
+.sw-data dt { color: var(--text-muted); font: 700 .75rem/1.2 ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; }
+.sw-data dd { margin: 0 0 .35rem; font-size: .9rem; font-weight: 800; overflow-wrap: anywhere; }
+.sw-data dd:last-child { margin: 0; }
+.sw-data .sw-title { font-size: 1.35rem; font-weight: 900; font-stretch: 76%; line-height: 1.05; }
+.sw-wave { display: flex; align-items: center; justify-content: space-between; height: 2.8rem; margin-top: 1rem; }
+.sw-wave i { width: .22rem; background: color-mix(in srgb, var(--sticker-blue) 22%, var(--surface)); border-radius: 2px; }
+.sw-wave i.on { background: var(--sticker-blue); }
+.sw-time { display: flex; justify-content: space-between; margin: .15rem 0 .7rem; color: var(--text-muted); font-size: .75rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sw-main .sw-play, .sw-main .sw-play:hover:not(:disabled) { display: flex; align-items: center; justify-content: center; gap: .55rem; min-height: 3rem; margin: 0 auto; padding: .6rem 2.2rem; color: var(--puj-white); font-size: 1rem; font-weight: 800; background: var(--sticker-blue); border: 0; border-radius: 99px; box-shadow: 0 10px 18px -10px var(--sticker-blue); }
+.sw-main .error { margin: .7rem 0 0; text-align: center; }
+/* la línea por donde se arranca el talón, con sus dos mordiscos */
+.sw-stub { position: relative; padding: 1.2rem 1.1rem 1.1rem; }
+.sw-stub::before { content: ''; position: absolute; left: 0; right: 0; top: -12px; height: 24px; pointer-events: none; background: radial-gradient(circle 12px at 0 50%, var(--pass-navy) 98%, transparent), radial-gradient(circle 12px at 100% 50%, var(--pass-navy) 98%, transparent); }
+.sw-stub::after { content: ''; position: absolute; left: 18px; right: 18px; top: 0; border-top: 2px dashed var(--border-strong); }
+.sw-link { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3rem; padding: .6rem 1rem; color: var(--on-gold); font-size: .95rem; font-weight: 800; text-align: center; text-decoration: none; background: var(--foil); border-radius: 99px; }
+.sw-note { margin: .55rem 0 0; color: var(--text-muted); font-size: .75rem; font-weight: 600; text-align: center; }

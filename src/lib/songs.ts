@@ -18,6 +18,12 @@ interface ITunesResult {
   trackViewUrl?: string
 }
 
+/** Where the whole song is listened to: its page in Apple Music, or a search for it when it was saved without one. */
+export const songLink = (song: PassportSong): string => song.url || `https://music.apple.com/co/search?term=${encodeURIComponent(`${song.title} ${song.artist}`)}`
+
+/** The cover comes saved at 100 px: the same picture, big enough to be shown large. */
+export const bigCover = (url: string): string => url.replace(/\/100x100bb\./, '/300x300bb.')
+
 const SEARCH = 'https://itunes.apple.com/search'
 
 export const toSong = (r: ITunesResult): PassportSong | null =>
