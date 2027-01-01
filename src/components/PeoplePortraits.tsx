@@ -1,4 +1,5 @@
 import { Crown } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { callName, type PassportPersonRow } from '../lib/passports'
 import PhotoImg, { hasPhoto } from './PhotoImg'
 
@@ -7,18 +8,20 @@ const initialsOfName = (name: string) =>
 
 // The people of a page of the passport (who is in the generation, the committee, the group or the base), as the photos of a document: square
 // portraits of one size in centred rows, the name under each. The person reading and whoever coordinates get a golden frame.
-export default function PeoplePortraits({ people, size, className = '', fullName = false, onOpen }: {
+export default function PeoplePortraits({ people, size, className = '', fullName = false, detail, onOpen }: {
   people: (PassportPersonRow & { me?: boolean })[]
-  /** `l`: the two or three of a group; `m`: the coordis; `s`: a whole committee or generation. */
-  size: 'l' | 'm' | 's'
+  /** `m`: the coordis; `s`: a whole committee, generation, group or base. */
+  size: 'm' | 's'
   className?: string
   fullName?: boolean
+  /** What goes under the name: the boarding pass writes the career and the seat. */
+  detail?: (person: PassportPersonRow, index: number) => ReactNode
   /** Tapping a person opens them big. */
   onOpen?: (person: PassportPersonRow) => void
 }) {
   return (
     <ul className={`portraits ${size}${className ? ` ${className}` : ''}`}>
-      {people.map((m) => {
+      {people.map((m, i) => {
         const name = m.me ? 'Tú' : callName(m)
         return (
           <li key={m.person_id} className={m.me ? 'me' : m.is_lead ? 'lead' : undefined}>
@@ -32,6 +35,7 @@ export default function PeoplePortraits({ people, size, className = '', fullName
               </span>
               <strong>{name}</strong>
               {fullName && callName(m) !== m.full_name && <small>{m.full_name}</small>}
+              {detail?.(m, i)}
             </button>
           </li>
         )

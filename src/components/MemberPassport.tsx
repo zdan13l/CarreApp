@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Compass, Fingerprint, Heart, List, Star, Users, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Compass, Fingerprint, Heart, List, Plane, Star, Users, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { ageOf } from '../lib/birthday'
@@ -29,7 +29,7 @@ import { photoUrl } from '../lib/storage'
 import { cultureOf, isMythology, themeOf, type CultureKey } from '../lib/themes'
 import Avatar from './Avatar'
 import { careerKey } from './CareerEmblem'
-import { medalsOf, type PersonMedal } from '../lib/careers'
+import { shortCareer, medalsOf, type PersonMedal } from '../lib/careers'
 import { MEDAL_SIZE } from '../lib/medalSize'
 import GroupLogo from './GroupLogo'
 import { groupLogoOf } from '../lib/groupLogo'
@@ -553,49 +553,84 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
     } else if (spec.kind === 'team') {
       const photo = photoSealOf(record, ctx)
       const photoSeal = (size: number) => photo && <PhotoSeal url={photoUrl(photo.path)} top={photo.top} bottom={photo.bottom} size={size} tilt={3} />
-      const mates = matesOf(data, record)
-      const kicker = role === 'runner' ? 'Tu grupo' : role === 'base' ? 'Tu base' : 'Tu Carrera'
       const name = role === 'runner' ? ctx?.team_name : role === 'base' ? ctx?.base_name : ctx?.event_name
-      const waiting = role === 'runner' ? 'Sin grupo todavía' : role === 'base' ? 'Sin base todavía' : 'Sin Carrera todavía'
-      const withWhom = role === 'base' ? 'Con quién estás en la base' : 'Con quién corres'
-      const alone = role === 'base' ? 'Nadie más contigo en esta base todavía.' : 'Todavía nadie más en tu grupo.'
-      content = (
-        <>
-          <header className="leaf-head">
-            <div className="grow">
-              <p className="doc-kicker">{kicker} · {record.term.name}</p>
-              <h2 className="leaf-title">{name ?? waiting}</h2>
-            </div>
-          </header>
+      if (photo && name) {
+        // the golden boarding pass of the group (runner) or the base (inductor): its photo, whole, and who goes on board, the person first
+        const url = photoUrl(photo.path)
+        const me: PassportPersonRow & { me: boolean } = { kind: 'partner', record_id: record.id, committee: null, person_id: person.id, full_name: person.full_name, nickname: person.nickname ?? null, photo_path: person.photo_path, is_lead: false, career, second_career: secondCareer, me: true }
+        const mates = matesOf(data, record)
+        const passengers = [me, ...mates]
+        content = (
           <div className="leaf-body team-page">
-            {photo ? (
-              <button type="button" className="seal-btn team-seal" aria-haspopup="dialog" aria-label={`Ver el sello dorado: ${photo.bottom}`} onClick={() => setShown({ eyebrow: photo.top, title: photo.bottom, subtitle: role === 'runner' ? 'Es único: el grupo con el que corres' : 'Es único: tú no corres, tu sello es tu base', kind: 'seal', piece: photoSeal(250) })}>
-                {photoSeal(206)}
-              </button>
-            ) : role === 'coordinator' && ctx?.event_name ? (
-              <span className="team-seal">
-                <CultureSeal culture={culture.key} theme={record.term.theme} top="Carrera coordinada" bottom={ctx.event_name} size={206} tilt={-3} />
-              </span>
-            ) : (
-              <span className="slot-ghost big" aria-hidden="true"><b>{role === 'base' ? 'BASE' : 'GRUPO'}</b></span>
-            )}
-            {role === 'coordinator' ? (
-              <p className="muted team-note">Tú coordinas: esta Carrera queda en tu historia de la inducción.</p>
-            ) : name ? (
-              <div className="team-mates">
-                <p className="alias-label mono">{withWhom}</p>
-                {mates.length ? (
-                  <PeoplePortraits people={mates} size={mates.length > 3 ? 's' : 'l'} fullName={mates.length <= 3} className={`mate-cards n${Math.min(mates.length, 3)}`} onOpen={openPerson(role === 'base' ? 'En tu base' : 'En tu grupo')} />
+            <div className="gold-pass">
+              <p className="pass-strip mono">
+                <span><Star size={12} fill="currentColor" aria-hidden="true" /> Pase dorado</span>
+                <span>Inducción {record.term.name}</span>
+              </p>
+              <button type="button" className="pass-photo" aria-haspopup="dialog" aria-label={`Ver el sello dorado: ${name}`} onClick={() => setShown({ eyebrow: photo.top, title: photo.bottom, subtitle: role === 'runner' ? 'Es único: el grupo con el que corres' : 'Es único: tú no corres, tu sello es tu base', kind: 'seal', piece: photoSeal(250) })}>
+                {url ? (
+                  <>
+                    <img className="pass-photo-blur" src={url} alt="" />
+                    <img src={url} alt="" />
+                  </>
                 ) : (
-                  <p className="muted">{alone}</p>
+                  <span aria-hidden="true">{airportCode(name)}</span>
                 )}
+              </button>
+              <div className="pass-route" aria-hidden="true">
+                <b>PUJ</b>
+                <span>
+                  <i />
+                  <Plane size={22} fill="currentColor" />
+                  <i />
+                </span>
+                <b>{airportCode(name)}</b>
               </div>
-            ) : (
-              <p className="muted team-note">Cuando el coordi te asigne {role === 'base' ? 'una base' : 'un grupo'}, aquí estará con su sello y sus compañeros.</p>
-            )}
+              <h2 className="pass-name">{name}</h2>
+              <div className="pass-cut" aria-hidden="true" />
+              <p className="pass-label mono">{role === 'base' ? 'Tripulación' : 'Pasajeros'}</p>
+              <PeoplePortraits
+                people={passengers}
+                size="s"
+                className={`pass-cards${passengers.length > 3 ? ' many' : ''}`}
+                detail={(m, i) => (
+                  <>
+                    {passengers.length <= 3 && m.career && <small>{shortCareer(m.career)}</small>}
+                    <span className="pass-seat mono">{String(i + 1).padStart(2, '0')}</span>
+                  </>
+                )}
+                onOpen={openPerson(role === 'base' ? 'En tu base' : 'En tu grupo')}
+              />
+              {!mates.length && <p className="pass-alone">{role === 'base' ? 'Nadie más contigo en esta base todavía.' : 'Todavía nadie más en tu grupo.'}</p>}
+              <span className="pass-bars" aria-hidden="true" />
+            </div>
           </div>
-        </>
-      )
+        )
+      } else {
+        const coordinated = role === 'coordinator' && ctx?.event_name
+        content = (
+          <>
+            <header className="leaf-head">
+              <div className="grow">
+                <p className="doc-kicker">{role === 'runner' ? 'Tu grupo' : role === 'base' ? 'Tu base' : 'Tu Carrera'} · {record.term.name}</p>
+                <h2 className="leaf-title">{name ?? (role === 'runner' ? 'Sin grupo todavía' : role === 'base' ? 'Sin base todavía' : 'Sin Carrera todavía')}</h2>
+              </div>
+            </header>
+            <div className="leaf-body team-page">
+              {coordinated ? (
+                <span className="team-seal">
+                  <CultureSeal culture={culture.key} theme={record.term.theme} top="Carrera coordinada" bottom={coordinated} size={206} tilt={-3} />
+                </span>
+              ) : (
+                <span className="slot-ghost big" aria-hidden="true"><b>{role === 'base' ? 'BASE' : 'GRUPO'}</b></span>
+              )}
+              <p className="muted team-note">
+                {role === 'coordinator' ? 'Tú coordinas: esta Carrera queda en tu historia de la inducción.' : `Cuando el coordi te asigne ${role === 'base' ? 'una base' : 'un grupo'}, aquí estará tu pase dorado con tus compañeros.`}
+              </p>
+            </div>
+          </>
+        )
+      }
     } else if (spec.kind === 'letter') {
       const { kind, committee: of, title, group, word: written } = spec.letter
       const signature = written ? signatureOf(written) : null

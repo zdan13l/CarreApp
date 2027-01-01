@@ -7,6 +7,7 @@
 import { emptyLetter, lettersOf, signatureOf, signOff, type Letter } from './passportWords'
 import { createElement, type ReactElement } from 'react'
 import { airportCode } from './flight'
+import { shortCareer } from './careers'
 import { embedBadgePictures } from './badgePictures'
 import { logoDataUrl } from './committeeLogo'
 import { bakedLogoUrl, COMMITTEES, committeeIntroPages, committeeOf, committeesOfRecord, fileNameMatches, hasFileLogo, hasLogo, logoUrl, type Committee } from './committees'
@@ -47,7 +48,7 @@ import {
   careerOfData,
 } from '../components/MemberPassport'
 import MythologySeal, { MYTHOLOGY_SEAL_FILE, subthemeMedalFile, subthemeSymbolFile } from '../components/MythologySeal'
-import { CultureSeal, PhotoSeal, SubthemeSeal, TextSeal } from '../components/Seals'
+import { CultureSeal, SubthemeSeal, TextSeal } from '../components/Seals'
 import Stamp from '../components/Stamp'
 
 export const PAGE_W = 600
@@ -82,48 +83,14 @@ function groupLogoPiece(ctx: PageContext, career: string, x: number, y: number, 
 
 type Sitter = { full_name: string; nickname: string | null; photo_path: string | null; me?: boolean; is_lead?: boolean }
 
-/** The photo of a person as on a document, the same as on the screen: a rounded square (or their initials on a tint of the ink), framed in
- * gold for the reader and for whoever coordinates, who also wears a crown. */
-function portraitPiece(ctx: PageContext, id: string, person: Sitter, x: number, y: number, side: number, ink: string): string {
-  const href = person.photo_path ? ctx.assets.photos?.[person.photo_path] : null
-  const initials = (person.full_name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('') || '?').toUpperCase()
-  const gold = person.me || person.is_lead
-  const r = side * 0.18
-  const box = `x="${x + 3}" y="${y + 3}" width="${side - 6}" height="${side - 6}" rx="${r - 3}"`
-  const inside = href
-    ? `<clipPath id="${id}"><rect ${box}/></clipPath><image href="${href}" x="${x + 3}" y="${y + 3}" width="${side - 6}" height="${side - 6}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/>`
-    : `<rect ${box} fill="#ffffff"/><rect ${box} fill="${ink}" fill-opacity=".13"/>${text(x + side / 2, y + side / 2 + side * 0.12, initials, { size: side * 0.34, weight: 800, fill: ink, anchor: 'middle', stretch: true })}`
-  const cx = x + side / 2
-  const cy = y + side
-  const crown = person.is_lead
-    ? `<circle cx="${cx}" cy="${cy}" r="10" fill="#f4d575" stroke="#ffffff" stroke-width="2"/><path d="M${cx - 5} ${cy + 3.5}L${cx - 6} ${cy - 3.5}L${cx - 2.5} ${cy - 0.5}L${cx} ${cy - 5}L${cx + 2.5} ${cy - 0.5}L${cx + 6} ${cy - 3.5}L${cx + 5} ${cy + 3.5}Z" fill="#1a1200"/>`
-    : ''
-  return `<rect x="${x}" y="${y}" width="${side}" height="${side}" rx="${r}" fill="${gold ? FOIL[1] : '#ffffff'}" stroke="${gold ? FOIL[0] : LINE}"/>${inside}${crown}`
-}
-
-/** Centred rows of portraits of one size with the name under each. */
-function portraitRows(ctx: PageContext, prefix: string, people: Sitter[], at: { y: number; side: number; perRow: number; gap: number; rowHeight: number; nameSize: number; ink: string; full?: boolean; nameInk?: string }): string {
-  return people
-    .map((m, i) => {
-      const row = Math.floor(i / at.perRow)
-      const inRow = Math.min(at.perRow, people.length - row * at.perRow)
-      const x = 300 - (inRow * at.side + (inRow - 1) * at.gap) / 2 + (i % at.perRow) * (at.side + at.gap)
-      const y = at.y + row * at.rowHeight
-      const name = m.me ? 'Tú' : callName(m)
-      const room = Math.floor((at.side + at.gap) / (at.nameSize * 0.56))
-      const under = y + at.side + at.nameSize + (m.is_lead ? 10 : 6)
-      const second = at.full && callName(m) !== m.full_name ? text(x + at.side / 2, under + 16, m.full_name.slice(0, 28), { size: 11, fill: MUTED, anchor: 'middle' }) : ''
-      return `${portraitPiece(ctx, `${prefix}${i}`, m, x, y, at.side, at.ink)}${text(x + at.side / 2, under, name.slice(0, room), { size: at.nameSize, weight: 800, anchor: 'middle', stretch: true, ...(at.nameInk ? { fill: at.nameInk } : {}) })}${second}`
-    })
-    .join('')
-}
-
 const NAVY: [string, string] = ['#234bb5', '#0c1c55']
 // the banner of «Tu subtemática» in each subtheme of Mitologías, the same as --enamel-a / --enamel-b on the screen
 const ENAMEL: Record<string, [string, string]> = { nordica: ['#4a2c8f', '#1a0f40'], griega: ['#1766a8', '#072b52'], mexicana: ['#17734f', '#06301f'], china: ['#a3261f', '#430a09'], egipcia: ['#8d5c0c', '#351f02'] }
 const GOLD = '#ffc53d'
 const ON_NIGHT = '#c9d6ff' // the quiet letters on the navy
 const FOIL = ['#a47c28', '#f7de8f', '#b98b30', '#f4d575']
+const PASS_INK = '#241800' // the letters of the golden pass, and the quieter ones on its cream cards
+const PASS_SOFT = '#5c4306'
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
@@ -656,38 +623,96 @@ function subthemePage(ctx: PageContext, record: MemberRecord, no: number, total:
   return page(ctx, l, body, no, total, l.ink)
 }
 
-/** The group a runner runs with or the base an inductor staffs, and who is with them. */
+/** A passenger of the golden pass: the square photo, the nickname, the career and the seat; the reader has a dark frame. */
+function passengerCard(ctx: PageContext, i: number, person: Sitter & { career?: string | null }, x: number, y: number, w: number, small: boolean): string {
+  const side = small ? 60 : w - 16
+  const px = x + (w - side) / 2
+  const py = y + (small ? 6 : 8)
+  const cx = x + w / 2
+  const href = person.me && ctx.assets.photo ? ctx.assets.photo : person.photo_path ? ctx.assets.photos?.[person.photo_path] : null
+  const initials = (person.full_name.split(/\s+/).slice(0, 2).map((word) => word[0]).join('') || '?').toUpperCase()
+  const box = `x="${px}" y="${py}" width="${side}" height="${side}" rx="8"`
+  const picture = href
+    ? `<clipPath id="seat${i}"><rect ${box}/></clipPath><image href="${href}" x="${px}" y="${py}" width="${side}" height="${side}" preserveAspectRatio="xMidYMid slice" clip-path="url(#seat${i})"/>`
+    : `<rect ${box} fill="#f1e2b0"/>${text(cx, py + side / 2 + side * 0.13, initials, { size: side * 0.36, weight: 800, fill: PASS_SOFT, anchor: 'middle', stretch: true })}`
+  const seat = String(i + 1).padStart(2, '0')
+  const nameSize = small ? 13 : 17
+  const name = (person.me ? 'Tú' : callName(person)).toUpperCase().slice(0, Math.floor(w / (nameSize * 0.56)))
+  const career = person.career ? shortCareer(person.career) : ''
+  const under = small
+    ? text(cx, py + side + 17, name, { size: nameSize, weight: 800, fill: PASS_INK, anchor: 'middle', stretch: true })
+    : `${text(cx, py + side + 22, name, { size: nameSize, weight: 800, fill: PASS_INK, anchor: 'middle', stretch: true })}${career ? text(cx, py + side + 40, career.slice(0, 20), { size: 11.5, fill: PASS_SOFT, anchor: 'middle' }) : ''}<rect x="${cx - 17}" y="${py + side + 47}" width="34" height="17" rx="8.5" fill="${PASS_INK}"/>${text(cx, py + side + 59.5, seat, { size: 10.5, mono: true, weight: 800, fill: GOLD, anchor: 'middle' })}`
+  return `<rect x="${x}" y="${y}" width="${w}" height="${small ? 96 : side + 80}" rx="12" fill="#fffaea"${person.me ? ` stroke="${PASS_INK}" stroke-width="3"` : ''}/>${picture}${under}`
+}
+
+/** The golden boarding pass of the group (runner) or the base (inductor), the same as on the screen: its photo, whole, and who goes on board. */
+function boardingPass(ctx: PageContext, record: MemberRecord, name: string, path: string | null): string {
+  const { person } = ctx.data
+  const me = { full_name: person.full_name, nickname: person.nickname ?? null, photo_path: person.photo_path, career: person.career?.trim() || record.career, me: true }
+  const mates = matesOf(ctx.data, record)
+  const passengers = [me, ...mates].slice(0, 8)
+  const many = passengers.length > 3
+  const w = many ? 108 : 146
+  const gap = many ? 10 : 12
+  const perRow = many ? 4 : 3
+  const cards = passengers
+    .map((m, i) => {
+      const row = Math.floor(i / perRow)
+      const inRow = Math.min(perRow, passengers.length - row * perRow)
+      return passengerCard(ctx, i, m, 300 - (inRow * w + (inRow - 1) * gap) / 2 + (i % perRow) * (w + gap), 506 + row * 106, w, many)
+    })
+    .join('')
+  const href = path ? ctx.assets.photos?.[path] : null
+  const photo = href
+    ? `<clipPath id="passPhoto"><rect x="72" y="130" width="456" height="226" rx="12"/></clipPath><filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter><g clip-path="url(#passPhoto)"><image href="${href}" x="58" y="116" width="484" height="254" preserveAspectRatio="xMidYMid slice" filter="url(#soft)"/><rect x="72" y="130" width="456" height="226" fill="#000000" opacity=".22"/><image href="${href}" x="72" y="130" width="456" height="226" preserveAspectRatio="xMidYMid meet"/></g>`
+    : `<rect x="72" y="130" width="456" height="226" rx="12" fill="#fffaea"/>${text(300, 272, airportCode(name), { size: 90, weight: 800, fill: PASS_SOFT, anchor: 'middle', stretch: true })}`
+  const dashes = (x1: number, x2: number, y: number) => `<path d="M${x1} ${y}H${x2}" stroke="${PASS_INK}" stroke-opacity=".5" stroke-width="2" stroke-dasharray="7 6"/>`
+  const rings = (cx: number, cy: number) => Array.from({ length: 34 }, (_, i) => `<circle cx="${cx}" cy="${cy}" r="${10 + i * 9}"/>`).join('')
+  const title = name.toUpperCase()
+  const role = record.role
+  return `<linearGradient id="passGold" x1="0" y1="0" x2="1" y2=".7">${['#c59e3b', '#f9e39a', '#d6ac4c', '#fdf0bd', '#c9a040', '#f3d479'].map((c, i) => `<stop offset="${[0, 0.22, 0.4, 0.55, 0.74, 1][i]}" stop-color="${c}"/>`).join('')}</linearGradient>
+    <rect x="56" y="66" width="488" height="690" rx="22" fill="url(#passGold)" stroke="#5c4306" stroke-opacity=".5"/>
+    <clipPath id="passShape"><rect x="56" y="66" width="488" height="690" rx="22"/></clipPath>
+    <g clip-path="url(#passShape)" fill="none" stroke="#5c4306" stroke-opacity=".12">${rings(544, 66)}${rings(56, 756)}</g>
+    <path d="M62 118V89Q62 72 79 72H521Q538 72 538 89V118Z" fill="#1a1405"/>
+    <path transform="translate(90 95)" d="M0 -8L2.4 -2.6L8 -2L3.8 1.8L5 7.4L0 4.4L-5 7.4L-3.8 1.8L-8 -2L-2.4 -2.6Z" fill="${GOLD}"/>
+    ${text(106, 100, 'PASE DORADO', { size: 13, mono: true, weight: 800, spacing: 2, fill: GOLD })}
+    ${text(518, 100, `INDUCCIÓN ${record.term.name}`, { size: 13, mono: true, weight: 800, spacing: 2, fill: GOLD, anchor: 'end' })}
+    <rect x="69" y="127" width="462" height="232" rx="15" fill="#fffaea"/>
+    ${photo}
+    ${text(78, 410, 'PUJ', { size: 50, weight: 800, fill: PASS_INK, stretch: true })}
+    ${text(522, 410, airportCode(name), { size: 50, weight: 800, fill: PASS_INK, anchor: 'end', stretch: true })}
+    ${dashes(196, 270, 392)}${dashes(330, 404, 392)}
+    <path transform="translate(300 392) rotate(90) scale(1.35) translate(-12 -12)" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" fill="${PASS_INK}"/>
+    ${text(300, 447, title, { size: Math.min(31, Math.floor(440 / (title.length * 0.54))), weight: 800, fill: PASS_INK, anchor: 'middle', stretch: true })}
+    ${dashes(56, 544, 468)}
+    <circle cx="56" cy="468" r="13" fill="${PAPER}"/><circle cx="544" cy="468" r="13" fill="${PAPER}"/>
+    ${text(78, 496, role === 'base' ? 'TRIPULACIÓN' : 'PASAJEROS', { size: 11, mono: true, weight: 800, spacing: 2.4, fill: PASS_INK })}
+    ${mates.length ? '' : text(522, 496, role === 'base' ? 'Nadie más contigo en esta base todavía.' : 'Todavía nadie más en tu grupo.', { size: 12, weight: 700, fill: PASS_INK, anchor: 'end' })}
+    ${cards}
+    ${barcode(`${record.id}${name}`, 78, 722, 444, 22, PASS_INK)}`
+}
+
+/** The group a runner runs with or the base an inductor staffs, as a golden boarding pass; a sheet of its own while there is none yet, or for who coordinates. */
 function teamPage(ctx: PageContext, record: MemberRecord, no: number, total: number): string {
   const l = look(ctx, record)
   const c = contextOf(ctx.data, record)
   const { piece } = pieces(ctx)
   const role = record.role
   const photo = photoSealOf(record, c)
-  const mates = matesOf(ctx.data, record)
+  if (photo) return page(ctx, l, boardingPass(ctx, record, photo.bottom, photo.path), no, total, l.ink)
   const kicker = role === 'runner' ? 'TU GRUPO' : role === 'base' ? 'TU BASE' : 'TU CARRERA'
-  const name = (role === 'runner' ? c?.team_name : role === 'base' ? c?.base_name : c?.event_name) ?? (role === 'runner' ? 'Sin grupo todavía' : role === 'base' ? 'Sin base todavía' : 'Sin Carrera todavía')
-  const withWhom = role === 'base' ? 'CON QUIÉN ESTÁS EN LA BASE' : 'CON QUIÉN CORRES'
-  const alone = role === 'base' ? 'Nadie más contigo en esta base todavía.' : 'Todavía nadie más en tu grupo.'
-  const seal = photo
-    ? piece(createElement(PhotoSeal, { url: photo.path ? (ctx.assets.photos?.[photo.path] ?? null) : null, top: photo.top, bottom: photo.bottom, size: 230, tilt: 0 }), 185, 176, 230, 230, 3)
-    : role === 'coordinator' && c?.event_name
-      ? piece(createElement(CultureSeal, { culture: cultureOf(record.term.theme, record.culture).key, theme: record.term.theme, top: 'Carrera coordinada', bottom: c.event_name, size: 230, tilt: 0 }), 185, 176, 230, 230, -3, l.ink, PAPER)
-      : `<circle cx="300" cy="290" r="100" fill="none" stroke="${LINE}" stroke-width="2" stroke-dasharray="6 6"/>`
-  const few = mates.length <= 3
-  const mateCards = (): string =>
-    portraitRows(ctx, 'm', mates.slice(0, 8), few
-      ? { y: 478, side: mates.length > 2 ? 132 : 156, perRow: 3, gap: mates.length > 2 ? 28 : 44, rowHeight: 220, nameSize: mates.length > 2 ? 22 : 26, ink: l.ink, nameInk: l.ink, full: true }
-      : { y: 478, side: 96, perRow: 4, gap: 30, rowHeight: 134, nameSize: 16, ink: l.ink, nameInk: l.ink })
-  const people =
-    role === 'coordinator'
-      ? lines(300, 480, wrap('Tú coordinas: esta Carrera queda en tu historia de la inducción.', 46), 20, { size: 14, fill: MUTED, anchor: 'middle' })
-      : `${text(300, 460, withWhom, { size: 10.5, mono: true, spacing: 2.4, fill: FAINT, anchor: 'middle' })}${mates.length ? mateCards() : text(300, 498, alone, { size: 14, fill: MUTED, anchor: 'middle' })}`
+  const name = (role === 'coordinator' ? c?.event_name : null) ?? (role === 'runner' ? 'Sin grupo todavía' : role === 'base' ? 'Sin base todavía' : 'Sin Carrera todavía')
+  const seal = role === 'coordinator' && c?.event_name
+    ? piece(createElement(CultureSeal, { culture: cultureOf(record.term.theme, record.culture).key, theme: record.term.theme, top: 'Carrera coordinada', bottom: c.event_name, size: 230, tilt: 0 }), 185, 176, 230, 230, -3, l.ink, PAPER)
+    : `<circle cx="300" cy="290" r="100" fill="none" stroke="${LINE}" stroke-width="2" stroke-dasharray="6 6"/>`
+  const note = role === 'coordinator' ? 'Tú coordinas: esta Carrera queda en tu historia de la inducción.' : `Cuando el coordi te asigne ${role === 'base' ? 'una base' : 'un grupo'}, aquí estará tu pase dorado con tus compañeros.`
   const body = `
     ${text(56, 82, `${kicker} · ${record.term.name}`, { size: 12, mono: true, spacing: 3, fill: FAINT })}
     ${lines(56, 124, wrap(name, 22).slice(0, 2), 40, { size: 40, weight: 800, fill: l.ink, stretch: true })}
     ${rule(l, 148)}
     ${seal}
-    ${people}`
+    ${lines(300, 480, wrap(note, 46), 20, { size: 14, fill: MUTED, anchor: 'middle' })}`
   return page(ctx, l, body, no, total, l.ink)
 }
 
