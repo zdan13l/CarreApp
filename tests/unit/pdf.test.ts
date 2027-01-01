@@ -180,15 +180,19 @@ describe('the pages of the passport', () => {
     expect(all[13]).toMatch(/class="script">Laura Martínez</) // signed with the nickname (the name when there is none)
     expect(all[13]).toContain('Coordi de Caos')
     const team = all[14]
-    expect(team).toContain('TU GRUPO · 2710')
-    expect(team).toContain('Dioses Nórdicos')
+    expect(team).toContain('PASE DORADO')
+    expect(team).toContain('INDUCCIÓN 2710')
+    expect(team).toContain('DIOSES NÓRDICOS')
+    expect(team).toContain('>DNO<') // the destination, as an airport code
     expect(team).toContain('data:image/jpeg;base64,TEAM')
-    expect(team).toContain('CON QUIÉN CORRES')
-    expect(team).toContain('Sofía')
+    expect(team).toContain('PASAJEROS')
+    expect(team).toContain('>TÚ<') // the person is on board, first
+    expect(team).toContain('>SOFÍA<')
+    expect(team.indexOf('>TÚ<')).toBeLessThan(team.indexOf('>SOFÍA<'))
     const base = pages(data('base'))[14]
-    expect(base).toContain('TU BASE · 2710')
+    expect(base).toContain('TRIPULACIÓN')
+    expect(base).toContain('>ATR<')
     expect(base).toContain('data:image/jpeg;base64,BASE')
-    expect(base).toContain('CON QUIÉN ESTÁS EN LA BASE')
     expect(pages(data('coordinator'))[14]).not.toContain('<image href="data:image/jpeg')
   })
 
@@ -294,10 +298,9 @@ describe('the pages of the passport', () => {
     expect(committee.indexOf('>Lau<')).toBeLessThan(committee.indexOf('>Tú<'))
     expect(committee).toMatch(/fill="#fffdf7" stroke="#f4d575"/)
     expect(committee).toContain('>Nico<')
-    const team = svgs.find((s) => s.includes('CON QUIÉN CORRES'))!
+    const team = svgs.find((s) => s.includes('PASE DORADO'))!
     expect(team).toContain('data:image/jpeg;base64,SARA') // her photo
-    expect(team).toContain('>Sarita<')
-    expect(team).toContain('Sara Lucía Montes')
+    expect(team).toContain('>SARITA<')
   })
 
   it('the cover prints the logo in gold, the same for every group of careers', () => {

@@ -97,8 +97,7 @@ describe('one passport for the whole life in the induction', () => {
     expect([...at].sort((a, b) => a - b)).toEqual(at)
     expect(pass).toMatch(/Tu subtemática · /)
     expect(pass).toMatch(/<div className="pp-career">/)
-    expect(pass).toMatch(/Con quién estás en la base/)
-    expect(pass).toMatch(/Con quién corres/)
+    expect(pass).toMatch(/'Tripulación' : 'Pasajeros'/)
   })
 
   it('the golden stamp with a photo: the group of a runner, the base of a base inductor', () => {
@@ -218,15 +217,26 @@ describe('one passport for the whole life in the induction', () => {
   it('shows with their photo who is in the group, the committee and the generation, read from my_passport_people (migration 0072)', () => {
     expect(read('src/pages/MemberHome.tsx')).toMatch(/sb\.rpc\('my_passport_people'\)/)
     expect(read('src/pages/MemberHome.tsx')).toMatch(/people: people\.error \? \[\]/) // before the migration the passport still opens
-    expect(pass).toMatch(/className=\{`mate-cards n\$\{Math\.min\(mates\.length, 3\)\}`\}/)
+    expect(pass).toMatch(/const passengers = \[me, \.\.\.mates\]/) // the boarding pass: the person first, then who is with them
     expect(pass).toMatch(/const team = lead \? \[me, \.\.\.leads, \.\.\.others\] : \[\.\.\.leads, me, \.\.\.others\]/) // the committee with the person among them
     expect(pass).toMatch(/kind: 'generation'/)
     // the same portraits on the three lists of the screen, and on the PDF
-    for (const list of ['folk', 'team', 'mates']) expect(pass, list).toMatch(new RegExp(`<PeoplePortraits people=\\{${list}\\}`))
-    expect(read('src/lib/passportPdf.ts')).toContain("portraitRows(ctx, 'm',")
+    for (const list of ['folk', 'team', 'passengers']) expect(pass, list).toMatch(new RegExp(`<PeoplePortraits\\s+people=\\{${list}\\}`))
+    expect(read('src/lib/passportPdf.ts')).toContain('passengerCard(ctx, i, m,') // the group or the base is a boarding pass
     expect(read('src/lib/passportPdf.ts')).toContain('teamCard(ctx, i, person,') // the committee is a sheet of instant photos
     expect(read('src/lib/passportPdf.ts')).toContain('yearCard(ctx, i, m,') // the generation is a page of a yearbook: cards, not portraits
     expect(read('supabase/migrations/0072_gente_del_pasaporte.sql')).toMatch(/only security definer|security definer/i)
+  })
+
+  it('draws the group or the base as a golden boarding pass: the photo whole, the route and the seats, also in the PDF', () => {
+    const css = read('src/index.css')
+    expect(pass).toMatch(/<div className="gold-pass">/)
+    expect(pass).toMatch(/role === 'base' \? 'Tripulación' : 'Pasajeros'/)
+    expect(pass).toMatch(/passengers\.length <= 3 && m\.career && <small>\{shortCareer\(m\.career\)\}<\/small>/)
+    expect(css).toMatch(/\.pass-photo img \{[^}]*object-fit: contain; \}/) // nobody of a group photo is left out
+    expect(css).toMatch(/\.team-page > \.gold-pass \{ flex: 0 1 auto; \}/) // it gives way on a short phone
+    expect(read('src/lib/passportPdf.ts')).toContain('preserveAspectRatio="xMidYMid meet"')
+    expect(read('src/lib/passportPdf.ts')).toContain("'PASE DORADO'")
   })
 
   it('draws the generation as a page of a yearbook in the colour of its seal, with the nickname in the letters of the app', () => {
