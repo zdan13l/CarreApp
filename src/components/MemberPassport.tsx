@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Compass, Fingerprint, Heart, List, Plane, Star, Users, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Fingerprint, List, Plane, Star, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { ageOf } from '../lib/birthday'
@@ -39,6 +39,8 @@ import Insignia from './Insignia'
 import LetterEnvelope from './LetterEnvelope'
 import LetterReader from './LetterReader'
 import NextStop from './NextStop'
+import { ArrivalMap, ArrivalMedal } from './Arrival'
+import { arrivalOf, NEOS_LINE, NEOS_TITLE, OUTCOME_WORD, tallyText, type PassportResult } from '../lib/arrival'
 import FutureLetterEditor from './FutureLetterEditor'
 import { nextInduction, writtenOn, type FutureLetter, type FutureLetters } from '../lib/futureLetters'
 import PassportWindow, { type PassportShow } from './PassportWindow'
@@ -82,6 +84,7 @@ export interface MemberPassportData {
   words?: PassportWord[] // the ones this person may read (the database decides)
   careers?: Careers // to say the group of a career in the letters
   future?: FutureLetters | null // the letters to their future self (migration 0076; null before it)
+  results?: PassportResult[] | null // the arrival of each record (migration 0077; null before it)
 }
 
 export const PER_PAGE = 4
@@ -665,44 +668,72 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
         )
       }
     } else if (spec.kind === 'closing') {
-      const earned = visaSlotsOf(record, data.stamps, data.records).filter((s) => s.kind !== 'entry').length
-      const word = STAMP_WORD[role]
-      const mates = matesOf(data, record).length
-      const done = !record.term.is_current
-      const name = person.nickname?.trim() || person.full_name.split(' ')[0]
+      // the arrival: where their group finished and how its matches went (announced once the Carrera is finished), and what matters more
+      const arrival = arrivalOf(data.results, record.id, record.term.is_current)
+      const name = callName(person)
+      const result = arrival.state === 'announced' ? arrival.result : null
+      const matches = result?.matches ?? []
+      const place = result?.place ?? null
+      const openMatches = () =>
+        setShown({
+          eyebrow: 'Tu llegada',
+          title: result?.team ?? '',
+          subtitle: `Inducción ${record.term.name}`,
+          kind: 'seal',
+          piece: <ArrivalMedal place={place} teams={result?.teams} size={190} />,
+          note: (
+            <ol className="arrival-list">
+              {matches.map((m) => (
+                <li key={m.round}>
+                  <span className="mono">{m.round}</span>
+                  <span>
+                    <b>{m.rival}</b> · {m.base}
+                  </span>
+                  <em className={m.outcome}>{OUTCOME_WORD[m.outcome]}</em>
+                </li>
+              ))}
+            </ol>
+          ),
+        })
       content = (
         <>
           <header className="leaf-head">
             <div className="grow">
               <p className="doc-kicker">Cierre · {record.term.name}</p>
-              <h2 className="leaf-title">{done ? 'Hasta la próxima' : 'Sigue la aventura'}</h2>
+              <h2 className="leaf-title">{arrival.state === 'announced' ? 'Llegada a destino' : arrival.state === 'pending' ? 'Sigue la aventura' : 'Hasta la próxima'}</h2>
             </div>
           </header>
-          <div className="leaf-body closing-page">
-            <div className="closing-seal">
-              <TextSeal center={record.term.name} top={done ? 'Inducción completada' : 'Inducción en curso'} bottom="Pontificia Universidad Javeriana" size={132} tilt={-4} />
+          <div className="leaf-body closing-page arrival">
+            {arrival.state === 'none' ? (
+              <div className="closing-seal">
+                <TextSeal center={record.term.name} top="Inducción completada" bottom="Pontificia Universidad Javeriana" size={132} tilt={-4} />
+              </div>
+            ) : result && !place && result.podium?.length ? (
+              <ol className="arrival-podium" aria-label="Podio de la Carrera">
+                {result.podium.map((p) => (
+                  <li key={p.team} className={`step-${p.place}`}>
+                    <b>{p.place}.º</b>
+                    <span>{p.team}</span>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <div className="closing-seal arrival-medal">
+                <ArrivalMedal place={place} teams={result?.teams} />
+              </div>
+            )}
+            {arrival.state === 'pending' && <p className="arrival-team">Resultados por anunciar</p>}
+            {place !== null && <p className="arrival-team">{result?.team}</p>}
+            {matches.length > 0 && (
+              <button type="button" className="arrival-route gilded" aria-haspopup="dialog" aria-label={`Ver tus encuentros: ${tallyText(matches)}`} onClick={openMatches}>
+                <ArrivalMap matches={matches} ink="var(--culture-ink)" />
+                <span>{tallyText(matches)}</span>
+              </button>
+            )}
+            <div className="arrival-neos">
+              <b>{NEOS_TITLE}</b>
+              <span>{NEOS_LINE}</span>
             </div>
-            <ul className="closing-stats">
-              <li>
-                <Compass size={20} aria-hidden="true" />
-                <b className="num">{earned}</b>
-                <span>{earned === 1 ? word.one : word.many}</span>
-              </li>
-              <li>
-                <Users size={20} aria-hidden="true" />
-                <b className="num">{mates}</b>
-                <span>{mates === 1 ? 'compañero' : 'compañeros'}</span>
-              </li>
-              <li>
-                <Heart size={20} aria-hidden="true" />
-                <b className="num">{committeesOfRecord(record).length}</b>
-                <span>{committeesOfRecord(record).length === 1 ? 'comité' : 'comités'}</span>
-              </li>
-            </ul>
-            <p className="pp-about closing-text">
-              {done ? 'Gracias por darle vida a la inducción.' : 'Esta inducción todavía está en marcha.'} Cada sello de este pasaporte guarda una historia que ya es tuya: las bases, la gente, las risas del camino.{' '}
-              {done ? 'Esta página queda cerrada hasta que vuelvas a empezar.' : 'Lo que falte por sellar lo irás llenando; esta página se cierra cuando termine.'}
-            </p>
             <div className="closing-sign">
               <Signature name={name} />
               <small>Tu firma · {record.term.name}</small>

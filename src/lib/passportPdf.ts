@@ -5,6 +5,8 @@
 // The pages are the ones of the booklet of the screen: the cover and the identity page are general (no theme, no committee, no role);
 // every induction has its own pages (the induction, the committee, the visas) in its own theme; blank pages wait at the end.
 import { Plane } from 'lucide-react'
+import { ArrivalMap, ArrivalMedal } from '../components/Arrival'
+import { arrivalOf, mapLayout, MAP_WIDTH, NEOS_LINE, NEOS_TITLE, tallyText } from './arrival'
 import { nextInduction, writtenOn, type FutureLetter } from './futureLetters'
 import { emptyLetter, lettersOf, signatureOf, signOff, type Letter } from './passportWords'
 import { createElement, type ReactElement } from 'react'
@@ -157,7 +159,7 @@ function css(font: string, script?: string): string {
   const inks = INKS.map((c, i) => (i ? `--ink-${i}:${c};` : '')).join('') + Object.entries(SEAL_COLORS).map(([k, c]) => `--seal-${k}:${c};`).join('')
   return `
 @font-face{font-family:'Archivo Variable';src:url(${font}) format('woff2');font-weight:100 900;font-stretch:62% 125%}
-svg{--puj-yellow:#f6cd00;--puj-blue:#2d5799;--puj-white:#ffffff;--cruz-celeste:#72c3de;${inks}--seal-paper:${PAPER};--emblem-paper:${PAPER};--stamp-paper:${PAPER};--surface:${PAPER};--foil-a:${FOIL[0]};--foil-b:${FOIL[1]};--foil-c:${FOIL[2]};--foil-d:${FOIL[3]};--plate-a:#0a1f4a;--plate-b:#031538;--plate-line:rgba(242,207,122,.28);--plate-disc:rgba(2,12,36,.55)}
+svg{--puj-yellow:#f6cd00;--puj-blue:#2d5799;--puj-white:#ffffff;--cruz-celeste:#72c3de;${inks}--seal-paper:${PAPER};--emblem-paper:${PAPER};--stamp-paper:${PAPER};--surface:${PAPER};--ok:#066543;--danger:#a71c26;--medal-ink:#3a2a02;--text:${INK};--text-muted:${MUTED};--text-faint:${FAINT};--foil-a:${FOIL[0]};--foil-b:${FOIL[1]};--foil-c:${FOIL[2]};--foil-d:${FOIL[3]};--plate-a:#0a1f4a;--plate-b:#031538;--plate-line:rgba(242,207,122,.28);--plate-disc:rgba(2,12,36,.55)}
 text{font-family:'Archivo Variable',Helvetica,Arial,sans-serif}
 ${script ? `@font-face{font-family:'Great Vibes';src:url(${script}) format('woff2')}` : ''}
 .script{font-family:'Great Vibes',cursive}
@@ -889,33 +891,49 @@ function visaPageSvg(ctx: PageContext, record: MemberRecord, index: number, slot
 }
 
 /** The closing page of an induction: its seal, what the person did in it, a farewell and their own signature. */
+/** The closing page: the arrival (the medal, the map of the matches or the podium), what matters most and the signature. */
 function closingPage(ctx: PageContext, record: MemberRecord, no: number, total: number): string {
   const l = look(ctx, record)
   const { piece } = pieces(ctx)
   const { person } = ctx.data
-  const done = !record.term.is_current
-  const earned = visaSlotsOf(record, ctx.data.stamps, ctx.data.records).filter((x) => x.kind !== 'entry').length
-  const word = STAMP_WORD[record.role]
-  const mates = matesOf(ctx.data, record).length
-  const nCommittees = committeesOfRecord(record).length
-  const tiles: [number, string][] = [
-    [earned, earned === 1 ? word.one : word.many],
-    [mates, mates === 1 ? 'compañero' : 'compañeros'],
-    [nCommittees, nCommittees === 1 ? 'comité' : 'comités'],
-  ]
-  const tile = ([n, label]: [number, string], i: number) => `<rect x="${56 + i * 170}" y="430" width="148" height="104" rx="14" fill="#eef1fb" stroke="${LINE}"/>${text(130 + i * 170, 486, String(n), { size: 44, weight: 800, fill: l.ink, anchor: 'middle', stretch: true })}${text(130 + i * 170, 514, label.toUpperCase().slice(0, 18), { size: 10, mono: true, spacing: 1.4, fill: FAINT, anchor: 'middle' })}`
-  const message = `${done ? 'Gracias por darle vida a la inducción.' : 'Esta inducción todavía está en marcha.'} Cada sello de este pasaporte guarda una historia que ya es tuya: las bases, la gente, las risas del camino. ${done ? 'Esta página queda cerrada hasta que vuelvas a empezar.' : 'Lo que falte por sellar lo irás llenando; esta página se cierra cuando termine.'}`
-  const name = person.nickname?.trim() || person.full_name.split(' ')[0]
+  const arrival = arrivalOf(ctx.data.results, record.id, record.term.is_current)
+  const result = arrival.state === 'announced' ? arrival.result : null
+  const matches = result?.matches ?? []
+  const place = result?.place ?? null
+  const title = arrival.state === 'announced' ? 'Llegada a destino' : arrival.state === 'pending' ? 'Sigue la aventura' : 'Hasta la próxima'
+  const podium = result && !place ? (result.podium ?? []) : []
+  const medal = (y: number, w: number) => piece(createElement(ArrivalMedal, { place, teams: result?.teams, size: w }), 300 - w / 2, y, w, (w * 236) / 200)
+  const step = (p: { place: number; team: string }) => {
+    const x = p.place === 1 ? 220 : p.place === 2 ? 56 : 384
+    const h = p.place === 1 ? 230 : p.place === 2 ? 180 : 140
+    return `<rect x="${x}" y="${470 - h}" width="160" height="${h}" rx="10" fill="${p.place === 1 ? '#fbf0c9' : '#eef1fb'}"/><rect x="${x}" y="466" width="160" height="6" fill="${FOIL[2]}"/>${text(x + 80, 470 - h + 48, `${p.place}.º`, { size: 38, weight: 800, fill: l.ink, anchor: 'middle', stretch: true })}${lines(x + 80, 470 - h + 78, wrap(p.team, 18).slice(0, 2), 18, { size: 14, weight: 800, anchor: 'middle' })}`
+  }
+  const map = () => {
+    const height = (440 * mapLayout(matches.length).height) / MAP_WIDTH
+    return piece(createElement(ArrivalMap, { matches, ink: l.ink, width: 440 }), 80, 448, 440, Math.min(height, 140))
+  }
+  const top = arrival.state === 'none'
+    ? piece(createElement(TextSeal, { center: record.term.name, top: 'Inducción completada', bottom: 'Pontificia Universidad Javeriana', size: 220, tilt: 0 }), 190, 200, 220, 220, -4, l.ink, PAPER)
+    : podium.length
+      ? podium.map(step).join('')
+      : matches.length
+        ? medal(164, 210)
+        : medal(190, 260)
+  const under = arrival.state === 'pending' ? 'Resultados por anunciar' : place ? (result?.team ?? '') : ''
+  const name = callName(person)
   const body = `
     ${text(56, 82, `CIERRE · ${record.term.name}`, { size: 12, mono: true, spacing: 3, fill: FAINT })}
-    ${text(56, 124, done ? 'Hasta la próxima' : 'Sigue la aventura', { size: 40, weight: 800, fill: l.ink, stretch: true })}
+    ${text(56, 124, title, { size: 40, weight: 800, fill: l.ink, stretch: true })}
     ${rule(l, 148)}
-    ${piece(createElement(TextSeal, { center: record.term.name, top: done ? 'Inducción completada' : 'Inducción en curso', bottom: 'Pontificia Universidad Javeriana', size: 220, tilt: 0 }), 190, 172, 220, 220, -4, l.ink, PAPER)}
-    ${tiles.map(tile).join('')}
-    ${lines(56, 584, wrap(message, 62), 22, { size: 15, fill: INK })}
-    ${text(300, 706, name, { size: Math.min(48, Math.round(420 / Math.max(name.length, 1))), weight: 400, anchor: 'middle', script: true })}
+    ${top}
+    ${under ? text(300, matches.length ? 432 : 540, under.toUpperCase(), { size: 22, weight: 800, fill: l.ink, anchor: 'middle', stretch: true }) : ''}
+    ${matches.length ? `${map()}${text(300, 606, tallyText(matches), { size: 14, weight: 800, anchor: 'middle' })}` : ''}
+    <rect x="56" y="622" width="488" height="58" rx="12" fill="#fdf6df" stroke="${FOIL[2]}" stroke-width="2"/>
+    ${text(300, 647, NEOS_TITLE.toUpperCase(), { size: 18, weight: 800, fill: l.ink, anchor: 'middle', stretch: true })}
+    ${text(300, 668, NEOS_LINE, { size: 13, fill: MUTED, anchor: 'middle' })}
+    ${text(300, 712, name, { size: Math.min(36, Math.round(340 / Math.max(name.length, 1))), weight: 400, anchor: 'middle', script: true })}
     <path d="M190 722H410" stroke="${LINE}"/>
-    ${text(300, 742, `TU FIRMA · ${record.term.name}`, { size: 10, mono: true, spacing: 2, fill: FAINT, anchor: 'middle' })}`
+    ${text(300, 737, `TU FIRMA · ${record.term.name}`, { size: 9, mono: true, spacing: 2, fill: FAINT, anchor: 'middle' })}`
   return page(ctx, l, body, no, total, l.ink)
 }
 
