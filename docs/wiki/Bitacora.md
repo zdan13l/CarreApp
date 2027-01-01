@@ -2,6 +2,13 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Las insignias, en una sola hoja (2027-01-01)
+
+- Las medallas de la persona cuelgan juntas de una barra dorada, cada una con su placa de carrera. Las medallas ya no llevan explicación.
+- Abajo, una tarjeta azul abre la ventana con la Cruz San Pedro Claver y su historia, con el texto del coordinador tal cual. En el PDF la historia va en la hoja siguiente.
+- «Diseño Industrial» ya no recibe la medalla de ingeniería industrial: le toca la genérica.
+- Se quitó «Editar texto» de Insignias. La columna `badges.passport_text` (0073) queda en la base sin uso; no hay migración nueva.
+
 ## El documento sin carreras (2027-01-01)
 
 - La hoja del documento ya no escribe las carreras (para eso están las hojas de insignias). El nombre del grupo va sobre el borde entre la foto y el papel, sin gastar espacio; las cuatro cifras quedan sin rayas entre ellas y el logo del grupo va centrado detrás. El PDF igual, con la foto un poco más alta.
