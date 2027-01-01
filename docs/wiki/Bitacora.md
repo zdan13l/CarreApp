@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El sello de bienvenida, una medalla (2027-01-01)
+
+- El primer sello del pasaporte pasa del barquito de líneas a una medalla de borde ondulado: «Bienvenida a la inducción», el símbolo de la subtemática en su color y una banda «PUJ · 2710».
+- Se eligió la medalla entre tres bocetos (medalla, portal y matasellos). Igual en el PDF. En una temática sin símbolos lleva el dibujo sencillo de la cultura, y el sello propio que haga la carrera sigue mandando. Sin migración.
+
 ## Los sellos, sobre el papel (2026-12-31)
 
 - Las hojas de sellos ya no usan tarjetas: los sellos de siempre van **sobre el papel**, en tres filas de dos (seis por hoja), y un aro tenue marca dónde caerá el siguiente. Se probó desordenados, como en migración, y se prefirió ordenados.
