@@ -24,7 +24,7 @@ import { CAREERS, careerGroupName, emptyLetter, lettersOf, signatureOf, signOff,
 import { useScrollLock } from '../lib/scrollLock'
 import { indexOf, pageLabel, chapterOf } from '../lib/passportIndex'
 import { mrzText, stampTime } from '../lib/stamp'
-import { CRUZ_TEXT, insigniaText } from '../lib/insigniaTexts'
+import { CRUZ_TEXT, diplomaName, insigniaText } from '../lib/insigniaTexts'
 import { photoUrl } from '../lib/storage'
 import { cultureOf, isMythology, themeOf, type CultureKey } from '../lib/themes'
 import Avatar from './Avatar'
@@ -400,21 +400,32 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
       </>
     )
   } else if (spec.kind === 'insignia') {
-    // the medal of a career on a sheet of its own: big, and what it means
+    // the medal of a career on a sheet of its own, as a diploma: conferred to the person, and what it means
     const m = spec.medal
     const t = insigniaText(m.career, m.other)
+    articleClass = ' diploma'
     content = (
       <>
-        <header className="leaf-head">
+        <span className="diploma-frame" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+        </span>
+        <header className="leaf-head diploma-head">
           <div className="grow">
-            <p className="doc-kicker">{m.other ? 'Tu otra insignia' : 'Tu insignia'}</p>
+            <p className="doc-kicker">Pontificia Universidad Javeriana</p>
             <h2 className="leaf-title">{m.career || 'Ingeniería'}</h2>
           </div>
         </header>
-        <div className="leaf-body insignia-page">
+        <div className="leaf-body insignia-page diploma-body">
           <button type="button" className="seal-btn insignia-big" aria-haspopup="dialog" aria-label={m.other ? 'Ver tu otra insignia en grande' : 'Ver tu insignia de la carrera en grande'} onClick={() => setShown({ eyebrow: m.other ? 'Tu otra insignia' : 'Tu insignia', title: m.career || 'Ingeniería', subtitle: 'Insignia de la carrera', kind: 'medal', piece: <Insignia career={m.career} size={MEDAL_SIZE.zoom} other={m.other} /> })}>
             <Insignia career={m.career} size={MEDAL_SIZE.sheet} other={m.other} />
           </button>
+          <p className="diploma-of">
+            <small>{m.other ? 'Otra insignia de' : 'Insignia de'}</small>
+            <strong>{diplomaName(person.full_name)}</strong>
+          </p>
           <div className="insignia-story page">
             {t.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
           </div>

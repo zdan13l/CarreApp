@@ -30,7 +30,7 @@ import { careerKey } from '../components/CareerEmblem'
 import GroupSeal from '../components/GroupSeal'
 import { groupLogoOf } from './groupLogo'
 import { CAREERS } from './passportWords'
-import { CRUZ_TEXT, insigniaText } from './insigniaTexts'
+import { CRUZ_TEXT, diplomaName, insigniaText } from './insigniaTexts'
 import { MEDAL_SIZE } from './medalSize'
 import CruzClaver from '../components/CruzMedal'
 import Insignia from '../components/Insignia'
@@ -274,6 +274,7 @@ interface PageLook {
   mrz: [string, string]
   enamel?: [string, string] // a dark sheet instead of paper, with gold: the cover of an induction and «Tu subtemática», both navy
   bare?: boolean // without the strips of the culture at the top and the bottom
+  plain?: boolean // no strips either, and the footer stays where it is: the sheet draws its own frame (the diploma)
   symbol?: string | null // the sheets of a subtheme with a medal of its own: its symbol as watermark, a double gold frame and a dotted rule
 }
 
@@ -298,7 +299,7 @@ function page(ctx: PageContext, look: PageLook, body: string, no: number, total:
   const watermark = look.symbol && !look.enamel
     ? `<mask id="symbol" maskUnits="userSpaceOnUse" x="0" y="0" width="${PAGE_W}" height="${PAGE_H}"><image href="${assetUrl(look.symbol)}" x="48" y="230" width="504" height="470"/></mask><rect width="${PAGE_W}" height="${PAGE_H}" fill="${ink}" opacity=".11" mask="url(#symbol)"/>`
     : ''
-  const strips = look.bare ? '' : `${strip(34)}${strip(802)}`
+  const strips = look.bare || look.plain ? '' : `${strip(34)}${strip(802)}`
   const inner = `${watermark}<rect x="20" y="20" width="560" height="800" fill="none" stroke="${border}" stroke-width="1.6" rx="6"/>${double}${strips}${body}${footer(look, no, total)}`
   if (!look.enamel) return frame(inner)
   const [light, deep] = look.enamel
@@ -410,25 +411,34 @@ function identity(ctx: PageContext, no: number, total: number): string {
 
 /** Paragraphs as lines of text with a blank line between two: the size and the width follow the length, so a long text the coordinator wrote still fits. */
 function paragraphRows(paragraphs: string[], limit: number): { rows: string[]; size: number; step: number } {
-  for (const [size, width, step] of [[13, 62, 18], [12, 68, 16], [11, 76, 15]] as const) {
+  for (const [size, width, step] of [[13, 62, 18], [12, 68, 16], [11, 76, 15], [10, 86, 13]] as const) {
     const rows = paragraphs.flatMap((para, i) => [...(i ? [''] : []), ...wrap(para, width)])
-    if (rows.length * step <= limit || size === 11) return { rows: rows.slice(0, Math.floor(limit / step)), size, step }
+    if (rows.length * step <= limit || size === 10) return { rows: rows.slice(0, Math.floor(limit / step)), size, step }
   }
-  return { rows: [], size: 11, step: 15 }
+  return { rows: [], size: 10, step: 13 }
 }
 
-/** The medal of a career on a sheet of its own, with what it means. */
+/** The medal of a career on a sheet of its own, as a diploma: conferred to the person, with what it means. */
 function insigniaPage(ctx: PageContext, medal: { career: string; other: boolean }, no: number, total: number): string {
   const ink = INKS[1]
   const t = insigniaText(medal.career, medal.other)
-  const { rows, size, step } = paragraphRows(t.paragraphs, 236)
+  const title = wrap((medal.career || 'Ingeniería').toUpperCase(), 28).slice(0, 2)
+  const extra = title.length > 1 ? 30 : 0 // a long name takes a second line and everything under it goes down
+  const { rows, size, step } = paragraphRows(t.paragraphs, 224 - extra)
+  const name = diplomaName(ctx.data.person.full_name).toUpperCase().slice(0, 30)
+  const corner = (x: number, y: number) => `<rect x="${x}" y="${y}" width="22" height="22" rx="3" fill="none" stroke="${FOIL[2]}" stroke-width="2.4"/>`
   const body = `
-    ${text(56, 82, medal.other ? 'TU OTRA INSIGNIA' : 'TU INSIGNIA', { size: 12, mono: true, spacing: 3, fill: FAINT })}
-    ${lines(56, 124, wrap((medal.career || 'Ingeniería').toUpperCase(), 24).slice(0, 2), 38, { size: 34, weight: 800, fill: ink, stretch: true })}
-    <path d="M56 ${medal.career.length > 24 ? 176 : 148}H544" stroke="${LINE}" stroke-dasharray="3 4"/>
-    ${pieces(ctx).piece(createElement(Insignia, { career: medal.career, other: medal.other, size: MEDAL_SIZE.pdf }), (PAGE_W - MEDAL_SIZE.pdf) / 2, 184, MEDAL_SIZE.pdf, 322, 0)}
-    ${lines(56, 522, rows, step, { size, fill: INK })}`
-  return page(ctx, { culture: 'general', mrz: mrzOf(ctx.data.person.full_name, `PUJ<<${careerKey(medal.career).toUpperCase()}<<INSIGNIA`) }, body, no, total, ink)
+    <rect x="22" y="22" width="556" height="796" rx="7" fill="none" stroke="${FOIL[2]}" stroke-width="2.6"/>
+    <rect x="30" y="30" width="540" height="780" rx="4" fill="none" stroke="${FOIL[2]}" stroke-opacity=".6"/>
+    ${corner(12, 12)}${corner(566, 12)}${corner(12, 806)}${corner(566, 806)}
+    ${text(300, 72, 'PONTIFICIA UNIVERSIDAD JAVERIANA', { size: 11, mono: true, spacing: 3, fill: FAINT, anchor: 'middle' })}
+    ${lines(300, 108, title, 30, { size: 28, weight: 800, fill: ink, anchor: 'middle', stretch: true })}
+    ${pieces(ctx).piece(createElement(Insignia, { career: medal.career, other: medal.other, size: MEDAL_SIZE.pdf }), (PAGE_W - MEDAL_SIZE.pdf) / 2, 120 + extra, MEDAL_SIZE.pdf, 322, 0)}
+    ${text(300, 464 + extra, medal.other ? 'OTRA INSIGNIA DE' : 'INSIGNIA DE', { size: 10, mono: true, spacing: 3, fill: FAINT, anchor: 'middle' })}
+    ${text(300, 494 + extra, name, { size: 26, weight: 800, fill: INK, anchor: 'middle', stretch: true })}
+    <path d="M190 ${506 + extra}h220" stroke="${FOIL[2]}" stroke-width="1.8"/>
+    ${lines(56, 532 + extra, rows, step, { size, fill: INK })}`
+  return page(ctx, { culture: 'general', plain: true, mrz: mrzOf(ctx.data.person.full_name, `PUJ<<${careerKey(medal.career).toUpperCase()}<<INSIGNIA`) }, body, no, total, ink)
 }
 
 /** The Cruz San Pedro Claver the insignias come from, explained once: the medal and what it means in the Javeriana community. */

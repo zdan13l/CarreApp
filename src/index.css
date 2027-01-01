@@ -5161,3 +5161,32 @@ button.envelope:active:not(.opening) > .env-seal { transform: scale(.95); }
 .pp-screen .leaf .slot:not(.striking):nth-child(5) button.slot-btn > :first-child { animation-delay: 1.06s; }
 .pp-screen .leaf .slot:not(.striking):nth-child(6) button.slot-btn > :first-child { animation-delay: 1.24s; }
 
+/* la hoja de la insignia, como un diploma: doble marco dorado con esquinas y el nombre de quien la recibe */
+.pp-screen .leaf.diploma > .ornament, .pp-screen .leaf.diploma > .leaf-mark { display: none; }
+.pp-screen .leaf.diploma::before, .pp-screen .leaf.diploma::after { display: none; }
+.pp-screen .leaf.diploma { padding-inline: 1.25rem; }
+.pp-screen .leaf.diploma .insignia-story.page p { font-size: .9rem; text-wrap: pretty; }
+.diploma-frame { position: absolute; inset: 11px; z-index: 1; border: 2px solid var(--foil-c); border-radius: 6px; pointer-events: none; }
+.diploma-frame::before { content: ''; position: absolute; inset: 3px; border: 1px solid color-mix(in srgb, var(--foil-c) 60%, transparent); border-radius: 3px; }
+.diploma-frame i { position: absolute; width: 16px; height: 16px; border: 2px solid var(--foil-c); border-radius: 2px; }
+.diploma-frame i:nth-child(1) { left: -5px; top: -5px; }
+.diploma-frame i:nth-child(2) { right: -5px; top: -5px; }
+.diploma-frame i:nth-child(3) { left: -5px; bottom: -5px; }
+.diploma-frame i:nth-child(4) { right: -5px; bottom: -5px; }
+.pp-screen .leaf.diploma > .diploma-head { margin-top: .9rem; padding-bottom: .2rem; background: none; }
+.pp-screen .leaf.diploma .diploma-head .doc-kicker, .pp-screen .leaf.diploma .diploma-head .leaf-title { text-align: center; }
+.pp-screen .leaf.diploma > .mrz { margin-bottom: .7rem; }
+.diploma-of { display: grid; justify-items: center; margin: 0; text-align: center; }
+.diploma-of small { font-family: ui-monospace, 'SF Mono', Consolas, monospace; font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); }
+.diploma-of strong { font-stretch: 76%; font-weight: 900; font-size: 1.4rem; line-height: 1.2; text-transform: uppercase; color: var(--text); padding: 0 .8rem .25rem; border-bottom: 2px solid var(--foil-c); overflow-wrap: anywhere; }
+/* en un teléfono bajo las dos medallas (la Cruz y la insignia, siempre iguales) y el texto se achican para que el diploma quepa */
+@media (max-height: 700px) {
+  .pp-screen .insignia-page .insignia-big svg { width: 70px; height: auto; }
+  .pp-screen .leaf.diploma > .diploma-head { margin-top: .3rem; }
+  .pp-screen .leaf.diploma .diploma-head .doc-kicker { display: none; }
+  .pp-screen .leaf.diploma .leaf-body.insignia-page { gap: .3rem; padding-top: 0; }
+  .pp-screen .leaf.diploma .diploma-of strong { font-size: 1.1rem; }
+  .pp-screen .leaf.diploma .insignia-story.page { gap: .35rem; }
+  .pp-screen .leaf.diploma .insignia-story.page p { font-size: .8rem; line-height: 1.38; }
+}
+

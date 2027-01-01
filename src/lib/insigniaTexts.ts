@@ -19,6 +19,13 @@ export const CAREER_TEXT: Record<CareerKey, string> = {
 export const OTHER_CAREER_TEXT =
   'Tu otra carrera también te hace javeriano: es otro camino para entender el mundo y servirlo. Lo que aprendes en ella no se queda contigo, se pone al servicio de los demás.'
 
+/** The name an insignia is conferred to: the first name and the first surname ("Daniel Arturo Rodríguez Peña" → "Daniel Rodríguez"). */
+export function diplomaName(fullName: string): string {
+  const words = fullName.trim().split(/\s+/).filter(Boolean)
+  const surname = words.length >= 4 ? words[2] : words.length >= 2 ? words[words.length - 1] : ''
+  return [words[0] ?? '', surname].filter(Boolean).join(' ')
+}
+
 /** The Cruz San Pedro Claver: what it is and what it means in the Javeriana community. It has its own sheet in the passport (once for everybody). */
 export const CRUZ_TEXT: string[] = [
   'La Cruz San Pedro Claver es una de las distinciones más altas de la Javeriana. Cada año, hacia la fiesta del santo, se entrega a un estudiante de cada carrera de pregrado por sus calidades humanas y su compromiso con los ideales javerianos.',
