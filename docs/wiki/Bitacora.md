@@ -2,6 +2,14 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## «Tus comités»: una colección de sellos de entrada (2026-12-31)
+
+- Las tres hojas «Quiénes son» del principio se volvieron **una hoja con un sello por cada inducción** en un comité, como los sellos de entrada de un pasaporte: cada comité con su forma (hexágono, boleto, estrella, flor, octágono, arco), su dibujo en una sola tinta y el número de la inducción en una franja. **Dorado y con dos estrellas donde la persona fue coordi.**
+- Los comités que no ha vivido van en punteado abajo, como «Los otros comités»; quien nunca ha estado en uno ve los seis esperando. Seis sellos por hoja; después, una segunda.
+- Al tocar un sello (o uno en punteado) se abre la ventana del comité: su logo, «Tu historia», la frase y qué es.
+- Se quitó la hoja vacía «Sin comité todavía» de cada inducción. La hoja que muestra tu comité, tu coordi y tus compañeros no cambió.
+- En el PDF va la misma hoja y, como no se puede tocar, detrás siguen las hojas «Quiénes son». Elegido entre tres propuestas.
+
 ## «Tu generación», como la página de un anuario (2026-12-31)
 
 - Franja del color del sello con el nombre, el sello montado en un disco sobre el borde y las fotos como de álbum, tres por fila, con el apodo en la letra de la app (sin cursiva). La propia va en dorado. Con dos generaciones, el disco se alarga para los dos sellos. Igual en el PDF.
