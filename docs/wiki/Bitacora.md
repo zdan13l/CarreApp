@@ -2,6 +2,13 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## La hoja que revela tu comité, a todo color (2026-12-31)
+
+- La hoja es entera del **color del comité** y **negra y dorada para quien lo coordinó**: «En 2710 fuiste de» (o «eres de», si la inducción sigue en curso), el logo grande, el nombre, el lema y el **equipo como fotos instantáneas**, con la persona incluida («Tú») y los coordis primero, con marco dorado y corona.
+- La descripción del comité ya no va en la hoja: se abre al tocar el logo, en la misma ventana de «Tus comités». La hoja dejó de cortarse y ya no repite «Eres parte de este comité».
+- Un color muy claro elegido por el coordinador se oscurece solo para que las letras blancas se lean. Con muchas personas las fotos se achican.
+- Igual en el PDF. Elegida entre tres propuestas.
+
 ## «Tus comités»: una colección de sellos de entrada (2026-12-31)
 
 - Las tres hojas «Quiénes son» del principio se volvieron **una hoja con un sello por cada inducción** en un comité, como los sellos de entrada de un pasaporte: cada comité con su forma (hexágono, boleto, estrella, flor, octágono, arco), su dibujo en una sola tinta y el número de la inducción en una franja. **Dorado y con dos estrellas donde la persona fue coordi.**
