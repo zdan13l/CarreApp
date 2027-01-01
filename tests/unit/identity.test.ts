@@ -72,15 +72,15 @@ describe('the pages of the booklet', () => {
   const person = { id: 'p', username: 'ana', full_name: 'Ana', photo_path: null }
   const data = (records: MemberRecord[], stamps: MemberPassportData['stamps'] = []): MemberPassportData => ({ person, records, stamps, context: [] })
 
-  it('start with the identity page, the sheet of the insignia and the one of the generation, the collection of committee stamps, the suitcase and the list of milestones, then the pages of each induction in the fixed order, then the blank ones', () => {
+  it('start with the identity page, the sheet of the insignia and the one of the generation, the collection of committee stamps and the suitcase of the milestones, then the pages of each induction in the fixed order, then the blank ones', () => {
     const specs = pageSpecsOf(data([record('2710')]))
-    expect(specs.map((s) => s.kind)).toEqual(['dni', 'cruz', 'insignia', 'generation', 'committees', 'suitcase', 'milestones', 'milestones', 'milestones', 'induction', 'letter', 'subtheme', 'team', 'visa', 'visa', 'closing', 'blank', 'blank', 'blank']) // the only letter is the coordis' one: a person without a committee has no committee sheet nor letters
+    expect(specs.map((s) => s.kind)).toEqual(['dni', 'cruz', 'insignia', 'generation', 'committees', 'suitcase', 'induction', 'letter', 'subtheme', 'team', 'visa', 'visa', 'closing', 'blank', 'blank', 'blank']) // the only letter is the coordis' one: a person without a committee has no committee sheet nor letters
     expect(specs.filter((s) => s.kind === 'blank')).toHaveLength(BLANK_PAGES)
   })
 
   it('every induction brings its own pages, the newest first, and the blank ones stay at the end waiting for the next', () => {
     const specs = pageSpecsOf(data([record('2720'), record('2710')]))
-    expect(specs.map((s) => (s.kind === 'induction' ? s.record.term.name : s.kind))).toEqual(['dni', 'cruz', 'insignia', 'generation', 'committees', 'suitcase', 'milestones', 'milestones', 'milestones', '2720', 'letter', 'subtheme', 'team', 'visa', 'visa', 'closing', '2710', 'letter', 'subtheme', 'team', 'visa', 'visa', 'closing', 'blank', 'blank', 'blank'])
+    expect(specs.map((s) => (s.kind === 'induction' ? s.record.term.name : s.kind))).toEqual(['dni', 'cruz', 'insignia', 'generation', 'committees', 'suitcase', '2720', 'letter', 'subtheme', 'team', 'visa', 'visa', 'closing', '2710', 'letter', 'subtheme', 'team', 'visa', 'visa', 'closing', 'blank', 'blank', 'blank'])
   })
 
   it('the insignia of the career has a sheet of its own, and so has the other career of a double program; the generation has one too', () => {

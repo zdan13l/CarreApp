@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { MemberPassportData } from '../../src/components/MemberPassport'
 import { stickerLines } from '../../src/components/MilestoneSticker'
-import { FAMILY_NAMES, MILESTONE_COUNT, MILESTONES_PER_PAGE, milestonePages, milestonesOf, milestoneStatus, nextMilestone, STICKERS_PER_CASE, suitcasesOf, type MilestoneKey } from '../../src/lib/milestones'
+import { FAMILY_NAMES, MILESTONE_COUNT, milestoneGroups, milestonesOf, nextMilestone, STICKERS_PER_CASE, suitcasesOf, type MilestoneKey } from '../../src/lib/milestones'
 
 type Fields = Record<string, unknown>
 const record = (id: string, term: string, fields: Fields = {}) => ({ id, term_id: id, role: 'runner', culture: 'nordica', term: { id, name: term, theme: 'mitologias' }, committee: null, committee_lead: false, extra_committees: [], extra_leads: [], ...fields })
@@ -24,9 +24,7 @@ describe('the milestones a person collects', () => {
     const d = data({ person: { inductions: 3 }, records: [record('b', '2730'), record('a', '2710')] })
     expect(of(d, 'traveller')).toMatchObject({ earned: true, term: '2730' })
     expect(of(d, 'first')).toMatchObject({ earned: true, term: null })
-    expect(milestoneStatus(of(d, 'first'))).toBe('Ganado')
     expect(of(d, 'legend')).toMatchObject({ earned: false, have: 3, need: 5 })
-    expect(milestoneStatus(of(d, 'legend'))).toBe('3 de 5')
   })
 
   it('inductions one after another, whatever the one between semesters', () => {
@@ -100,7 +98,7 @@ describe('the milestones a person collects', () => {
     expect(of(d, 'crowd')).toMatchObject({ earned: false, have: 10 })
   })
 
-  it('the suitcases hold what was earned, oldest first, and the list holds all of them', () => {
+  it('the suitcases hold what was earned, oldest first, and the window splits all of them in three lists', () => {
     const empty = milestonesOf(data({}))
     expect(suitcasesOf(empty)).toEqual([[]])
     expect(nextMilestone(empty)?.key).toBe('first')
@@ -116,7 +114,13 @@ describe('the milestones a person collects', () => {
     expect(cases.flat()).toHaveLength(total)
     const terms = cases.flat().map((m) => m.term ?? '')
     expect(terms).toEqual([...terms].sort())
-    expect(milestonePages(busy)).toHaveLength(36 / MILESTONES_PER_PAGE)
+    const groups = milestoneGroups(busy)
+    expect(groups.earned.length + groups.started.length + groups.todo.length).toBe(MILESTONE_COUNT)
+    expect(groups.earned.map((m) => m.term ?? '')).toEqual([...terms].reverse())
+    expect(groups.started.every((m) => !m.earned && m.have > 0)).toBe(true)
+    expect(groups.todo.every((m) => !m.earned && m.have === 0)).toBe(true)
+    const ratios = groups.started.map((m) => m.have / m.need)
+    expect(ratios).toEqual([...ratios].sort((a, b) => b - a))
     expect(nextMilestone(busy)?.earned).toBe(false)
     expect(nextMilestone(busy)!.have / nextMilestone(busy)!.need).toBeGreaterThan(0.5)
   })
