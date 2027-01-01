@@ -2,6 +2,12 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Los hitos, en una maleta (2027-01-01)
+
+- La hoja de hitos pasa a ser una maleta: lo ganado son stickers pegados en ella (ocho por maleta, los más antiguos primero) y una etiqueta muestra el que está más cerca. Después vienen tres hojas con todos los hitos. Se eligió entre tres propuestas.
+- De 12 hitos se pasa a 36, seis por familia (el viaje, el rol, los comités, el pasaporte, la Carrera y los recuerdos). Siguen saliendo solos de lo que el pasaporte ya lee, sin migración. Igual en el PDF.
+- La maleta se dibujó mejor: cuero azul con correas café, hebillas y esquineras doradas, una placa con las iniciales y una etiqueta «PUJ» en la manija.
+
 ## Los hitos (2027-01-01)
 
 - Una hoja nueva, «Tus hitos», después de los comités: doce parches en cuatro familias (el viaje, el rol, las colecciones y los logros). Los ganados van en color y los que faltan quedan en línea punteada, con cuánto llevan; al tocar uno se ve qué significa o cómo se gana.
