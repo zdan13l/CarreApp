@@ -50,17 +50,18 @@ Solo **después de finalizada** la Carrera, cada inductor ve en su pasaporte el 
 
 La escribe solo quien tiene pasaporte y queda **sellada**: desde la app nadie la lee hasta que empiece la siguiente inducción, ni quien la escribió ni el coordi. La tabla no tiene políticas; todo pasa por `write_future_letter()` y `my_future_letters()`. Quien administra la base con SQL sí puede ver las filas.
 
-### Las cartas del pasaporte (migraciones 0064 a 0066)
+### Las cartas del pasaporte (migraciones 0064 a 0066 y 0078)
 
 | Texto | Quién lo escribe | Quién lo lee |
 |---|---|---|
 | Coordis → inductores | el coordinador; la firman todos los coordis | todos los inductores |
-| Cada coordi → su comité | el coordinador, a nombre de ese coordi | todos |
+| Cada coordi → su comité | el coordinador, a nombre de ese coordi | solo las personas de ese comité |
 | Comité → cada coordi | el coordinador, a nombre de alguien del comité | solo ese coordi |
-| Coordi de Bienvenida → neoinductores | el coordinador, a nombre de ese coordi | solo los neoinductores |
-| Neoinductores → Bienvenida | el coordinador, a nombre de un neoinductor | solo quienes están en Bienvenida |
-| Coordi → su grupo de carrera | el coordinador, a nombre del coordi | los inductores de ese grupo de carrera |
+| Neoinductores → cada persona del Chalecómite | el coordinador, a nombre de un neoinductor | solo esa persona |
+| Coordi de la carrera → su grupo | el coordinador, a nombre del coordi | los inductores de ese grupo de carrera |
 | Grupo de carrera → coordi | el coordinador, a nombre de alguien del grupo | solo ese coordi |
+
+El coordi de una carrera es quien estudia ahí y coordina un comité distinto del Chalecómite; quien solo coordina el Chalecómite le escribe solo a su comité.
 
 Solo el coordinador (admin) crea, edita o borra; la base de datos decide quién lee (`can_read_words`).
 

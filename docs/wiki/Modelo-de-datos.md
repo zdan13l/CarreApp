@@ -121,7 +121,7 @@ erDiagram
   }
   passport_words {
     text kind "coordis, committee, to_lead, to_neos, from_neos, to_group o from_group"
-    uuid coordi_id "de qué coordi es la carta"
+    uuid coordi_id "quien la escribe o la recibe"
     text committee
     text message "hasta 3000"
     uuid author_id
