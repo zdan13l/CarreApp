@@ -55,6 +55,8 @@ import {
 import MythologySeal, { MYTHOLOGY_SEAL_FILE, subthemeMedalFile, subthemeSymbolFile } from '../components/MythologySeal'
 import { CultureSeal, SubthemeSeal, TextSeal } from '../components/Seals'
 import EntryMedal from '../components/EntryMedal'
+import MilestonePin from '../components/MilestonePin'
+import { earnedCount, milestonesOf, milestoneStatus } from './milestones'
 import Stamp from '../components/Stamp'
 
 export const PAGE_W = 600
@@ -417,6 +419,30 @@ function paragraphRows(paragraphs: string[], limit: number): { rows: string[]; s
     if (rows.length * step <= limit || size === 10) return { rows: rows.slice(0, Math.floor(limit / step)), size, step }
   }
   return { rows: [], size: 10, step: 13 }
+}
+
+/** The milestones collected along the inductions: the same patches as the booklet, three to a row. */
+function milestonesPage(ctx: PageContext, no: number, total: number): string {
+  const ink = INKS[1]
+  const milestones = milestonesOf(ctx.data)
+  const { piece } = pieces(ctx)
+  const size = 100
+  const cells = milestones
+    .map((m, i) => {
+      const x = 130 + (i % 3) * 170
+      const y = 168 + Math.floor(i / 3) * 140
+      return `${piece(createElement(MilestonePin, { milestone: m.key, family: m.family, earned: m.earned, size }), x - size / 2, y, size, size, 0)}
+      ${text(x, y + size + 18, m.name, { size: 13, weight: 800, fill: m.earned ? INK : MUTED, anchor: 'middle' })}
+      ${text(x, y + size + 32, milestoneStatus(m), { size: 9, mono: true, spacing: 1, fill: MUTED, anchor: 'middle' })}`
+    })
+    .join('')
+  const body = `
+    ${text(56, 82, 'SE GANAN CON EL TIEMPO', { size: 12, mono: true, spacing: 3, fill: FAINT })}
+    ${lines(56, 124, ['TUS HITOS'], 38, { size: 34, weight: 800, fill: ink, stretch: true })}
+    ${text(544, 124, `${earnedCount(milestones)} de ${milestones.length}`, { size: 22, weight: 800, fill: ink, anchor: 'end', stretch: true })}
+    <path d="M56 148H544" stroke="${LINE}" stroke-dasharray="3 4"/>
+    ${cells}`
+  return page(ctx, { culture: 'general', mrz: mrzOf(ctx.data.person.full_name, 'PUJ<<HITOS') }, body, no, total, ink)
 }
 
 /** The medal of a career on a sheet of its own, as a diploma: conferred to the person, with what it means. */
@@ -1024,13 +1050,14 @@ export function passportPageSvgs(ctx: PageContext): string[] {
   const medals = medalSheetsOf(ctx.data)
   const past = (ctx.data.future?.letters ?? []).filter((l) => l.opened && l.message)
   const pastSheets = past.reduce((n, l) => n + letterSheets(paragraphs((l.message ?? '').trim())).length, 0)
-  const total = 3 + (medals.length ? 1 : 0) + medals.length + sheets.length + intro.length + records.reduce((n, r) => n + 4 + letterCount(r) + committeesOfRecord(r).length + visaCount(r), 0) + pastSheets + BLANK_PAGES_PDF
+  const total = 4 + (medals.length ? 1 : 0) + medals.length + sheets.length + intro.length + records.reduce((n, r) => n + 4 + letterCount(r) + committeesOfRecord(r).length + visaCount(r), 0) + pastSheets + BLANK_PAGES_PDF
   const svgs = [cover(ctx), identity(ctx, 2, total)]
   let no = 3
   if (medals.length) svgs.push(cruzPage(ctx, no++, total)) // the Cruz San Pedro Claver, once, before the insignias
   for (const m of medals) svgs.push(insigniaPage(ctx, m, no++, total)) // the insignia of the career (and of the other career) on a sheet of its own
   svgs.push(generationPage(ctx, no++, total))
   sheets.forEach((sheet, i) => svgs.push(stampsPage(ctx, sheet, i, sheets.length, no++, total))) // the collection of stamps, as on the screen
+  svgs.push(milestonesPage(ctx, no++, total)) // and the milestones
   intro.forEach((items, i) => svgs.push(committeesIntro(ctx, items, i, intro.length, no++, total))) // and who each committee is: a page cannot be tapped
   // the same order as the booklet of the screen: the cover of the induction, the words of all the coordis, the subtheme with the group of the career,
   // the words of the coordi of that group, each committee with its words, the group or base they run with or staff, the visas and the closing page

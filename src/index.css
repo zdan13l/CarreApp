@@ -5146,3 +5146,20 @@ button.envelope:active:not(.opening) > .env-seal { transform: scale(.95); }
   .dni-stats dd { font-size: 1.1rem; }
 }
 
+/* los hitos: parches de viaje, tres por fila; los que faltan esperan en línea punteada */
+.pp-screen .milestones-head { display: flex; align-items: end; justify-content: space-between; gap: .6rem; }
+.milestones-count { flex: none; margin: 0; color: var(--text-muted); font-size: .8125rem; font-weight: 700; white-space: nowrap; }
+.milestones-count strong { color: var(--culture-ink); font-size: 1.7rem; font-weight: 900; font-stretch: 76%; font-variant-numeric: tabular-nums; }
+.pp-screen .leaf > .leaf-body.milestones-body { display: flex; flex-direction: column; }
+.milestones { display: grid; flex: 1 0 auto; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: space-evenly; gap: .35rem .25rem; margin: 0; padding: 0; list-style: none; }
+.milestone { --i: 0; min-width: 0; }
+.pp-screen .milestone-btn, .pp-screen .milestone-btn:hover:not(:disabled) { display: flex; flex-direction: column; align-items: center; gap: .1rem; width: 100%; min-height: 0; padding: 0; color: var(--text); background: transparent; border: 0; box-shadow: none; }
+.milestone-btn svg { width: min(3.6rem, 100%); height: auto; aspect-ratio: 1; }
+.milestone-name { font-size: .75rem; font-weight: 800; line-height: 1.05; text-align: center; }
+.milestone-status { color: var(--text-muted); font-size: .75rem; font-weight: 700; line-height: 1.05; }
+.milestone:not(.done) .milestone-name { color: var(--text-muted); }
+.pp-screen .leaf .milestone.done svg { animation: seal-press .66s cubic-bezier(.2, .9, .2, 1) backwards; animation-delay: calc(var(--i) * 70ms + .25s); }
+@media (prefers-reduced-motion: reduce) { .pp-screen .leaf .milestone.done svg { animation: none; } }
+@media (min-height: 880px) { .milestone-btn svg { width: min(4.6rem, 100%); } }
+@media (max-height: 740px) { .milestone-btn svg { width: min(2.7rem, 100%); } .milestones { gap: .2rem; } }
+@media (max-height: 700px) { .pp-screen .milestones-head .doc-kicker { display: none; } .milestone-btn svg { width: min(1.95rem, 100%); } .milestones { gap: .1rem .2rem; } }
