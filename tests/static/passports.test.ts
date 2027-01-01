@@ -316,10 +316,18 @@ describe('one passport for the whole life in the induction', () => {
     expect(css).toMatch(/\.pp-index \{[^}]*touch-action: pan-y;/)
   })
 
+  it('the disc of the bar opens the window of the song: pause there, and the stub leads to Apple Music', () => {
+    const win = read('src/components/SongWindow.tsx')
+    expect(win).toMatch(/onClick=\{\(\) => toggleSong\(song\.preview\)\}/)
+    expect(win).toMatch(/href=\{songLink\(song\)\} target="_blank" rel="noopener noreferrer" onClick=\{stopSong\}/)
+    expect(read('src/components/SongPill.tsx')).toMatch(/aria-haspopup="dialog" onClick=\{onOpen\}/)
+    expect(pass).toMatch(/shown !== null \|\| albumOpen \|\| songOpen\) return/) // one Escape never closes the window and the passport
+  })
+
   it('the song is a round button in the bar and a notice that comes down by itself, present on every page and taking none of its space', () => {
     const song = read('src/components/SongPill.tsx')
     for (const piece of ['song-chip', 'song-toast', 'songProgress', 'toggleSong']) expect(song).toContain(piece)
-    expect(pass).toMatch(/<div className="pp-bar-actions">\s*<SongPill song=\{person\.song\} \/>/) // in the bar, over every page
+    expect(pass).toMatch(/<div className="pp-bar-actions">\s*<SongPill song=\{person\.song\} onOpen=/) // in the bar, over every page
     expect(pass).not.toMatch(/SongPlayer/) // no longer a card in the identity page
     const css = read('src/index.css')
     expect(css).toMatch(/\.song-chip\.playing \.song-chip-disc, \.song-toast\.playing \.song-toast-disc \{ animation: song-spin/)

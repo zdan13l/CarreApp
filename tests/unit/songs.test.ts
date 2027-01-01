@@ -1,6 +1,6 @@
 // The songs of the passports: the search term cleaned from what people wrote in a form, the proposal check, the form reader and the catalogue result.
 import { describe, expect, it } from 'vitest'
-import { appleTrack, cleanSongQuery, isSongLink, looksRight, toSong, type PassportSong } from '../../src/lib/songs'
+import { appleTrack, cleanSongQuery, isSongLink, looksRight, toSong, type PassportSong, bigCover, songLink } from '../../src/lib/songs'
 
 const song = (title: string, artist = 'Alguien'): PassportSong => ({ title, artist, preview: 'https://audio-ssl.itunes.apple.com/a.m4a' })
 
@@ -51,5 +51,17 @@ describe('a link of Apple Music finds that exact song', () => {
     expect(appleTrack('https://open.spotify.com/track/2K9vpqu9')).toBeNull()
     expect(appleTrack('https://evil.example.com/song/x/123')).toBeNull()
     expect(appleTrack('Mujeriego')).toBeNull()
+  })
+})
+
+describe('the window of the song', () => {
+  const song = { title: 'Mujeriego', artist: 'Ryan Castro', preview: 'https://audio.apple.com/a.m4a' }
+  it('leads to the saved page of Apple Music, or to a search when the song has none', () => {
+    expect(songLink({ ...song, url: 'https://music.apple.com/co/album/x?i=1' })).toBe('https://music.apple.com/co/album/x?i=1')
+    expect(songLink(song)).toBe('https://music.apple.com/co/search?term=Mujeriego%20Ryan%20Castro')
+  })
+  it('shows the same cover bigger, and leaves an unknown address as it is', () => {
+    expect(bigCover('https://is1.mzstatic.com/a.jpg/100x100bb.jpg')).toBe('https://is1.mzstatic.com/a.jpg/300x300bb.jpg')
+    expect(bigCover('https://is1.mzstatic.com/a.jpg')).toBe('https://is1.mzstatic.com/a.jpg')
   })
 })
