@@ -133,6 +133,7 @@ type Render = (element: ReactElement) => string
 
 export interface PdfAssets {
   photo: string | null // the picture of the person as a data URL
+  campus?: string | null // the picture of the campus, for the identity page of who has no photo
   photos?: Record<string, string> // the photos of groups and bases (by storage path) as data URLs
   logos?: Record<string, string> // the logos of the committees as data URLs: `meraki` (the coloured one) and `meraki-gold` (the golden one, for who coordinates)
   stampArt?: Record<string, string> // the drawing of each committee inside its stamp, by key
@@ -280,6 +281,25 @@ interface PageLook {
   symbol?: string | null // the sheets of a subtheme with a medal of its own: its symbol as watermark, a double gold frame and a dotted rule
 }
 
+/** The top of the identity page of who has no photo: the campus printed in the colour of the group and the initials in relief inside two rings. */
+function noPhotoHero(campus: string | null, tint: string, initials: string, height: number): string {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(tint.slice(i, i + 2), 16) / 255)
+  // grey with a little more contrast and light, multiplied by the colour: the same as the screen does with CSS
+  const slope = 1.15 * 1.15
+  const lift = (0.5 - 0.5 * 1.15) * 1.15
+  const rows = [r, g, b].map((c) => `${(c * slope * 0.2126).toFixed(4)} ${(c * slope * 0.7152).toFixed(4)} ${(c * slope * 0.0722).toFixed(4)} 0 ${(c * lift).toFixed(4)}`).join(' ')
+  const photo = campus
+    ? `<filter id="duo" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feColorMatrix type="matrix" values="${rows} 0 0 0 1 0"/></filter>
+      <image href="${campus}" x="0" y="0" width="${PAGE_W}" height="${height}" preserveAspectRatio="xMidYMid slice" filter="url(#duo)"/>`
+    : ''
+  const deep = mixHex(tint, '#000000', 0.34)
+  const letters = (dx: number, fill: string) => text(300 + dx, 244 + dx, initials, { size: 128, weight: 800, fill, anchor: 'middle', stretch: true })
+  return `<rect width="${PAGE_W}" height="${height}" fill="${tint}"/>${photo}
+    <circle cx="300" cy="200" r="124" fill="${tint}" fill-opacity=".82" stroke="#ffffff" stroke-opacity=".9" stroke-width="3.5"/>
+    <circle cx="300" cy="200" r="114" fill="#ffffff" fill-opacity=".13" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.5"/>
+    ${[8, 7, 6, 5, 4, 3, 2, 1].map((d) => letters(d, deep)).join('')}${letters(0, '#ffffff')}`
+}
+
 /** A line of the machine-readable zone: the «<» of the filler are fainter, so the words stand out and the two lines do not look crammed. */
 function ocrLine(y: number, s: string, fill = FAINT): string {
   const parts = s.split(/(<+)/).filter(Boolean).map((p) => (p.startsWith('<') ? `<tspan fill-opacity=".34">${esc(p)}</tspan>` : esc(p)))
@@ -364,7 +384,7 @@ function identity(ctx: PageContext, no: number, total: number): string {
   const picture = ctx.assets.photo
     ? `<clipPath id="ph"><rect width="${PAGE_W}" height="${HERO}"/></clipPath>
       <g clip-path="url(#ph)"><image href="${ctx.assets.photo}" x="0" y="${-Math.round((PAGE_W - HERO) * 0.3)}" width="${PAGE_W}" height="${PAGE_W}" preserveAspectRatio="xMidYMid slice"/></g>`
-    : `<rect width="${PAGE_W}" height="${HERO}" fill="${raw}"/>${text(300, 250, initials, { size: 130, weight: 800, fill: '#ffffff', anchor: 'middle', stretch: true })}`
+    : noPhotoHero(ctx.assets.campus ?? null, raw, initials, HERO)
   const nickY = HERO - 40 - names.length * 22
   const hero = `${picture}
     <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03163c" stop-opacity=".68"/><stop offset=".22" stop-color="#03163c" stop-opacity="0"/><stop offset=".52" stop-color="#03163c" stop-opacity="0"/><stop offset="1" stop-color="#03163c" stop-opacity=".92"/></linearGradient>
@@ -1134,9 +1154,10 @@ async function dataUrl(url: string): Promise<string | null> {
 }
 
 /** The photos the pages need (the person, their groups and bases) as data URLs: an SVG drawn as a picture cannot load them itself. */
-async function loadPhotos(data: MemberPassportData): Promise<{ photo: string | null; photos: Record<string, string> }> {
+async function loadPhotos(data: MemberPassportData): Promise<{ photo: string | null; campus: string | null; photos: Record<string, string> }> {
   const url = photoUrl(data.person.photo_path)
   const photo = url ? await dataUrl(url) : null
+  const campus = photo ? null : await dataUrl('/campus-800.jpg')
   const photos: Record<string, string> = {}
   for (const r of data.records) {
     const seal = photoSealOf(r, contextOf(data, r))
@@ -1156,7 +1177,7 @@ async function loadPhotos(data: MemberPassportData): Promise<{ photo: string | n
       if (d) photos[path] = d
     }),
   )
-  return { photo, photos }
+  return { photo, campus, photos }
 }
 
 /** The logos the pages need: the coloured one of every committee the booklet introduces, on a white background like the paper, and the golden one on black where the person coordinates. */

@@ -5116,7 +5116,11 @@ button.cruz-card > svg:last-child { flex: none; color: var(--puj-blue); }
 .dni-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; } /* full width, no side bars: what does not fit is trimmed mostly from the shoulders */
 .dni-hero::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(3, 22, 60, .6), rgba(3, 22, 60, 0) 18%, rgba(3, 22, 60, 0) 64%, rgba(3, 22, 60, .9)); }
 .dni-hero::after { content: ''; position: absolute; inset: auto 0 0 0; z-index: 2; height: 6px; background: var(--foil); }
-.dni-hero-initials { font-size: 6rem; font-weight: 900; font-stretch: 76%; opacity: .85; }
+.dni-hero img.dni-hero-campus { object-position: 50% 50%; filter: grayscale(1) contrast(1.15) brightness(1.15); mix-blend-mode: multiply; }
+.dni-hero-monogram { position: absolute; inset: 2.4rem 0 5.2rem; z-index: 1; display: grid; place-items: center; container-type: size; }
+.dni-hero-monogram i { display: grid; place-items: center; width: clamp(3.4rem, 100cqh, 11rem); aspect-ratio: 1; container-type: inline-size; font-style: normal; border: 2px solid rgba(255, 255, 255, .9); border-radius: 50%; background: color-mix(in srgb, var(--group-ink) 82%, transparent); box-shadow: 0 10px 26px rgba(3, 22, 60, .45); }
+.dni-hero-monogram i::before { content: ''; grid-area: 1 / 1; width: 92%; aspect-ratio: 1; background: rgba(255, 255, 255, .13); border: 1px solid rgba(255, 255, 255, .55); border-radius: 50%; }
+.dni-hero-monogram b { grid-area: 1 / 1; position: relative; font-size: 55cqw; font-weight: 900; font-stretch: 76%; line-height: 1; white-space: nowrap; --deep: color-mix(in srgb, var(--group-ink) 66%, black); text-shadow: .01em .01em 0 var(--deep), .02em .02em 0 var(--deep), .03em .03em 0 var(--deep), .04em .04em 0 var(--deep), .05em .05em 0 var(--deep), .06em .06em 0 var(--deep), .1em .12em .19em rgba(3, 22, 60, .4); }
 .pp-screen .leaf .dni-hero-uni { position: absolute; inset: .8rem .6rem auto; z-index: 2; margin: 0; font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-align: center; text-transform: uppercase; }
 .dni-hero-name { position: absolute; inset: auto .9rem 1.6rem; z-index: 2; text-align: center; text-shadow: 0 2px 10px rgba(3, 22, 60, .6); }
 .pp-screen .leaf .dni-hero-nick { margin: 0; font-size: clamp(2rem, 11vw, 3rem); font-weight: 900; font-stretch: 76%; line-height: .95; text-transform: uppercase; overflow-wrap: anywhere; }
@@ -5143,6 +5147,7 @@ button.cruz-card > svg:last-child { flex: none; color: var(--puj-blue); }
   .pp-screen .leaf .dni-hero-nick { font-size: 2rem; }
   .pp-screen .leaf .dni-hero-name h2 { margin-top: .15rem; font-size: .8125rem; }
   .pp-screen .leaf .dni-hero-name { bottom: 1.45rem; }
+  .dni-hero-monogram { inset: 2rem 0 4.6rem; }
 }
 /* only on a very low screen (a browser with its bars) the spacing gives a little, so nothing has to be scrolled to */
 @container (max-height: 440px) {

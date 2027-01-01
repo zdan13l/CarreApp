@@ -372,7 +372,11 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
           {url ? (
             <img src={url} alt={`Foto de ${person.full_name}`} />
           ) : (
-            <span className="dni-hero-initials" aria-hidden="true">{initialsOf(person.full_name)}</span>
+            <>
+              {/* without a photo: the campus printed in the colour of the group, and the initials in relief inside two rings */}
+              <img className="dni-hero-campus" src="/campus-800.jpg" alt="" />
+              <span className="dni-hero-monogram" aria-hidden="true"><i><b>{initialsOf(person.full_name)}</b></i></span>
+            </>
           )}
           <p className="dni-hero-uni mono">Pontificia Universidad Javeriana</p>
           <div className="dni-hero-name">
