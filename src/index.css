@@ -5106,26 +5106,26 @@ button.envelope:active:not(.opening) > .env-seal { transform: scale(.95); }
 /* el documento de identidad: la foto es la protagonista, como una credencial; debajo la carrera, cuatro datos y el código */
 .pp-screen .leaf.dni-leaf { container-type: size; padding-top: 0; overflow: hidden auto; }
 .pp-screen .leaf.dni-leaf > .ornament, .pp-screen .leaf.dni-leaf::before, .pp-screen .leaf.dni-leaf::after { display: none; }
-/* the data keeps its room and the barcode on every phone: the photo takes what is left (a whole square when it fits); the logo of the group lies whole behind the data */
-.pp-screen .leaf.dni-leaf > .leaf-mark.group { top: auto; bottom: 3.9rem; height: 10.5rem; grid-template: minmax(0, 1fr) / minmax(0, 1fr); padding: .25rem 0; }
-.pp-screen .leaf.dni-leaf > .leaf-mark.group svg { width: 100%; height: 100%; max-height: 100%; }
+/* the data keeps its room and the barcode on every phone: the photo takes what is left (a whole square when it fits) */
 .pp-screen .leaf > .dni-hero { position: relative; z-index: 2; display: grid; flex: 100 1 0; place-items: center; align-self: center; width: calc(100% + 1.9rem); min-height: 9rem; max-height: calc(100cqw + 1.9rem); overflow: hidden; color: white; background: var(--group-ink); }
 .dni-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; } /* full width, no side bars: what does not fit is trimmed mostly from the shoulders */
 .dni-hero::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(3, 22, 60, .6), rgba(3, 22, 60, 0) 18%, rgba(3, 22, 60, 0) 64%, rgba(3, 22, 60, .9)); }
 .dni-hero::after { content: ''; position: absolute; inset: auto 0 0 0; z-index: 2; height: 6px; background: var(--foil); }
 .dni-hero-initials { font-size: 6rem; font-weight: 900; font-stretch: 76%; opacity: .85; }
 .pp-screen .leaf .dni-hero-uni { position: absolute; inset: .8rem .6rem auto; z-index: 2; margin: 0; font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-align: center; text-transform: uppercase; }
-.dni-hero-name { position: absolute; inset: auto .9rem .85rem; z-index: 2; text-align: center; text-shadow: 0 2px 10px rgba(3, 22, 60, .6); }
+.dni-hero-name { position: absolute; inset: auto .9rem 1.6rem; z-index: 2; text-align: center; text-shadow: 0 2px 10px rgba(3, 22, 60, .6); }
 .pp-screen .leaf .dni-hero-nick { margin: 0; font-size: clamp(2rem, 11vw, 3rem); font-weight: 900; font-stretch: 76%; line-height: .95; text-transform: uppercase; overflow-wrap: anywhere; }
 .pp-screen .leaf .dni-hero-nick.empty { font-size: 1.4rem; opacity: .75; }
 .pp-screen .leaf .dni-hero-name h2 { margin: .3rem 0 0; color: white; font-size: .92rem; font-weight: 700; line-height: 1.2; text-wrap: balance; }
 .pp-screen .leaf > .leaf-body.dni-page { display: flex; flex: 1 0 auto; flex-direction: column; align-items: center; justify-content: space-evenly; gap: .5rem; padding: .6rem 0 .2rem; overflow: visible; -webkit-mask-image: none; mask-image: none; }
-.dni-careers { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem; }
-.pp-screen .dni-careers .group-chip { padding: .3rem .9rem; color: var(--culture-ink); background: color-mix(in srgb, var(--group-ink) 13%, var(--surface)); border: 1px solid color-mix(in srgb, var(--group-ink) 45%, transparent); border-radius: 99px; text-align: center; }
-.dni-stats { display: grid; grid-template-columns: 1fr 1fr; width: 100%; margin: 0; }
-.dni-stats > div { display: flex; flex-direction: column-reverse; align-items: center; min-width: 0; padding: .4rem .3rem; text-align: center; border-bottom: 1px solid var(--border); }
-.dni-stats > div:nth-child(odd) { border-right: 1px solid var(--border); }
-.dni-stats > div:last-child:nth-child(odd) { grid-column: 1 / -1; border-right: 0; }
+.pp-screen .leaf > .dni-group { position: relative; z-index: 3; display: flex; flex: none; align-items: center; align-self: center; gap: .45rem; max-width: 100%; margin: -1.2rem 0 -.9rem; padding: .25rem 1.1rem; color: var(--culture-ink); font-size: 1.05rem; font-weight: 900; font-stretch: 76%; line-height: 1.2; letter-spacing: .08em; text-transform: uppercase; background: var(--surface); border: 2px solid var(--group-ink); border-radius: 99px; box-shadow: 0 3px 10px rgba(3, 22, 60, .22); }
+.dni-group i { flex: none; width: .65rem; height: .65rem; background: var(--group-ink); border-radius: 50%; }
+.dni-data { position: relative; display: grid; flex: 1 0 auto; align-content: center; align-self: stretch; min-height: 8.2rem; margin-top: .3rem; } /* room for the logo to lie whole under the group tag */
+.dni-mark { position: absolute; inset: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; color: var(--group-ink); opacity: .14; pointer-events: none; }
+.dni-mark svg { width: 100%; height: 100%; max-height: 12rem; }
+.dni-stats { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: 100%; margin: 0; }
+.dni-stats > div { display: flex; flex-direction: column-reverse; align-items: center; min-width: 0; padding: .4rem .3rem; text-align: center; }
+.dni-stats > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .dni-stats dt { color: var(--text-muted); font: 700 .75rem/1.2 ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .12em; text-transform: uppercase; }
 .dni-stats dd { margin: 0; color: var(--culture-ink); font-size: 1.35rem; font-weight: 900; font-stretch: 76%; line-height: 1.1; text-transform: uppercase; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .dni-code { display: grid; width: 100%; gap: .2rem; }
@@ -5137,12 +5137,13 @@ button.envelope:active:not(.opening) > .env-seal { transform: scale(.95); }
 @container (min-aspect-ratio: 1 / 2) {
   .pp-screen .leaf .dni-hero-nick { font-size: 2rem; }
   .pp-screen .leaf .dni-hero-name h2 { margin-top: .15rem; font-size: .8125rem; }
-  .pp-screen .leaf .dni-hero-name { bottom: .65rem; }
+  .pp-screen .leaf .dni-hero-name { bottom: 1.45rem; }
 }
 /* only on a very low screen (a browser with its bars) the spacing gives a little, so nothing has to be scrolled to */
 @container (max-height: 440px) {
   .pp-screen .leaf > .leaf-body.dni-page { gap: .15rem; padding-top: .35rem; padding-bottom: 0; }
   .pp-screen .leaf .dni-stats > div { padding-block: .12rem; }
+  .dni-data { min-height: 0; margin-top: 0; }
 }
 
 /* los hitos: la maleta con los stickers ganados y la ventana con todos, que se abre desde ella */

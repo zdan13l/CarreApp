@@ -381,21 +381,24 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
             <h2>{person.full_name}</h2>
           </div>
         </div>
+        {/* the group they belong to rides the edge of the photo: it costs the sheet no room; the careers are told by the insignias */}
+        {career && (
+          <p className="dni-group">
+            <i aria-hidden="true" />
+            {logo.name ?? shortCareer(career)}
+          </p>
+        )}
         <div className="leaf-body dni-page">
-          <div className="dni-careers">
-            {[career || 'Por definir', ...(secondCareer ? [secondCareer] : [])].map((c) => (
-              <p className="group-chip" key={c} style={{ ['--dot' as string]: logo.colour }}>
-                <i aria-hidden="true" />
-                {c}
-              </p>
-            ))}
-          </div>
-          <dl className="dni-stats">
+          <div className="dni-data">
+            {/* the logo of the group, faint, exactly behind the four figures */}
+            <span className="dni-mark" aria-hidden="true"><GroupLogo career={career} size={300} /></span>
+            <dl className="dni-stats">
             <div><dt>Ingresó</dt><dd>{joined || 'Por definir'}</dd></div>
             <div><dt>Generación</dt><dd>{generation || 'Por definir'}</dd></div>
             {inductions !== null && <div><dt>Inducciones</dt><dd className="inductions-count">{inductions}</dd></div>}
             <div><dt>Edad</dt><dd>{age === null ? 'Por definir' : `${age} años`}</dd></div>
-          </dl>
+            </dl>
+          </div>
           <div className="dni-code">
             <span className="dni-bars" aria-hidden="true" />
             <span className="dni-line">
@@ -945,9 +948,9 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
             }}
           >
             <article key={page} className={`leaf ${dir === 'next' ? 'turn-next' : 'turn-prev'}${articleClass}`} style={articleStyle}>
-              {printed && (
-                <span className={`leaf-mark${spec.kind === 'dni' ? ' group' : ''}`} aria-hidden="true">
-                  {spec.kind === 'dni' ? <GroupLogo career={career} size={300} /> : symbol ? <span className="mark-symbol" style={{ '--symbol': `url(${assetUrl(symbol)})` } as CSSProperties} /> : <CultureEmblem culture={ornament} size={300} />}
+              {printed && spec.kind !== 'dni' && (
+                <span className="leaf-mark" aria-hidden="true">
+                  {symbol ? <span className="mark-symbol" style={{ '--symbol': `url(${assetUrl(symbol)})` } as CSSProperties} /> : <CultureEmblem culture={ornament} size={300} />}
                 </span>
               )}
               {printed && <CultureOrnament culture={ornament} />}

@@ -348,7 +348,6 @@ function barcode(code: string, x: number, y: number, w: number, h: number, fill:
 function identity(ctx: PageContext, no: number, total: number): string {
   const { person } = ctx.data
   const career = careerOfData(ctx.data)
-  const secondCareer = person.second_career?.trim() || ''
   const raw = groupInk(career) // the colour of the group of careers, for the drawings
   const ink = mixHex(raw, INK, 0.48) // and a deeper one for the letters, so a light group still reads on the paper
   const inductions = person.inductions ?? null // migration 0044: how many inductions they have taken part in
@@ -359,7 +358,7 @@ function identity(ctx: PageContext, no: number, total: number): string {
   const nickname = person.nickname?.trim() ?? ''
   const shout = (x: number, y: number, value: string, size: number, fill: string) => `<text x="${x}" y="${y}" class="sans" font-size="${size}" font-weight="800" fill="${fill}" text-anchor="middle" style="text-transform:uppercase">${esc(value)}</text>`
   // the photo is the protagonist: full width, what does not fit trimmed mostly from the shoulders, as on a short phone
-  const HERO = 420
+  const HERO = 470
   const names = wrap(person.full_name, 40).slice(0, 2)
   const initials = (person.full_name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('') || '?').toUpperCase()
   const picture = ctx.assets.photo
@@ -374,17 +373,12 @@ function identity(ctx: PageContext, no: number, total: number): string {
     ${nickname ? shout(300, nickY, nickname, 78, '#ffffff') : text(300, nickY, 'Sin apodo', { size: 26, fill: '#dfe5f1', anchor: 'middle' })}
     ${lines(300, nickY + 34, names, 22, { size: 18, weight: 800, fill: '#ffffff', anchor: 'middle' })}
     <defs>${foilDefs}</defs><rect x="0" y="${HERO}" width="${PAGE_W}" height="8" fill="url(#foil)"/>`
-  // the career (and the other one), in the colour of its group
-  const careers = [career || 'Por definir', ...(secondCareer ? [secondCareer] : [])]
-  const chips = careers
-    .map((c, i) => {
-      const label = c.slice(0, 44)
-      const w = Math.min(520, Math.round(label.length * 9.4) + 48)
-      const y = 446 + i * 36
-      return `<rect x="${300 - w / 2}" y="${y}" width="${w}" height="30" rx="15" fill="${mixHex(raw, '#ffffff', 0.86)}" stroke="${raw}" stroke-opacity=".6"/>${text(300, y + 20, label, { size: 15, weight: 800, fill: ink, anchor: 'middle' })}`
-    })
-    .join('')
-  const shift = (careers.length - 1) * 36
+  // the group they belong to, riding the edge of the photo; the careers are told by the insignias
+  const group = career ? (groupLogoOf(career, CAREERS).name ?? shortCareer(career)).toUpperCase().slice(0, 30) : ''
+  const groupW = Math.min(420, Math.round(group.length * 11.5) + 64)
+  const tag = group
+    ? `<rect x="${300 - groupW / 2}" y="${HERO - 12}" width="${groupW}" height="32" rx="15" fill="#ffffff" stroke="${raw}" stroke-width="2.5"/>${text(300, HERO + 10, group, { size: 15, weight: 800, spacing: 1.6, fill: ink, anchor: 'middle' })}`
+    : ''
   const stats: [string, string][] = [
     ['INGRESÓ', joined || 'Por definir'],
     ['GENERACIÓN', generation || 'Por definir'],
@@ -395,20 +389,18 @@ function identity(ctx: PageContext, no: number, total: number): string {
     .map(([k, v], i) => {
       const alone = i === stats.length - 1 && i % 2 === 0
       const x = alone ? 300 : i % 2 ? 422 : 178
-      const y = 524 + Math.floor(i / 2) * 56 + shift
+      const y = 540 + Math.floor(i / 2) * 56
       return `${shout(x, y, v, v.length > 16 ? 18 : 27, ink)}${text(x, y + 18, k, { size: 9.5, mono: true, spacing: 2, fill: MUTED, anchor: 'middle' })}`
     })
     .join('')
-  const grid = `<path d="M56 ${549 + shift}H544M300 ${496 + shift}V${602 + shift}" stroke="${LINE}"/>`
   const body = `
-    <g opacity=".1">${groupLogoPiece(ctx, career, 160, 452, 280, raw)}</g>
+    <g opacity=".1">${groupLogoPiece(ctx, career, 200, 474, 200, raw)}</g>
     ${hero}
-    ${chips}
-    ${grid}
+    ${tag}
     ${cells}
-    ${person.song ? `${text(56, 636 + shift, 'CANCIÓN', { size: 9.5, mono: true, spacing: 2, fill: ink })}${text(140, 636 + shift, `${person.song.title} · ${person.song.artist}`.slice(0, 52), { size: 13, weight: 800, fill: INK })}` : ''}
-    ${barcode(code, 56, 652 + shift, 488, 30, INK)}
-    ${text(56, 702 + shift, `@${person.username}`.slice(0, 30), { size: 12, mono: true, spacing: 1, fill: MUTED })}${text(544, 702 + shift, code, { size: 13, mono: true, spacing: 3, weight: 800, fill: ink, anchor: 'end' })}`
+    ${person.song ? `${text(56, 646, 'CANCIÓN', { size: 9.5, mono: true, spacing: 2, fill: ink })}${text(140, 646, `${person.song.title} · ${person.song.artist}`.slice(0, 52), { size: 13, weight: 800, fill: INK })}` : ''}
+    ${barcode(code, 56, 662, 488, 30, INK)}
+    ${text(56, 712, `@${person.username}`.slice(0, 30), { size: 12, mono: true, spacing: 1, fill: MUTED })}${text(544, 712, code, { size: 13, mono: true, spacing: 3, weight: 800, fill: ink, anchor: 'end' })}`
   return page(ctx, { culture: 'general', plain: true, mrz: mrzOf(person.full_name, `PUJ<<${careerKey(career).toUpperCase()}<<${code.slice(4)}`) }, body, no, total, ink)
 }
 
