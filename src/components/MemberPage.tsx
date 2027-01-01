@@ -34,7 +34,7 @@ export default function MemberPage({
     <AppShell title={tab === 'perfil' ? 'Mi perfil' : 'Mi pasaporte'} showTitle={false} user={user}>
       {/* both stay mounted: the passport keeps its page when the person looks at their profile and comes back */}
       <div className="member-view" hidden={tab !== 'pasaporte'}>
-        <MemberPassport data={data} startOpen={startOpen} startPage={startPage} />
+        <MemberPassport data={data} startOpen={startOpen} startPage={startPage} onSeal={actions.sealLetter} />
       </div>
       {tab === 'perfil' && <MemberProfile person={data.person} actions={actions} />}
       <BottomNav tabs={TABS} active={tab} onChange={setTab} />

@@ -45,8 +45,10 @@ export function pageLabel(spec: PageSpec): string {
       return `Sellos · página ${spec.index + 1}`
     case 'closing':
       return 'Cierre de la inducción'
+    case 'past':
+      return `Tu carta · ${spec.letter.opens_in}`
     default:
-      return 'Páginas en blanco'
+      return spec.n === 0 ? 'Próxima parada' : 'Páginas en blanco'
   }
 }
 
@@ -60,6 +62,7 @@ export function chapterOf(spec: PageSpec): { key: string; title: string; subtitl
       return { key: 'dni', title: 'Tu identidad', subtitle: null }
     case 'committees':
       return { key: 'committees', title: 'Los comités', subtitle: 'Tu colección de sellos' }
+    case 'past':
     case 'blank':
       return { key: 'blank', title: 'Lo que viene', subtitle: 'Páginas para tus próximas inducciones' }
     default:
@@ -77,8 +80,8 @@ export function indexOf(specs: PageSpec[]): IndexSection[] {
       section = { ...chapter, first: page, entries: [] }
       sections.push(section)
     }
-    // the blank pages are one line: «Páginas en blanco» once
-    if (spec.kind === 'blank' && section.entries.length > 0) return
+    // the blank pages are one line: «Páginas en blanco» once (the ticket of the next induction has its own)
+    if (spec.kind === 'blank' && spec.n > 1) return
     section.entries.push({ page, label: pageLabel(spec) })
   })
   return sections

@@ -20,6 +20,7 @@ export interface MemberActions {
   changePassword: (currentPassword: string, newPassword: string) => void
   downloadPdf: () => void
   pdfBusy: boolean
+  sealLetter: (message: string) => Promise<void> // the letter to their future self
 }
 
 export const NO_ACTIONS: MemberActions = {
@@ -32,6 +33,7 @@ export const NO_ACTIONS: MemberActions = {
   changePassword: () => undefined,
   downloadPdf: () => undefined,
   pdfBusy: false,
+  sealLetter: async () => undefined,
 }
 
 type Section = 'photo' | 'username' | 'password' | 'pdf'

@@ -233,6 +233,8 @@ function memberData(role: PassportRole, culture: string, career: string, query: 
     person: { id: 'p1', username: 'daniel.rodriguez', full_name: 'Daniel Arturo Rodríguez Peña', photo_path: null, nickname: 'Dani', song: SAMPLE_SONG, generation: query.has('sin') ? null : query.get('gen') ?? 'Peluches', joined_term: query.has('sin') ? null : '2024-2', career, second_career: query.get('otra'), birth_date: query.has('sin') ? null : '2005-03-15', inductions: query.has('sin') ? 0 : Number(query.get('ind') ?? 2) },
     records: [rec, old],
     careers: { groups: [{ id: 'g2', name: 'Sistemas' }], list: [{ name: career, group_id: 'g2' }] },
+    // ?carta=sellada · ?carta=abierta draw the letter to the future self in its other states
+    future: { next: '2730', letters: query.get('carta') === 'sellada' ? [{ opens_in: '2730', written_at: '2026-11-20T12:00:00', opened: false, message: null }] : query.get('carta') === 'abierta' ? [{ opens_in: '2710', written_at: '2026-05-08T12:00:00', opened: true, message: 'Hola, yo del futuro:\n\nHoy fue mi primer día de comité y todavía me tiemblan las manos. No olvides a la gente que te recibió.\n\nOjalá en la próxima inducción seas tú quien reciba así a alguien.' }] : [] },
     stamps,
     context: [{ record_id: 'rec2', team_id: 'tm', team_name: 'Dioses Nórdicos', team_photo_path: '/campus-800.jpg', partners: ['Sara Lucía Montes'], base_id: 'bs', base_name: 'Atrio', base_photo_path: '/campus-800.jpg', event_id: 'ev', event_name: 'Carrera 2710', event_active: true }],
     people: [

@@ -5,6 +5,7 @@ import MemberPage from '../components/MemberPage'
 import type { MemberPassportData, MemberRecord } from '../components/MemberPassport'
 import type { MemberActions } from '../components/MemberProfile'
 import { removeMyPhoto, updateAccount, updatePhoto } from '../lib/accountApi'
+import type { FutureLetters } from '../lib/futureLetters'
 import { useAuth } from '../lib/auth'
 import {
   missingColumn,
@@ -69,12 +70,13 @@ export default function MemberHome() {
     let [p, r] = await read(2)
     if (missingColumn(r.error) && !missingColumn(p.error)) [p, r] = await read(1)
     if (missingColumn(p.error) || missingColumn(r.error)) [p, r] = await read(0)
-    const [st, ctx, live, words, people] = await Promise.all([
+    const [st, ctx, live, words, people, future] = await Promise.all([
       sb.from('passport_stamps').select('record_id, event_id, event_name, kind, base_name, base_key, round_number, stamped_at'),
       sb.rpc('my_passport_context'),
       sb.rpc('my_live_stamps'),
       sb.from('passport_words').select('term_id, kind, committee, coordi_id, message, author_name'), // migrations 0064-0066: each person gets only theirs
       sb.rpc('my_passport_people'), // migration 0072: the people with their photo; before it the passport keeps working with names only
+      sb.rpc('my_future_letters'), // migration 0076: the letters to their future self; before it the ticket carries no letter
     ])
     if (p.error || r.error || st.error) {
       setFailed(true) // keep what is on screen: an empty passport would look like lost stamps
@@ -118,6 +120,7 @@ export default function MemberHome() {
       context: (ctx.data ?? []) as PassportContextRow[],
       people: people.error ? [] : ((people.data ?? []) as PassportPersonRow[]),
       words: words.error ? await wordsBefore0065(records) : ((words.data ?? []) as PassportWord[]),
+      future: future.error ? null : ((future.data ?? null) as FutureLetters | null),
     })
     setLoading(false)
   }, [userId])
@@ -170,6 +173,11 @@ export default function MemberHome() {
         await updateAccount({ current_password: currentPassword, new_password: newPassword })
         return 'Contraseña cambiada. Úsala la próxima vez que entres.'
       }),
+    sealLetter: async (message) => {
+      const { error: refused } = await supabase!.rpc('write_future_letter', { p_message: message })
+      if (refused) throw new Error('No se pudo sellar la carta. Revisa tu conexión e intenta de nuevo.')
+      await load()
+    },
     downloadPdf: () => {
       if (!data) return
       setPdfBusy(true)

@@ -1,0 +1,95 @@
+import { X } from 'lucide-react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { WORDS_MAX } from '../lib/passportWords'
+
+// Writing to your future self: the whole screen is the paper. Closing it keeps the draft on this phone; sealing it asks first (inside this same
+// screen, because afterwards nobody can read it), sends it and forgets the draft.
+export default function FutureLetterEditor({ code, to, draftKey, replaces, style, onSeal, onClose }: {
+  code: string
+  to: string
+  draftKey: string
+  replaces: boolean // there is already a sealed letter, and this one takes its place
+  style?: CSSProperties
+  onSeal: (message: string) => Promise<void>
+  onClose: () => void
+}) {
+  const [message, setMessage] = useState(() => localStorage.getItem(draftKey) ?? '')
+  const [step, setStep] = useState<'write' | 'confirm' | 'sealing'>('write')
+  const [error, setError] = useState<string | null>(null)
+  const field = useRef<HTMLTextAreaElement>(null)
+
+  useEffect(() => {
+    const before = document.activeElement as HTMLElement | null
+    field.current?.focus()
+    return () => before?.focus?.()
+  }, [])
+
+  const type = (text: string) => {
+    setMessage(text)
+    localStorage.setItem(draftKey, text)
+  }
+
+  const seal = async () => {
+    setStep('sealing')
+    setError(null)
+    try {
+      await onSeal(message.trim())
+      localStorage.removeItem(draftKey)
+      onClose()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'No se pudo sellar la carta. Intenta de nuevo.')
+      setStep('write')
+    }
+  }
+
+  return (
+    <div className="letter-reader letter-editor" role="dialog" aria-modal="true" aria-label={`Carta para tu yo de la inducción ${code}`} style={style}>
+      <header>
+        <button type="button" className="reader-close" onClick={onClose} aria-label="Cerrar sin sellar">
+          <X size={22} aria-hidden="true" />
+        </button>
+        <p>
+          <small className="mono">Se abre en la {code}</small>
+          <strong>Para tu yo del futuro</strong>
+        </p>
+        <span aria-hidden="true" />
+      </header>
+      <div className="reader-paper">
+        <div className="reader-sheet">
+          <p className="reader-to">{to} del futuro,</p>
+          <textarea
+            ref={field}
+            value={message}
+            maxLength={WORDS_MAX}
+            onChange={(e) => type(e.target.value)}
+            readOnly={step !== 'write'}
+            aria-label="Tu carta"
+            placeholder="¿Cómo te sientes hoy? ¿Qué no quieres olvidar? ¿Qué esperas para la próxima inducción?"
+          />
+          <small className="mono editor-count">{message.length}/{WORDS_MAX}</small>
+        </div>
+      </div>
+      <footer>
+        {error && <p className="editor-error" role="alert">{error}</p>}
+        {step === 'write' ? (
+          <button type="button" className="editor-seal gilded" disabled={!message.trim()} onClick={() => setStep('confirm')}>
+            Sellar la carta
+          </button>
+        ) : (
+          <div className="editor-confirm">
+            <p>
+              Una vez sellada no podrás leerla hasta la inducción {code}.
+              {replaces && ' Reemplaza la carta que ya habías sellado.'}
+            </p>
+            <button type="button" className="editor-seal gilded" disabled={step === 'sealing'} onClick={() => void seal()}>
+              {step === 'sealing' ? 'Sellando…' : 'Sí, sellarla'}
+            </button>
+            <button type="button" className="editor-back gilded" disabled={step === 'sealing'} onClick={() => setStep('write')}>
+              Seguir escribiendo
+            </button>
+          </div>
+        )}
+      </footer>
+    </div>
+  )
+}

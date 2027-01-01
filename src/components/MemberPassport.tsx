@@ -38,6 +38,9 @@ import CruzClaver from './CruzMedal'
 import Insignia from './Insignia'
 import LetterEnvelope from './LetterEnvelope'
 import LetterReader from './LetterReader'
+import NextStop from './NextStop'
+import FutureLetterEditor from './FutureLetterEditor'
+import { nextInduction, writtenOn, type FutureLetter, type FutureLetters } from '../lib/futureLetters'
 import PassportWindow, { type PassportShow } from './PassportWindow'
 import { committeeColour } from '../lib/committees'
 import GenerationSeals from './GenerationSeal'
@@ -63,7 +66,8 @@ import Stamp from './Stamp'
 //             its theme), the words of ALL the coordis, the subtheme they got with the group of their career, the words of the coordi of that
 //             group, then for each committee its page and the words of its coordi, the group they run with or the base they staff (and who
 //             is with them), the visa pages with the stamps and a small generic message each, and the closing page of the induction.
-//   then      blank pages that wait for the inductions to come.
+//   then      the letters to your future self that have opened, the secret ticket of the next induction (where a new one is written) and
+//             blank pages that wait for the inductions to come.
 // Everything is read from what the database already stores; nothing here is invented.
 export interface MemberRecord extends PassportRecordRow {
   term: TermRow
@@ -77,11 +81,12 @@ export interface MemberPassportData {
   people?: PassportPersonRow[] // the group, committee and generation mates with their photo (migration 0072; empty before it)
   words?: PassportWord[] // the ones this person may read (the database decides)
   careers?: Careers // to say the group of a career in the letters
+  future?: FutureLetters | null // the letters to their future self (migration 0076; null before it)
 }
 
 export const PER_PAGE = 4
 export const MIN_VISA_PAGES = 2 // the pages of an induction that wait for its stamps
-export const BLANK_PAGES = 3 // pages that wait for the next inductions
+export const BLANK_PAGES = 3 // pages that wait for the next inductions: the first one is the secret ticket of the next
 
 export const STAMP_WORD: Record<PassportRole, { one: string; many: string; verb: string }> = {
   runner: { one: 'base visitada', many: 'bases visitadas', verb: 'Visitaste' },
@@ -137,6 +142,7 @@ export type PageSpec =
   | { kind: 'letter'; record: MemberRecord; letter: Letter }
   | { kind: 'visa'; record: MemberRecord; index: number; slots: VisaSlot[] }
   | { kind: 'closing'; record: MemberRecord }
+  | { kind: 'past'; letter: FutureLetter } // a letter to their future self that has opened
   | { kind: 'blank'; n: number }
 
 /** The inks of the committee stamps on the paper of the screen: the colour of the committee, deeper, or the gold of who coordinated it. */
@@ -199,6 +205,7 @@ export function pageSpecsOf(data: MemberPassportData): PageSpec[] {
     for (let i = 0; i < visaPagesFor(slots.length); i++) specs.push({ kind: 'visa', record, index: i, slots: slots.slice(i * PER_PAGE, (i + 1) * PER_PAGE) })
     specs.push({ kind: 'closing', record }) // the last page of the induction
   }
+  for (const letter of data.future?.letters ?? []) if (letter.opened && letter.message) specs.push({ kind: 'past', letter })
   for (let n = 0; n < BLANK_PAGES; n++) specs.push({ kind: 'blank', n })
   return specs
 }
@@ -218,7 +225,7 @@ const WHOLE_THEME = { '--culture-ink': 'var(--on-hero-gold)' } as CSSProperties
 const groupStyle = (colour: string) => ({ '--group-ink': colour, '--culture-ink': `color-mix(in srgb, ${colour} 52%, var(--text))` }) as CSSProperties
 const inkOf = (culture: { ink: number }) => ({ '--culture-ink': `var(--ink-${culture.ink})` }) as CSSProperties
 
-export default function MemberPassport({ data, startOpen = false, startPage = 0 }: { data: MemberPassportData; startOpen?: boolean; startPage?: number }) {
+export default function MemberPassport({ data, startOpen = false, startPage = 0, onSeal }: { data: MemberPassportData; startOpen?: boolean; startPage?: number; onSeal?: (message: string) => Promise<void> }) {
   useCatalogVersion() // the names of the committees and of the groups of careers arrive with the catalog
   const { person } = data
   // closed: the cover waits in the page · opening: the cover turns · open: the passport takes the WHOLE screen until it is closed again
@@ -228,6 +235,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
   const [shown, setShown] = useState<PassportShow | null>(null) // whatever was tapped, big in its window
   const [indexOpen, setIndexOpen] = useState(false)
   const [reading, setReading] = useState(false) // the letter of this page, out of its envelope
+  const [writing, setWriting] = useState(false) // the letter to their future self
   useEffect(() => () => stopSong(), []) // the song stops when the passport is closed
   const swipe = useRef<number | null>(null)
   useScrollLock(shown !== null || phase === 'open')
@@ -254,9 +262,11 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
     setPage(next)
     setShown(null)
     setReading(false)
+    setWriting(false)
   }
   const close = useCallback(() => {
     setReading(false)
+    setWriting(false)
     stopSong()
     setShown(null)
     setIndexOpen(false)
@@ -270,8 +280,11 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
   useEffect(() => {
     if (phase !== 'open') return
     const onKey = (e: KeyboardEvent) => {
-      if (reading) {
-        if (e.key === 'Escape') setReading(false) // the arrows do not turn the page under a letter
+      if (reading || writing) {
+        // the arrows do not turn the page under a letter
+        if (e.key !== 'Escape') return
+        setReading(false)
+        setWriting(false)
       } else if (e.key === 'Escape') {
         if (shown !== null) setShown(null)
         else if (indexOpen) setIndexOpen(false)
@@ -723,17 +736,40 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
         </>
       )
     }
+  } else if (spec.kind === 'past') {
+    // a letter they wrote to themself, now that its induction has started: it comes in its envelope like any other
+    const { letter: past } = spec
+    const to = callName(person)
+    const mark = <span className="env-initial">{to.charAt(0)}</span>
+    const title = 'Carta de tu yo del pasado'
+    articleClass = ' envelope-leaf'
+    content = <LetterEnvelope term={past.opens_in} title={title} from="de tu yo del pasado" to={to} waiting={null} mark={mark} onOpen={() => setReading(true)} />
+    if (reading) {
+      letter = (
+        <LetterReader term={past.opens_in} title={title} from="de tu yo del pasado" to={to} message={past.message ?? ''} signature={to} signOff={`Escrita el ${writtenOn(past.written_at)}`} author={null} mark={mark} style={articleStyle} onClose={() => setReading(false)} />
+      )
+    }
+  } else if (spec.n === 0) {
+    // the secret ticket of the next induction, with the letter to their future self
+    const code = nextInduction(data.future, data.records.map((r) => r.term.name))
+    const to = callName(person)
+    const sealed = data.future?.letters.find((l) => l.opens_in === code && !l.opened) ?? null
+    articleClass = ' next-leaf'
+    content = <NextStop code={code} passenger={to} sealed={sealed} canWrite={Boolean(data.future && onSeal)} onWrite={() => setWriting(true)} />
+    if (writing && onSeal) {
+      letter = <FutureLetterEditor code={code} to={to} draftKey={`carreapp.futureDraft.${person.id}`} replaces={Boolean(sealed)} style={articleStyle} onSeal={onSeal} onClose={() => setWriting(false)} />
+    }
   } else {
     articleClass = ' blank-page'
     content = (
       <div className="leaf-body blank-body">
-        {spec.n === 0 && <p className="blank-note">Páginas para tus próximas inducciones</p>}
+        {spec.n === 1 && <p className="blank-note">Páginas para tus próximas inducciones</p>}
       </div>
     )
   }
 
   const progress = pages > 1 ? (current / (pages - 1)) * 100 : 100
-  const printed = spec.kind !== 'blank' && spec.kind !== 'letter' // an envelope carries no watermark, ornament nor reading zone
+  const printed = spec.kind !== 'blank' && spec.kind !== 'letter' && spec.kind !== 'past' // envelopes, the ticket and the blank ones carry no watermark, ornament nor reading zone
 
   return (
     <section className="pp" aria-label={`Pasaporte de ${person.full_name}`}>

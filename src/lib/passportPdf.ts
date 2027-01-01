@@ -4,6 +4,8 @@
 // written out instead of read from the CSS variables.
 // The pages are the ones of the booklet of the screen: the cover and the identity page are general (no theme, no committee, no role);
 // every induction has its own pages (the induction, the committee, the visas) in its own theme; blank pages wait at the end.
+import { Plane } from 'lucide-react'
+import { nextInduction, writtenOn, type FutureLetter } from './futureLetters'
 import { emptyLetter, lettersOf, signatureOf, signOff, type Letter } from './passportWords'
 import { createElement, type ReactElement } from 'react'
 import { airportCode } from './flight'
@@ -825,7 +827,8 @@ export function letterSheets(rows: string[]): string[][] {
   }
 }
 
-const letterRows = ({ kind, committee, word }: Letter) => (word ? word.message.trim() : emptyLetter(kind, committee)).split('\n').flatMap((part) => (part.trim() ? wrap(part, 56) : ['']))
+const paragraphs = (message: string) => message.split('\n').flatMap((part) => (part.trim() ? wrap(part, 56) : ['']))
+const letterRows = ({ kind, committee, word }: Letter) => paragraphs(word ? word.message.trim() : emptyLetter(kind, committee))
 
 /** One letter of the induction: what was written to this person, signed by its author, on as many sheets as it takes. */
 function letterPages(ctx: PageContext, record: MemberRecord, letter: Letter, no: number, total: number): string[] {
@@ -916,9 +919,61 @@ function closingPage(ctx: PageContext, record: MemberRecord, no: number, total: 
   return page(ctx, l, body, no, total, l.ink)
 }
 
+/** A letter to their future self that has opened: printed whole, signed with their own nickname. */
+function pastLetterPages(ctx: PageContext, letter: FutureLetter, no: number, total: number): string[] {
+  const to = callName(ctx.data.person)
+  const ink = INKS[1]
+  const sheet: PageLook = { culture: 'general', mrz: mrzOf(ctx.data.person.full_name, `PUJ<<CARTA<<${letter.opens_in}`) }
+  const sheets = letterSheets(paragraphs((letter.message ?? '').trim()))
+  return sheets.map((rows, i) => {
+    const count = sheets.length > 1 ? ` · HOJA ${i + 1} DE ${sheets.length}` : ''
+    const head = i === 0
+      ? `${lines(56, 124, ['CARTA DE TU YO DEL PASADO'], 34, { size: 30, weight: 800, fill: ink, stretch: true })}
+    ${rule(sheet, 176)}`
+      : rule(sheet, 108)
+    const signed = i === sheets.length - 1
+      ? `${text(420, 650, to, { size: 40, weight: 400, anchor: 'middle', script: true })}<path d="M300 668H540" stroke="${LINE}"/>${text(420, 688, `Escrita el ${writtenOn(letter.written_at)}`, { size: 11, fill: MUTED, anchor: 'middle' })}`
+      : ''
+    const body = `
+    ${text(56, 82, `CARTA · ${letter.opens_in}${count}`, { size: 12, mono: true, spacing: 3, fill: FAINT })}
+    ${head}
+    ${lines(56, i === 0 ? 214 : 146, rows, 21, { size: 15 })}
+    ${signed}`
+    return page(ctx, sheet, body, no + i, total, ink)
+  })
+}
+
+/** The secret boarding pass of the next induction, as on the screen, with the sealed letter on board if there is one. */
+function ticketPage(ctx: PageContext, no: number, total: number): string {
+  const { data } = ctx
+  const code = nextInduction(data.future, data.records.map((r) => r.term.name))
+  const sealed = data.future?.letters.find((l) => l.opens_in === code && !l.opened)
+  const light = '#ffffff'
+  const gold = '#f2cf7a'
+  const field = (x: number, y: number, label: string, value?: string, width = 130) =>
+    `${text(x, y, label, { size: 11, weight: 800, fill: gold, spacing: 2 })}${value ? text(x, y + 24, value, { size: 17, weight: 800, fill: light }) : `<rect x="${x}" y="${y + 11}" width="${width}" height="15" rx="2" fill="${light}" opacity=".28"/>`}`
+  const body = `
+    ${text(56, 82, 'PRÓXIMA PARADA', { size: 12, mono: true, spacing: 3, fill: FAINT })}
+    ${text(56, 124, `INDUCCIÓN ${code}`, { size: 34, weight: 800, fill: INKS[1], stretch: true })}
+    <rect x="56" y="152" width="488" height="612" rx="20" fill="#031d44"/>
+    <rect x="56" y="152" width="488" height="46" rx="20" fill="url(#foil)"/><rect x="56" y="178" width="488" height="20" fill="url(#foil)"/>
+    ${text(80, 181, 'PASE SECRETO', { size: 13, weight: 800, fill: PASS_INK, spacing: 3 })}${text(520, 181, `JV ${code}`, { size: 13, weight: 800, fill: PASS_INK, spacing: 3, anchor: 'end' })}
+    ${text(154, 278, 'PUJ', { size: 52, weight: 800, fill: light, anchor: 'middle', stretch: true })}${text(154, 304, 'JAVERIANA', { size: 11, mono: true, fill: gold, spacing: 2, anchor: 'middle' })}
+    ${pieces(ctx).piece(createElement(Plane, { size: 34 }), 283, 244, 34, 34, 45, gold)}
+    ${text(446, 278, '???', { size: 52, weight: 800, fill: gold, anchor: 'middle', stretch: true })}${text(446, 304, 'DESTINO SECRETO', { size: 11, mono: true, fill: gold, spacing: 2, anchor: 'middle' })}
+    ${field(88, 360, 'PASAJERO', callName(data.person))}${field(316, 360, 'TEMÁTICA', undefined, 150)}
+    ${field(88, 420, 'GRUPO O BASE', undefined, 110)}${field(316, 420, 'COMITÉ', undefined, 130)}
+    <g transform="rotate(-8 430 500)"><rect x="352" y="480" width="156" height="36" rx="6" fill="none" stroke="${gold}" stroke-width="2.5"/>${text(430, 504, 'CLASIFICADO', { size: 14, weight: 800, fill: gold, spacing: 4, anchor: 'middle' })}</g>
+    <path d="M76 556H524" stroke="${gold}" stroke-width="2" stroke-dasharray="7 7" opacity=".65"/><circle cx="56" cy="556" r="14" fill="${PAPER}"/><circle cx="544" cy="556" r="14" fill="${PAPER}"/>
+    ${text(300, 642, sealed ? 'Tu carta va a bordo' : 'Embarque por abrir', { size: 40, weight: 400, fill: GOLD, anchor: 'middle', script: true })}
+    ${lines(300, 684, sealed ? [`Sellada el ${writtenOn(sealed.written_at)}.`, `Se abre en la ${sealed.opens_in}.`] : [`Tu pase se activa cuando empiece`, `la inducción ${code}.`], 22, { size: 15, fill: light, anchor: 'middle' })}
+    ${text(300, 812, `${no} / ${total}`, { size: 10, mono: true, spacing: 3, fill: FAINT, anchor: 'middle' })}`
+  return frame(`<rect x="20" y="20" width="560" height="800" fill="none" stroke="${LINE}" stroke-width="1.6" rx="6"/>${body}`, foilDefs)
+}
+
 function blankPage(ctx: PageContext, n: number, no: number, total: number): string {
   const { person } = ctx.data
-  const body = n === 0 ? text(300, 420, 'PÁGINAS PARA TUS PRÓXIMAS INDUCCIONES', { size: 12, mono: true, spacing: 3, fill: FAINT, anchor: 'middle' }) : ''
+  const body = n === 1 ? text(300, 420, 'PÁGINAS PARA TUS PRÓXIMAS INDUCCIONES', { size: 12, mono: true, spacing: 3, fill: FAINT, anchor: 'middle' }) : ''
   return frame(`<rect x="20" y="20" width="560" height="800" fill="none" stroke="${LINE}" stroke-width="1.6" rx="6" opacity=".7"/>${body}${text(300, 812, `${no} / ${total}`, { size: 10, mono: true, spacing: 3, fill: FAINT, anchor: 'middle' })}<title>${esc(person.full_name)}</title>`)
 }
 
@@ -932,7 +987,9 @@ export function passportPageSvgs(ctx: PageContext): string[] {
   const letterCount = (r: MemberRecord) => [...lettersFor(r).general, ...Object.values(lettersFor(r).byCommittee).flat()].reduce((n, letter) => n + letterSheets(letterRows(letter)).length, 0)
   // the cover, the identity page, one sheet per insignia and the generation; then per induction: the cover, the subtheme, the team page and the closing page, plus the letters, the committee pages and the visas
   const medals = medalSheetsOf(ctx.data)
-  const total = 3 + (medals.length ? 1 : 0) + medals.length + sheets.length + intro.length + records.reduce((n, r) => n + 4 + letterCount(r) + committeesOfRecord(r).length + visaCount(r), 0) + BLANK_PAGES_PDF
+  const past = (ctx.data.future?.letters ?? []).filter((l) => l.opened && l.message)
+  const pastSheets = past.reduce((n, l) => n + letterSheets(paragraphs((l.message ?? '').trim())).length, 0)
+  const total = 3 + (medals.length ? 1 : 0) + medals.length + sheets.length + intro.length + records.reduce((n, r) => n + 4 + letterCount(r) + committeesOfRecord(r).length + visaCount(r), 0) + pastSheets + BLANK_PAGES_PDF
   const svgs = [cover(ctx), identity(ctx, 2, total)]
   let no = 3
   if (medals.length) svgs.push(cruzPage(ctx, no++, total)) // the Cruz San Pedro Claver, once, before the insignias
@@ -962,7 +1019,12 @@ export function passportPageSvgs(ctx: PageContext): string[] {
     for (let i = 0; i < visaCount(r); i++) svgs.push(visaPageSvg(ctx, r, i, slots.slice(i * PER_PAGE_PDF, (i + 1) * PER_PAGE_PDF), no++, total))
     svgs.push(closingPage(ctx, r, no++, total))
   }
-  for (let n = 0; n < BLANK_PAGES_PDF; n++) svgs.push(blankPage(ctx, n, no++, total))
+  for (const letter of past) {
+    const written = pastLetterPages(ctx, letter, no, total)
+    svgs.push(...written)
+    no += written.length
+  }
+  for (let n = 0; n < BLANK_PAGES_PDF; n++) svgs.push(n === 0 ? ticketPage(ctx, no++, total) : blankPage(ctx, n, no++, total))
   const style = `<style>${css(ctx.assets.font, ctx.assets.script)}</style>`
   return svgs.map((s) => s.replace(/<defs>/, `<defs>${style}`))
 }
