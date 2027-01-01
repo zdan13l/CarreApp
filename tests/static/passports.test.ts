@@ -590,3 +590,21 @@ describe('the seal of the theme Mitologías (the picture of the five cultures)',
   })
 })
 })
+
+describe('the letters are closed envelopes', () => {
+  const read = (file: string) => fs.readFileSync(file, 'utf8')
+
+  it('says on the sheet who it is for and from whom, never what it says', () => {
+    const envelope = read('src/components/LetterEnvelope.tsx')
+    expect(envelope).not.toMatch(/message/)
+    const booklet = read('src/components/MemberPassport.tsx')
+    expect(booklet).toMatch(/<LetterEnvelope [^>]*waiting=\{written \? null : emptyLetter\(kind, of\)\}/)
+    expect(booklet.match(/written\.message/g)).toHaveLength(1) // only what is read once the envelope is open
+    expect(booklet).toMatch(/<LetterReader [^>]*message=\{written\.message\}/)
+  })
+
+  it('opens with Escape closing the letter first, and the arrows not turning the page under it', () => {
+    expect(read('src/components/MemberPassport.tsx')).toMatch(/if \(reading\) \{\s*if \(e\.key === 'Escape'\) setReading\(false\)/)
+  })
+})
+

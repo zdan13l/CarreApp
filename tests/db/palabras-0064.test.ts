@@ -78,7 +78,7 @@ describe('what can be written', () => {
     await expect(add(t.id, 'coordis', 'caos')).rejects.toThrow()
     await expect(add(t.id, 'to_lead', null)).rejects.toThrow()
     await expect(add(t.id, 'to_neos', 'caos')).rejects.toThrow() // the new inductors write to Bienvenida only
-    await expect(add(t.id, 'to_lead', 'meraki', 'm'.repeat(701))).rejects.toThrow()
+    await expect(add(t.id, 'to_lead', 'meraki', 'm'.repeat(3001))).rejects.toThrow() // 700 until 0075
     await expect(add(t.id, 'to_lead', 'meraki', '   ')).rejects.toThrow()
   })
   it('takes a drawn stroke or a PNG as signature, and nothing else', async () => {
