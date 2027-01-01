@@ -1,8 +1,7 @@
 import { useId, type CSSProperties, type ReactNode } from 'react'
 import { badgePicture } from '../lib/badgePictures'
 import { useCatalogVersion } from '../lib/catalogStore'
-import { careerKey } from './CareerEmblem'
-import CareerPlate, { CAREER_NAME } from './CareerPlate'
+import { careerKey, type CareerKey } from './CareerEmblem'
 import { shortCareer } from '../lib/careers'
 import { EMBLEM, type InsigniaKey, type MedalKey } from './InsigniaEmblems'
 import MedalRibbon, { RING_BOTTOM } from './MedalRibbon'
@@ -40,9 +39,21 @@ const stop = (offset: number, c: string) => <stop offset={offset} style={{ stopC
 // one arm of the medal: a spear that widens at the disc and ends in a point, pointing up from the centre
 const arm = (len: number) => `M-9 -60L-5.2 ${-(len - 14)}L0 ${-len}L5.2 ${-(len - 14)}L9 -60Z`
 
+const CAREER_NAME: Record<CareerKey, string> = { sistemas: 'SISTEMAS', tronicas: 'TRÓNICAS', industrial: 'INDUSTRIAL', biomec: 'BIOMEC', civil: 'CIVIL', general: 'INGENIERÍA' }
+
 // the engraved name shrinks to fit the arc: a short name is spaced out, a long one is set tighter
 function fitName(name: string): [string, number, number] {
-  const text = name.length > 26 ? `${name.slice(0, 25).trim()}…` : name
+  let text = name
+  if (text.length > 26) {
+    // a very long one keeps its first words, without a dangling «y» or «de»
+    const [first, ...rest] = text.split(/\s+/)
+    text = first
+    for (const word of rest) {
+      if (`${text} ${word}`.length > 20) break
+      text = `${text} ${word}`
+    }
+    text = text.replace(/(\s+(Y|E|DE|DEL|EN|LA|EL))+$/, '')
+  }
   return text.length <= 12 ? [text, 11.5, 2.4] : text.length <= 17 ? [text, 9.4, 1.6] : [text, 7.4, 1]
 }
 
@@ -143,12 +154,11 @@ export function MedallaBadge({ career, label, size = 170, ribbon = true, picture
 }
 
 /**
- * The insignia of a career by its name (Ingeniería de Sistemas, Bioingeniería…): a career the app does not know keeps the plate.
- * `other` is the second career of a double program: one that is not an engineering gets the generic medal with its own name instead.
+ * The insignia of a career by its name (Ingeniería de Sistemas, Bioingeniería…). A career without a drawing of its own (another program of a
+ * double one, Microbiología, Arquitectura…) gets the generic medal with its name, as the first career or as the second one.
  */
-export default function Insignia({ career, size = 170, ribbon = true, other = false }: { career: string; size?: number; ribbon?: boolean; other?: boolean }) {
+export default function Insignia({ career, size = 170, ribbon = true }: { career: string; size?: number; ribbon?: boolean }) {
   useCatalogVersion() // the pictures of the insignias are read at sign-in and can change
   const key = careerKey(career)
-  if (key === 'general') return other ? <MedallaBadge career="general" label={shortCareer(career)} size={size} ribbon={ribbon} picture={badgePicture('general')} /> : <CareerPlate career={career} size={size} />
-  return <MedallaBadge career={key} size={size} ribbon={ribbon} picture={badgePicture(key)} />
+  return <MedallaBadge career={key} label={key === 'general' && career.trim() ? shortCareer(career) : undefined} size={size} ribbon={ribbon} picture={badgePicture(key)} />
 }

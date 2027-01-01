@@ -6,6 +6,12 @@ export const shortCareer = (career: string) => career.normalize('NFC').replace(/
 /** What the plate under a medal says: «Ingeniería» over the name of the career without that word, or «Carrera» over any other name. */
 export const careerPlate = (career: string) => ({ kind: /^ingenier/i.test(career.trim()) ? 'Ingeniería' : 'Carrera', name: shortCareer(career.trim()) })
 
+/** How the name under a medal is fitted to its plate: the longest word (it is never cut in two) and whether the whole name is a long one. */
+export function plateFit(name: string): { word: number; long: boolean; narrow: boolean } {
+  const word = Math.max(1, ...name.split(/\s+/).map((w) => w.length))
+  return { word, long: name.length > 24, narrow: word > 13 }
+}
+
 export interface PersonMedal {
   career: string
   /** The other career of a double program (its medal can be the generic one). */

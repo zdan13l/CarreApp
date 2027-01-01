@@ -75,7 +75,7 @@
   --logo-ink: #eef2ff;
   --foil: linear-gradient(110deg, #a47c28 0%, #f7de8f 36%, #b98b30 58%, #f4d575 100%);
   --foil-a: #a47c28; --foil-b: #f7de8f; --foil-c: #b98b30; --foil-d: #f4d575;
-  --plate-a: #0a1f4a; --plate-b: #031538; --plate-line: rgba(242, 207, 122, .28); --plate-disc: rgba(2, 12, 36, .55); /* the career plates are always navy and gold */
+  --plate-b: #031538; /* the navy of the shadows */
   --pass-navy: #031d44; --pass-navy-2: #062a5c; --pass-navy-3: #0a2a5c; --pass-gold: #f2cf7a; /* el pase de abordar */
   --puj-yellow: #f6cd00; --puj-blue: #2d5799; --puj-white: #ffffff; /* the flag of the Pontificia Universidad Javeriana: the same in both modes */
   --cruz-celeste: #72c3de; --medal-ink: #3a2a02;
@@ -136,7 +136,7 @@
   --logo-ink: #013c9c;
   --foil: linear-gradient(110deg, #a47c28 0%, #f7de8f 36%, #b98b30 58%, #f4d575 100%);
   --foil-a: #a47c28; --foil-b: #f7de8f; --foil-c: #b98b30; --foil-d: #f4d575;
-  --plate-a: #0a1f4a; --plate-b: #031538; --plate-line: rgba(242, 207, 122, .28); --plate-disc: rgba(2, 12, 36, .55); /* the career plates are always navy and gold */
+  --plate-b: #031538; /* the navy of the shadows */
   --pass-navy: #031d44; --pass-navy-2: #062a5c; --pass-navy-3: #0a2a5c; --pass-gold: #f2cf7a; /* el pase de abordar */
   --puj-yellow: #f6cd00; --puj-blue: #2d5799; --puj-white: #ffffff; /* the flag of the Pontificia Universidad Javeriana: the same in both modes */
   --cruz-celeste: #72c3de; --medal-ink: #3a2a02;
@@ -5068,13 +5068,15 @@ button.envelope:active:not(.opening) > .env-seal { transform: scale(.95); }
 .medal-rail { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; margin: 0; padding: 0; list-style: none; }
 .medal-rail.solo { grid-template-columns: minmax(0, 1fr); }
 .medal-rail::before { content: ''; position: absolute; left: 0; right: 0; top: 2px; height: .6rem; border-radius: 99px; background: linear-gradient(90deg, var(--foil-a), var(--foil-b), var(--foil-a), var(--foil-d)); box-shadow: 0 3px 6px rgba(3, 22, 60, .25); }
-.medal-rail li { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.medal-rail li { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; container-type: inline-size; }
 .medal-rail .insignia-big svg { width: auto; height: clamp(6.5rem, 35cqh, 13.25rem); }
 .medal-rail.solo .insignia-big svg { height: clamp(7.5rem, 40cqh, 15.5rem); }
-.medal-plate { display: grid; justify-items: center; width: 100%; max-width: 8.6rem; margin: .5rem 0 0; padding: .3rem .35rem .4rem; text-align: center; border-radius: 6px; background: linear-gradient(160deg, var(--foil-b), var(--foil-d) 55%, var(--foil-c)); box-shadow: 0 3px 6px rgba(3, 22, 60, .25); }
-.medal-rail.solo .medal-plate { max-width: 13rem; }
+.medal-plate { --plate: 9.4rem; display: grid; justify-items: center; width: 100%; max-width: var(--plate); margin: .5rem 0 0; padding: .3rem .35rem .4rem; text-align: center; border-radius: 6px; background: linear-gradient(160deg, var(--foil-b), var(--foil-d) 55%, var(--foil-c)); box-shadow: 0 3px 6px rgba(3, 22, 60, .25); }
+.medal-rail.solo .medal-plate { --plate: 13rem; }
 .medal-plate small { font-family: ui-monospace, 'SF Mono', Consolas, monospace; font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--medal-ink); }
-.medal-plate strong { font-stretch: 76%; font-weight: 900; font-size: 1.2rem; line-height: 1.05; text-transform: uppercase; color: var(--medal-ink); overflow-wrap: anywhere; }
+/* the name fits its plate by its longest word, so that no word is cut in two */
+.medal-plate strong { --word: 10; --cap: 1.2rem; font-stretch: 76%; font-weight: 900; font-size: clamp(.75rem, calc((min(100cqw, var(--plate)) - .9rem) / (var(--word) * .62)), var(--cap)); line-height: 1.05; text-transform: uppercase; color: var(--medal-ink); overflow-wrap: anywhere; }
+.medal-plate strong.narrow { font-stretch: 62%; }
 button.cruz-card { display: flex; align-items: center; gap: .55rem; width: 100%; padding: .55rem .5rem .55rem .65rem; text-align: left; color: var(--text); background: color-mix(in srgb, var(--puj-blue) 9%, transparent); border: 1.5px solid color-mix(in srgb, var(--puj-blue) 55%, transparent); border-radius: 14px; }
 button.cruz-card:hover:not(:disabled) { background: color-mix(in srgb, var(--puj-blue) 15%, transparent); }
 button.cruz-card > svg:first-child { flex: none; }
@@ -5099,6 +5101,7 @@ button.cruz-card > svg:last-child { flex: none; color: var(--puj-blue); }
   .pp-screen .leaf.insignias-leaf .insignias-head .doc-kicker, .insignias-of { display: none; }
   .medal-rail .insignia-big svg { height: 29cqh; }
   .medal-rail.solo .insignia-big svg { height: 34cqh; }
+  .medal-rail.tall .insignia-big svg { height: 23cqh; } /* a very long name takes more lines: the medals give them room */
   .medal-plate small { display: none; }
   .cruz-card-text small { display: none; }
 }

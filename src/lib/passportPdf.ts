@@ -464,12 +464,13 @@ function insigniasPage(ctx: PageContext, medals: { career: string; other: boolea
   const width = several ? 140 : 148
   const hung = medals.map((medal, i) => {
     const plate = careerPlate(medal.career || 'Ingeniería')
-    const name = wrap(plate.name.toUpperCase(), several ? 18 : 26).slice(0, 2)
-    const size = name.length > 1 ? 18 : 23
-    return `${pieces(ctx).piece(createElement(Insignia, { career: medal.career, other: medal.other, size: MEDAL_SIZE.pdf }), centres[i] - width / 2, 176, width, Math.round(width * 1.87), 0)}
-    <rect x="${centres[i] - 108}" y="462" width="216" height="74" rx="8" fill="${FOIL[1]}" stroke="${FOIL[2]}" stroke-width="1.5"/>
+    const name = wrap(plate.name.toUpperCase(), several ? 18 : 26).slice(0, 4) // a very long name takes a taller plate, it is not cut
+    const size = name.length > 2 ? 15 : name.length > 1 ? 18 : 23
+    const height = name.length > 2 ? 46 + name.length * 17 : 74
+    return `${pieces(ctx).piece(createElement(Insignia, { career: medal.career, size: MEDAL_SIZE.pdf }), centres[i] - width / 2, 176, width, Math.round(width * 1.87), 0)}
+    <rect x="${centres[i] - 108}" y="462" width="216" height="${height}" rx="8" fill="${FOIL[1]}" stroke="${FOIL[2]}" stroke-width="1.5"/>
     ${text(centres[i], 482, plate.kind.toUpperCase(), { size: 10, mono: true, spacing: 2.5, fill: '#5a3d0a', anchor: 'middle' })}
-    ${lines(centres[i], name.length > 1 ? 504 : 516, name, 20, { size, weight: 800, fill: '#241800', anchor: 'middle', stretch: true })}`
+    ${lines(centres[i], name.length > 2 ? 503 : name.length > 1 ? 504 : 516, name, name.length > 2 ? 17 : 20, { size, weight: 800, fill: '#241800', anchor: 'middle', stretch: true })}`
   }).join('')
   const body = `
     <rect x="22" y="22" width="556" height="796" rx="7" fill="none" stroke="${FOIL[2]}" stroke-width="2.6"/>

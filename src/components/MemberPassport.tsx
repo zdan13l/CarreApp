@@ -28,7 +28,7 @@ import { CRUZ_TEXT, diplomaName } from '../lib/insigniaTexts'
 import { photoUrl } from '../lib/storage'
 import { cultureOf, isMythology, themeOf, type CultureKey } from '../lib/themes'
 import { careerKey } from './CareerEmblem'
-import { careerPlate, shortCareer, medalsOf, type PersonMedal } from '../lib/careers'
+import { careerPlate, plateFit, shortCareer, medalsOf, type PersonMedal } from '../lib/careers'
 import { MEDAL_SIZE } from '../lib/medalSize'
 import GroupLogo from './GroupLogo'
 import { groupLogoOf } from '../lib/groupLogo'
@@ -427,17 +427,17 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
           </div>
         </header>
         <div className="leaf-body insignias-body">
-          <ul className={`medal-rail${several ? '' : ' solo'}`}>
+          <ul className={`medal-rail${several ? '' : ' solo'}${spec.medals.some((m) => plateFit(careerPlate(m.career).name).long) ? ' tall' : ''}`}>
             {spec.medals.map((m) => {
               const plate = careerPlate(m.career || 'Ingeniería')
               return (
                 <li key={m.career}>
-                  <button type="button" className="seal-btn insignia-big" aria-haspopup="dialog" aria-label={m.other ? 'Ver tu otra insignia en grande' : 'Ver tu insignia de la carrera en grande'} onClick={() => setShown({ eyebrow: m.other ? 'Tu otra insignia' : 'Tu insignia', title: m.career || 'Ingeniería', subtitle: 'Insignia de la carrera', kind: 'medal', piece: <Insignia career={m.career} size={MEDAL_SIZE.zoom} other={m.other} /> })}>
-                    <Insignia career={m.career} size={MEDAL_SIZE.sheet} other={m.other} />
+                  <button type="button" className="seal-btn insignia-big" aria-haspopup="dialog" aria-label={m.other ? 'Ver tu otra insignia en grande' : 'Ver tu insignia de la carrera en grande'} onClick={() => setShown({ eyebrow: m.other ? 'Tu otra insignia' : 'Tu insignia', title: m.career || 'Ingeniería', subtitle: 'Insignia de la carrera', kind: 'medal', piece: <Insignia career={m.career} size={MEDAL_SIZE.zoom} /> })}>
+                    <Insignia career={m.career} size={MEDAL_SIZE.sheet} />
                   </button>
                   <p className="medal-plate">
                     <small>{plate.kind}</small>
-                    <strong>{plate.name}</strong>
+                    <strong className={plateFit(plate.name).narrow ? 'narrow' : undefined} style={{ '--word': plateFit(plate.name).word, '--cap': plateFit(plate.name).long ? '.9rem' : '1.2rem' } as CSSProperties}>{plate.name}</strong>
                   </p>
                 </li>
               )
