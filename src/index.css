@@ -3218,9 +3218,6 @@ html:has(.tower), body:has(.tower) { background: #fff url(/login-pattern.svg) 0 
 .insignia-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1.1rem 1.4rem; margin-top: 1rem; }
 .insignia-row.small { gap: .8rem 1.1rem; padding-top: .9rem; border-top: 1px dashed var(--border-strong); }
 
-/* La insignia abierta en el pasaporte: la medalla grande y lo que significa */
-.insignia-story { display: grid; gap: .7rem; margin-top: .5rem; text-align: left; }
-.insignia-story p { margin: 0; color: var(--text-muted); font-size: .95rem; line-height: 1.5; }
 .career-slot button.slot-btn { cursor: pointer; }
 
 /* La canción de cada persona: en el pasaporte y en la lista de Inductores */
@@ -4497,11 +4494,8 @@ button.song-chip.ghost:active { transform: scale(.94); }
 
 /* identidad: sin logo en el encabezado y con la foto grande */
 
-/* una hoja para la insignia de la carrera (y otra para la otra carrera) y una para la generación */
-.pp-screen .leaf-body.insignia-page { align-items: center; justify-content: space-evenly; gap: 1rem; }
+/* la hoja de las insignias y la de la generación */
 .insignia-big { display: grid; place-items: center; filter: drop-shadow(0 20px 20px rgba(3, 29, 68, .3)); }
-.insignia-story.page { gap: .6rem; margin-top: 0; }
-.pp-screen .insignia-story.page p { color: var(--text); font-size: .98rem; line-height: 1.5; text-align: justify; text-justify: inter-word; hyphens: none; -webkit-hyphens: none; }
 .folk-block { width: 100%; display: grid; gap: .5rem; }
 .folk-block .alias-label { text-align: center; }
 /* the people of a page as the photos of a document: square portraits of one size in centred rows, the name under each */
@@ -4619,24 +4613,10 @@ button.pp-cover.ghost:active .pp-cover-hint { transform: scale(.97); }
    Quinta mano: el texto del pasaporte ya no se corta con guion al final de la línea. Sigue justificado: para que no queden huecos grandes entre
    palabras las líneas son más largas (menos aire a los lados), el espaciado entre palabras se reparte y el navegador acomoda el final del párrafo.
    ===================================================================== */
-.pp-screen .leaf, .pp-screen .insignia-story, .committee-zoom-info, .insignia-story { hyphens: none; -webkit-hyphens: none; }
+.pp-screen .leaf, .committee-zoom-info { hyphens: none; -webkit-hyphens: none; }
 .pp-screen .leaf p { text-wrap: pretty; }
 .pp-screen .leaf { padding-inline: .95rem; }
-.pp-screen .insignia-story.page p, .pp-screen .words-text, .pp-screen .pp-about { text-align: justify; text-justify: inter-word; word-spacing: -.02em; letter-spacing: -.003em; }
-.pp-screen .insignia-story.page p { font-size: .94rem; line-height: 1.48; }
-.pp-screen .leaf-body.insignia-page { justify-content: flex-start; gap: .5rem; padding-top: .3rem; }
-.pp-screen .insignia-page .insignia-big { margin: 0; padding: 0; min-height: 0; }
-.pp-screen .insignia-page .insignia-story.page { margin-bottom: 0; padding-block: 0; } /* the air it saves is what the long ribbon of the medals needs: the sheet does not scroll */
-.pp-screen .cruz-page .insignia-story.page { gap: .5rem; }
-.pp-screen .cruz-page .insignia-story.page p { font-size: .8rem; line-height: 1.38; }
-
-/* el pop-up del texto de una insignia (Insignias, administración) */
-.badge-text-form { display: grid; gap: .8rem; }
-.badge-text-form label { display: grid; gap: .35rem; font-weight: 700; }
-.badge-text-form textarea { width: 100%; min-height: 12rem; padding: .7rem .8rem; font: inherit; font-weight: 400; line-height: 1.5; }
-.badge-text-form .muted { margin: 0; font-size: .875rem; }
-.badge-text-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
-.badge-text-btn { min-height: 40px; }
+.pp-screen .words-text, .pp-screen .pp-about { text-align: justify; text-justify: inter-word; word-spacing: -.02em; letter-spacing: -.003em; }
 
 /* a person of the passport: the portrait is the button, and opened big it is their photo, their name and what they study */
 button.ghost.portrait-btn, button.ghost.portrait-btn:hover:not(:disabled) { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: .15rem; width: 100%; min-height: 0; padding: 0; color: inherit; font: inherit; line-height: normal; text-align: center; background: none; border: 0; border-radius: 16px; }
@@ -5074,34 +5054,59 @@ button.envelope:active:not(.opening) > .env-seal { transform: scale(.95); }
 .pp-screen .leaf .slot:not(.striking):nth-child(5) button.slot-btn > :first-child { animation-delay: 1.06s; }
 .pp-screen .leaf .slot:not(.striking):nth-child(6) button.slot-btn > :first-child { animation-delay: 1.24s; }
 
-/* la hoja de la insignia, como un diploma: doble marco dorado con esquinas y el nombre de quien la recibe */
-.pp-screen .leaf.diploma > .ornament, .pp-screen .leaf.diploma > .leaf-mark { display: none; }
-.pp-screen .leaf.diploma::before, .pp-screen .leaf.diploma::after { display: none; }
-.pp-screen .leaf.diploma { padding-inline: 1.25rem; }
-.pp-screen .leaf.diploma .insignia-story.page p { font-size: .9rem; text-wrap: pretty; }
-.diploma-frame { position: absolute; inset: 11px; z-index: 1; border: 2px solid var(--foil-c); border-radius: 6px; pointer-events: none; }
-.diploma-frame::before { content: ''; position: absolute; inset: 3px; border: 1px solid color-mix(in srgb, var(--foil-c) 60%, transparent); border-radius: 3px; }
-.diploma-frame i { position: absolute; width: 16px; height: 16px; border: 2px solid var(--foil-c); border-radius: 2px; }
-.diploma-frame i:nth-child(1) { left: -5px; top: -5px; }
-.diploma-frame i:nth-child(2) { right: -5px; top: -5px; }
-.diploma-frame i:nth-child(3) { left: -5px; bottom: -5px; }
-.diploma-frame i:nth-child(4) { right: -5px; bottom: -5px; }
-.pp-screen .leaf.diploma > .diploma-head { margin-top: .9rem; padding-bottom: .2rem; background: none; }
-.pp-screen .leaf.diploma .diploma-head .doc-kicker, .pp-screen .leaf.diploma .diploma-head .leaf-title { text-align: center; }
-.pp-screen .leaf.diploma > .mrz { margin-bottom: .7rem; }
-.diploma-of { display: grid; justify-items: center; margin: 0; text-align: center; }
-.diploma-of small { font-family: ui-monospace, 'SF Mono', Consolas, monospace; font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); }
-.diploma-of strong { font-stretch: 76%; font-weight: 900; font-size: 1.4rem; line-height: 1.2; text-transform: uppercase; color: var(--text); padding: 0 .8rem .25rem; border-bottom: 2px solid var(--foil-c); overflow-wrap: anywhere; }
-/* en un teléfono bajo las dos medallas (la Cruz y la insignia, siempre iguales) y el texto se achican para que el diploma quepa */
-@media (max-height: 700px) {
-  .pp-screen .insignia-page .insignia-big svg { width: 70px; height: auto; }
-  .pp-screen .leaf.diploma > .diploma-head { margin-top: .3rem; }
-  .pp-screen .leaf.diploma .diploma-head .doc-kicker { display: none; }
-  .pp-screen .leaf.diploma .leaf-body.insignia-page { gap: .3rem; padding-top: 0; }
-  .pp-screen .leaf.diploma .diploma-of strong { font-size: 1.1rem; }
-  .pp-screen .leaf.diploma .insignia-story.page { gap: .35rem; }
-  .pp-screen .leaf.diploma .insignia-story.page p { font-size: .8rem; line-height: 1.38; }
+/* la hoja de las insignias: todas las medallas colgadas de una barra dorada y, en una tarjeta azul, de dónde vienen */
+.pp-screen .leaf.insignias-leaf { container-type: size; overflow: hidden auto; padding-inline: 1.1rem; }
+.pp-screen .leaf.insignias-leaf > .mrz { margin-bottom: .65rem; }
+.pp-screen .leaf.insignias-leaf > .ornament, .pp-screen .leaf.insignias-leaf > .leaf-mark, .pp-screen .leaf.insignias-leaf::before, .pp-screen .leaf.insignias-leaf::after { display: none; }
+.insignia-frame { position: absolute; inset: 9px; z-index: 1; border: 2px solid var(--foil-c); border-radius: 9px; pointer-events: none; }
+.insignia-frame::before { content: ''; position: absolute; inset: 3px; border: 1px solid color-mix(in srgb, var(--foil-c) 60%, transparent); border-radius: 6px; }
+.pp-screen .leaf.insignias-leaf > .insignias-head { flex: none; margin-top: .9rem; padding-bottom: 0; background: none; text-align: center; }
+.pp-screen .leaf.insignias-leaf .insignias-head :is(.doc-kicker, .leaf-title) { text-align: center; }
+.pp-screen .leaf.insignias-leaf .insignias-head .leaf-title { font-size: 1.85rem; line-height: 1.15; }
+.insignias-of { margin: 0; color: var(--text-muted); font-size: .85rem; font-weight: 700; }
+.pp-screen .leaf-body.insignias-body { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: space-between; gap: .6rem; padding-block: .6rem 0; overflow: visible; }
+.medal-rail { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; margin: 0; padding: 0; list-style: none; }
+.medal-rail.solo { grid-template-columns: minmax(0, 1fr); }
+.medal-rail::before { content: ''; position: absolute; left: 0; right: 0; top: 2px; height: .6rem; border-radius: 99px; background: linear-gradient(90deg, var(--foil-a), var(--foil-b), var(--foil-a), var(--foil-d)); box-shadow: 0 3px 6px rgba(3, 22, 60, .25); }
+.medal-rail li { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.medal-rail .insignia-big svg { width: auto; height: clamp(6.5rem, 35cqh, 13.25rem); }
+.medal-rail.solo .insignia-big svg { height: clamp(7.5rem, 40cqh, 15.5rem); }
+.medal-plate { display: grid; justify-items: center; width: 100%; max-width: 8.6rem; margin: .5rem 0 0; padding: .3rem .35rem .4rem; text-align: center; border-radius: 6px; background: linear-gradient(160deg, var(--foil-b), var(--foil-d) 55%, var(--foil-c)); box-shadow: 0 3px 6px rgba(3, 22, 60, .25); }
+.medal-rail.solo .medal-plate { max-width: 13rem; }
+.medal-plate small { font-family: ui-monospace, 'SF Mono', Consolas, monospace; font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--medal-ink); }
+.medal-plate strong { font-stretch: 76%; font-weight: 900; font-size: 1.2rem; line-height: 1.05; text-transform: uppercase; color: var(--medal-ink); overflow-wrap: anywhere; }
+button.cruz-card { display: flex; align-items: center; gap: .55rem; width: 100%; padding: .55rem .5rem .55rem .65rem; text-align: left; color: var(--text); background: color-mix(in srgb, var(--puj-blue) 9%, transparent); border: 1.5px solid color-mix(in srgb, var(--puj-blue) 55%, transparent); border-radius: 14px; }
+button.cruz-card:hover:not(:disabled) { background: color-mix(in srgb, var(--puj-blue) 15%, transparent); }
+button.cruz-card > svg:first-child { flex: none; }
+button.cruz-card > svg:last-child { flex: none; color: var(--puj-blue); }
+.cruz-card-text { flex: 1; min-width: 0; display: grid; justify-items: start; gap: .15rem; }
+.cruz-card-text small { font-family: ui-monospace, 'SF Mono', Consolas, monospace; font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
+.cruz-card-text strong { font-stretch: 72%; font-weight: 900; font-size: 1.02rem; white-space: nowrap; line-height: 1.1; text-transform: uppercase; }
+.cruz-card-text em { padding: .2rem .55rem; white-space: nowrap; font-stretch: 85%; font-size: .75rem; font-style: normal; font-weight: 800; color: var(--puj-white); background: var(--puj-blue); border-radius: 99px; }
+/* en un teléfono angosto los nombres de la tarjeta parten antes que salirse */
+@container (max-width: 300px) {
+  .cruz-card-text :is(strong, em) { white-space: normal; }
+  .pp-screen .leaf.insignias-leaf > .mrz { letter-spacing: .08em; text-indent: .08em; }
 }
+@container (max-height: 540px) {
+  .medal-rail .insignia-big svg { height: 33cqh; }
+  .medal-rail.solo .insignia-big svg { height: 38cqh; }
+  .pp-screen .leaf.insignias-leaf > .insignias-head { margin-top: .6rem; }
+}
+/* en un teléfono bajo se van las líneas de más y las medallas se achican: la tarjeta siempre se ve */
+@container (max-height: 470px) {
+  .pp-screen .leaf.insignias-leaf > .insignias-head { margin-top: .35rem; }
+  .pp-screen .leaf.insignias-leaf .insignias-head .doc-kicker, .insignias-of { display: none; }
+  .medal-rail .insignia-big svg { height: 29cqh; }
+  .medal-rail.solo .insignia-big svg { height: 34cqh; }
+  .medal-plate small { display: none; }
+  .cruz-card-text small { display: none; }
+}
+/* la historia de la Cruz, en la misma ventana que la medalla, bajo una línea dorada */
+.pp-show.with-story { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: .7rem; min-height: 0; padding: 1.4rem 1.5rem 1.6rem; overflow: visible; }
+.pp-show.medal.with-story .pp-show-piece svg { height: min(23dvh, 12rem); }
+.pp-show-story { position: relative; z-index: 1; display: grid; gap: .6rem; width: 100%; padding-top: .8rem; border-top: 2px solid var(--foil-c); color: var(--text); }
+.pp-show-story p { margin: 0; font-size: .87rem; line-height: 1.47; text-align: justify; text-justify: inter-word; hyphens: none; -webkit-hyphens: none; text-wrap: pretty; }
 
 /* el documento de identidad: la foto es la protagonista, como una credencial; debajo la carrera, cuatro datos y el código */
 .pp-screen .leaf.dni-leaf { container-type: size; padding-top: 0; overflow: hidden auto; }

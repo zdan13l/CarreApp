@@ -15,7 +15,7 @@ export function careerKey(career: string): CareerKey {
   const c = plain(career)
   if (/sistemas|computaci|software|informatica/.test(c)) return 'sistemas'
   if (/mecatr|redes|electr|telecom|tronic/.test(c)) return 'tronicas'
-  if (/industrial/.test(c)) return 'industrial'
+  if (/^(ingenieria (de |en )?)?industrial\b/.test(c.trim())) return 'industrial' // «Diseño Industrial» is not an engineering: it gets the generic mark
   if (/bioing|biom|mecanica/.test(c)) return 'biomec'
   if (/civil/.test(c)) return 'civil'
   return 'general'

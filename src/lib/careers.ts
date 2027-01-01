@@ -3,6 +3,9 @@ import { careerKey } from '../components/CareerEmblem'
 /** The name of a career without the word «Ingeniería» (Ingeniería de Sistemas → Sistemas). */
 export const shortCareer = (career: string) => career.normalize('NFC').replace(/^ingenier[ií]a\s+(de\s+|en\s+)?/i, '').trim() || career
 
+/** What the plate under a medal says: «Ingeniería» over the name of the career without that word, or «Carrera» over any other name. */
+export const careerPlate = (career: string) => ({ kind: /^ingenier/i.test(career.trim()) ? 'Ingeniería' : 'Carrera', name: shortCareer(career.trim()) })
+
 export interface PersonMedal {
   career: string
   /** The other career of a double program (its medal can be the generic one). */

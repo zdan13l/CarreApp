@@ -24,11 +24,11 @@ import { CAREERS, careerGroupName, emptyLetter, lettersOf, signatureOf, signOff,
 import { useScrollLock } from '../lib/scrollLock'
 import { indexOf, pageLabel, chapterOf } from '../lib/passportIndex'
 import { mrzText, stampTime } from '../lib/stamp'
-import { CRUZ_TEXT, diplomaName, insigniaText } from '../lib/insigniaTexts'
+import { CRUZ_TEXT, diplomaName } from '../lib/insigniaTexts'
 import { photoUrl } from '../lib/storage'
 import { cultureOf, isMythology, themeOf, type CultureKey } from '../lib/themes'
 import { careerKey } from './CareerEmblem'
-import { shortCareer, medalsOf, type PersonMedal } from '../lib/careers'
+import { careerPlate, shortCareer, medalsOf, type PersonMedal } from '../lib/careers'
 import { MEDAL_SIZE } from '../lib/medalSize'
 import GroupLogo from './GroupLogo'
 import { groupLogoOf } from '../lib/groupLogo'
@@ -140,8 +140,7 @@ export function visaNote(slot: VisaSlot, position: number, role: PassportRole): 
 
 export type PageSpec =
   | { kind: 'dni' }
-  | { kind: 'cruz' }
-  | { kind: 'insignia'; medal: PersonMedal }
+  | { kind: 'insignias'; medals: PersonMedal[] } // one sheet with every medal of the person
   | { kind: 'generation' }
   | { kind: 'committees'; index: number; count: number }
   | { kind: 'suitcase'; index: number; count: number } // the stickers of the milestones earned
@@ -167,7 +166,7 @@ const STAMP_SCREEN: StampPalette = {
 /** The career of the person is one for their whole life in the induction (0043); before it, the one of their latest induction. */
 export const careerOfData = (data: MemberPassportData) => data.person.career?.trim() || data.records[0]?.career || ''
 
-/** The medals that get a sheet of their own: the one of the career and, in a double program, the one of the other career. */
+/** The medals of the sheet of the insignias: the one of the career and, in a double program, the one of the other career. */
 export function medalSheetsOf(data: MemberPassportData): PersonMedal[] {
   const career = careerOfData(data)
   const medals = medalsOf(career, data.person.second_career)
@@ -195,8 +194,8 @@ export const readerOf = (data: MemberPassportData, record: MemberRecord) => ({
 /** The pages of the booklet in order: the identity page, the collection of committee stamps, then three or more pages for each induction, then the blank ones. */
 export function pageSpecsOf(data: MemberPassportData): PageSpec[] {
   const specs: PageSpec[] = [{ kind: 'dni' }]
-  if (medalSheetsOf(data).length) specs.push({ kind: 'cruz' }) // the Cruz San Pedro Claver the insignias come from, explained once
-  for (const medal of medalSheetsOf(data)) specs.push({ kind: 'insignia', medal }) // the insignia of the career, and the one of the other career, each on its own sheet
+  const medals = medalSheetsOf(data)
+  if (medals.length) specs.push({ kind: 'insignias', medals }) // one sheet: every medal, and the story of the Cruz behind its card
   specs.push({ kind: 'generation' }) // the seal of the generation and who is in it
   stampSheetsOf(data.records).forEach((_, index, all) => specs.push({ kind: 'committees', index, count: all.length })) // their collection of committee stamps
   suitcasesOf(milestonesOf(data)).forEach((_, index, all) => specs.push({ kind: 'suitcase', index, count: all.length })) // the milestones earned with time; all of them are in a window
@@ -409,56 +408,46 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
         </div>
       </>
     )
-  } else if (spec.kind === 'cruz') {
-    // the Cruz San Pedro Claver: what it is and what it means in the community, once, before the insignias of the careers
+  } else if (spec.kind === 'insignias') {
+    // every medal of the person on one sheet, hung from a golden rail; where they come from is a card that opens the story of the Cruz
+    const several = spec.medals.length > 1
+    articleClass = ' insignias-leaf'
     content = (
       <>
-        <header className="leaf-head">
-          <div className="grow">
-            <p className="doc-kicker">De dónde viene tu insignia</p>
-            <h2 className="leaf-title">Cruz San Pedro Claver</h2>
-          </div>
-        </header>
-        <div className="leaf-body insignia-page cruz-page">
-          <button type="button" className="seal-btn insignia-big" aria-haspopup="dialog" aria-label="Ver la Cruz San Pedro Claver en grande" onClick={() => setShown({ eyebrow: 'De dónde viene tu insignia', title: 'Cruz San Pedro Claver', subtitle: 'Pontificia Universidad Javeriana', kind: 'medal', piece: <CruzClaver size={MEDAL_SIZE.zoom} /> })}>
-            <CruzClaver size={MEDAL_SIZE.sheet} />
-          </button>
-          <div className="insignia-story page">
-            {CRUZ_TEXT.map((p, i) => <p key={i}>{p}</p>)}
-          </div>
-        </div>
-      </>
-    )
-  } else if (spec.kind === 'insignia') {
-    // the medal of a career on a sheet of its own, as a diploma: conferred to the person, and what it means
-    const m = spec.medal
-    const t = insigniaText(m.career, m.other)
-    articleClass = ' diploma'
-    content = (
-      <>
-        <span className="diploma-frame" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-          <i />
-        </span>
-        <header className="leaf-head diploma-head">
+        <span className="insignia-frame" aria-hidden="true" />
+        <header className="leaf-head insignias-head">
           <div className="grow">
             <p className="doc-kicker">Pontificia Universidad Javeriana</p>
-            <h2 className="leaf-title">{m.career || 'Ingeniería'}</h2>
+            <h2 className="leaf-title">{several ? 'Tus insignias' : 'Tu insignia'}</h2>
+            <p className="insignias-of">de {diplomaName(person.full_name)}</p>
           </div>
         </header>
-        <div className="leaf-body insignia-page diploma-body">
-          <button type="button" className="seal-btn insignia-big" aria-haspopup="dialog" aria-label={m.other ? 'Ver tu otra insignia en grande' : 'Ver tu insignia de la carrera en grande'} onClick={() => setShown({ eyebrow: m.other ? 'Tu otra insignia' : 'Tu insignia', title: m.career || 'Ingeniería', subtitle: 'Insignia de la carrera', kind: 'medal', piece: <Insignia career={m.career} size={MEDAL_SIZE.zoom} other={m.other} /> })}>
-            <Insignia career={m.career} size={MEDAL_SIZE.sheet} other={m.other} />
+        <div className="leaf-body insignias-body">
+          <ul className={`medal-rail${several ? '' : ' solo'}`}>
+            {spec.medals.map((m) => {
+              const plate = careerPlate(m.career || 'Ingeniería')
+              return (
+                <li key={m.career}>
+                  <button type="button" className="seal-btn insignia-big" aria-haspopup="dialog" aria-label={m.other ? 'Ver tu otra insignia en grande' : 'Ver tu insignia de la carrera en grande'} onClick={() => setShown({ eyebrow: m.other ? 'Tu otra insignia' : 'Tu insignia', title: m.career || 'Ingeniería', subtitle: 'Insignia de la carrera', kind: 'medal', piece: <Insignia career={m.career} size={MEDAL_SIZE.zoom} other={m.other} /> })}>
+                    <Insignia career={m.career} size={MEDAL_SIZE.sheet} other={m.other} />
+                  </button>
+                  <p className="medal-plate">
+                    <small>{plate.kind}</small>
+                    <strong>{plate.name}</strong>
+                  </p>
+                </li>
+              )
+            })}
+          </ul>
+          <button type="button" className="cruz-card" aria-haspopup="dialog" onClick={() => setShown({ eyebrow: several ? 'De dónde vienen' : 'De dónde viene', title: 'Cruz San Pedro Claver', subtitle: 'Pontificia Universidad Javeriana', kind: 'medal', piece: <CruzClaver size={MEDAL_SIZE.zoom} />, story: CRUZ_TEXT.map((p, i) => <p key={i}>{p}</p>) })}>
+            <CruzClaver size={MEDAL_SIZE.thumb} />
+            <span className="cruz-card-text">
+              <small>{several ? 'De dónde vienen' : 'De dónde viene'}</small>
+              <strong>Cruz San Pedro Claver</strong>
+              <em>Toca para conocer su historia</em>
+            </span>
+            <ChevronRight size={18} aria-hidden="true" />
           </button>
-          <p className="diploma-of">
-            <small>{m.other ? 'Otra insignia de' : 'Insignia de'}</small>
-            <strong>{diplomaName(person.full_name)}</strong>
-          </p>
-          <div className="insignia-story page">
-            {t.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
-          </div>
         </div>
       </>
     )

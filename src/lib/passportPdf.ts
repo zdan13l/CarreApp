@@ -13,7 +13,7 @@ import { nextInduction, writtenOn, type FutureLetter } from './futureLetters'
 import { emptyLetter, lettersOf, signatureOf, signOff, type Letter } from './passportWords'
 import { createElement, type ReactElement } from 'react'
 import { airportCode } from './flight'
-import { shortCareer } from './careers'
+import { careerPlate, shortCareer } from './careers'
 import { embedBadgePictures } from './badgePictures'
 import { logoDataUrl } from './committeeLogo'
 import { bakedLogoUrl, COMMITTEES, committeeIntroPages, committeeOf, committeesOfRecord, fileNameMatches, hasFileLogo, hasLogo, logoUrl, type Committee } from './committees'
@@ -30,7 +30,7 @@ import { careerKey } from '../components/CareerEmblem'
 import GroupSeal from '../components/GroupSeal'
 import { groupLogoOf } from './groupLogo'
 import { CAREERS } from './passportWords'
-import { CRUZ_TEXT, diplomaName, insigniaText } from './insigniaTexts'
+import { CRUZ_TEXT, diplomaName } from './insigniaTexts'
 import { MEDAL_SIZE } from './medalSize'
 import CruzClaver from '../components/CruzMedal'
 import Insignia from '../components/Insignia'
@@ -276,7 +276,7 @@ interface PageLook {
   mrz: [string, string]
   enamel?: [string, string] // a dark sheet instead of paper, with gold: the cover of an induction and «Tu subtemática», both navy
   bare?: boolean // without the strips of the culture at the top and the bottom
-  plain?: boolean // no strips nor border, and the footer stays where it is: the sheet draws its own (the diploma, the photo of the identity page)
+  plain?: boolean // no strips nor border, and the footer stays where it is: the sheet draws its own (the insignias, the photo of the identity page)
   symbol?: string | null // the sheets of a subtheme with a medal of its own: its symbol as watermark, a double gold frame and a dotted rule
 }
 
@@ -406,7 +406,7 @@ function identity(ctx: PageContext, no: number, total: number): string {
 
 /** Paragraphs as lines of text with a blank line between two: the size and the width follow the length, so a long text the coordinator wrote still fits. */
 function paragraphRows(paragraphs: string[], limit: number): { rows: string[]; size: number; step: number } {
-  for (const [size, width, step] of [[13, 62, 18], [12, 68, 16], [11, 76, 15], [10, 86, 13]] as const) {
+  for (const [size, width, step] of [[15, 58, 20], [13, 62, 18], [12, 68, 16], [11, 76, 15], [10, 86, 13]] as const) {
     const rows = paragraphs.flatMap((para, i) => [...(i ? [''] : []), ...wrap(para, width)])
     if (rows.length * step <= limit || size === 10) return { rows: rows.slice(0, Math.floor(limit / step)), size, step }
   }
@@ -436,27 +436,35 @@ function suitcasePage(ctx: PageContext, index: number, count: number, no: number
   return page(ctx, { culture: 'general', mrz: mrzOf(ctx.data.person.full_name, 'PUJ<<EQUIPAJE') }, body, no, total, ink)
 }
 
-/** The medal of a career on a sheet of its own, as a diploma: conferred to the person, with what it means. */
-function insigniaPage(ctx: PageContext, medal: { career: string; other: boolean }, no: number, total: number): string {
-  const ink = INKS[1]
-  const t = insigniaText(medal.career, medal.other)
-  const title = wrap((medal.career || 'Ingeniería').toUpperCase(), 28).slice(0, 2)
-  const extra = title.length > 1 ? 30 : 0 // a long name takes a second line and everything under it goes down
-  const { rows, size, step } = paragraphRows(t.paragraphs, 224 - extra)
-  const name = diplomaName(ctx.data.person.full_name).toUpperCase().slice(0, 30)
-  const corner = (x: number, y: number) => `<rect x="${x}" y="${y}" width="22" height="22" rx="3" fill="none" stroke="${FOIL[2]}" stroke-width="2.4"/>`
+/** Every medal of the person on one sheet, hung from a golden rail, as on the screen; the story of the Cruz goes on the next one (a page cannot be tapped). */
+function insigniasPage(ctx: PageContext, medals: { career: string; other: boolean }[], no: number, total: number): string {
+  const several = medals.length > 1
+  const blue = '#2d5799' // the blue of the flag of the University
+  const centres = several ? [165, 435] : [300]
+  const width = several ? 140 : 148
+  const hung = medals.map((medal, i) => {
+    const plate = careerPlate(medal.career || 'Ingeniería')
+    const name = wrap(plate.name.toUpperCase(), several ? 18 : 26).slice(0, 2)
+    const size = name.length > 1 ? 18 : 23
+    return `${pieces(ctx).piece(createElement(Insignia, { career: medal.career, other: medal.other, size: MEDAL_SIZE.pdf }), centres[i] - width / 2, 176, width, Math.round(width * 1.87), 0)}
+    <rect x="${centres[i] - 108}" y="462" width="216" height="74" rx="8" fill="${FOIL[1]}" stroke="${FOIL[2]}" stroke-width="1.5"/>
+    ${text(centres[i], 482, plate.kind.toUpperCase(), { size: 10, mono: true, spacing: 2.5, fill: '#5a3d0a', anchor: 'middle' })}
+    ${lines(centres[i], name.length > 1 ? 504 : 516, name, 20, { size, weight: 800, fill: '#241800', anchor: 'middle', stretch: true })}`
+  }).join('')
   const body = `
     <rect x="22" y="22" width="556" height="796" rx="7" fill="none" stroke="${FOIL[2]}" stroke-width="2.6"/>
     <rect x="30" y="30" width="540" height="780" rx="4" fill="none" stroke="${FOIL[2]}" stroke-opacity=".6"/>
-    ${corner(12, 12)}${corner(566, 12)}${corner(12, 806)}${corner(566, 806)}
     ${text(300, 72, 'PONTIFICIA UNIVERSIDAD JAVERIANA', { size: 11, mono: true, spacing: 3, fill: FAINT, anchor: 'middle' })}
-    ${lines(300, 108, title, 30, { size: 28, weight: 800, fill: ink, anchor: 'middle', stretch: true })}
-    ${pieces(ctx).piece(createElement(Insignia, { career: medal.career, other: medal.other, size: MEDAL_SIZE.pdf }), (PAGE_W - MEDAL_SIZE.pdf) / 2, 120 + extra, MEDAL_SIZE.pdf, 322, 0)}
-    ${text(300, 464 + extra, medal.other ? 'OTRA INSIGNIA DE' : 'INSIGNIA DE', { size: 10, mono: true, spacing: 3, fill: FAINT, anchor: 'middle' })}
-    ${text(300, 494 + extra, name, { size: 26, weight: 800, fill: INK, anchor: 'middle', stretch: true })}
-    <path d="M190 ${506 + extra}h220" stroke="${FOIL[2]}" stroke-width="1.8"/>
-    ${lines(56, 532 + extra, rows, step, { size, fill: INK })}`
-  return page(ctx, { culture: 'general', plain: true, mrz: mrzOf(ctx.data.person.full_name, `PUJ<<${careerKey(medal.career).toUpperCase()}<<INSIGNIA`) }, body, no, total, ink)
+    ${lines(300, 114, [several ? 'TUS INSIGNIAS' : 'TU INSIGNIA'], 38, { size: 36, weight: 800, fill: INKS[1], anchor: 'middle', stretch: true })}
+    ${text(300, 140, `de ${diplomaName(ctx.data.person.full_name)}`, { size: 14, weight: 700, fill: FAINT, anchor: 'middle' })}
+    <rect x="56" y="166" width="488" height="13" rx="6.5" fill="${FOIL[2]}"/>
+    ${hung}
+    <rect x="56" y="586" width="488" height="128" rx="16" fill="${blue}" fill-opacity=".08" stroke="${blue}" stroke-opacity=".55" stroke-width="1.5"/>
+    ${pieces(ctx).piece(createElement(CruzClaver, { size: MEDAL_SIZE.thumb }), 82, 598, 60, 102, 0)}
+    ${text(166, 624, several ? 'DE DÓNDE VIENEN' : 'DE DÓNDE VIENE', { size: 11, mono: true, spacing: 2.5, fill: FAINT })}
+    ${lines(166, 656, ['CRUZ SAN PEDRO CLAVER'], 26, { size: 24, weight: 800, fill: INK, stretch: true })}
+    ${text(166, 688, 'Su historia, en la hoja siguiente', { size: 14, weight: 700, fill: blue })}`
+  return page(ctx, { culture: 'general', plain: true, mrz: mrzOf(ctx.data.person.full_name, several ? 'PUJ<<INSIGNIAS' : `PUJ<<${careerKey(medals[0].career).toUpperCase()}<<INSIGNIA`) }, body, no, total, INKS[1])
 }
 
 /** The Cruz San Pedro Claver the insignias come from, explained once: the medal and what it means in the Javeriana community. */
@@ -467,8 +475,8 @@ function cruzPage(ctx: PageContext, no: number, total: number): string {
     ${text(56, 82, 'DE DÓNDE VIENE TU INSIGNIA', { size: 12, mono: true, spacing: 3, fill: FAINT })}
     ${lines(56, 124, ['CRUZ SAN PEDRO CLAVER'], 38, { size: 30, weight: 800, fill: ink, stretch: true })}
     <path d="M56 148H544" stroke="${LINE}" stroke-dasharray="3 4"/>
-    ${pieces(ctx).piece(createElement(CruzClaver, { size: MEDAL_SIZE.pdf }), (PAGE_W - MEDAL_SIZE.pdf) / 2, 184, MEDAL_SIZE.pdf, 292, 0)}
-    ${lines(56, 508, rows, step, { size, fill: INK })}`
+    ${pieces(ctx).piece(createElement(CruzClaver, { size: MEDAL_SIZE.pdf }), (PAGE_W - MEDAL_SIZE.pdf) / 2, 164, MEDAL_SIZE.pdf, 292, 0)}
+    ${lines(56, 484, rows, step, { size, fill: INK })}`
   return page(ctx, { culture: 'general', mrz: mrzOf(ctx.data.person.full_name, 'PUJ<<CRUZ<<SAN<<PEDRO<<CLAVER') }, body, no, total, ink)
 }
 
@@ -1037,16 +1045,15 @@ export function passportPageSvgs(ctx: PageContext): string[] {
   const sheets = stampSheetsOf(records)
   const lettersFor = (r: MemberRecord) => lettersOf(r, ctx.data.person.joined_term, ctx.data.words ?? [], readerOf(ctx.data, r))
   const letterCount = (r: MemberRecord) => [...lettersFor(r).general, ...Object.values(lettersFor(r).byCommittee).flat()].reduce((n, letter) => n + letterSheets(letterRows(letter)).length, 0)
-  // the cover, the identity page, one sheet per insignia and the generation; then per induction: the cover, the subtheme, the team page and the closing page, plus the letters, the committee pages and the visas
+  // the cover, the identity page, the sheet of the insignias, the one of the Cruz and the generation; then per induction: the cover, the subtheme, the team page and the closing page, plus the letters, the committee pages and the visas
   const medals = medalSheetsOf(ctx.data)
   const past = (ctx.data.future?.letters ?? []).filter((l) => l.opened && l.message)
   const pastSheets = past.reduce((n, l) => n + letterSheets(paragraphs((l.message ?? '').trim())).length, 0)
   const cases = suitcasesOf(milestonesOf(ctx.data)).length
-  const total = 3 + cases + (medals.length ? 1 : 0) + medals.length + sheets.length + intro.length + records.reduce((n, r) => n + 4 + letterCount(r) + committeesOfRecord(r).length + visaCount(r), 0) + pastSheets + BLANK_PAGES_PDF
+  const total = 3 + cases + (medals.length ? 2 : 0) + sheets.length + intro.length + records.reduce((n, r) => n + 4 + letterCount(r) + committeesOfRecord(r).length + visaCount(r), 0) + pastSheets + BLANK_PAGES_PDF
   const svgs = [cover(ctx), identity(ctx, 2, total)]
   let no = 3
-  if (medals.length) svgs.push(cruzPage(ctx, no++, total)) // the Cruz San Pedro Claver, once, before the insignias
-  for (const m of medals) svgs.push(insigniaPage(ctx, m, no++, total)) // the insignia of the career (and of the other career) on a sheet of its own
+  if (medals.length) svgs.push(insigniasPage(ctx, medals, no++, total), cruzPage(ctx, no++, total)) // every medal on one sheet, then where they come from
   svgs.push(generationPage(ctx, no++, total))
   sheets.forEach((sheet, i) => svgs.push(stampsPage(ctx, sheet, i, sheets.length, no++, total))) // the collection of stamps, as on the screen
   for (let i = 0; i < cases; i++) svgs.push(suitcasePage(ctx, i, cases, no++, total)) // the suitcases of the milestones
