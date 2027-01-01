@@ -228,6 +228,13 @@ describe('one passport for the whole life in the induction', () => {
     expect(read('supabase/migrations/0072_gente_del_pasaporte.sql')).toMatch(/only security definer|security definer/i)
   })
 
+  it('prints the foot of every PDF sheet inside its border and above the bottom strip', () => {
+    const footer = read('src/lib/passportPdf.ts').match(/const \[first, second, number\] = look\.bare \? \[(\d+), (\d+), (\d+)\] : \[(\d+), (\d+), (\d+)\]/)!
+    const [bare, withStrips] = [footer.slice(1, 4).map(Number), footer.slice(4, 7).map(Number)]
+    expect(Math.max(...bare)).toBeLessThan(820) // the border
+    expect(Math.max(...withStrips)).toBeLessThan(802) // the bottom strip
+  })
+
   it('draws the group or the base as a golden boarding pass: the photo whole, the route and the seats, also in the PDF', () => {
     const css = read('src/index.css')
     expect(pass).toMatch(/<div className="gold-pass">/)
