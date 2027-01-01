@@ -121,7 +121,7 @@ erDiagram
     text kind "coordis, committee, to_lead, to_neos, from_neos, to_group o from_group"
     uuid coordi_id "de qué coordi es la carta"
     text committee
-    text message "hasta 700"
+    text message "hasta 3000"
     uuid author_id
     text author_name "apodo con el que firma"
   }

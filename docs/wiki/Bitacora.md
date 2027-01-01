@@ -2,6 +2,14 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Las cartas van en un sobre (2026-12-31)
+
+- La hoja de cada carta es ahora un **sobre cerrado** del color de la subtemática, con lacre dorado, «Para …» y quién la envía. **No se ve nada de lo que dice** hasta abrirlo.
+- Al tocar el sello salta el lacre, se levanta la solapa y la carta se lee a pantalla completa, con botones para agrandar la letra y la firma al final.
+- Una carta que nadie ha escrito todavía es un sobre sin lacre que espera.
+- Las cartas pueden ser **largas: 3000 caracteres** (antes 700). Necesita la migración 0075.
+- En el PDF la carta sale completa en las hojas que necesite (antes se cortaba a las 17 líneas).
+
 ## El pase dorado: la hoja de tu grupo o tu base (2026-12-31)
 
 - La hoja del grupo (o de la base) es ahora un **pase de abordar dorado**: «Pase dorado · Inducción 2710», la foto completa, la ruta PUJ → grupo, el nombre y el código de barras. Al tocar la foto se abre el sello dorado de siempre.
