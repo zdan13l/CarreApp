@@ -6,6 +6,8 @@
 // every induction has its own pages (the induction, the committee, the visas) in its own theme; blank pages wait at the end.
 import { Plane } from 'lucide-react'
 import { ArrivalMap, ArrivalMedal } from '../components/Arrival'
+import { spotOf, STAMP_OF_HEIGHT, STAMP_OF_WIDTH } from './visaSpots'
+import { stampLook } from './stamp'
 import { arrivalOf, mapLayout, MAP_WIDTH, NEOS_LINE, NEOS_TITLE, tallyText } from './arrival'
 import { nextInduction, writtenOn, type FutureLetter } from './futureLetters'
 import { emptyLetter, lettersOf, signatureOf, signOff, type Letter } from './passportWords'
@@ -21,7 +23,7 @@ import { assetUrl, embedSealAssets, generationPicture, generationsOf, sealedGene
 import { ageOf } from './birthday'
 import { callName, personNumber, PASSPORT_ROLE_LONG } from './passports'
 import { jpegPdf } from './pdf'
-import { mrzText, stampLook, stampTime } from './stamp'
+import { mrzText, stampTime } from './stamp'
 import { photoUrl } from './storage'
 import { cultureOf, isMythology, themeOf } from './themes'
 import { careerKey } from '../components/CareerEmblem'
@@ -43,7 +45,6 @@ import {
   medalSheetsOf,
   photoSealOf,
   STAMP_WORD,
-  visaNote,
   visaSlotsOf,
   type MemberPassportData,
   type MemberRecord,
@@ -860,34 +861,38 @@ function letterPages(ctx: PageContext, record: MemberRecord, letter: Letter, no:
   })
 }
 
+// the part of the page where the stamps fall
+const VISA_AREA = { x: 56, y: 112, w: 488, h: 620 }
+
 function visaPageSvg(ctx: PageContext, record: MemberRecord, index: number, slots: VisaSlot[], no: number, total: number): string {
   const l = look(ctx, record)
   const theme = themeOf(record.term.theme)
   const { piece } = pieces(ctx)
-  const cellOf = (i: number): string => {
-    const slot = slots[i]
-    const x = 85 + (i % 2) * 235
-    const y = 128 + Math.floor(i / 2) * 215
-    if (!slot) return `<circle cx="${x + 75}" cy="${y + 75}" r="72" fill="none" stroke="${LINE}" stroke-width="1.6" stroke-dasharray="5 6" opacity=".55"/>`
+  const side = Math.round(Math.min(STAMP_OF_WIDTH * VISA_AREA.w, STAMP_OF_HEIGHT * VISA_AREA.h))
+  const spot = (i: number) => {
+    const at = spotOf(i)
+    return { x: Math.round(VISA_AREA.x + at.x * VISA_AREA.w - side / 2), y: Math.round(VISA_AREA.y + at.y * VISA_AREA.h - side / 2) }
+  }
+  // straight on the paper, each where the booklet of the screen puts it and with its own tilt
+  const stamps = slots.map((slot, i) => {
+    const { x, y } = spot(i)
     if (slot.kind === 'stamp') {
       const s = slot.stamp
-      const lk = stampLook(s.base_key ?? s.base_name ?? '')
-      const stamp = piece(createElement(Stamp, { seed: s.base_key ?? s.base_name ?? '', name: s.base_name ?? '', round: s.round_number, time: stampTime(s.stamped_at), state: 'done', size: 150, straight: true }), x, y, 150, 150, lk.tilt, sealInkVar(s.base_key ?? s.base_name ?? ''))
-      return `<g style="--stamp-ink:${sealInkVar(s.base_key ?? s.base_name ?? '')}">${stamp}</g>${text(x + 75, y + 172, s.base_name ?? '', { size: 14, weight: 800, anchor: 'middle', stretch: true })}${text(x + 75, y + 188, record.role === 'base' ? `RONDA ${s.round_number}` : `${airportCode(s.base_name ?? '')} · R${s.round_number}`, { size: 9.5, mono: true, spacing: 1.6, fill: FAINT, anchor: 'middle' })}`
+      const seed = s.base_key ?? s.base_name ?? ''
+      const stamp = piece(createElement(Stamp, { seed, name: s.base_name ?? '', round: s.round_number, time: stampTime(s.stamped_at), state: 'done', size: side, straight: true }), x, y, side, side, stampLook(seed).tilt, sealInkVar(seed))
+      return `<g style="--stamp-ink:${sealInkVar(seed)}">${stamp}</g>`
     }
     const top = slot.kind === 'entry' ? 'Visado de entrada' : 'Carrera coordinada'
     const bottom = slot.kind === 'entry' ? `${slot.term} · ${theme.name}` : slot.event
-    return `${piece(createElement(CultureSeal, { culture: slot.culture, theme: slot.theme, top, bottom, size: 150, tilt: 0 }), x, y, 150, 150, i % 2 ? 4 : -5, l.ink, PAPER)}${text(x + 75, y + 172, slot.kind === 'entry' ? 'Visado de entrada' : slot.event, { size: 14, weight: 800, anchor: 'middle', stretch: true })}${text(x + 75, y + 188, slot.kind === 'entry' ? 'BIENVENIDA' : 'COORDINADA', { size: 9.5, mono: true, spacing: 1.6, fill: FAINT, anchor: 'middle' })}`
+    return piece(createElement(CultureSeal, { culture: slot.culture, theme: slot.theme, top, bottom, size: side, tilt: 0 }), x, y, side, side, i % 2 ? 4 : -5, l.ink, PAPER)
+  })
+  if (slots.length < PER_PAGE_PDF) {
+    const { x, y } = spot(slots.length)
+    stamps.push(`<circle cx="${x + side / 2}" cy="${y + side / 2}" r="${Math.round(side * 0.36)}" fill="none" stroke="${LINE}" stroke-width="1.6" stroke-dasharray="5 6" opacity=".55"/>`)
   }
-  // a small generic message under each visa (the same words as the booklet of the screen)
-  const cells = Array.from({ length: PER_PAGE_PDF }, (_, i) => {
-    const slot = slots[i]
-    const note = slot ? text(85 + (i % 2) * 235 + 75, 128 + Math.floor(i / 2) * 215 + 205, visaNote(slot, index * PER_PAGE_PDF + i, record.role).slice(0, 40), { size: 10.5, weight: 600, fill: MUTED, anchor: 'middle' }) : ''
-    return cellOf(i) + note
-  }).join('')
   const earned = visaSlotsOf(record, ctx.data.stamps, ctx.data.records).filter((s) => s.kind !== 'entry').length
   const word = STAMP_WORD[record.role]
-  return page(ctx, l, `${text(56, 96, `VISADOS · ${record.term.name} · PÁGINA ${index + 1}`, { size: 11, mono: true, spacing: 2.4, fill: FAINT })}${text(544, 96, `${earned} ${earned === 1 ? word.one : word.many}`.toUpperCase(), { size: 10, mono: true, spacing: 1.6, fill: l.ink, anchor: 'end' })}<g style="color:${l.ink}">${cells}</g>${index === 0 && earned === 0 ? text(300, 744, 'Las páginas en blanco se llenan con el tiempo.', { size: 12, italic: true, fill: MUTED, anchor: 'middle' }) : ''}`, no, total, l.ink)
+  return page(ctx, l, `${text(56, 96, `VISADOS · ${record.term.name} · PÁGINA ${index + 1}`, { size: 11, mono: true, spacing: 2.4, fill: FAINT })}${text(544, 96, `${earned} ${earned === 1 ? word.one : word.many}`.toUpperCase(), { size: 10, mono: true, spacing: 1.6, fill: l.ink, anchor: 'end' })}<g style="color:${l.ink}">${stamps.join('')}</g>${index === 0 && earned === 0 ? text(300, 744, 'Las páginas en blanco se llenan con el tiempo.', { size: 12, italic: true, fill: MUTED, anchor: 'middle' }) : ''}`, no, total, l.ink)
 }
 
 /** The closing page of an induction: its seal, what the person did in it, a farewell and their own signature. */

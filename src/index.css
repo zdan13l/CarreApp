@@ -5149,3 +5149,15 @@ button.envelope:active:not(.opening) > .env-seal { transform: scale(.95); }
   .arrival-neos span, .pp-screen .arrival .closing-sign { display: none; }
   .arrival-team { font-size: 1.1rem; }
 }
+
+/* la hoja de visados: los sellos van sobre el papel, sin tarjetas, en tres filas de dos */
+.pp-screen .leaf-body.visa-body { display: flex; flex-direction: column; }
+.pp-screen .leaf-body > .slots.bare { position: relative; display: block; flex: 1 0 0; width: 100%; min-height: 0; margin: 0; padding: 0; container-type: size; }
+.bare .slot { position: absolute; width: min(47cqw, 32cqh); aspect-ratio: 1; translate: -50% -50%; }
+.pp-screen .slots.bare .slot .slot-btn, .pp-screen .slots.bare .slot button.slot-btn:hover:not(:disabled) { display: block; width: 100%; height: 100%; min-height: 0; padding: 0; background: transparent; border: 0; border-radius: 50%; box-shadow: none; opacity: 1; }
+.pp-screen .bare .slot-btn > .stamp, .pp-screen .bare .slot-btn > .seal, .pp-screen .bare .slot-btn > [class^='culture-'], .pp-screen .bare .slot-btn > [class^='culture-'] > * { display: block; width: 100% !important; height: 100% !important; margin: 0; }
+.bare .slot-ghost { width: 72%; height: 72%; margin: 14%; }
+.pp-screen .bare .slot.striking::after { top: 50%; }
+.pp-screen .leaf .slot:not(.striking):nth-child(5) button.slot-btn > :first-child { animation-delay: 1.06s; }
+.pp-screen .leaf .slot:not(.striking):nth-child(6) button.slot-btn > :first-child { animation-delay: 1.24s; }
+

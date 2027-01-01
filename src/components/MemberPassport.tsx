@@ -39,6 +39,7 @@ import Insignia from './Insignia'
 import LetterEnvelope from './LetterEnvelope'
 import LetterReader from './LetterReader'
 import NextStop from './NextStop'
+import { spotOf, STAMPS_PER_PAGE } from '../lib/visaSpots'
 import { ArrivalMap, ArrivalMedal } from './Arrival'
 import { arrivalOf, NEOS_LINE, NEOS_TITLE, OUTCOME_WORD, tallyText, type PassportResult } from '../lib/arrival'
 import FutureLetterEditor from './FutureLetterEditor'
@@ -87,7 +88,7 @@ export interface MemberPassportData {
   results?: PassportResult[] | null // the arrival of each record (migration 0077; null before it)
 }
 
-export const PER_PAGE = 4
+export const PER_PAGE = STAMPS_PER_PAGE
 export const MIN_VISA_PAGES = 2 // the pages of an induction that wait for its stamps
 export const BLANK_PAGES = 3 // pages that wait for the next inductions: the first one is the secret ticket of the next
 
@@ -756,7 +757,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
               <span>{earned === 1 ? word.one : word.many}</span>
             </p>
           </header>
-          <div className="leaf-body">
+          <div className="leaf-body visa-body">
             <VisaSlots key={`${record.id}-${spec.index}`} spec={spec} role={role} theme={theme.name} onOpen={setShown} />
             {earned === 0 && spec.index === 0 && (
               <p className="muted member-hint">
@@ -914,7 +915,10 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
   )
 }
 
-/** The four slots of a visa page. The stamps this phone has not shown yet are struck one after the other the first time the page is opened. */
+/**
+ * The stamps of a visa page, straight on the paper in three rows of two. The ones this phone has not shown yet are struck one after the other
+ * the first time the page is opened; where the next one will land there is a faint ring.
+ */
 function VisaSlots({ spec, role, theme, onOpen }: { spec: Extract<PageSpec, { kind: 'visa' }>; role: PassportRole; theme: string; onOpen: (shown: PassportShow) => void }) {
   const [fresh] = useState(() => spec.slots.map((s) => !isStampSeen(s.key)))
   useEffect(() => {
@@ -932,48 +936,48 @@ function VisaSlots({ spec, role, theme, onOpen }: { spec: Extract<PageSpec, { ki
     return () => timers.forEach((t) => window.clearTimeout(t))
   }, [spec.slots, fresh])
   let order = 0
+  const at = (i: number): CSSProperties => {
+    const spot = spotOf(i)
+    return { left: `${spot.x * 100}%`, top: `${spot.y * 100}%` }
+  }
   return (
-    <ul className="slots">
-      {Array.from({ length: PER_PAGE }, (_, i) => spec.slots[i] ?? null).map((s, i) => {
-        const striking = s !== null && fresh[i]
-        const at = striking ? order++ : 0
+    <ul className="slots bare">
+      {spec.slots.map((s, i) => {
+        const striking = fresh[i]
+        const turn = striking ? order++ : 0
         return (
-          <li key={s?.key ?? `blank${spec.record.id}-${spec.index}-${i}`} className={`slot ${s ? 'done' : 'blank'}${striking ? ' striking' : ''}`} style={striking ? ({ ['--n' as string]: at } as CSSProperties) : undefined}>
-            {s ? (
-              <SlotView slot={s} role={role} theme={theme} note={visaNote(s, spec.index * PER_PAGE + i, role)} onOpen={onOpen} />
-            ) : (
-              <div className="slot-btn">
-                <span className="slot-ghost" aria-hidden="true" />
-                <span className="slot-name">&nbsp;</span>
-              </div>
-            )}
+          <li key={s.key} className={`slot done${striking ? ' striking' : ''}`} style={{ ...at(i), ...(striking ? ({ ['--n' as string]: turn } as CSSProperties) : {}) }}>
+            <SlotView slot={s} theme={theme} note={visaNote(s, spec.index * PER_PAGE + i, role)} onOpen={onOpen} />
           </li>
         )
       })}
+      {spec.slots.length < PER_PAGE && (
+        <li className="slot blank" aria-hidden="true" style={at(spec.slots.length)}>
+          <span className="slot-ghost" />
+        </li>
+      )}
     </ul>
   )
 }
 
-function SlotView({ slot, role, theme, note, onOpen }: { slot: VisaSlot; role: PassportRole; theme: string; note: string; onOpen: (shown: PassportShow) => void }) {
-  const open = (label: string, children: ReactNode, name: string, flag: string, detail: PassportShow) => (
-    <button type="button" className="slot-btn" aria-haspopup="dialog" aria-label={label} onClick={() => onOpen(detail)}>
+function SlotView({ slot, theme, note, onOpen }: { slot: VisaSlot; theme: string; note: string; onOpen: (shown: PassportShow) => void }) {
+  // the page carries only the stamp; what it means is said in the window that opens
+  const open = (label: string, children: ReactNode, detail: PassportShow) => (
+    <button type="button" className="slot-btn" aria-haspopup="dialog" aria-label={label} onClick={() => onOpen({ ...detail, note: <p className="slot-note">{note}</p> })}>
       {children}
-      <span className="slot-name">{name}</span>
-      <span className="flap-mini done">{flag}</span>
-      <span className="slot-note">{note}</span>
     </button>
   )
   if (slot.kind === 'entry') {
     const seal = (size: number, tilt: number) => <CultureSeal culture={slot.culture} theme={slot.theme} top="Visado de entrada" bottom={`${slot.term} · ${theme}`} size={size} tilt={tilt} />
-    return open('Ver el visado de entrada', seal(92, -5), 'Visado de entrada', 'Bienvenida', { eyebrow: 'Visado de entrada', title: slot.term, subtitle: 'Tu pasaporte se abrió en esta inducción', kind: 'seal', piece: seal(250, 0), accent: `var(--ink-${cultureOf(slot.theme, slot.culture).ink})` })
+    return open('Ver el visado de entrada', seal(92, -5), { eyebrow: 'Visado de entrada', title: slot.term, subtitle: 'Tu pasaporte se abrió en esta inducción', kind: 'seal', piece: seal(250, 0), accent: `var(--ink-${cultureOf(slot.theme, slot.culture).ink})` })
   }
   if (slot.kind === 'coordinated') {
     const seal = (size: number, tilt: number) => <CultureSeal culture={slot.culture} theme={slot.theme} top="Carrera coordinada" bottom={slot.event} size={size} tilt={tilt} />
-    return open(`Ver el sello de ${slot.event}`, seal(92, 4), slot.event, 'Coordinada', { eyebrow: 'Carrera coordinada', title: slot.event, subtitle: `Cerrada el ${new Date(slot.at).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })}`, kind: 'seal', piece: seal(250, 0) })
+    return open(`Ver el sello de ${slot.event}`, seal(92, 4), { eyebrow: 'Carrera coordinada', title: slot.event, subtitle: `Cerrada el ${new Date(slot.at).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })}`, kind: 'seal', piece: seal(250, 0) })
   }
   const s = slot.stamp
   const stamp = (size: number, straight = false) => <Stamp seed={s.base_key ?? s.base_name ?? ''} name={s.base_name ?? ''} round={s.round_number} time={stampTime(s.stamped_at)} state="done" size={size} straight={straight} />
-  return open(`Ver el sello de ${s.base_name}`, stamp(92), s.base_name ?? 'Base', role === 'base' ? `Ronda ${s.round_number}` : `${airportCode(s.base_name ?? '')} · R${s.round_number}`, {
+  return open(`Ver el sello de ${s.base_name}`, stamp(92), {
     eyebrow: `${STAMP_WORD[s.kind === 'hosted' ? 'base' : 'runner'].verb} · ronda ${s.round_number}`, title: s.base_name ?? 'Base', subtitle: `${s.event_name} · ${airportCode(s.base_name ?? '')}`, kind: 'seal', piece: stamp(250, true),
   })
 }
