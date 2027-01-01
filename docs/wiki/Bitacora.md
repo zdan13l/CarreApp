@@ -2,6 +2,10 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## La lista de hitos, en una ventana (2027-01-01)
+
+- Las tres hojas con todos los hitos salen del pasaporte (y del PDF). La maleta se queda, y «Ver los 36 hitos» abre una ventana con tres pestañas: ganados, en camino (el más cercano primero) y por ganar, cada uno con cómo se gana y su avance. Se eligió entre tres bocetos.
+
 ## Los hitos, en una maleta (2027-01-01)
 
 - La hoja de hitos pasa a ser una maleta: lo ganado son stickers pegados en ella (ocho por maleta, los más antiguos primero) y una etiqueta muestra el que está más cerca. Después vienen tres hojas con todos los hitos. Se eligió entre tres propuestas.
