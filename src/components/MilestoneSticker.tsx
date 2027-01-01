@@ -55,8 +55,8 @@ export function StickerArt({ milestone, named = false }: { milestone: Milestone;
   if (!earned)
     return (
       <>
-        <path d={shape} fill="none" stroke="var(--text-faint)" strokeWidth="2" strokeDasharray="5 5" opacity=".7" />
-        <Icon x={31} y={31} width={38} height={38} color="var(--text-faint)" strokeWidth={1.6} opacity=".55" />
+        <path d={shape} fill="none" stroke="var(--sticker-faint, var(--text-faint))" strokeWidth="2.5" strokeDasharray="5 5" opacity=".65" />
+        <Icon x={31} y={31} width={38} height={38} color="var(--sticker-faint, var(--text-faint))" strokeWidth={1.8} opacity=".6" />
       </>
     )
   const text = family === 'glory' ? 'var(--medal-ink)' : 'var(--puj-white)'

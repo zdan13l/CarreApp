@@ -5148,11 +5148,11 @@ button.envelope:active:not(.opening) > .env-seal { transform: scale(.95); }
   .dni-stats dd { font-size: 1.1rem; }
 }
 
-/* los hitos: la maleta con los stickers ganados y, después, la lista de todos (los que faltan en línea punteada) */
+/* los hitos: la maleta con los stickers ganados y la ventana con todos, que se abre desde ella */
 .pp-screen .milestones-head { display: flex; align-items: end; justify-content: space-between; gap: .6rem; }
 .milestones-count { flex: none; margin: 0; color: var(--text-muted); font-size: .8125rem; font-weight: 700; white-space: nowrap; }
 .milestones-count strong { color: var(--culture-ink); font-size: 1.7rem; font-weight: 900; font-stretch: 76%; font-variant-numeric: tabular-nums; }
-.pp-screen .leaf > .leaf-body.suitcase-body, .pp-screen .leaf > .leaf-body.milestones-body { display: flex; flex-direction: column; }
+.pp-screen .leaf > .leaf-body.suitcase-body { display: flex; flex-direction: column; }
 .suitcase { display: block; flex: 1 1 0; width: 100%; min-height: 11rem; overflow: visible; }
 .sticker-on { --i: 0; }
 .case-sticker[role='button'] { cursor: pointer; }
@@ -5166,15 +5166,26 @@ button.envelope:active:not(.opening) > .env-seal { transform: scale(.95); }
 .tag-bar { display: block; height: .35rem; overflow: hidden; background: var(--border); border-radius: 3px; }
 .tag-bar i { display: block; height: 100%; background: var(--culture-ink); }
 .tag-count { flex: none; color: var(--culture-ink); font-weight: 900; font-variant-numeric: tabular-nums; }
-.pp-screen .all-milestones, .pp-screen .all-milestones:hover:not(:disabled) { flex: none; align-self: center; min-height: 2rem; margin: .2rem 0 0; padding: .2rem .8rem; color: var(--culture-ink); font-size: .8125rem; font-weight: 800; background: transparent; border: 0; box-shadow: none; text-decoration: underline; text-underline-offset: 3px; }
-.milestones { display: grid; flex: 1 0 auto; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: space-evenly; gap: .35rem .25rem; margin: 0; padding: 0; list-style: none; }
-.milestone { min-width: 0; }
-.pp-screen .milestone-btn, .pp-screen .milestone-btn:hover:not(:disabled) { display: flex; flex-direction: column; align-items: center; gap: .1rem; width: 100%; min-height: 0; padding: 0; color: var(--text); background: transparent; border: 0; box-shadow: none; }
-.milestone-btn svg { width: min(3.6rem, 100%); height: auto; aspect-ratio: 1; }
-.milestone-name { font-size: .75rem; font-weight: 800; line-height: 1.05; text-align: center; }
-.milestone-status { color: var(--text-muted); font-size: .75rem; font-weight: 700; line-height: 1.05; }
-.milestone:not(.done) .milestone-name { color: var(--text-muted); }
+.pp-screen .all-milestones, .pp-screen .all-milestones:hover:not(:disabled) { flex: none; align-self: center; min-height: 2.25rem; margin: .4rem 0 0; padding: .35rem 1.2rem; color: var(--puj-white); font-size: .875rem; font-weight: 800; background: var(--sticker-blue); border: 0; border-radius: 99px; box-shadow: 0 6px 14px -8px var(--sticker-blue); }
 @media (prefers-reduced-motion: reduce) { .pp-screen .leaf .sticker-on { animation: none; } }
-@media (min-height: 880px) { .milestone-btn svg { width: min(4.6rem, 100%); } }
-@media (max-height: 740px) { .milestone-btn svg { width: min(2.7rem, 100%); } .milestones { gap: .2rem; } .suitcase { min-height: 9rem; } }
-@media (max-height: 700px) { .pp-screen .milestones-head .doc-kicker { display: none; } .milestone-btn svg { width: min(1.95rem, 100%); } .milestones { gap: .1rem .2rem; } .tag-kicker { display: none; } .pp-screen .all-milestones { min-height: 1.6rem; margin: 0; } }
+@media (max-height: 740px) { .suitcase { min-height: 9rem; } }
+@media (max-height: 700px) { .pp-screen .milestones-head .doc-kicker { display: none; } .tag-kicker { display: none; } .pp-screen .all-milestones { min-height: 1.75rem; margin: .2rem 0 0; padding: .15rem 1rem; } }
+
+.seal-modal.compact.ms-window { grid-template-rows: auto minmax(0, 1fr); width: min(26rem, 100%); height: min(40rem, calc(100dvh - 2rem)); }
+.seal-modal.compact.ms-window .seal-modal-body { padding: 0 .75rem .9rem; }
+.ms-tabs { position: sticky; top: 0; z-index: 1; display: flex; gap: .2rem; margin: 0 0 .6rem; padding: .8rem 0 .4rem; background: var(--surface); }
+.ms-tabs .ms-tab, .ms-tabs .ms-tab:hover:not(:disabled) { flex: 1; min-width: 0; min-height: 2.4rem; padding: .3rem .2rem; color: var(--text-muted); font-size: .75rem; font-weight: 800; white-space: nowrap; background: var(--surface-2); border: 0; border-radius: 10px; box-shadow: none; }
+.ms-tabs .ms-tab[aria-pressed='true'], .ms-tabs .ms-tab[aria-pressed='true']:hover:not(:disabled) { color: var(--puj-white); background: var(--sticker-blue); }
+.ms-list { display: grid; gap: .45rem; margin: 0; padding: 0; list-style: none; }
+.ms-row { --fam: var(--culture-ink); --sticker-faint: var(--fam); }
+.ms-row, .ms-row:hover:not(:disabled) { display: flex; align-items: center; justify-content: flex-start; gap: .7rem; width: 100%; min-height: 0; padding: .55rem .65rem; color: var(--text); text-align: left; background: color-mix(in srgb, var(--fam) 6%, var(--surface)); border: 1px solid color-mix(in srgb, var(--fam) 24%, var(--border)); border-radius: 12px; box-shadow: none; }
+.ms-text { display: flex; flex: 1; flex-direction: column; gap: .2rem; min-width: 0; }
+.ms-name { font-size: .95rem; font-weight: 900; font-stretch: 76%; line-height: 1.05; }
+.ms-how { color: var(--text-muted); font-size: .75rem; font-weight: 500; line-height: 1.25; }
+.ms-bar { display: block; height: .35rem; margin-top: .15rem; overflow: hidden; background: color-mix(in srgb, var(--fam) 16%, var(--surface)); border-radius: 3px; }
+.ms-bar i { display: block; height: 100%; background: var(--fam); }
+.ms-count { flex: none; color: var(--fam); font-size: .95rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.ms-done { display: flex; flex: none; flex-direction: column; align-items: center; padding: .15rem .45rem; color: var(--fam); border: 2px solid var(--fam); border-radius: 6px; transform: rotate(-8deg); }
+.ms-done small { font-size: .75rem; font-weight: 800; }
+.ms-done strong { font-size: .95rem; font-weight: 900; font-stretch: 76%; line-height: 1; }
+.ms-empty { margin: 2rem 1rem; color: var(--text-muted); text-align: center; }

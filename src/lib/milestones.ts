@@ -209,16 +209,9 @@ export function milestonesOf(data: MemberPassportData): Milestone[] {
   })
 }
 
-/** The short line under a milestone: where it was earned, or how far it is. */
-export function milestoneStatus(m: Milestone): string {
-  if (m.earned) return m.term ?? 'Ganado'
-  return m.need > 1 ? `${m.have} de ${m.need}` : 'Por ganar'
-}
-
 export const earnedCount = (milestones: Milestone[]) => milestones.filter((m) => m.earned).length
 
 export const STICKERS_PER_CASE = 8
-export const MILESTONES_PER_PAGE = 12
 
 const chunks = <T>(list: T[], size: number): T[][] => Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, (i + 1) * size))
 
@@ -228,12 +221,20 @@ export function suitcasesOf(milestones: Milestone[]): Milestone[][] {
   return earned.length ? chunks(earned, STICKERS_PER_CASE) : [[]]
 }
 
-/** The list of all of them, by pages. */
-export const milestonePages = (milestones: Milestone[]) => chunks(milestones, MILESTONES_PER_PAGE)
+export type MilestoneTab = 'earned' | 'started' | 'todo'
+
+/** The three lists of the window: what was earned (the latest first), what is on its way (the closest first) and what has not started. */
+export function milestoneGroups(milestones: Milestone[]): Record<MilestoneTab, Milestone[]> {
+  const left = milestones.filter((m) => !m.earned)
+  return {
+    earned: milestones.filter((m) => m.earned).sort((a, b) => byTerm(b.term, a.term)),
+    started: left.filter((m) => m.have > 0).sort((a, b) => b.have / b.need - a.have / a.need || a.need - b.need),
+    todo: left.filter((m) => m.have === 0),
+  }
+}
 
 /** The one that is closest to being earned: the most advanced of the ones in progress, else the first still to come. */
 export function nextMilestone(milestones: Milestone[]): Milestone | null {
-  const left = milestones.filter((m) => !m.earned)
-  const started = left.filter((m) => m.have > 0).sort((a, b) => b.have / b.need - a.have / a.need || a.need - b.need)
-  return started[0] ?? left[0] ?? null
+  const { started, todo } = milestoneGroups(milestones)
+  return started[0] ?? todo[0] ?? null
 }
