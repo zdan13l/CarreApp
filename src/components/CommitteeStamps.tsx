@@ -1,12 +1,14 @@
 // «Tus comités»: one rubber stamp for every induction in a committee, like the entries stamped at a border. Each committee has the shape of its own
-// stamp, and the one of an induction the person coordinated is gold. The same drawing is the sheet of the passport and its page of the PDF, so the
+// stamp, and the one of an induction the person coordinated is not a stamp of ink but a golden medal: a rosette with a crown. The same drawing is the sheet of the passport and its page of the PDF, so the
 // colours arrive already resolved (`palette`) and are set with `style`, where CSS variables work.
 import { useId, type KeyboardEvent } from 'react'
 import { committeeOf, type Committee } from '../lib/committees'
 import type { CommitteeStamp, StampArt, StampSheet } from '../lib/committeeStamps'
 
 export interface StampPalette {
-  ink: (c: Committee, lead: boolean) => string // the ink of a stamp (gold for who coordinated)
+  ink: (c: Committee) => string // the ink of a stamp
+  /** The medal of who coordinated: its foil from dark to light, the face under the letters, the letters, and the deeper ones on the foil band. */
+  medal: { foil: [string, string, string, string]; face: string; ink: string; deep: string }
   gold: string
   paper: string // the letters on a filled band
   faint: string // the committees still waiting
@@ -29,6 +31,11 @@ const SHAPES: Record<string, (r: number) => string> = {
   clausura: (r) => { const w = r * 0.98, h = r * 1.04; return `M${round(-w)} ${round(h)}V${round(-h * 0.18)}C${round(-w)} ${round(-h * 1.28)} ${round(w)} ${round(-h * 1.28)} ${round(w)} ${round(-h * 0.18)}V${round(h)}Z` },
 }
 const shapeOf = (key: string, r: number) => (SHAPES[key] ?? circle)(r)
+
+// the medal of who coordinated: the rays of its rosette, the crown, and the committees whose corners would stick out of it (their face is round)
+const ROSETTE = closed(Array.from({ length: 64 }, (_, i) => { const a = (i * (360 / 64) - 90) * (Math.PI / 180), q = i % 2 ? 69 : 77; return [q * Math.cos(a), q * Math.sin(a)] as Point }))
+const CROWN = 'M-17 -60L-21 -81L-9 -71L0 -87L9 -71L21 -81L17 -60Z'
+const CORNERED = new Set(['carrera', 'clausura'])
 
 // where the stamps fall on the sheet, by how many there are (the sheet is 320 × 436)
 const LAYOUT: Record<number, { scale: number; at: [number, number, number][] }> = {
@@ -73,8 +80,6 @@ function Drawing({ id, c, x, y, r, ink, art }: { id: string; c: Committee; x: nu
   )
 }
 
-const starPath = (cx: number, cy: number, R: number) => closed(Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + (i * Math.PI) / 5, q = i % 2 ? R * 0.43 : R; return [cx + q * Math.cos(a), cy + q * Math.sin(a)] as Point }))
-
 export default function CommitteeStamps({ sheet, palette, art, onOpen }: {
   sheet: StampSheet
   palette: StampPalette
@@ -95,22 +100,62 @@ export default function CommitteeStamps({ sheet, palette, art, onOpen }: {
         }
       : {}
 
-  const stamp = (s: CommitteeStamp, i: number, x: number, y: number, tilt: number, scale: number) => {
-    const c = committeeOf(s.committee)!
-    const ink = palette.ink(c, s.lead)
-    const outline = shapeOf(c.key, 64)
+  const label = (s: CommitteeStamp, c: Committee) => `Comité ${c.name}, inducción ${s.term}${s.lead ? ', lo coordinaste' : ''}`
+
+  /** The letters every stamp carries: the role on top, the drawing, the name and the induction on a band. */
+  const words = (c: Committee, s: CommitteeStamp, i: number, ink: string, band: string, term: string) => {
     const name = c.name.toUpperCase()
     return (
-      <g key={`${s.committee}-${s.term}`} transform={`translate(${x} ${y}) rotate(${tilt}) scale(${scale})`} {...open(c, s.lead, `Comité ${c.name}, inducción ${s.term}${s.lead ? ', lo coordinaste' : ''}`)}>
+      <>
+        <Letters y={-39} size={9.5} spacing={1.6} fill={ink}>{s.lead ? 'COORDI' : 'INDUCCIÓN'}</Letters>
+        <Drawing id={`${uid}s${i}`} c={c} x={0} y={-12} r={25} ink={ink} art={art(c)} />
+        <Letters y={24} size={Math.min(13.5, round(148 / Math.max(name.length, 1)))} spacing={1} fill={ink}>{name}</Letters>
+        <rect x={-28} y={29} width={56} height={19} rx={3} {...(s.lead ? { fill: band } : { style: { fill: band } })} />
+        <Letters y={43} size={s.term.length > 4 ? 10 : 13} spacing={s.term.length > 4 ? 1 : 2.4} fill={term}>{s.term}</Letters>
+      </>
+    )
+  }
+
+  const inked = (c: Committee, s: CommitteeStamp, i: number) => {
+    const ink = palette.ink(c)
+    const outline = shapeOf(c.key, 64)
+    return (
+      <>
+        <path d={outline} strokeWidth="3.6" strokeLinejoin="round" style={{ fill: ink, fillOpacity: 0.07, stroke: ink }} />
+        <path d={outline} transform="scale(.885)" fill="none" strokeWidth="1.3" strokeLinejoin="round" strokeDasharray="2.5 2.6" style={{ stroke: ink }} />
+        {words(c, s, i, ink, ink, palette.paper)}
+      </>
+    )
+  }
+
+  /** Who coordinated does not get a stamp of ink: a golden medal with a rosette and a crown, drawn a little smaller so it takes the same room. */
+  const medal = (c: Committee, s: CommitteeStamp, i: number) => {
+    const { face, ink, deep } = palette.medal
+    const foil = `url(#${uid}m${i})`
+    const outline = CORNERED.has(c.key) ? circle(64) : shapeOf(c.key, 62)
+    return (
+      <g transform="translate(0 6) scale(.86)">
+        <defs>
+          <linearGradient id={`${uid}m${i}`} x1="0" y1="0" x2="1" y2="1">
+            {[0, 0.34, 0.62, 1].map((at, k) => <stop key={at} offset={at} style={{ stopColor: palette.medal.foil[k] }} />)}
+          </linearGradient>
+        </defs>
+        <path d={ROSETTE} transform="translate(0 4)" style={{ fill: ink, fillOpacity: 0.24 }} />
+        <path d={ROSETTE} fill={foil} strokeWidth=".8" style={{ stroke: ink }} />
+        <path d={outline} strokeWidth="5" strokeLinejoin="round" stroke={foil} style={{ fill: face }} />
+        <path d={outline} transform="scale(.885)" fill="none" strokeWidth="1.3" strokeLinejoin="round" style={{ stroke: palette.medal.foil[0] }} />
+        {words(c, s, i, ink, foil, deep)}
+        <path d={CROWN} fill={foil} strokeWidth="1.6" strokeLinejoin="round" style={{ stroke: ink }} />
+      </g>
+    )
+  }
+
+  const stamp = (s: CommitteeStamp, i: number, x: number, y: number, tilt: number, scale: number) => {
+    const c = committeeOf(s.committee)!
+    return (
+      <g key={`${s.committee}-${s.term}`} transform={`translate(${x} ${y}) rotate(${tilt}) scale(${scale})`} {...open(c, s.lead, label(s, c))}>
         <g className="pp-stamp" style={{ animationDelay: `${0.2 + i * 0.12}s` }}>
-          <path d={outline} strokeWidth="3.6" strokeLinejoin="round" style={{ fill: ink, fillOpacity: 0.07, stroke: ink }} />
-          <path d={outline} transform="scale(.885)" fill="none" strokeWidth="1.3" strokeLinejoin="round" strokeDasharray={s.lead ? undefined : '2.5 2.6'} style={{ stroke: ink }} />
-          <Letters y={-39} size={9.5} spacing={1.6} fill={ink}>{s.lead ? 'COORDI' : 'INDUCCIÓN'}</Letters>
-          <Drawing id={`${uid}s${i}`} c={c} x={0} y={-12} r={25} ink={ink} art={art(c)} />
-          <Letters y={24} size={Math.min(13.5, round(148 / Math.max(name.length, 1)))} spacing={1} fill={ink}>{name}</Letters>
-          <rect x={-28} y={29} width={56} height={19} rx={3} style={{ fill: ink }} />
-          <Letters y={43} size={s.term.length > 4 ? 10 : 13} spacing={s.term.length > 4 ? 1 : 2.4} fill={palette.paper}>{s.term}</Letters>
-          {s.lead && <path d={starPath(-33, -43, 6.5) + starPath(33, -43, 6.5)} style={{ fill: ink }} />}
+          {s.lead ? medal(c, s, i) : inked(c, s, i)}
         </g>
       </g>
     )

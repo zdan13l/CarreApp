@@ -599,8 +599,12 @@ function logoImage(ctx: PageContext, key: string, gold: boolean, x: number, y: n
   return `<circle cx="${x + r}" cy="${y + r}" r="${r - 4}" fill="none" stroke="${gold ? '#a47c28' : committeeInk(key, c?.ink ?? 1, c?.color)}" stroke-width="3"/>${text(x + r, y + r + size * 0.14, initial, { size: size * 0.4, weight: 800, fill: gold ? '#a47c28' : committeeInk(key, c?.ink ?? 1, c?.color), anchor: 'middle' })}`
 }
 
-// The inks of the committee stamps on the paper of the PDF: the colour of the committee, and gold for who coordinated it.
-const STAMP_PDF: StampPalette = { ink: (c, lead) => (lead ? '#8a6008' : committeeInk(c.key, c.ink, c.color)), gold: '#8a6008', paper: PAPER, faint: FAINT, line: LINE }
+// The inks of the committee stamps on the paper of the PDF: the colour of the committee; who coordinated it gets a golden medal.
+const STAMP_PDF: StampPalette = {
+  ink: (c) => committeeInk(c.key, c.ink, c.color),
+  medal: { foil: ['#a47c28', '#f7de8f', '#b98b30', '#f4d575'], face: '#fffaf0', ink: '#6e4a00', deep: '#3d2800' },
+  gold: '#8a6008', paper: PAPER, faint: FAINT, line: LINE,
+}
 
 /** «Tus comités»: the collection of stamps, the same drawing as the sheet of the screen. */
 function stampsPage(ctx: PageContext, sheet: StampSheet, index: number, count: number, no: number, total: number): string {

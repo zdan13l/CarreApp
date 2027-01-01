@@ -354,7 +354,7 @@ export default function Preview() {
   if (screen === 'pasaporte-pdf') {
     const query = new URLSearchParams(window.location.search)
     const [culture, career] = sampleCareers[query.get('cultura') ?? 'nordica'] ?? sampleCareers.nordica
-    return <PdfPreview data={memberData('runner', culture, career, query)} />
+    return <PdfPreview data={memberData((query.get('rol') ?? 'runner') as PassportRole, culture, career, query)} />
   }
 
   if (screen === 'comites') {

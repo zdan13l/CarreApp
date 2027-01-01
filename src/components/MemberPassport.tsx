@@ -155,9 +155,10 @@ export type PageSpec =
   | { kind: 'past'; letter: FutureLetter } // a letter to their future self that has opened
   | { kind: 'blank'; n: number }
 
-/** The inks of the committee stamps on the paper of the screen: the colour of the committee, deeper, or the gold of who coordinated it. */
+/** The inks of the committee stamps on the paper of the screen: the colour of the committee, deeper; who coordinated it gets a golden medal. */
 const STAMP_SCREEN: StampPalette = {
-  ink: (c, lead) => (lead ? 'var(--stamp-gold)' : `color-mix(in srgb, ${committeeColour(c.key, c.ink, c.color)} 78%, var(--text))`),
+  ink: (c) => `color-mix(in srgb, ${committeeColour(c.key, c.ink, c.color)} 78%, var(--text))`,
+  medal: { foil: ['var(--foil-a)', 'var(--foil-b)', 'var(--foil-c)', 'var(--foil-d)'], face: 'var(--medal-face)', ink: 'var(--medal-ink)', deep: 'var(--medal-deep)' },
   gold: 'var(--stamp-gold)',
   paper: 'var(--surface)',
   faint: 'var(--text-faint)',
