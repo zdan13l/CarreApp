@@ -182,6 +182,16 @@ describe('one passport for the whole life in the induction', () => {
     expect(pass).toMatch(/stopSong\(\)\s*setShown\(null\)\s*setIndexOpen\(false\)\s*setPhase\('closed'\)/) // closing stops the music and gives the cover back
   })
 
+  it('the passport tab is fixed to the phone (nothing to scroll) and the two account cards of the profile start folded', () => {
+    expect(css).toMatch(/html:has\(\.member-view:not\(\[hidden\]\)\), body:has\(\.member-view:not\(\[hidden\]\)\) \{[^}]*overflow: hidden; overscroll-behavior: none;/)
+    expect(css).toMatch(/\.page:has\(> \.member-view:not\(\[hidden\]\)\) \{ position: fixed; inset: 0;/)
+    expect(css).toMatch(/\.member-view button\.pp-cover\.ghost \{ height: min\(100%, 780px\); \}/)
+    const profile = read('src/components/MemberProfile.tsx')
+    expect(profile).toMatch(/useState<'username' \| 'password' \| null>\(null\)/)
+    for (const which of ['username', 'password']) expect(profile).toContain(`hidden={open !== '${which}'}`)
+    expect(css).toMatch(/\.profile-card \.form\[hidden\] \{ display: none; \}/)
+  })
+
   it('lies on the patterned page of the base; open, its background is the opposite of the theme so the sheet stands out', () => {
     expect(read('src/components/MemberPage.tsx')).toMatch(/className="member-view"/)
     expect(css).toMatch(/html:has\(\.member-view\), body:has\(\.member-view\) \{ background: #fff url\(\/login-pattern\.svg\)/)
