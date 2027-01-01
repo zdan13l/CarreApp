@@ -88,7 +88,7 @@ Historial de **todos los scripts SQL aplicados** en el proyecto de Supabase. Cad
 | 0073 | [`0073_texto_de_la_insignia.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0073_texto_de_la_insignia.sql) | 2026-12-23 | Cada insignia puede llevar el texto que el pasaporte enseña bajo la medalla, escrito por el coordinador |
 | 0074 | [`0074_carrera_de_la_gente.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0074_carrera_de_la_gente.sql) | 2026-12-24 | El pasaporte sabe qué estudia cada persona que enseña, para mostrarlo al tocar su foto |
 | 0075 | [`0075_cartas_largas.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0075_cartas_largas.sql) | 2026-12-31 | Las cartas del pasaporte pueden ser largas: de 700 a 3000 caracteres |
-| 0076 | [`0076_carta_al_futuro.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0076_carta_al_futuro.sql) | **PENDIENTE** | La carta a tu yo del futuro: queda sellada hasta que empiece la siguiente inducción |
+| 0076 | [`0076_carta_al_futuro.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0076_carta_al_futuro.sql) | 2026-12-31 | La carta a tu yo del futuro: queda sellada hasta que empiece la siguiente inducción |
 | — | [`push_setup.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/push_setup.sql) | _pendiente_ | Guarda la clave del envío y programa la revisión cada 10 s (se corre una vez, con tu clave) |
 | — | [`seed_admin.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/seed_admin.sql) | 2026-11-15 | Crea el primer administrador y la Carrera inicial (no es una migración; se corre una vez) |
 
@@ -1100,7 +1100,7 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 
 **Verificación.** `tests/db/carta-al-futuro-0076.test.ts`. A mano: `select to_regclass('public.future_letters');` debe devolver el nombre. Si no se aplica, la app sigue funcionando: el pase sale sin el botón de escribir.
 
-**Aplicada en producción:** no todavía.
+**Aplicada en producción:** sí, el 2026-12-31 (la aplicó el mantenedor a mano en el SQL Editor; comprobado desde fuera: la función y la tabla existen y están cerradas sin sesión).
 
 **Cómo revertir.** `drop function public.my_future_letters(); drop function public.write_future_letter(text); drop function public.next_letter_code(); drop table public.future_letters;` (borra las cartas escritas).
 
