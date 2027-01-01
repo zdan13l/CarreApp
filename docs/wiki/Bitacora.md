@@ -2,6 +2,10 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El documento sin carreras (2027-01-01)
+
+- La hoja del documento ya no escribe las carreras (para eso están las hojas de insignias). El nombre del grupo va sobre el borde entre la foto y el papel, sin gastar espacio; las cuatro cifras quedan sin rayas entre ellas y el logo del grupo va centrado detrás. El PDF igual, con la foto un poco más alta.
+
 ## El documento no aprieta los datos (2027-01-01)
 
 - En teléfonos pequeños los datos ya no se comprimen y el código de barras sale siempre: las cifras van de a dos. Lo que cede es la foto, que queda más baja (recortada sobre todo por los hombros, sin franjas a los lados); donde cabe, sigue siendo el cuadrado completo.
