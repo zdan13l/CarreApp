@@ -2,6 +2,12 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## La carta de quien coordina tu carrera, con su nombre (2027-01-01)
+
+- A nadie le aparecía la carta de su carrera: no había ninguna escrita y, a diferencia de las demás, esa no tenía sobre en espera.
+- Quien coordina una carrera es quien estudia ahí y coordina un comité distinto del Chalecómite. Quien solo coordina el Chalecómite le escribe solo a su comité.
+- El sobre espera desde ya y dice «Carta de Sara» (el nombre sale de la base de datos: migración 0078, **pendiente de aplicar**).
+
 ## El sello de coordi es una medalla dorada (2027-01-01)
 
 - En «Tus comités», el sello de quien coordinó era el mismo de tinta en un dorado oscuro plano y sobre el papel se veía café.

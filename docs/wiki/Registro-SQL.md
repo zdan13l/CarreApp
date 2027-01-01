@@ -90,6 +90,7 @@ Historial de **todos los scripts SQL aplicados** en el proyecto de Supabase. Cad
 | 0075 | [`0075_cartas_largas.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0075_cartas_largas.sql) | 2026-12-31 | Las cartas del pasaporte pueden ser largas: de 700 a 3000 caracteres |
 | 0076 | [`0076_carta_al_futuro.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0076_carta_al_futuro.sql) | 2026-12-31 | La carta a tu yo del futuro: queda sellada hasta que empiece la siguiente inducción |
 | 0077 | [`0077_resultado_en_el_pasaporte.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0077_resultado_en_el_pasaporte.sql) | 2026-12-31 | La llegada en el pasaporte: puesto y encuentros, solo cuando la Carrera se finaliza |
+| 0078 | [`0078_coordi_de_la_carrera.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0078_coordi_de_la_carrera.sql) | pendiente | La coordi de tu carrera, con nombre: el sobre dice «Carta de Sara» |
 | — | [`push_setup.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/push_setup.sql) | _pendiente_ | Guarda la clave del envío y programa la revisión cada 10 s (se corre una vez, con tu clave) |
 | — | [`seed_admin.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/seed_admin.sql) | 2026-11-15 | Crea el primer administrador y la Carrera inicial (no es una migración; se corre una vez) |
 
@@ -1118,4 +1119,18 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 **Aplicada en producción:** sí, el 2026-12-31 (la aplicó el mantenedor a mano en el SQL Editor; comprobado desde fuera: la función y la tabla existen y están cerradas sin sesión).
 
 **Cómo revertir.** `drop trigger events_archive_results on public.events; drop function public.events_archive_results(); drop function public.my_passport_results(); drop function public.save_passport_results(uuid); drop table public.passport_results;`
+
+## 0078 — La coordi de tu carrera, con nombre (2027-01-01)
+
+**Qué cambia.** `my_passport_people()` devuelve además, de clase `career`, quien coordina la carrera de quien inició sesión: alguien de su mismo grupo de carreras que coordina un comité **distinto** del de los neoinductores (Chalecómite). Las columnas y lo que ya devolvía no cambian.
+
+**Por qué.** El sobre de esa carta no aparecía hasta que alguien escribía, y parecía que faltaba. Ahora espera en el pasaporte con el nombre: «Carta de Sara».
+
+**Privacidad.** De esa persona sale lo mismo que ya salía de un compañero: nombre, apodo, foto y carrera.
+
+**Verificación.** `tests/db/coordi-de-la-carrera-0078.test.ts`. A mano: `select prosrc like '%''career''::text%' from pg_proc where proname = 'my_passport_people';` debe dar `true`. Si no se aplica, la app sigue funcionando: el sobre aparece solo cuando la carta ya está escrita.
+
+**Aplicada en producción:** pendiente.
+
+**Cómo revertir.** Volver a ejecutar `supabase/migrations/0074_carrera_de_la_gente.sql`.
 
