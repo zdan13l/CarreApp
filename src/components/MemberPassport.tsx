@@ -371,10 +371,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
         {/* the photo is the protagonist, whole (a short phone narrows it over its own blur), with the names on it */}
         <div className="dni-hero">
           {url ? (
-            <>
-              <img className="dni-hero-blur" src={url} alt="" />
-              <img className="dni-hero-photo" src={url} alt={`Foto de ${person.full_name}`} />
-            </>
+            <img src={url} alt={`Foto de ${person.full_name}`} />
           ) : (
             <span className="dni-hero-initials" aria-hidden="true">{initialsOf(person.full_name)}</span>
           )}

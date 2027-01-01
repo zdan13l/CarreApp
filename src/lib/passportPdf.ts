@@ -358,17 +358,17 @@ function identity(ctx: PageContext, no: number, total: number): string {
   const code = personNumber(person.id, person.birth_date)
   const nickname = person.nickname?.trim() ?? ''
   const shout = (x: number, y: number, value: string, size: number, fill: string) => `<text x="${x}" y="${y}" class="sans" font-size="${size}" font-weight="800" fill="${fill}" text-anchor="middle" style="text-transform:uppercase">${esc(value)}</text>`
-  // the photo is the protagonist, whole over its own blur, with the names on it
-  const HERO = PAGE_W // the photos of the app are square: the sheet gives them a whole square
+  // the photo is the protagonist: full width, what does not fit trimmed mostly from the shoulders, as on a short phone
+  const HERO = 420
   const names = wrap(person.full_name, 40).slice(0, 2)
   const initials = (person.full_name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('') || '?').toUpperCase()
   const picture = ctx.assets.photo
-    ? `<clipPath id="ph"><rect width="${PAGE_W}" height="${HERO}"/></clipPath><filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="16"/></filter>
-      <g clip-path="url(#ph)"><image href="${ctx.assets.photo}" x="-20" y="-20" width="${PAGE_W + 40}" height="${HERO + 40}" preserveAspectRatio="xMidYMid slice" filter="url(#soft)"/><image href="${ctx.assets.photo}" x="0" y="0" width="${PAGE_W}" height="${HERO}" preserveAspectRatio="xMidYMid meet"/></g>`
-    : `<rect width="${PAGE_W}" height="${HERO}" fill="${raw}"/>${text(300, 340, initials, { size: 160, weight: 800, fill: '#ffffff', anchor: 'middle', stretch: true })}`
+    ? `<clipPath id="ph"><rect width="${PAGE_W}" height="${HERO}"/></clipPath>
+      <g clip-path="url(#ph)"><image href="${ctx.assets.photo}" x="0" y="${-Math.round((PAGE_W - HERO) * 0.3)}" width="${PAGE_W}" height="${PAGE_W}" preserveAspectRatio="xMidYMid slice"/></g>`
+    : `<rect width="${PAGE_W}" height="${HERO}" fill="${raw}"/>${text(300, 250, initials, { size: 130, weight: 800, fill: '#ffffff', anchor: 'middle', stretch: true })}`
   const nickY = HERO - 40 - names.length * 22
   const hero = `${picture}
-    <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03163c" stop-opacity=".6"/><stop offset=".18" stop-color="#03163c" stop-opacity="0"/><stop offset=".64" stop-color="#03163c" stop-opacity="0"/><stop offset="1" stop-color="#03163c" stop-opacity=".9"/></linearGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03163c" stop-opacity=".68"/><stop offset=".22" stop-color="#03163c" stop-opacity="0"/><stop offset=".52" stop-color="#03163c" stop-opacity="0"/><stop offset="1" stop-color="#03163c" stop-opacity=".92"/></linearGradient>
     <rect width="${PAGE_W}" height="${HERO}" fill="url(#shade)"/>
     ${text(300, 38, 'PONTIFICIA UNIVERSIDAD JAVERIANA', { size: 11, mono: true, spacing: 2.4, fill: '#ffffff', anchor: 'middle' })}
     ${nickname ? shout(300, nickY, nickname, 78, '#ffffff') : text(300, nickY, 'Sin apodo', { size: 26, fill: '#dfe5f1', anchor: 'middle' })}
@@ -376,37 +376,39 @@ function identity(ctx: PageContext, no: number, total: number): string {
     <defs>${foilDefs}</defs><rect x="0" y="${HERO}" width="${PAGE_W}" height="8" fill="url(#foil)"/>`
   // the career (and the other one), in the colour of its group
   const careers = [career || 'Por definir', ...(secondCareer ? [secondCareer] : [])]
-  const chipW = careers.length > 1 ? 256 : 520
   const chips = careers
     .map((c, i) => {
-      const label = c.slice(0, careers.length > 1 ? 28 : 44)
-      const w = Math.min(chipW, Math.round(label.length * 9.4) + 36)
-      const x = careers.length > 1 ? (i ? 434 : 166) : 300
-      return `<rect x="${x - w / 2}" y="615" width="${w}" height="30" rx="15" fill="${mixHex(raw, '#ffffff', 0.86)}" stroke="${raw}" stroke-opacity=".6"/>${text(x, 635, label, { size: 14, weight: 800, fill: ink, anchor: 'middle' })}`
+      const label = c.slice(0, 44)
+      const w = Math.min(520, Math.round(label.length * 9.4) + 48)
+      const y = 446 + i * 36
+      return `<rect x="${300 - w / 2}" y="${y}" width="${w}" height="30" rx="15" fill="${mixHex(raw, '#ffffff', 0.86)}" stroke="${raw}" stroke-opacity=".6"/>${text(300, y + 20, label, { size: 15, weight: 800, fill: ink, anchor: 'middle' })}`
     })
     .join('')
+  const shift = (careers.length - 1) * 36
   const stats: [string, string][] = [
     ['INGRESÓ', joined || 'Por definir'],
     ['GENERACIÓN', generation || 'Por definir'],
     ...(inductions !== null ? ([['INDUCCIONES', String(inductions)]] as [string, string][]) : []),
     ['EDAD', age === null ? 'Por definir' : `${age} años`],
   ]
-  const column = 520 / stats.length
   const cells = stats
     .map(([k, v], i) => {
-      const x = 40 + column * (i + 0.5)
-      return `${shout(x, 678, v, v.length > 14 ? 13 : v.length > 9 ? 18 : 24, ink)}${text(x, 694, k, { size: 9.5, mono: true, spacing: 1.4, fill: MUTED, anchor: 'middle' })}`
+      const alone = i === stats.length - 1 && i % 2 === 0
+      const x = alone ? 300 : i % 2 ? 422 : 178
+      const y = 524 + Math.floor(i / 2) * 56 + shift
+      return `${shout(x, y, v, v.length > 16 ? 18 : 27, ink)}${text(x, y + 18, k, { size: 9.5, mono: true, spacing: 2, fill: MUTED, anchor: 'middle' })}`
     })
     .join('')
-  const grid = `<path d="${stats.slice(1).map((_, i) => `M${40 + column * (i + 1)} 658V698`).join('')}" stroke="${LINE}"/>`
+  const grid = `<path d="M56 ${549 + shift}H544M300 ${496 + shift}V${602 + shift}" stroke="${LINE}"/>`
   const body = `
-    <g opacity=".1">${groupLogoPiece(ctx, career, 222, 600, 156, raw)}</g>
+    <g opacity=".1">${groupLogoPiece(ctx, career, 160, 452, 280, raw)}</g>
     ${hero}
     ${chips}
     ${grid}
     ${cells}
-    ${person.song ? `${text(56, 718, 'CANCIÓN', { size: 9.5, mono: true, spacing: 2, fill: ink })}${text(140, 718, `${person.song.title} · ${person.song.artist}`.slice(0, 52), { size: 13, weight: 800, fill: INK })}` : ''}
-    ${text(56, 740, `@${person.username}`.slice(0, 30), { size: 12, mono: true, spacing: 1, fill: MUTED })}${text(544, 740, code, { size: 13, mono: true, spacing: 3, weight: 800, fill: ink, anchor: 'end' })}`
+    ${person.song ? `${text(56, 636 + shift, 'CANCIÓN', { size: 9.5, mono: true, spacing: 2, fill: ink })}${text(140, 636 + shift, `${person.song.title} · ${person.song.artist}`.slice(0, 52), { size: 13, weight: 800, fill: INK })}` : ''}
+    ${barcode(code, 56, 652 + shift, 488, 30, INK)}
+    ${text(56, 702 + shift, `@${person.username}`.slice(0, 30), { size: 12, mono: true, spacing: 1, fill: MUTED })}${text(544, 702 + shift, code, { size: 13, mono: true, spacing: 3, weight: 800, fill: ink, anchor: 'end' })}`
   return page(ctx, { culture: 'general', plain: true, mrz: mrzOf(person.full_name, `PUJ<<${careerKey(career).toUpperCase()}<<${code.slice(4)}`) }, body, no, total, ink)
 }
 
