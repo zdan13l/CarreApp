@@ -1,19 +1,23 @@
 import { describe, expect, it } from 'vitest'
 import type { MemberPassportData } from '../../src/components/MemberPassport'
-import { milestonesOf, milestoneStatus, type MilestoneKey } from '../../src/lib/milestones'
+import { stickerLines } from '../../src/components/MilestoneSticker'
+import { FAMILY_NAMES, MILESTONE_COUNT, MILESTONES_PER_PAGE, milestonePages, milestonesOf, milestoneStatus, nextMilestone, STICKERS_PER_CASE, suitcasesOf, type MilestoneKey } from '../../src/lib/milestones'
 
 type Fields = Record<string, unknown>
-const record = (id: string, term: string, fields: Fields = {}) => ({ id, term_id: id, role: 'runner', term: { id, name: term }, committee: null, committee_lead: false, extra_committees: [], extra_leads: [], ...fields })
-const stamp = (record_id: string, kind: string, n: number) => ({ record_id, kind, event_id: 'e', event_name: 'Carrera', base_name: 'Atrio', base_key: 'b', round_number: n, stamped_at: `2026-01-01T00:${String(n).padStart(2, '0')}:00Z` })
+const record = (id: string, term: string, fields: Fields = {}) => ({ id, term_id: id, role: 'runner', culture: 'nordica', term: { id, name: term, theme: 'mitologias' }, committee: null, committee_lead: false, extra_committees: [], extra_leads: [], ...fields })
+const stamp = (record_id: string, kind: string, n: number, fields: Fields = {}) => ({ record_id, kind, event_id: `e-${record_id}`, event_name: 'Carrera', base_name: `Base ${n}`, base_key: 'b', round_number: n, stamped_at: `2026-01-15T15:${String(n).padStart(2, '0')}:00Z`, ...fields })
 const data = (fields: Fields) => ({ person: { inductions: null }, records: [], stamps: [], context: [], ...fields }) as unknown as MemberPassportData
 const of = (d: MemberPassportData, key: MilestoneKey) => milestonesOf(d).find((m) => m.key === key)!
+const earned = (d: MemberPassportData) => milestonesOf(d).filter((m) => m.earned).map((m) => m.key)
 
 describe('the milestones a person collects', () => {
-  it('there are twelve, three of each family, and a new person has only the first flight', () => {
+  it('there are thirty-six, six of each family, and a new person has only the first flight', () => {
     const all = milestonesOf(data({ records: [record('a', '2710')] }))
-    expect(all).toHaveLength(12)
-    for (const family of ['journey', 'role', 'collection', 'glory']) expect(all.filter((m) => m.family === family)).toHaveLength(3)
-    expect(all.filter((m) => m.earned).map((m) => m.key)).toEqual(['first'])
+    expect(MILESTONE_COUNT).toBe(36)
+    expect(all).toHaveLength(36)
+    expect(new Set(all.map((m) => m.key)).size).toBe(36)
+    for (const family of Object.keys(FAMILY_NAMES)) expect(all.filter((m) => m.family === family), family).toHaveLength(6)
+    expect(earned(data({ records: [record('a', '2710')] }))).toEqual(['first'])
   })
 
   it('counts the inductions from before the app and says the code only when it is known', () => {
@@ -25,42 +29,104 @@ describe('the milestones a person collects', () => {
     expect(milestoneStatus(of(d, 'legend'))).toBe('3 de 5')
   })
 
+  it('inductions one after another, whatever the one between semesters', () => {
+    const run = data({ records: ['2810', '2730', '2720', '2710'].map((t) => record(t, t)) })
+    expect(of(run, 'nonstop')).toMatchObject({ earned: true, term: '2810' })
+    const skipped = data({ records: ['2830', '2730', '2710'].map((t) => record(t, t)) })
+    expect(of(skipped, 'nonstop')).toMatchObject({ earned: false, have: 2 })
+  })
+
   it('a disabled induction does not count', () => {
     const d = data({ records: [record('b', '2730', { disabled: true }), record('a', '2710', { disabled: true })] })
     expect(of(d, 'first').earned).toBe(false)
   })
 
-  it('the roles come from the stamps and the committees', () => {
+  it('the roles come from the stamps', () => {
     const d = data({
-      records: [record('a', '2710', { committee: 'caos', extra_committees: ['carrera'], extra_leads: ['carrera'] })],
-      stamps: [stamp('a', 'visited', 1), stamp('a', 'coordinated', 2)],
+      records: [record('a', '2710'), record('b', '2730'), record('c', '2810')],
+      stamps: [stamp('a', 'visited', 1), stamp('a', 'visited', 2), stamp('b', 'visited', 3), stamp('c', 'visited', 4), stamp('a', 'coordinated', 5)],
     })
     expect(of(d, 'runner')).toMatchObject({ earned: true, term: '2710' })
+    expect(of(d, 'marathon')).toMatchObject({ earned: true, term: '2810' }) // Carreras, not stamps
     expect(of(d, 'base').earned).toBe(false)
-    expect(of(d, 'lead').earned).toBe(true)
+    expect(of(d, 'bothsides')).toMatchObject({ earned: false, have: 1 })
     expect(of(d, 'tower').earned).toBe(true)
-    expect(of(d, 'chameleon')).toMatchObject({ earned: false, have: 2 })
   })
 
-  it('three different committees over the years, and ten stamps', () => {
+  it('committees: different ones, the same one, two at once and coordinating them', () => {
     const d = data({
-      records: [record('c', '2810', { committee: 'clausura' }), record('b', '2730', { committee: 'caos' }), record('a', '2710', { committee: 'caos', extra_committees: ['conzumo'] })],
-      stamps: Array.from({ length: 12 }, (_, i) => stamp('a', i % 2 ? 'visited' : 'hosted', i + 1)),
+      records: [
+        record('c', '2810', { committee: 'caos', committee_lead: true }),
+        record('b', '2730', { committee: 'caos', committee_lead: true }),
+        record('a', '2710', { committee: 'caos', extra_committees: ['conzumo'] }),
+      ],
     })
-    expect(of(d, 'chameleon')).toMatchObject({ earned: true, term: '2810' })
-    expect(of(d, 'stamps')).toMatchObject({ earned: true, have: 10 })
+    expect(of(d, 'chameleon')).toMatchObject({ earned: false, have: 2 })
+    expect(of(d, 'allsix')).toMatchObject({ need: 6, have: 2 })
+    expect(of(d, 'loyal')).toMatchObject({ earned: true, term: '2810' })
+    expect(of(d, 'doubleshift')).toMatchObject({ earned: true, term: '2710' })
+    expect(of(d, 'lead')).toMatchObject({ earned: true, term: '2730' })
+    expect(of(d, 'captain')).toMatchObject({ earned: true, term: '2810' })
   })
 
-  it('the podium only with an announced result, and a letter only once it opened', () => {
+  it('stamps, different bases and a birthday in the middle of a Carrera', () => {
+    const d = data({
+      person: { inductions: 1, birth_date: '2005-01-15' },
+      records: [record('a', '2710')],
+      stamps: Array.from({ length: 12 }, (_, i) => stamp('a', i % 2 ? 'visited' : 'hosted', i + 1, { base_name: `Base ${i % 5}` })),
+    })
+    expect(of(d, 'stamps')).toMatchObject({ earned: true, have: 10 })
+    expect(of(d, 'stamps25')).toMatchObject({ earned: false, have: 12 })
+    expect(of(d, 'explorer')).toMatchObject({ earned: false, have: 5 })
+    expect(of(d, 'birthday')).toMatchObject({ earned: true, term: '2710' })
+  })
+
+  it('the Carrera counts only once announced, and a letter opens its capsule only when it opened', () => {
     const records = [record('a', '2710')]
-    const result = { record_id: 'a', announced: false, place: 1 }
+    const matches = ['won', 'won', 'won'].map((outcome, i) => ({ round: i + 1, base: 'Atrio', rival: 'x', outcome }))
     const sealed = { next: '2730', letters: [{ opens_in: '2730', written_at: '', opened: false, message: null }] }
-    const before = data({ records, results: [result], future: sealed })
-    expect(of(before, 'champion').earned).toBe(false)
-    expect(of(before, 'capsule').earned).toBe(false)
-    const after = data({ records, results: [{ ...result, announced: true, place: 3 }], future: { next: '2810', letters: [{ opens_in: '2730', written_at: '', opened: true, message: 'Hola' }] } })
-    expect(of(after, 'podium')).toMatchObject({ earned: true, term: '2710' })
+    const before = data({ records, results: [{ record_id: 'a', announced: false, place: 1, matches }], future: sealed })
+    expect(earned(before)).toEqual(['first', 'letter'])
+    const after = data({ records, results: [{ record_id: 'a', announced: true, place: 3, matches }], future: { next: '2810', letters: [{ opens_in: '2730', written_at: '', opened: true, message: 'Hola' }] } })
+    for (const key of ['firstwin', 'streak', 'unbeaten', 'podium', 'capsule'] as const) expect(of(after, key).earned, key).toBe(true)
     expect(of(after, 'champion').earned).toBe(false)
-    expect(of(after, 'capsule')).toMatchObject({ earned: true, term: '2730' })
+    expect(of(after, 'capsule').term).toBe('2730')
+  })
+
+  it('the mates are different people, counted once', () => {
+    const people = [...Array.from({ length: 11 }, (_, i) => ({ record_id: 'a', kind: 'committee', person_id: `p${i % 9}` })), { record_id: 'a', kind: 'partner', person_id: 'q' }, { record_id: 'a', kind: 'generation', person_id: 'z' }]
+    const d = data({ records: [record('a', '2710')], people })
+    expect(of(d, 'company')).toMatchObject({ earned: true, have: 10 })
+    expect(of(d, 'crowd')).toMatchObject({ earned: false, have: 10 })
+  })
+
+  it('the suitcases hold what was earned, oldest first, and the list holds all of them', () => {
+    const empty = milestonesOf(data({}))
+    expect(suitcasesOf(empty)).toEqual([[]])
+    expect(nextMilestone(empty)?.key).toBe('first')
+    const busy = milestonesOf(data({
+      person: { inductions: 5 },
+      records: ['2810', '2730', '2710'].map((t) => record(t, t, { committee: 'caos', committee_lead: true })),
+      stamps: Array.from({ length: 12 }, (_, i) => stamp('2710', i % 2 ? 'visited' : 'hosted', i + 1)),
+    }))
+    const cases = suitcasesOf(busy)
+    const total = busy.filter((m) => m.earned).length
+    expect(total).toBeGreaterThan(STICKERS_PER_CASE)
+    expect(cases).toHaveLength(Math.ceil(total / STICKERS_PER_CASE))
+    expect(cases.flat()).toHaveLength(total)
+    const terms = cases.flat().map((m) => m.term ?? '')
+    expect(terms).toEqual([...terms].sort())
+    expect(milestonePages(busy)).toHaveLength(36 / MILESTONES_PER_PAGE)
+    expect(nextMilestone(busy)?.earned).toBe(false)
+    expect(nextMilestone(busy)!.have / nextMilestone(busy)!.need).toBeGreaterThan(0.5)
+  })
+
+  it('every name fits on a sticker: two short lines at most', () => {
+    for (const m of milestonesOf(data({}))) {
+      const lines = stickerLines(m.name)
+      expect(lines.length, m.name).toBeLessThanOrEqual(2)
+      for (const line of lines) expect(line.length, m.name).toBeLessThanOrEqual(10)
+      expect(lines.join(' ')).toBe(m.name)
+    }
   })
 })
