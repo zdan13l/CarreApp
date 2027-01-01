@@ -70,8 +70,8 @@ describe('one passport for the whole life in the induction', () => {
     // the identity page is printed in the colour of the group of careers, with its logo as the watermark
     expect(dni).toMatch(/groupStyle\(logo\.colour\)/)
     expect(pass).toMatch(/spec\.kind === 'dni' \? <GroupLogo career=\{career\} size=\{300\} \/>/)
-    expect(css).toMatch(/\.dni-card\s*\{/)
-    expect(css).toMatch(/\.dni-fields > div \{[^}]*border-left: 3px solid var\(--group-ink\)/)
+    expect(css).toMatch(/\.dni-hero \{[^}]*background: var\(--group-ink\)/)
+    expect(css).toMatch(/\.dni-careers \.group-chip \{[^}]*var\(--group-ink\)/)
   })
 
   it('it looks the same for everyone: no version per role and no control tower', () => {
@@ -106,9 +106,10 @@ describe('one passport for the whole life in the induction', () => {
     expect(read('src/components/Seals.tsx')).toMatch(/export function PhotoSeal/)
   })
 
-  it('the identity sheet stays still: name and university centred, everything in sight with no scrolling, and it only scrolls as a last resort', () => {
-    expect(css).toMatch(/\.pp-screen \.dni-head \.doc-kicker, \.pp-screen \.dni-head \.leaf-title \{ text-align: center/)
-    expect(css).toMatch(/\.pp-screen \.leaf-body\.dni-body \{[^}]*justify-content: space-between/)
+  it('the identity sheet stays still: the whole photo with the names centred on it, and it only scrolls as a last resort', () => {
+    expect(css).toMatch(/\.dni-hero img \{[^}]*object-fit: contain/)
+    expect(css).toMatch(/\.dni-hero-name \{[^}]*text-align: center/)
+    expect(css).toMatch(/\.leaf\.dni-leaf \{[^}]*overflow: hidden auto/)
     expect(css).toMatch(/@media \(max-height: 680px\) \{[^}]*\.dni-bars \{ display: none/) // short phones lose the barcode bars before they lose data
     expect(css).not.toMatch(/\.dni-band|\.dni-chip|\.dni-micro/)
   })

@@ -132,8 +132,8 @@ describe('the pages of the passport', () => {
     const [, industrial] = pages(data('runner', { career: 'Ingeniería Industrial' }))
     expect(sistemas).not.toBe(industrial)
     const inks = (s: string) => new Set(s.match(/(?:fill|stroke)="(#[0-9a-f]{6})"/g))
-    // the two groups of careers do not share the colour of the frame of the card
-    const frame = (s: string) => /rx="20"[^>]*stroke="(#[0-9a-f]{6})"/.exec(s)?.[1]
+    // the two groups of careers do not share the colour of the tag of the career
+    const frame = (s: string) => /rx="15"[^>]*stroke="(#[0-9a-f]{6})"/.exec(s)?.[1]
     expect(frame(sistemas)).toBeTruthy()
     expect(frame(sistemas)).not.toBe(frame(industrial))
     expect(inks(sistemas).size).toBeGreaterThan(4)
@@ -141,7 +141,7 @@ describe('the pages of the passport', () => {
     expect(sistemas).not.toContain('DOCUMENTO DE IDENTIDAD') // no golden strip on the identity sheet
     expect(sistemas).not.toContain('>INDUCTOR<') // nor the golden tag under the photo
     expect(sistemas).toContain('>INGRESÓ<')
-    expect(sistemas).toMatch(/<text x="300" y="82"[^>]*text-anchor="middle"[^>]*>PONTIFICIA UNIVERSIDAD JAVERIANA/) // university and name centred
+    expect(sistemas).toMatch(/<text x="300" y="38"[^>]*text-anchor="middle"[^>]*>PONTIFICIA UNIVERSIDAD JAVERIANA/) // university and names centred on the photo
   })
 
   it('the induction opens with its cover (number and theme), then the words of all the coordis, a signed letter', () => {
