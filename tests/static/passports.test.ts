@@ -237,6 +237,9 @@ describe('one passport for the whole life in the induction', () => {
     expect(pass).not.toContain('personas de tu generación') // the photos already say how many
     const name = css.split('\n').find((line) => line.startsWith('.pp-screen .leaf.yearbook .portraits strong {'))!
     expect(name).not.toMatch(/cursive|Great Vibes|font-family/)
+    const frame = css.split('\n').find((line) => line.startsWith('.pp-screen .leaf.yearbook .portraits .portrait {'))!
+    expect(frame).toContain('aspect-ratio: 1;') // the photos are saved square: any other frame cuts the head or the chin
+    expect(read('src/lib/passportPdf.ts')).toContain('w: side, h: side }')
   })
 
   it('has a closing page for every induction, after its visas, in the booklet and in the PDF', () => {
