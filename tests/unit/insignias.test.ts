@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createElement } from 'react'
 import { describe, expect, it } from 'vitest'
+import { plateFit } from '../../src/lib/careers'
 import Insignia, { INSIGNIA_KEYS, MedallaBadge } from '../../src/components/Insignia'
 import { EMBLEM } from '../../src/components/InsigniaEmblems'
 import { rootPath } from '../static/helpers'
@@ -48,15 +49,23 @@ describe('insignia: the final medal', () => {
     const page = read('src/components/MemberPassport.tsx')
     expect(page).toMatch(/<Insignia career=\{m\.career\} size=\{MEDAL_SIZE\.sheet\}/)
     expect(page).toMatch(/<CruzClaver size=\{MEDAL_SIZE\.thumb\}/)
-    for (const piece of ['<CruzClaver size={MEDAL_SIZE.zoom}', 'size={MEDAL_SIZE.zoom} other={m.other}']) expect(page).toContain(piece)
+    for (const piece of ['<CruzClaver size={MEDAL_SIZE.zoom}', 'size={MEDAL_SIZE.zoom}']) expect(page).toContain(piece)
     const pdf = read('src/lib/passportPdf.ts')
-    expect(pdf).toMatch(/Insignia, \{ career: medal\.career, other: medal\.other, size: MEDAL_SIZE\.pdf/)
+    expect(pdf).toMatch(/Insignia, \{ career: medal\.career, size: MEDAL_SIZE\.pdf/)
     expect(pdf).toMatch(/CruzClaver, \{ size: MEDAL_SIZE\.pdf/)
     for (const code of [page, pdf]) expect(code).not.toMatch(/(<CruzClaver|<Insignia) [^>]*size=\{\d/)
   })
-  it('a career the app does not know keeps the old plate instead of breaking', () => {
-    expect(renderToStaticMarkup(createElement(Insignia, { career: 'Arquitectura', size: 80 }))).not.toContain('role="img" aria-label="Insignia de ')
+  it('a career without a drawing gets the generic medal with its own name, as the first career or the second', () => {
+    const micro = renderToStaticMarkup(createElement(Insignia, { career: 'Microbiología', size: 80 }))
+    expect(micro).toContain('aria-label="Insignia de MICROBIOLOGÍA: medalla con cinta"')
+    expect(micro).not.toContain('INGENIERÍA') // it is not an engineering
     expect(renderToStaticMarkup(createElement(Insignia, { career: 'Ingeniería de Sistemas', size: 80 }))).toContain('aria-label="Insignia de SISTEMAS: medalla con cinta"')
+  })
+  it('the name under a medal is fitted to its plate by its longest word, so no word is cut in two', () => {
+    expect(plateFit('Microbiología')).toEqual({ word: 13, long: false, narrow: false })
+    expect(plateFit('Redes y Telecomunicaciones')).toEqual({ word: 18, long: true, narrow: true })
+    expect(read('src/index.css')).toMatch(/\.medal-plate strong \{[^}]*font-size: clamp\(\.75rem, calc\(\(min\(100cqw, var\(--plate\)\)[^}]*var\(--word\)/)
+    expect(read('src/components/MemberPassport.tsx')).toMatch(/'--word': plateFit\(plate\.name\)\.word/)
   })
   it('uses the flag and foil variables of the design system, never colour literals, the same in both modes', () => {
     for (const f of ['src/components/Insignia.tsx', 'src/components/MedalRibbon.tsx', 'src/components/InsigniaEmblems.tsx']) expect(read(f), f).not.toMatch(/#[0-9a-fA-F]{3,8}\b/)
