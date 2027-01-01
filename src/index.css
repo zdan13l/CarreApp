@@ -4488,30 +4488,12 @@ button.pp-icon-btn.ghost:disabled { opacity: .35; }
 button.song-chip.ghost { --played: 0%; position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; min-height: 44px; padding: 0; color: var(--on-hero); background: conic-gradient(var(--on-hero-gold) var(--played), rgba(255, 255, 255, .24) 0); border: 0; border-radius: 50%; box-shadow: 0 8px 14px -8px rgba(0, 0, 0, .7); transition: transform .15s cubic-bezier(.23, 1, .32, 1); }
 button.song-chip.ghost:hover:not(:disabled) { background: conic-gradient(var(--on-hero-gold) var(--played), rgba(255, 255, 255, .4) 0); border-color: transparent; }
 button.song-chip.ghost:active { transform: scale(.94); }
-.song-chip-disc, .song-toast-disc { display: grid; place-items: center; overflow: hidden; color: var(--on-hero-gold); background: repeating-radial-gradient(circle at 50% 50%, #000 0 2px, #1b2a66 2px 3px); border-radius: 50%; }
+.song-chip-disc { display: grid; place-items: center; overflow: hidden; color: var(--on-hero-gold); background: repeating-radial-gradient(circle at 50% 50%, #000 0 2px, #1b2a66 2px 3px); border-radius: 50%; }
 .song-chip-disc { grid-area: 1 / 1; width: 38px; height: 38px; }
-.song-chip-disc img, .song-toast-disc img { width: 100%; height: 100%; object-fit: cover; }
-.song-chip.playing .song-chip-disc, .song-toast.playing .song-toast-disc { animation: song-spin 6s linear infinite; }
+.song-chip-disc img { width: 100%; height: 100%; object-fit: cover; }
+.song-chip.playing .song-chip-disc { animation: song-spin 6s linear infinite; }
 .song-chip-glyph { position: absolute; right: -2px; bottom: -2px; display: grid; place-items: center; width: 19px; height: 19px; color: var(--on-gold); background: var(--foil); border: 2px solid var(--pass-navy); border-radius: 50%; }
 @keyframes song-spin { to { transform: rotate(360deg); } }
-.song-toast { position: absolute; z-index: 6; top: calc(env(safe-area-inset-top) + 4.6rem); left: 0; right: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: .7rem; width: min(calc(100% - 1.6rem), 420px); margin: 0 auto; padding: .5rem .55rem .5rem .5rem; color: var(--on-hero); background: color-mix(in srgb, var(--pass-navy) 84%, transparent); border: 1px solid color-mix(in srgb, var(--on-hero-gold) 55%, transparent); border-radius: 24px; box-shadow: 0 20px 32px -14px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .16); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); animation: toast-in .45s cubic-bezier(.23, 1, .32, 1) both, toast-out .4s cubic-bezier(.23, 1, .32, 1) 3.8s forwards; }
-.song-toast-disc { width: 46px; height: 46px; box-shadow: 0 0 0 2px color-mix(in srgb, var(--on-hero-gold) 70%, transparent); }
-.song-toast-info { display: grid; min-width: 0; line-height: 1.25; }
-.song-toast-info small { color: var(--on-hero-gold); font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.song-toast-info strong, .song-toast-info span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.song-toast-info strong { font-size: .98rem; }
-.song-toast-info span { color: var(--on-hero-muted); font-size: .875rem; }
-.song-toast-bars { display: flex; align-items: flex-end; gap: 3px; height: 18px; }
-.song-toast-bars b { width: 4px; height: 24%; background: var(--on-hero-gold); border-radius: 2px; opacity: .5; }
-.song-toast.playing .song-toast-bars b { opacity: 1; animation: song-bar .9s ease-in-out infinite; }
-.song-toast.playing .song-toast-bars b:nth-child(2) { animation-delay: -.3s; }
-.song-toast.playing .song-toast-bars b:nth-child(3) { animation-delay: -.6s; }
-.song-toast.playing .song-toast-bars b:nth-child(4) { animation-delay: -.15s; }
-button.song-toast-btn.ghost { display: grid; place-items: center; width: 42px; height: 42px; min-height: 42px; padding: 0; color: var(--on-gold); background: var(--foil); border: 0; border-radius: 50%; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5); }
-button.song-toast-btn.ghost:hover:not(:disabled) { background: var(--foil); border-color: transparent; }
-@keyframes song-bar { 0%, 100% { height: 22%; } 50% { height: 100%; } }
-@keyframes toast-in { from { opacity: 0; transform: translateY(-16px) scale(.94); } }
-@keyframes toast-out { to { opacity: 0; transform: translateY(-10px) scale(.97); } }
 
 /* identidad: sin logo en el encabezado y con la foto grande */
 
@@ -4566,7 +4548,7 @@ button.song-toast-btn.ghost:hover:not(:disabled) { background: var(--foil); bord
   .pp-screen .leaf-title { font-size: 1.3rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .song-chip.playing .song-chip-disc, .song-toast, .song-toast.playing .song-toast-disc, .song-toast.playing .song-toast-bars b, .slot.striking, .slot.striking .slot-btn > :first-child, .slot.striking::after { animation: none; }
+  .song-chip.playing .song-chip-disc, .slot.striking, .slot.striking .slot-btn > :first-child, .slot.striking::after { animation: none; }
 }
 
 /* identidad: un documento de verdad, impreso con el color del grupo de carrera */
