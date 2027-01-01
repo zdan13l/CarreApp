@@ -2,6 +2,10 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El documento no aprieta los datos (2027-01-01)
+
+- En teléfonos pequeños los datos ya no se comprimen y el código de barras sale siempre: las cifras van de a dos. Lo que cede es la foto, que queda más baja (recortada sobre todo por los hombros, sin franjas a los lados); donde cabe, sigue siendo el cuadrado completo.
+
 ## La foto del documento, cuadrada (2027-01-01)
 
 - La foto del documento de identidad es ahora un cuadrado completo, como las fotos que se suben; antes los teléfonos bajitos la aplastaban a un rectángulo con franjas. En esas hojas los datos se cierran (las cuatro cifras en una fila, sin código de barras) para que quepa.
