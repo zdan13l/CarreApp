@@ -11,10 +11,10 @@ const record = (name: string, extra: Partial<MemberRecord> = {}): MemberRecord =
 const data = (records: MemberRecord[]): MemberPassportData => ({ person: { id: 'p', username: 'ana', full_name: 'Ana', photo_path: null }, records, stamps: [], context: [] })
 
 describe('the index of the passport', () => {
-  it('cuts the booklet into chapters: identity, committees, one per induction (newest first) and what comes', () => {
+  it('cuts the booklet into chapters: identity, committees, milestones, one per induction (newest first) and what comes', () => {
     const sections = indexOf(pageSpecsOf(data([record('2720'), record('2710')])))
-    expect(sections.map((s) => s.title)).toEqual(['Tu identidad', 'Los comités', 'Inducción 2720', 'Inducción 2710', 'Lo que viene'])
-    expect(sections[2].subtitle).toBe('Temática Mitologías')
+    expect(sections.map((s) => s.title)).toEqual(['Tu identidad', 'Los comités', 'Los hitos', 'Inducción 2720', 'Inducción 2710', 'Lo que viene'])
+    expect(sections[3].subtitle).toBe('Temática Mitologías')
   })
 
   it('every page is in the index once, at its position, and the blank ones are a single line', () => {
