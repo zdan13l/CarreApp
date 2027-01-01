@@ -2,6 +2,10 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## La ventana de tu canción (2027-01-01)
+
+- Al tocar el disco de la barra del pasaporte se abre un «Pase de escucha»: carátula, título, artista, el avance de los 30 segundos, pausar o reproducir, y en el talón «Escuchar en Apple Music» para oírla completa (abre fuera de la app y pausa la muestra). Antes el disco pausaba directamente. Se eligió entre tres bocetos.
+
 ## La pestaña del pasaporte fija y el perfil plegado (2027-01-01)
 
 - La pestaña «Pasaporte» ya no se desliza: la portada toma el alto que queda en el teléfono (en los bajitos se quitan primero las líneas de lectura). Solo un teléfono acostado desliza.
