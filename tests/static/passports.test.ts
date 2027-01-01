@@ -604,7 +604,7 @@ describe('the letters are closed envelopes', () => {
   })
 
   it('opens with Escape closing the letter first, and the arrows not turning the page under it', () => {
-    expect(read('src/components/MemberPassport.tsx')).toMatch(/if \(reading\) \{\s*if \(e\.key === 'Escape'\) setReading\(false\)/)
+    expect(read('src/components/MemberPassport.tsx')).toMatch(/if \(reading \|\| writing\) \{[^}]*if \(e\.key !== 'Escape'\) return\s*setReading\(false\)\s*setWriting\(false\)/)
   })
 })
 

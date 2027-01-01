@@ -221,7 +221,23 @@ describe('the pages of the passport', () => {
     expect(svgs[9]).toContain('>2720<')
     expect(svgs[9]).toContain('CASAS DE')
     expect(svgs[9]).not.toContain('Nórdica')
-    expect(svgs[27]).toContain('PÁGINAS PARA TUS PRÓXIMAS INDUCCIONES')
+    expect(svgs[27]).toContain('PRÓXIMA PARADA') // the secret ticket of the next induction
+    expect(svgs[28]).toContain('PÁGINAS PARA TUS PRÓXIMAS INDUCCIONES')
+  })
+
+  it('print the ticket of the next induction with the sealed letter on board, and an opened letter whole before it', () => {
+    const before = pages(data()).length
+    const d = data()
+    d.future = { next: '2730', letters: [
+      { opens_in: '2710', written_at: '2026-05-08T12:00:00', opened: true, message: 'Hola desde el pasado' },
+      { opens_in: '2730', written_at: '2026-12-31T12:00:00', opened: false, message: null },
+    ] }
+    const svgs = pages(d)
+    expect(svgs).toHaveLength(before + 1)
+    expect(svgs.at(-3)).toContain('Hola desde el pasado')
+    expect(svgs.at(-2)).toContain('INDUCCIÓN 2730')
+    expect(svgs.at(-2)).toContain('Tu carta va a bordo')
+    expect(svgs.at(-2)).not.toContain('Embarque por abrir')
   })
 
   it('grow with the stamps of an induction (six visas per page of the PDF) and never fewer than the empty pages that wait', () => {

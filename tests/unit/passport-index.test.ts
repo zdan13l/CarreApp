@@ -23,8 +23,9 @@ describe('the index of the passport', () => {
     const pages = entries.map((e) => e.page)
     expect(pages).toEqual([...pages].sort((a, b) => a - b))
     expect(new Set(pages).size).toBe(pages.length)
+    expect(entries.filter((e) => e.label === 'Próxima parada')).toHaveLength(1) // the secret ticket of the next induction
     expect(entries.filter((e) => e.label === 'Páginas en blanco')).toHaveLength(1)
-    expect(entries.length).toBe(specs.filter((s) => s.kind !== 'blank').length + 1)
+    expect(entries.length).toBe(specs.filter((s) => s.kind !== 'blank').length + 2)
   })
 
   it('names the pages of an induction in the order they come', () => {
