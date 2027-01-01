@@ -6,6 +6,7 @@ Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
 - Franja del color del sello con el nombre, el sello montado en un disco sobre el borde y las fotos como de álbum, tres por fila, con el apodo en la letra de la app (sin cursiva). La propia va en dorado. Con dos generaciones, el disco se alarga para los dos sellos. Igual en el PDF.
 - Se quitó «Contigo, N personas de tu generación»: las fotos ya lo dicen. Elegido entre tres propuestas.
+- Las fotos del álbum son cuadradas, como se guardan: el primer marco, apaisado, les cortaba la cabeza y la barbilla. La franja y el disco se redujeron para que sigan cabiendo nueve. Una foto antigua alta se encuadra hacia arriba, donde está la cara.
 
 ## Las hojas de cada subtemática, a juego con su medalla (2026-12-31)
 - «Tu subtemática» es azul y oro como la medalla y todo cuelga de un estandarte del color de la cultura: la medalla y, debajo, una placa con el logo y el nombre del grupo de carrera en dorado (elegido entre tres propuestas). Se quitaron la frase de la cultura, «Tu grupo de carrera» y «Con tu grupo te tocó…», que repetían lo que ya se ve.
