@@ -192,6 +192,14 @@ describe('one passport for the whole life in the induction', () => {
     expect(css).toMatch(/\.profile-card \.form\[hidden\] \{ display: none; \}/)
   })
 
+  it('the photo of the identity sheet is a whole square and the logo of the group lies whole under it, on screen and in the PDF', () => {
+    expect(css).toMatch(/\.pp-screen \.leaf > \.dni-hero \{[^}]*aspect-ratio: 1;/)
+    expect(css).toMatch(/\.leaf\.dni-leaf \{ container-type: size;/)
+    expect(css).toMatch(/\.leaf\.dni-leaf > \.leaf-mark\.group \{ top: min\(100cqw \+ 1\.9rem, 100cqh - 9\.5rem\)/) // never behind the photo
+    expect(css).toMatch(/@container \(min-aspect-ratio: 1 \/ 2\) \{[\s\S]*?grid-auto-flow: column/) // short sheets: the four figures in one row
+    expect(read('src/lib/passportPdf.ts')).toMatch(/const HERO = PAGE_W/)
+  })
+
   it('lies on the patterned page of the base; open, its background is the opposite of the theme so the sheet stands out', () => {
     expect(read('src/components/MemberPage.tsx')).toMatch(/className="member-view"/)
     expect(css).toMatch(/html:has\(\.member-view\), body:has\(\.member-view\) \{ background: #fff url\(\/login-pattern\.svg\)/)
