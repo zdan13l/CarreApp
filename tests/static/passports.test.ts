@@ -100,7 +100,7 @@ describe('one passport for the whole life in the induction', () => {
     expect(pass).toMatch(/export const BLANK_PAGES = 3/)
     expect(pass).toMatch(/className="theme-number">\{record\.term\.name\}/) // the cover of the induction: its number...
     expect(pass).toMatch(/\{theme\.name\}<\/h2>/) // ...and its theme
-    expect(pass).toMatch(/lettersOf\(record, data\.person\.joined_term/) // the letters written to this person, each with its signature
+    expect(pass).toMatch(/lettersOf\(record, data\.words \?\? \[\], readerOf\(data, record\)\)/) // the letters written to this person, each with its signature
   })
 
   it('the pages of an induction come in ONE order: cover, words of all the coordis, subtheme, words of the coordi of the group, committee and its words, group or base, visas', () => {
@@ -652,7 +652,7 @@ describe('the letters are closed envelopes', () => {
     const envelope = read('src/components/LetterEnvelope.tsx')
     expect(envelope).not.toMatch(/message/)
     const booklet = read('src/components/MemberPassport.tsx')
-    expect(booklet).toMatch(/<LetterEnvelope [^>]*waiting=\{written \? null : emptyLetter\(kind, of, spec\.letter\.author\)\}/)
+    expect(booklet).toMatch(/<LetterEnvelope [^>]*waiting=\{written \? null : emptyLetter\(kind, spec\.letter\.author\)\}/)
     expect(booklet.match(/written\.message/g)).toHaveLength(1) // only what is read once the envelope is open
     expect(booklet).toMatch(/<LetterReader [^>]*message=\{written\.message\}/)
   })

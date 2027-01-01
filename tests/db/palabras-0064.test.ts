@@ -30,30 +30,33 @@ async function person(termId: string, record: { committee?: string; lead?: boole
   )
   return u.id
 }
-const add = (termId: string, kind: string, committee: string | null, message = 'Hola', signature: string | null = null) =>
-  db.sql(`insert into public.passport_words (term_id, kind, committee, message, signature) values ($1, $2, $3, $4, $5)`, [termId, kind, committee, message, signature])
+const add = (termId: string, kind: string, committee: string | null, message = 'Hola', signature: string | null = null, coordi: string | null = null) =>
+  db.sql(`insert into public.passport_words (term_id, kind, committee, message, signature, coordi_id) values ($1, $2, $3, $4, $5, $6)`, [termId, kind, committee, message, signature, coordi])
 const kindsFor = async (user: string, termId: string) =>
   (await db.asUser(user).sql<{ kind: string; committee: string | null }>(`select kind, committee from public.passport_words where term_id = $1`, [termId])).map((r) => `${r.kind}:${r.committee ?? ''}`).sort()
 
 describe('who reads each text', () => {
-  it('everybody reads the coordis and the committees; the other three only who they are written to', async () => {
+  it('everybody reads the coordis; each other text only who it is written to', async () => {
     const t = await newTerm()
-    await add(t.id, 'coordis', null)
-    await add(t.id, 'committee', 'caos')
-    await add(t.id, 'to_lead', 'caos')
-    await add(t.id, 'to_neos', 'bienvenida')
-    await add(t.id, 'from_neos', 'bienvenida')
-    const everybody = ['committee:caos', 'coordis:']
     const member = await person(t.id, { committee: 'caos' })
     const lead = await person(t.id, { committee: 'caos', lead: true })
     const extraLead = await person(t.id, { committee: 'meraki', extra: ['caos'], extraLeads: ['caos'] })
     const welcoming = await person(t.id, { committee: 'meraki', extra: ['bienvenida'] })
+    const other = await person(t.id, { committee: 'bienvenida' })
     const neo = await person(t.id, {}, t.name)
-    expect(await kindsFor(member, t.id)).toEqual(everybody)
-    expect(await kindsFor(lead, t.id)).toEqual([...everybody, 'to_lead:caos'].sort())
-    expect(await kindsFor(extraLead, t.id)).toEqual([...everybody, 'to_lead:caos'].sort())
-    expect(await kindsFor(welcoming, t.id)).toEqual([...everybody, 'from_neos:bienvenida'].sort())
-    expect(await kindsFor(neo, t.id)).toEqual([...everybody, 'to_neos:bienvenida'].sort())
+    await add(t.id, 'coordis', null)
+    await add(t.id, 'committee', 'caos')
+    await add(t.id, 'to_lead', 'caos')
+    await add(t.id, 'to_neos', 'bienvenida') // the app no longer writes it (0078); the database still takes it
+    await add(t.id, 'from_neos', 'bienvenida', 'Hola', null, welcoming)
+    const caos = ['committee:caos', 'coordis:'] // the letter of a committee is read by its people only (0078)
+    expect(await kindsFor(member, t.id)).toEqual(caos)
+    expect(await kindsFor(lead, t.id)).toEqual([...caos, 'to_lead:caos'].sort())
+    expect(await kindsFor(extraLead, t.id)).toEqual([...caos, 'to_lead:caos'].sort())
+    expect(await kindsFor(welcoming, t.id)).toEqual(['coordis:', 'from_neos:bienvenida']) // what the new inductors wrote to them
+    expect(await kindsFor(other, t.id)).toEqual(['coordis:']) // another member of the same committee does not read it
+    expect(await kindsFor(neo, t.id)).toEqual(['coordis:', 'to_neos:bienvenida'])
+    await expect(add(t.id, 'from_neos', 'bienvenida')).rejects.toThrow() // a letter of the new inductors names who receives it
     expect((await kindsFor(await getAdmin(db), t.id)).length).toBe(5)
     expect((await db.asAnon().sql(`select * from public.passport_words`).catch(() => [])).length).toBe(0)
   })
