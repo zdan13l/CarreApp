@@ -2354,8 +2354,6 @@ button.profile-remove.ghost:hover:not(:disabled) { color: var(--on-hero); backgr
 .alias-name.gold { color: var(--gold-ink); }
 .seal-btn { flex: none; display: grid; place-items: center; min-height: 0; padding: 0; background: transparent; border: 0; border-radius: 50%; }
 .seal-btn:hover:not(:disabled) { background: transparent; }
-.committee-seal-row { display: grid; justify-items: center; gap: .3rem; margin-top: .9rem; }
-.committee-tagline { margin: 0; color: var(--culture-ink); font-stretch: 76%; font-weight: 800; font-size: 1.2rem; text-transform: uppercase; letter-spacing: .04em; }
 .slot-ghost.big { width: 150px; height: 150px; }
 .seal.photo-seal { color: var(--foil-c); }
 .dni-slots { margin-top: 1rem; }
@@ -4502,11 +4500,7 @@ button.song-toast-btn.ghost:hover:not(:disabled) { background: var(--foil); bord
 .portraits strong { max-width: 100%; font-size: .875rem; line-height: 1.15; overflow-wrap: anywhere; }
 .portraits small { max-width: 100%; color: var(--text-muted); font-size: .75rem; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
 .portraits.l strong, .portraits.m strong { color: var(--culture-ink); font-size: 1.2rem; font-stretch: 76%; }
-.pp-screen .committee-page .committee-seal-row { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .8rem; width: 100%; }
-.committee-id { display: grid; gap: .5rem; min-width: 0; }
-.pp-screen .committee-id .committee-tagline { margin: 0; text-align: left; }
-.pp-screen .committee-id .pp-role { justify-content: flex-start; margin: 0; padding: .45rem .6rem; font-size: .875rem; line-height: 1.2; }
-.pp-screen .leaf-body.committee-page .folk-block, .team-mates { display: grid; gap: .6rem; margin-top: .9rem; }
+.team-mates { display: grid; gap: .6rem; margin-top: .9rem; }
 .team-mates .alias-label { text-align: center; }
 
 /* la pareja del grupo (o el trío) con su foto, y el coordi del comité */
@@ -4514,10 +4508,7 @@ button.song-toast-btn.ghost:hover:not(:disabled) { background: var(--foil); bord
 
 /* las hojas llenan el espacio: lo de arriba, lo del centro y lo de abajo se reparten el alto */
 .pp-screen .leaf-body.subtheme-page, .pp-screen .leaf-body.committee-page, .pp-screen .leaf-body.team-page, .pp-screen .leaf-body.closing-page { justify-content: space-evenly; }
-.pp-screen .committee-seal-row { gap: .6rem; margin-top: .3rem; }
 .pp-about { margin: 0 0 .9rem; color: var(--text); font-size: .98rem; line-height: 1.55; }
-.pp-role { display: flex; align-items: center; justify-content: center; gap: .5rem; margin: .2rem 0 0; padding: .6rem .9rem; color: var(--culture-ink); font-weight: 800; background: color-mix(in srgb, var(--culture-ink) 10%, var(--surface-2)); border: 1px solid color-mix(in srgb, var(--culture-ink) 35%, var(--border)); border-radius: 12px; }
-.pp-role.gold { color: var(--on-gold); background: var(--foil); border-color: transparent; }
 
 /* las cartas: renglones de cuaderno en toda la hoja, saludo y la firma al pie */
 .pp-screen .leaf-body.letter-page { padding-top: 0; background-image: repeating-linear-gradient(to bottom, transparent 0 calc(1.75rem - 1px), color-mix(in srgb, var(--culture-ink) 16%, transparent) calc(1.75rem - 1px) 1.75rem); background-attachment: local; }
@@ -4731,7 +4722,7 @@ button.ghost.portrait-btn, button.ghost.portrait-btn:hover:not(:disabled) { disp
    each seal ends with its own tilt. */
 @keyframes seal-press { 0% { opacity: 0; transform: translateY(-26px) scale(2.1) rotate(-16deg); } 52% { opacity: 1; transform: scale(.92) rotate(2deg); } 74% { transform: scale(1.05); } }
 .pp-show.seal .pp-show-piece > * { animation: seal-press .66s cubic-bezier(.2, .9, .2, 1) .18s backwards; }
-.pp-screen .leaf :is(.theme-medallion > .seal-btn, .subtheme-seal > .seal-btn, .committee-seal-row > .seal-btn, .year-disc > .seal-btn, .team-seal, .closing-seal) > * { animation: seal-land .66s cubic-bezier(.2, .9, .2, 1) .34s backwards; }
+.pp-screen .leaf :is(.theme-medallion > .seal-btn, .subtheme-seal > .seal-btn, .committee-emblem > .seal-btn, .year-disc > .seal-btn, .team-seal, .closing-seal) > * { animation: seal-land .66s cubic-bezier(.2, .9, .2, 1) .34s backwards; }
 .pp-screen .leaf .slot:not(.striking) button.slot-btn > :first-child { animation: seal-press .66s cubic-bezier(.2, .9, .2, 1) .34s backwards; }
 .pp-screen .leaf .slot:not(.striking):nth-child(2) button.slot-btn > :first-child { animation-delay: .52s; }
 .pp-screen .leaf .slot:not(.striking):nth-child(3) button.slot-btn > :first-child { animation-delay: .7s; }
@@ -4757,7 +4748,7 @@ button.ghost.portrait-btn, button.ghost.portrait-btn:hover:not(:disabled) { disp
 /* On a sheet the seal comes down from close by, above everything else. Starting at twice its size it lay over the photos (even while still
    invisible) and the phone redrew them: they jumped until the stamp was done */
 @keyframes seal-land { 0% { opacity: 0; transform: translateY(-8px) scale(1.25) rotate(-10deg); } 52% { opacity: 1; transform: scale(.94) rotate(2deg); } 74% { transform: scale(1.04); } }
-.pp-screen .leaf :is(.theme-medallion > .seal-btn, .subtheme-seal > .seal-btn, .committee-seal-row > .seal-btn, .year-disc > .seal-btn, .team-seal, .closing-seal) { position: relative; z-index: 2; }
+.pp-screen .leaf :is(.theme-medallion > .seal-btn, .subtheme-seal > .seal-btn, .committee-emblem > .seal-btn, .year-disc > .seal-btn, .team-seal, .closing-seal) { position: relative; z-index: 2; }
 
 /* La portada de una inducción es de la temática entera, no de la subtemática de quien la mira: esmalte azul y oro, como su medalla, en modo claro y oscuro */
 .pp-screen .leaf.theme-page, :root:not([data-theme='light']) .pp-screen .leaf.theme-page {
@@ -4863,3 +4854,58 @@ button.ghost.portrait-btn, button.ghost.portrait-btn:hover:not(:disabled) { disp
 .pp-screen .pp-stamp { transform-box: fill-box; transform-origin: center; animation: seal-land .66s cubic-bezier(.2, .9, .2, 1) backwards; }
 .pp-show-note em { display: block; margin-bottom: .45rem; color: var(--text); font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .pp-screen .pp-stamp { animation: none; } }
+
+/* «Tu comité»: la hoja que lo revela, entera del color del comité (negra y dorada para quien lo coordinó), en modo claro y oscuro */
+.pp-screen .leaf.committee-colour, :root:not([data-theme='light']) .pp-screen .leaf.committee-colour {
+  --committee: var(--ink-1); /* each sheet sets its own */
+  --deep: color-mix(in srgb, var(--committee) 68%, rgb(0 0 0));
+  --accent-line: rgb(255 233 194);
+  --text: rgb(255 255 255); --text-muted: rgba(255, 255, 255, .84); --text-faint: rgba(255, 255, 255, .7); --border-strong: rgba(255, 255, 255, .42);
+  color: rgb(255 255 255);
+  background:
+    url(/papel.svg),
+    repeating-radial-gradient(circle at 50% 18%, transparent 0 9px, rgba(255, 233, 194, .07) 9px 9.8px),
+    radial-gradient(130% 80% at 50% 18%, var(--deep), color-mix(in srgb, var(--deep) 55%, rgb(0 0 0)) 85%);
+  background-blend-mode: soft-light, normal, normal;
+}
+@supports (color: oklch(from red l c h)) {
+  /* a light colour the coordi may have chosen is deepened until white letters read on it */
+  .pp-screen .leaf.committee-colour, :root:not([data-theme='light']) .pp-screen .leaf.committee-colour { --deep: oklch(from var(--committee) min(l, .5) c h); }
+}
+.pp-screen .leaf.committee-colour.lead, :root:not([data-theme='light']) .pp-screen .leaf.committee-colour.lead {
+  --accent-line: var(--on-hero-gold);
+  background:
+    url(/papel.svg),
+    repeating-radial-gradient(circle at 50% 18%, transparent 0 9px, rgba(255, 213, 110, .08) 9px 9.8px),
+    radial-gradient(130% 80% at 50% 18%, rgb(52 41 16), rgb(11 10 7) 70%);
+}
+.pp-screen .leaf.committee-colour::after { border: 1.5px solid color-mix(in srgb, var(--accent-line) 75%, transparent); }
+.pp-screen .leaf.committee-colour > .leaf-mark, .pp-screen .leaf.committee-colour > .ornament { display: none; }
+.pp-screen .leaf .leaf-body.committee-page { display: flex; flex-direction: column; align-items: center; gap: .35rem; text-align: center; }
+.committee-kicker-line { margin: 0; color: var(--accent-line); font-size: .8125rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+.committee-emblem > .seal-btn { display: block; padding: 0; line-height: 0; background: rgb(255 255 255); border: 0; border-radius: 50%; box-shadow: 0 0 0 3px var(--accent-line), 0 16px 30px -12px rgba(0, 0, 0, .7); }
+.leaf.lead .committee-emblem > .seal-btn { background: rgb(11 10 7); }
+.committee-emblem .committee-logo { border-radius: 50%; }
+.pp-screen .leaf .committee-name { max-width: 100%; margin: .2rem 0 0; color: rgb(255 255 255); font-size: clamp(2rem, 11vw, 3rem); font-stretch: 76%; font-weight: 800; line-height: 1; text-transform: uppercase; overflow-wrap: anywhere; }
+.pp-screen .leaf.lead .committee-name { color: var(--on-hero-gold); }
+.committee-tagline { margin: 0; color: var(--accent-line); font-style: italic; font-size: 1rem; line-height: 1.25; }
+
+/* el equipo, como fotos instantáneas un poco torcidas: el coordi lleva marco dorado y su corona */
+.pp-screen .leaf .portraits.polaroids { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: .8rem .6rem; width: 100%; margin: .45rem 0 0; padding: 0; list-style: none; }
+.pp-screen .leaf .portraits.polaroids > li { width: 5.4rem; min-width: 0; padding: 6px 6px 4px; color: rgb(12 23 64); background: rgb(255 253 247); border-radius: 4px; box-shadow: 0 10px 18px -8px rgba(0, 0, 0, .65); rotate: -4deg; }
+.pp-screen .leaf .portraits.polaroids > li:nth-child(3n + 2) { rotate: 3deg; }
+.pp-screen .leaf .portraits.polaroids > li:nth-child(3n) { rotate: -2deg; }
+.pp-screen .leaf .portraits.polaroids.four { max-width: 13rem; }
+.pp-screen .leaf .portraits.polaroids.some { gap: .7rem .4rem; }
+.pp-screen .leaf .portraits.polaroids.some > li { width: 4.4rem; padding: 4px 4px 3px; }
+.pp-screen .leaf .portraits.polaroids.many { gap: .6rem .35rem; }
+.pp-screen .leaf .portraits.polaroids.many > li { width: 3.6rem; padding: 3px 3px 2px; }
+.pp-screen .leaf .portraits.polaroids > li.lead, .pp-screen .leaf.lead .portraits.polaroids > li.me { box-shadow: 0 0 0 2px var(--on-hero-gold), 0 10px 18px -8px rgba(0, 0, 0, .65); }
+.pp-screen .leaf .polaroids .portrait { width: 100%; margin: 0; padding: 0; background: none; border-radius: 2px; box-shadow: none; }
+.pp-screen .leaf .polaroids .portrait-photo { --culture-ink: var(--deep); background: color-mix(in srgb, var(--deep) 13%, rgb(255 255 255)); border-radius: 2px; font-size: 1.35rem; }
+.pp-screen .leaf.lead .polaroids .portrait-photo { --culture-ink: rgb(126 88 6); background: color-mix(in srgb, var(--on-hero-gold) 18%, rgb(255 255 255)); }
+.pp-screen .leaf .polaroids.many .portrait-photo { font-size: .95rem; }
+.pp-screen .leaf .polaroids .portrait-crown { top: -14px; bottom: auto; } /* on the top edge, so it never covers the name */
+.pp-screen .leaf .polaroids strong { display: block; max-width: 100%; overflow: hidden; color: rgb(12 23 64); font-size: .8125rem; text-overflow: ellipsis; white-space: nowrap; }
+.pp-screen .leaf .polaroids li.me strong { color: var(--deep); }
+.pp-screen .leaf.lead .polaroids li.me strong { color: rgb(126 88 6); }

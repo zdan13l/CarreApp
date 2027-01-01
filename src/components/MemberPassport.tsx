@@ -522,52 +522,33 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0 
       )
       content = symbol ? <div className="pp-banner">{sheet}</div> : sheet
     } else if (spec.kind === 'committee') {
+      // the sheet that reveals the committee of the induction: all of it in the colour of the committee (black and gold for who coordinated it),
+      // its logo, its name and the team as instant photos, with the person among them. Its story opens by tapping the logo
       const crew = committeeMatesOf(data, record, committee?.key ?? null)
+      const me: PassportPersonRow & { me: boolean } = { kind: 'committee', record_id: record.id, committee: committee?.key ?? null, person_id: person.id, full_name: person.full_name, nickname: person.nickname ?? null, photo_path: person.photo_path, is_lead: lead, career, second_career: secondCareer, me: true }
       const leads = crew.filter((m) => m.is_lead)
       const others = crew.filter((m) => !m.is_lead)
-      const seal = (size: number) => (committee ? <CommitteeLogo committee={committee.key} gold={lead} size={size} label={`Logo del comité ${committee.name}${lead ? ', dorado: lo coordinas' : ''}`} /> : null)
+      const team = lead ? [me, ...leads, ...others] : [...leads, me, ...others] // who coordinates first
+      const current = record.term.is_current
+      const kicker = lead ? `${current ? 'Coordinas' : 'Coordinaste'} en ${record.term.name}` : `En ${record.term.name} ${current ? 'eres' : 'fuiste'} de`
+      articleStyle = { '--committee': committee ? committeeColour(committee.key, committee.ink, committee.color) : 'var(--ink-1)' } as CSSProperties
+      articleClass = ` committee-colour${lead ? ' lead' : ''}`
+      ornament = 'general'
+      symbol = null
       content = (
-        <>
-          <header className="leaf-head">
-            <div className="grow">
-              <p className="doc-kicker">Tu comité · {record.term.name}</p>
-              <h2 className="leaf-title">{committee ? committee.name : 'Tu comité'}</h2>
+        <div className="leaf-body committee-page">
+          <p className="committee-kicker-line mono">{kicker}</p>
+          {committee && (
+            <div className="committee-emblem">
+              <button type="button" className="seal-btn" aria-haspopup="dialog" aria-label={`Conocer el comité ${committee.name}`} onClick={() => openCommittee(committee, lead)}>
+                <CommitteeLogo committee={committee.key} gold={lead} tone="blanco" size={128} label={`Logo del comité ${committee.name}${lead ? ', dorado: lo coordinas' : ''}`} />
+              </button>
             </div>
-            {lead && <span className="flap-mini gold">Coordi</span>}
-          </header>
-          <div className="leaf-body committee-page">
-            <div className="committee-seal-row">
-              {committee ? (
-                <button type="button" className="seal-btn" aria-haspopup="dialog" aria-label="Ver el sello de tu comité" onClick={() => setShown({ eyebrow: 'Sello del comité', title: committee.name, subtitle: lead ? 'Coordinas este comité' : 'Eres parte de este comité', kind: 'seal', piece: seal(250), accent: committeeColour(committee.key, committee.ink, committee.color), note: committee.myth })}>
-                  {seal(116)}
-                </button>
-              ) : null}
-              {committee && (
-                <div className="committee-id">
-                  <p className="committee-tagline">{committee.tagline}</p>
-                  <p className={`pp-role${lead ? ' gold' : ''}`}>
-                    <Star size={16} fill={lead ? 'currentColor' : 'none'} aria-hidden="true" />
-                    <span>{lead ? 'Coordinas este comité' : 'Eres parte de este comité'}</span>
-                  </p>
-                </div>
-              )}
-            </div>
-            {committee && leads.length > 0 && (
-              <div className="folk-block">
-                <p className="alias-label mono">{lead ? 'Coordinas junto a' : leads.length > 1 ? 'Tus coordis' : 'Tu coordi'}</p>
-                <PeoplePortraits people={leads} size="m" fullName onOpen={openPerson(`Coordi de ${committee.name}`)} />
-              </div>
-            )}
-            {committee && others.length > 0 && (
-              <div className="folk-block">
-                <p className="alias-label mono">{others.length === 1 ? 'Tu compañero de comité' : `Tus ${others.length} compañeros de comité`}</p>
-                <PeoplePortraits people={others} size="s" onOpen={openPerson(`Comité ${committee.name}`)} />
-              </div>
-            )}
-            {committee && <p className="subtheme-myth">{committee.myth}</p>}
-            {committee?.description && <p className="pp-about">{committee.description}</p>}
-          </div>
-        </>
+          )}
+          <h2 className="committee-name">{committee ? committee.name : 'Tu comité'}</h2>
+          {committee?.tagline && <p className="committee-tagline">{committee.tagline}</p>}
+          <PeoplePortraits people={team} size="s" className={`polaroids${team.length === 4 ? ' four' : team.length > 12 ? ' many' : team.length > 6 ? ' some' : ''}`} onOpen={openPerson(`Comité ${committee?.name ?? ''}`)} />
+        </div>
       )
     } else if (spec.kind === 'team') {
       const photo = photoSealOf(record, ctx)

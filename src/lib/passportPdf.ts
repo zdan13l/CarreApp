@@ -691,39 +691,94 @@ function teamPage(ctx: PageContext, record: MemberRecord, no: number, total: num
   return page(ctx, l, body, no, total, l.ink)
 }
 
-/** The coordi of the committee with their photo and the other people in it. */
-function committeeFolk(ctx: PageContext, record: MemberRecord, key: string, lead: boolean, ink: string): string {
-  const crew = committeeMatesOf(ctx.data, record, key)
-  const leads = crew.filter((m) => m.is_lead).slice(0, 2)
-  const others = crew.filter((m) => !m.is_lead).slice(0, 16)
-  const role = `<rect x="56" y="446" width="488" height="38" rx="10" fill="${lead ? '#f4d575' : '#eef1fb'}" stroke="${lead ? 'none' : LINE}"/>${text(300, 470, lead ? 'COORDINAS ESTE COMITÉ' : 'ERES PARTE DE ESTE COMITÉ', { size: 12, mono: true, spacing: 2.4, fill: lead ? '#1a1200' : ink, anchor: 'middle' })}`
-  let y = 508
-  let out = role
-  if (leads.length) {
-    out += text(300, y, lead ? 'COORDINAS JUNTO A' : leads.length > 1 ? 'TUS COORDIS' : 'TU COORDI', { size: 10.5, mono: true, spacing: 2.4, fill: FAINT, anchor: 'middle' })
-    out += portraitRows(ctx, 'lead', leads, { y: y + 10, side: 64, perRow: 2, gap: 120, rowHeight: 120, nameSize: 18, ink, nameInk: ink, full: true })
-    y += 142
-  }
-  if (others.length) {
-    out += text(300, y, others.length === 1 ? 'TU COMPAÑERO DE COMITÉ' : `TUS ${others.length} COMPAÑEROS DE COMITÉ`, { size: 10.5, mono: true, spacing: 2.4, fill: FAINT, anchor: 'middle' })
-    out += portraitRows(ctx, 'crew', others, { y: y + 10, side: 42, perRow: 8, gap: 18, rowHeight: 60, nameSize: 11, ink })
-  }
+/** The colour of a committee deepened until white letters read on it (a light one the coordi chose, too). */
+function deepOf(hex: string): string {
+  const light = (h: string) => [1, 3, 5].reduce((sum, i, n) => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return sum + [0.2126, 0.7152, 0.0722][n] * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4) }, 0)
+  let out = /^#[0-9a-f]{6}$/i.test(hex) ? hex : INKS[1]
+  while (light(out) > 0.13) out = mixHex(out, '#000000', 0.08)
   return out
 }
 
+/** One instant photo of the team: the picture square, the name under it; who coordinates has a golden frame and a crown. */
+function teamCard(ctx: PageContext, i: number, person: Sitter, x: number, y: number, side: number, lead: boolean, tint: string): string {
+  const pad = Math.max(3, Math.round(side * 0.08))
+  const nameSize = Math.max(10, Math.round(side * 0.15))
+  const w = side + pad * 2
+  const h = side + nameSize + pad * 2 + 8
+  const tilt = [-4, 3, -2][i % 3]
+  const cx = x + w / 2
+  const gold = person.is_lead || (lead && person.me)
+  const href = person.me && ctx.assets.photo ? ctx.assets.photo : person.photo_path ? ctx.assets.photos?.[person.photo_path] : null
+  const initials = (person.full_name.split(/\s+/).slice(0, 2).map((word) => word[0]).join('') || '?').toUpperCase()
+  const box = `x="${x + pad}" y="${y + pad}" width="${side}" height="${side}" rx="2"`
+  const picture = href
+    ? `<clipPath id="team${i}"><rect ${box}/></clipPath><image href="${href}" x="${x + pad}" y="${y + pad}" width="${side}" height="${side}" preserveAspectRatio="xMidYMid slice" clip-path="url(#team${i})"/>`
+    : `<rect ${box} fill="#ffffff"/><rect ${box} fill="${tint}" fill-opacity=".13"/>${text(cx, y + pad + side / 2 + side * 0.13, initials, { size: side * 0.36, weight: 800, fill: tint, anchor: 'middle', stretch: true })}`
+  const name = person.me ? 'Tú' : callName(person)
+  const crown = person.is_lead
+    ? `<g transform="translate(${cx} ${y + 2})"><circle r="9" fill="#f4d575" stroke="#fffdf7" stroke-width="2"/><path d="M-5 3.5L-6 -3.5L-2.5 -.5L0 -5L2.5 -.5L6 -3.5L5 3.5Z" fill="#1a1200"/></g>`
+    : ''
+  return `<g transform="rotate(${tilt} ${cx} ${y + h / 2})">
+    <rect x="${x + 2}" y="${y + 6}" width="${w}" height="${h}" rx="4" fill="#000000" opacity=".3"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#fffdf7"${gold ? ` stroke="${FOIL[3]}" stroke-width="3"` : ''}/>
+    ${picture}${crown}
+    ${text(cx, y + h - pad - 1, name.slice(0, Math.max(4, Math.floor(w / (nameSize * 0.52)))), { size: nameSize, weight: 800, fill: person.me ? tint : INK, anchor: 'middle', stretch: true })}
+  </g>`
+}
+
+/** The team as big as the room under the name lets it be. */
+function teamPhotos(ctx: PageContext, people: Sitter[], lead: boolean, tint: string): string {
+  const top = 436
+  const room = 318
+  const gap = 12
+  let best = { perRow: 3, side: 0 }
+  for (let perRow = 2; perRow <= 9; perRow++) {
+    const rows = Math.ceil(people.length / perRow)
+    const side = Math.min(112, Math.floor(488 / perRow) - 26, Math.floor((room / rows - gap) * 0.76) - 6)
+    if (side > best.side) best = { perRow, side }
+  }
+  const side = Math.max(34, best.side)
+  const pad = Math.max(3, Math.round(side * 0.08))
+  const w = side + pad * 2
+  const h = side + Math.max(10, Math.round(side * 0.15)) + pad * 2 + 8
+  const rows = Math.ceil(people.length / best.perRow)
+  const y0 = top + Math.max(0, (room - rows * (h + gap)) / 2)
+  return people
+    .map((person, i) => {
+      const row = Math.floor(i / best.perRow)
+      const inRow = Math.min(best.perRow, people.length - row * best.perRow)
+      const x = 300 - (inRow * w + (inRow - 1) * gap) / 2 + (i % best.perRow) * (w + gap)
+      return teamCard(ctx, i, person, x, y0 + row * (h + gap), side, lead, tint)
+    })
+    .join('')
+}
+
+/** The sheet that reveals the committee of an induction: all of it in the colour of the committee, black and gold for who coordinated it. */
 function committeePage(ctx: PageContext, record: MemberRecord, which: { key: string; lead: boolean }, no: number, total: number): string {
   const committee = committeeOf(which.key)
-  const l = look(ctx, record)
+  const { person } = ctx.data
+  const lead = which.lead
+  const deep = deepOf(committee ? committeeInk(committee.key, committee.ink, committee.color) : INKS[1])
+  const accent = lead ? FOIL[3] : '#ffe9c2'
+  const crew = committeeMatesOf(ctx.data, record, which.key)
+  const me: Sitter = { full_name: person.full_name, nickname: person.nickname ?? null, photo_path: person.photo_path, is_lead: lead, me: true }
+  const leads = crew.filter((m) => m.is_lead)
+  const others = crew.filter((m) => !m.is_lead)
+  const team = (lead ? [me, ...leads, ...others] : [...leads, me, ...others]).slice(0, 36)
+  const current = record.term.is_current
+  const kicker = lead ? `${current ? 'Coordinas' : 'Coordinaste'} en ${record.term.name}` : `En ${record.term.name} ${current ? 'eres' : 'fuiste'} de`
+  const name = (committee?.name ?? 'Tu comité').toUpperCase()
   const body = `
-    ${text(56, 82, `TU COMITÉ · ${record.term.name}`.toUpperCase(), { size: 12, mono: true, spacing: 3, fill: FAINT })}
-    ${text(56, 124, committee?.name ?? 'Tu comité', { size: 40, weight: 800, fill: l.ink, stretch: true })}
-    ${which.lead ? `<rect x="400" y="96" width="144" height="26" rx="6" fill="#f4d575"/>${text(472, 114, 'COORDI', { size: 11, mono: true, spacing: 2, fill: '#1a1200', anchor: 'middle' })}` : ''}
-    ${rule(l, 148)}
-    ${committee ? logoImage(ctx, committee.key, which.lead, 56, 172, 220) : ''}
-    ${committee ? lines(310, 250, wrap(committee.tagline, 18), 34, { size: 30, weight: 800, fill: l.ink, stretch: true }) : ''}
-    ${committee ? lines(310, 330, wrap(committee.myth, 34), 17, { size: 13, italic: true, fill: MUTED }) : ''}
-    ${committee ? committeeFolk(ctx, record, committee.key, which.lead, l.ink) : ''}`
-  return page(ctx, l, body, no, total, l.ink)
+    ${text(300, 74, kicker.toUpperCase(), { size: 13, mono: true, spacing: 3.4, fill: accent, anchor: 'middle' })}
+    <circle cx="300" cy="190" r="96" fill="${lead ? '#0b0a07' : '#ffffff'}"/>
+    ${committee ? logoImage(ctx, committee.key, lead, 206, 96, 188) : ''}
+    <circle cx="300" cy="190" r="96" fill="none" stroke="${accent}" stroke-width="3.4"/>
+    ${text(300, 356, name, { size: Math.min(62, Math.round(900 / Math.max(name.length, 1))), weight: 800, fill: lead ? FOIL[3] : '#ffffff', anchor: 'middle', stretch: true })}
+    ${committee?.tagline ? text(300, 388, committee.tagline, { size: 17, italic: true, fill: accent, anchor: 'middle' }) : ''}
+    ${teamPhotos(ctx, team, lead, lead ? '#7e5806' : deep)}`
+  const l = look(ctx, record)
+  const enamel: [string, string] = lead ? ['#342910', '#0b0a07'] : [deep, mixHex(deep, '#000000', 0.45)]
+  return page(ctx, { culture: 'general', mrz: l.mrz, enamel, bare: true }, body, no, total, accent)
 }
 
 /** One letter of the induction: what was written to this person, signed by its author. */
