@@ -219,12 +219,12 @@ describe('one passport for the whole life in the induction', () => {
     expect(read('src/pages/MemberHome.tsx')).toMatch(/sb\.rpc\('my_passport_people'\)/)
     expect(read('src/pages/MemberHome.tsx')).toMatch(/people: people\.error \? \[\]/) // before the migration the passport still opens
     expect(pass).toMatch(/className=\{`mate-cards n\$\{Math\.min\(mates\.length, 3\)\}`\}/)
-    expect(pass).toMatch(/Tus coordis|Tu coordi/)
-    expect(pass).toMatch(/compañeros de comité/)
+    expect(pass).toMatch(/const team = lead \? \[me, \.\.\.leads, \.\.\.others\] : \[\.\.\.leads, me, \.\.\.others\]/) // the committee with the person among them
     expect(pass).toMatch(/kind: 'generation'/)
-    // the same portraits on the four lists of the screen, and drawn the same way on the three pages of the PDF
-    for (const list of ['folk', 'leads', 'others', 'mates']) expect(pass, list).toMatch(new RegExp(`<PeoplePortraits people=\\{${list}\\}`))
-    for (const prefix of ['m', 'lead', 'crew']) expect(read('src/lib/passportPdf.ts'), prefix).toContain(`portraitRows(ctx, '${prefix}',`)
+    // the same portraits on the three lists of the screen, and on the PDF
+    for (const list of ['folk', 'team', 'mates']) expect(pass, list).toMatch(new RegExp(`<PeoplePortraits people=\\{${list}\\}`))
+    expect(read('src/lib/passportPdf.ts')).toContain("portraitRows(ctx, 'm',")
+    expect(read('src/lib/passportPdf.ts')).toContain('teamCard(ctx, i, person,') // the committee is a sheet of instant photos
     expect(read('src/lib/passportPdf.ts')).toContain('yearCard(ctx, i, m,') // the generation is a page of a yearbook: cards, not portraits
     expect(read('supabase/migrations/0072_gente_del_pasaporte.sql')).toMatch(/only security definer|security definer/i)
   })
@@ -462,7 +462,7 @@ describe('the stamps of the passport', () => {
     expect(page).toMatch(/<CommitteeLogo committee=\{committee\.key\} gold=\{lead\}/)
     expect(page).toMatch(/<CommitteeLogo committee=\{c\.key\} gold=\{lead\} size=\{220\}/) // the window of a stamp
     const pdf = read('src/lib/passportPdf.ts')
-    expect(pdf).toMatch(/logoImage\(ctx, committee\.key, which\.lead,/)
+    expect(pdf).toMatch(/logoImage\(ctx, committee\.key, lead,/)
     expect(pdf).toMatch(/loadLogos\(data\)/)
     expect(read('src/index.css')).toMatch(/--foil-a: #a47c28; --foil-b: #f7de8f; --foil-c: #b98b30; --foil-d: #f4d575;/)
   })
@@ -475,6 +475,15 @@ describe('the stamps of the passport', () => {
     const css = read('src/index.css')
     expect(css.match(/--stamp-gold: #[0-9a-f]{6};/g)).toHaveLength(2) // both themes
     expect(css).toMatch(/\.pp-screen \.pp-stamp \{[^}]*animation: seal-land/)
+  })
+
+  it('the sheet that reveals the committee is all in its colour (black and gold for who coordinated it) and its story opens from the logo', () => {
+    const page = read('src/components/MemberPassport.tsx')
+    expect(page).toMatch(/articleClass = ` committee-colour\$\{lead \? ' lead' : ''\}`/)
+    expect(page).toMatch(/onClick=\{\(\) => openCommittee\(committee, lead\)\}/)
+    const css = read('src/index.css')
+    expect(css).toMatch(/\.pp-screen \.leaf\.committee-colour\.lead/)
+    expect(css).toMatch(/--deep: oklch\(from var\(--committee\) min\(l, \.5\) c h\)/) // a light colour still reads under white letters
   })
 
   it('a real passport has pages left: empty visa pages in every induction and blank pages for the next ones', () => {

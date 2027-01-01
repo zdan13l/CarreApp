@@ -172,9 +172,10 @@ describe('the pages of the passport', () => {
   it('then the committee with its words, and after them the group (runner) or the base (base) with the golden photo and who is with them', () => {
     const all = pages(data())
     const committee = all[12]
-    expect(committee).toContain('TU COMITÉ · 2710')
-    expect(committee).toContain('Caos')
-    expect(committee).not.toContain('<image href="data:image/jpeg') // the photo is on the page of the group, not here
+    expect(committee).toContain('EN 2710 ERES DE') // the induction is still running
+    expect(committee).toContain('>CAOS<')
+    expect(committee).toContain('>Tú<') // the person is on their team
+    expect(committee).not.toContain('<image href="data:image/jpeg') // the photo of the group is on its own page
     expect(all[13]).toContain('Somos el fuego que enciende otros')
     expect(all[13]).toMatch(/class="script">Laura Martínez</) // signed with the nickname (the name when there is none)
     expect(all[13]).toContain('Coordi de Caos')
@@ -189,6 +190,15 @@ describe('the pages of the passport', () => {
     expect(base).toContain('data:image/jpeg;base64,BASE')
     expect(base).toContain('CON QUIÉN ESTÁS EN LA BASE')
     expect(pages(data('coordinator'))[14]).not.toContain('<image href="data:image/jpeg')
+  })
+
+  it('the sheet of the committee is all in its colour, and black and gold for who coordinated it', () => {
+    const plain = pages(data())[12]
+    const lead = pages(data('runner', {}, [], { committee_lead: true }))[13]
+    expect(lead).toContain('COORDINAS EN 2710')
+    expect(lead).toContain('stop-color="#0b0a07"')
+    expect(plain).not.toContain('stop-color="#0b0a07"')
+    expect(plain).not.toBe(lead)
   })
 
   it('a coordinator of a committee gets the golden committee stamp and the letter of their group of careers', () => {
@@ -254,7 +264,7 @@ describe('the pages of the passport', () => {
     expect(all[5]).toContain('Aquí se estampan los comités en los que estés')
     for (const name of ['Clausura', 'Meraki', 'Conzumo', 'Carrera', 'Caos', 'Bienvenida']) expect(all[5], name).toContain(`>${name}<`)
     expect(all.join('')).not.toContain('Sin comité todavía')
-    expect(all.join('')).not.toContain('TU COMITÉ ·')
+    expect(all.join('')).not.toMatch(/EN 2710 (ERES|FUISTE) DE/)
   })
 
   it('draws the sheets of the insignia (one per career) and of the generation with who is in it, the group mates with their photo and the coordi of the committee', () => {
@@ -279,10 +289,10 @@ describe('the pages of the passport', () => {
     expect(svgs[5]).toContain('GENERACIÓN 7')
     expect(svgs[5]).toContain('Cami')
     expect(svgs[5]).toContain('>Tú<')
-    const committee = svgs.find((s) => s.includes('TU COMITÉ · 2710'))!
-    expect(committee).toContain('TU COORDI')
-    expect(committee).toContain('>Lau<')
-    expect(committee).toContain('TU COMPAÑERO DE COMITÉ')
+    const committee = svgs.find((s) => s.includes('EN 2710 ERES DE'))!
+    expect(committee).toContain('>Lau<') // who coordinates first, with a golden frame
+    expect(committee.indexOf('>Lau<')).toBeLessThan(committee.indexOf('>Tú<'))
+    expect(committee).toMatch(/fill="#fffdf7" stroke="#f4d575"/)
     expect(committee).toContain('>Nico<')
     const team = svgs.find((s) => s.includes('CON QUIÉN CORRES'))!
     expect(team).toContain('data:image/jpeg;base64,SARA') // her photo

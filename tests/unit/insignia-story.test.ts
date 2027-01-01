@@ -60,7 +60,7 @@ describe('insignia story', () => {
   })
   it('every seal is put on the paper as it appears, on the sheets and in the window, and stays still for who asks for less motion', () => {
     const css = fs.readFileSync(rootPath('src/index.css'), 'utf8')
-    for (const place of ['.theme-medallion > .seal-btn', '.subtheme-seal > .seal-btn', '.committee-seal-row > .seal-btn', '.year-disc > .seal-btn', '.team-seal', '.closing-seal']) expect(css, place).toContain(place)
+    for (const place of ['.theme-medallion > .seal-btn', '.subtheme-seal > .seal-btn', '.committee-emblem > .seal-btn', '.year-disc > .seal-btn', '.team-seal', '.closing-seal']) expect(css, place).toContain(place)
     expect(css).toMatch(/\.pp-show\.seal \.pp-show-piece > \* \{ animation: seal-press/)
     expect(css).toMatch(/\.slot:not\(\.striking\) button\.slot-btn > :first-child \{ animation: seal-press/) // the new ones keep their own strike
     expect(css).toMatch(/prefers-reduced-motion: reduce\) \{\s*\.pp-show \.pp-show-piece,[^{]*\{ animation: none !important; \}/)
