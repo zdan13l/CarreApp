@@ -1,8 +1,12 @@
--- 0078 — La coordi de tu carrera, con nombre: el pasaporte la anuncia antes de que escriba («Carta de Sara»).
--- my_passport_people() (0072, 0074) da además, de clase 'career', quien coordina la carrera de quien inició sesión en cada inducción: alguien de su
--- mismo grupo de carreras que coordina un comité DISTINTO del de los neoinductores ('bienvenida', el Chalecómite): quien solo coordina ese comité
--- le escribe solo a su comité. El pasaporte no puede leer los registros de otras personas, así que sin esto solo sabría su nombre cuando ya escribió.
--- No cambian las columnas ni lo que ya daba. Ejecutar completo en Supabase > SQL Editor (después de 0077).
+-- 0078 — Quién escribe y quién lee cada carta.
+--   * La coordi de tu carrera, con nombre: el pasaporte la anuncia antes de que escriba («Carta de Sara»). my_passport_people() (0072, 0074) da
+--     además, de clase 'career', quien coordina la carrera de quien inició sesión en cada inducción: alguien de su mismo grupo de carreras que
+--     coordina un comité DISTINTO del de los neoinductores ('bienvenida', el Chalecómite): quien solo coordina ese comité le escribe solo a su
+--     comité. El pasaporte no puede leer los registros de otras personas, así que sin esto solo sabría su nombre cuando ya escribió.
+--     No cambian las columnas ni lo que ya daba.
+--   * Los neoinductores le escriben a CADA persona del Chalecómite (from_neos con coordi_id = quien la recibe) y solo esa persona la lee.
+--   * La carta a un comité la leen solo las personas de ese comité (antes la base se la daba a cualquier pasaporte; la app ya no la mostraba).
+-- Ejecutar completo en Supabase > SQL Editor (después de 0077).
 create or replace function public.my_passport_people()
 returns table (kind text, record_id uuid, committee text, person_id uuid, full_name text, nickname text, photo_path text, is_lead boolean, career text, second_career text)
 language sql stable security definer set search_path = public as $$
@@ -40,3 +44,34 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.my_passport_people() from public, anon;
 grant execute on function public.my_passport_people() to authenticated;
+
+-- La carta de los neoinductores lleva a quién va (no había ninguna escrita).
+alter table public.passport_words drop constraint passport_words_coordi_check;
+alter table public.passport_words add constraint passport_words_coordi_check
+  check (case when kind in ('to_group', 'from_group', 'from_neos') then coordi_id is not null when kind = 'coordis' then coordi_id is null else true end);
+
+-- Quién puede leer cada texto (además del coordinador).
+create or replace function public.can_read_words(p_term uuid, p_kind text, p_committee text, p_coordi uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select case p_kind
+    when 'committee' then p_coordi = auth.uid() or exists (
+      select 1 from public.passport_records r
+      where r.passport_id = auth.uid() and r.term_id = p_term
+        and (r.committee = p_committee or p_committee = any (r.extra_committees)))
+    when 'to_lead' then
+      case when p_coordi is not null then p_coordi = auth.uid()
+      else exists (
+        select 1 from public.passport_records r
+        where r.passport_id = auth.uid() and r.term_id = p_term
+          and ((r.committee = p_committee and r.committee_lead) or p_committee = any (r.extra_leads)))
+      end
+    when 'from_neos' then p_coordi = auth.uid()
+    when 'to_neos' then exists (
+      select 1 from public.passports p join public.terms t on t.id = p_term
+      where p.id = auth.uid() and trim(p.joined_term) = trim(t.name))
+    when 'from_group' then p_coordi = auth.uid()
+    when 'to_group' then p_coordi = auth.uid() or public.career_groups_of(auth.uid(), p_term) && public.career_groups_of(p_coordi, p_term)
+    else true
+  end
+$$;
+
