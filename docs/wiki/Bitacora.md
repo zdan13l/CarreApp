@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Insignias: dobles carreras y nombres largos (2027-01-01)
+
+- Una carrera principal sin dibujo propio (Microbiología) sacaba la placa vieja, gigante y rotulada «Ingeniería». Ahora sale la medalla genérica con su nombre, igual que como segunda carrera.
+- El nombre bajo la medalla se ajusta a su placa: ya no se parten palabras. Un nombre muy largo va más pequeño en la placa, grabado en la medalla solo con sus primeras palabras, y en el PDF la placa crece en vez de cortarlo.
+
 ## El documento de quien no tiene foto (2027-01-01)
 
 - En vez de las iniciales sobre un color plano: la foto del campus teñida con el color del grupo, y las mismas iniciales en relieve dentro de dos aros. El PDF sale igual. Las iniciales se achican en teléfonos bajos.
