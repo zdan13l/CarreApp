@@ -225,6 +225,22 @@ describe('the pages of the passport', () => {
     expect(svgs[28]).toContain('PÁGINAS PARA TUS PRÓXIMAS INDUCCIONES')
   })
 
+  it('close the induction with the place of the group, its matches and what matters most, or with the podium', () => {
+    const d = data()
+    const record = d.records[0]
+    d.results = [{ record_id: record.id, announced: true, team: 'Dioses', place: 3, teams: 12, podium: [], matches: [{ round: 1, base: 'Atrio', rival: 'Fénix', outcome: 'won' }] }]
+    const closing = () => pages(d).find((s) => s.includes('CIERRE ·'))!
+    expect(closing()).toContain('Llegada a destino')
+    expect(closing()).toContain('>3.º<')
+    expect(closing()).toContain('1 ganado · 0 perdidos')
+    expect(closing()).toContain('LO IMPORTANTE ES SERVIRLE A LOS NEOS')
+    expect(closing()).not.toContain('COMPAÑERO')
+    d.results = [{ record_id: record.id, announced: true, place: null, matches: [], podium: [{ place: 1, team: 'Fénix' }] }]
+    expect(closing()).toContain('Fénix')
+    d.results = [{ record_id: record.id, announced: false }]
+    expect(closing()).toContain('RESULTADOS POR ANUNCIAR')
+  })
+
   it('print the ticket of the next induction with the sealed letter on board, and an opened letter whole before it', () => {
     const before = pages(data()).length
     const d = data()
