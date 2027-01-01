@@ -324,14 +324,15 @@ describe('one passport for the whole life in the induction', () => {
     expect(pass).toMatch(/shown !== null \|\| albumOpen \|\| songOpen\) return/) // one Escape never closes the window and the passport
   })
 
-  it('the song is a round button in the bar and a notice that comes down by itself, present on every page and taking none of its space', () => {
+  it('the song is only a round button in the bar, present on every page and taking none of its space: no notice comes down', () => {
     const song = read('src/components/SongPill.tsx')
-    for (const piece of ['song-chip', 'song-toast', 'songProgress', 'toggleSong']) expect(song).toContain(piece)
+    for (const piece of ['song-chip', 'songProgress']) expect(song).toContain(piece)
+    expect(song).not.toMatch(/song-toast|role="status"/)
     expect(pass).toMatch(/<div className="pp-bar-actions">\s*<SongPill song=\{person\.song\} onOpen=/) // in the bar, over every page
     expect(pass).not.toMatch(/SongPlayer/) // no longer a card in the identity page
     const css = read('src/index.css')
-    expect(css).toMatch(/\.song-chip\.playing \.song-chip-disc, \.song-toast\.playing \.song-toast-disc \{ animation: song-spin/)
-    expect(css).toMatch(/\.song-toast \{ position: absolute;/) // it floats: it pushes nothing
+    expect(css).toMatch(/\.song-chip\.playing \.song-chip-disc \{ animation: song-spin/)
+    expect(css).not.toMatch(/\.song-toast/)
   })
 
   it('the leaf has no page number of its own: the bar below already counts the pages', () => {
