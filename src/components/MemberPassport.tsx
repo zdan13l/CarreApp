@@ -55,6 +55,7 @@ import MythologySeal, { subthemeSymbolFile } from './MythologySeal'
 import PassportIndex from './PassportIndex'
 import PeoplePortraits from './PeoplePortraits'
 import PersonCard from './PersonCard'
+import CareerInitials from './CareerInitials'
 import Signature from './Signature'
 import { CultureSeal, PhotoSeal, SubthemeSeal, TextSeal } from './Seals'
 import SongPill from './SongPill'
@@ -312,8 +313,8 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
   })
-  const openPerson = (eyebrow: string) => (m: PassportPersonRow) =>
-    setShown({ eyebrow, title: callName(m), subtitle: callName(m) === m.full_name ? undefined : m.full_name, kind: 'person', piece: <PersonCard person={m} /> })
+  const openPerson = (eyebrow: string, blank?: (person: PassportPersonRow) => ReactNode) => (m: PassportPersonRow) =>
+    setShown({ eyebrow, title: callName(m), subtitle: callName(m) === m.full_name ? undefined : m.full_name, kind: 'person', piece: <PersonCard person={m} blank={blank?.(m)} /> })
 
   const openMilestone = (m: Milestone) =>
     setShown({
@@ -467,6 +468,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
     const tint = first?.color ?? `var(--ink-${first?.ink ?? 1})`
     articleStyle = { '--gen': tint, '--culture-ink': tint } as CSSProperties
     articleClass = ' yearbook'
+    const blank = (m: PassportPersonRow) => <CareerInitials name={m.full_name} career={m.career} fallback={tint} /> // who has no photo: their career colour
     const size = sealed.length > 1 ? 74 : 88
     content = (
       <>
@@ -490,7 +492,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
         <div className="leaf-body generation-page">
           {generation ? (
             <>
-              <PeoplePortraits people={folk} size="s" onOpen={openPerson('Tu generación')} />
+              <PeoplePortraits people={folk} size="s" blank={blank} onOpen={openPerson('Tu generación', blank)} />
               {folk.length === 1 && <p className="muted team-note">Eres la primera persona de tu generación en la app.</p>}
             </>
           ) : (

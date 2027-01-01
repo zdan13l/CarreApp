@@ -13,7 +13,7 @@ import { nextInduction, writtenOn, type FutureLetter } from './futureLetters'
 import { emptyLetter, lettersOf, signatureOf, signOff, type Letter } from './passportWords'
 import { createElement, type ReactElement } from 'react'
 import { airportCode } from './flight'
-import { careerPlate, shortCareer } from './careers'
+import { careerPlate, shortCareer, GROUP_MEDAL_CAREER } from './careers'
 import { embedBadgePictures } from './badgePictures'
 import { logoDataUrl } from './committeeLogo'
 import { bakedLogoUrl, COMMITTEES, committeeIntroPages, committeeOf, committeesOfRecord, fileNameMatches, hasFileLogo, hasLogo, logoUrl, type Committee } from './committees'
@@ -89,7 +89,7 @@ function groupLogoPiece(ctx: PageContext, career: string, x: number, y: number, 
   return pieces(ctx).piece(createElement(GroupSeal, { groupKey: logo.key, imageUrl: null, initial: logo.initial, size, color: 'currentColor' }), x, y, size, size, 0, ink ?? groupInk(career))
 }
 
-type Sitter = { full_name: string; nickname: string | null; photo_path: string | null; me?: boolean; is_lead?: boolean }
+type Sitter = { full_name: string; nickname: string | null; photo_path: string | null; me?: boolean; is_lead?: boolean; career?: string | null }
 
 const NAVY: [string, string] = ['#234bb5', '#0c1c55']
 // the banner of «Tu subtemática» in each subtheme of Mitologías, the same as --enamel-a / --enamel-b on the screen
@@ -501,6 +501,27 @@ function cruzPage(ctx: PageContext, no: number, total: number): string {
   return page(ctx, { culture: 'general', mrz: mrzOf(ctx.data.person.full_name, 'PUJ<<CRUZ<<SAN<<PEDRO<<CLAVER') }, body, no, total, ink)
 }
 
+/** Who has no photo in the yearbook: a square in the colour of their group of careers (or of the generation), its drawing faint and the initials in relief. */
+function careerTile(ctx: PageContext, i: number, career: string | null | undefined, initials: string, at: { x: number; y: number; w: number; h: number }, fallback: string): string {
+  const id = `year${i}`
+  const logo = groupLogoOf(career, CAREERS)
+  const grouped = Boolean(logo.name || logo.key)
+  const tile = grouped ? groupInk(career ?? '') : fallback
+  const box = `x="${at.x}" y="${at.y}" width="${at.w}" height="${at.h}" rx="2"`
+  const size = at.w * 0.42
+  const letters = (d: number, fill: string) => text(at.x + at.w / 2 + d, at.y + at.h / 2 + size * 0.35 + d, initials, { size, weight: 800, fill, anchor: 'middle', stretch: true })
+  const deep = mixHex(tile, '#000000', 0.45)
+  // the drawing of the group in white; each tile numbers its own ids, or they would all borrow the first drawing
+  const drawing = grouped && !logo.image && logo.key && GROUP_MEDAL_CAREER[logo.key] ? createElement(GroupSeal, { groupKey: logo.key, initial: logo.initial, size: 100, color: 'currentColor' }) : null
+  const side = at.w * 1.05
+  const mark = drawing
+    ? `<g opacity=".3" clip-path="url(#${id}box)" style="color:#ffffff">${place(svgOf(ctx.render(drawing)), 100 + i, at.x + at.w * 0.17, at.y + at.h * 0.17, side, side)}</g>`
+    : ''
+  return `<linearGradient id="${id}tile" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="${mixHex(tile, '#ffffff', 0.12)}"/><stop offset=".45" stop-color="${tile}"/><stop offset="1" stop-color="${mixHex(tile, '#000000', 0.38)}"/></linearGradient>
+    <clipPath id="${id}box"><rect ${box}/></clipPath><rect ${box} fill="url(#${id}tile)"/>${mark}
+    ${[0.075, 0.05, 0.025].map((d) => letters(size * d, deep)).join('')}${letters(0, '#ffffff')}`
+}
+
 /** One photo of the yearbook: a card, a little crooked, with the photo, a golden dash and the nickname; the reader's is gold. */
 function yearCard(ctx: PageContext, i: number, person: Sitter, x: number, y: number, side: number, nameSize: number, tint: string): string {
   const w = side + 10
@@ -514,7 +535,7 @@ function yearCard(ctx: PageContext, i: number, person: Sitter, x: number, y: num
   const initials = (person.full_name.split(/\s+/).slice(0, 2).map((word) => word[0]).join('') || '?').toUpperCase()
   const picture = href
     ? `<clipPath id="year${i}"><rect ${box}/></clipPath><image href="${href}" x="${inner.x}" y="${inner.y}" width="${inner.w}" height="${inner.h}" preserveAspectRatio="xMidYMid slice" clip-path="url(#year${i})"/>`
-    : `<rect ${box} fill="#ffffff"/><rect ${box} fill="${tint}" fill-opacity=".13"/>${text(cx, inner.y + inner.h / 2 + inner.h * 0.13, initials, { size: inner.h * 0.36, weight: 800, fill: tint, anchor: 'middle', stretch: true })}`
+    : careerTile(ctx, i, person.career, initials, inner, tint)
   const name = person.me ? 'Tú' : callName(person)
   return `<g transform="rotate(${tilt} ${cx} ${y + h / 2})">
     <rect x="${x + 1}" y="${y + 5}" width="${w}" height="${h}" rx="5" fill="${INK}" opacity=".13"/>
@@ -533,7 +554,7 @@ function generationPage(ctx: PageContext, no: number, total: number): string {
   const sealed = sealedGenerationsOf(generation)
   const own = sealed[0]?.color
   const tint = own && /^#[0-9a-f]{6}$/i.test(own) ? own : INKS[sealed[0]?.ink ?? 1]
-  const folk: Sitter[] = [{ full_name: person.full_name, nickname: person.nickname ?? null, photo_path: person.photo_path, me: true }, ...generationMatesOf(ctx.data)]
+  const folk: Sitter[] = [{ full_name: person.full_name, nickname: person.nickname ?? null, photo_path: person.photo_path, career: careerOfData(ctx.data), me: true }, ...generationMatesOf(ctx.data)]
   const shown = folk.slice(0, 20)
   // three to a row as on the phone; more people, smaller cards, so that all of them stay on the one page
   const grid = shown.length <= 9 ? { perRow: 3, side: 108, gap: 26, name: 16 } : shown.length <= 12 ? { perRow: 4, side: 100, gap: 14, name: 14 } : { perRow: 5, side: 76, gap: 12, name: 12 }
