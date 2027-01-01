@@ -6,7 +6,7 @@ import { airportCode } from '../lib/flight'
 import { committeeOf, committeesOfRecord, type Committee } from '../lib/committees'
 import { committeeStampsOf, stampArtOf, stampSheetsOf } from '../lib/committeeStamps'
 import CommitteeStamps, { type StampPalette } from './CommitteeStamps'
-import { assetUrl, generationPicture, sealedGenerationsOf } from '../lib/seals'
+import { assetUrl, generationPicture, sealedGenerationsOf, initialsOf } from '../lib/seals'
 import {
   callName,
   PASSPORT_ROLE_LONG,
@@ -27,7 +27,6 @@ import { mrzText, stampTime } from '../lib/stamp'
 import { CRUZ_TEXT, diplomaName, insigniaText } from '../lib/insigniaTexts'
 import { photoUrl } from '../lib/storage'
 import { cultureOf, isMythology, themeOf, type CultureKey } from '../lib/themes'
-import Avatar from './Avatar'
 import { careerKey } from './CareerEmblem'
 import { shortCareer, medalsOf, type PersonMedal } from '../lib/careers'
 import { MEDAL_SIZE } from '../lib/medalSize'
@@ -338,32 +337,39 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
     const joined = person.joined_term?.trim()
     const age = ageOf(person.birth_date)
     const logo = groupLogoOf(career, CAREERS)
+    const nickname = person.nickname?.trim()
+    const url = photoUrl(person.photo_path)
     articleStyle = groupStyle(logo.colour)
+    articleClass = ' dni-leaf'
     ornament = 'general'
     content = (
       <>
-        <header className="leaf-head dni-head">
-          <div className="grow">
-            <p className="doc-kicker">Pontificia Universidad Javeriana</p>
-            <h2 className="leaf-title">{person.full_name}</h2>
+        {/* the photo is the protagonist, whole (a short phone narrows it over its own blur), with the names on it */}
+        <div className="dni-hero">
+          {url ? (
+            <>
+              <img className="dni-hero-blur" src={url} alt="" />
+              <img className="dni-hero-photo" src={url} alt={`Foto de ${person.full_name}`} />
+            </>
+          ) : (
+            <span className="dni-hero-initials" aria-hidden="true">{initialsOf(person.full_name)}</span>
+          )}
+          <p className="dni-hero-uni mono">Pontificia Universidad Javeriana</p>
+          <div className="dni-hero-name">
+            <p className={`dni-hero-nick${nickname ? '' : ' empty'}`}>{nickname || 'Sin apodo'}</p>
+            <h2>{person.full_name}</h2>
           </div>
-        </header>
-        <div className={`leaf-body dni-body${secondCareer ? ' two-careers' : ''}`}>
-          <div className="dni-card">
-            <figure className="member-photo">
-              <Avatar name={person.full_name} photoPath={person.photo_path} size={108} />
-            </figure>
-            <div className="member-alias">
-              {person.nickname?.trim() ? <p className="alias-name">{person.nickname.trim()}</p> : <p className="alias-name empty">Sin apodo</p>}
-              <p className="group-chip" style={{ ['--dot' as string]: logo.colour }}>
+        </div>
+        <div className="leaf-body dni-page">
+          <div className="dni-careers">
+            {[career || 'Por definir', ...(secondCareer ? [secondCareer] : [])].map((c) => (
+              <p className="group-chip" key={c} style={{ ['--dot' as string]: logo.colour }}>
                 <i aria-hidden="true" />
-                {logo.name ?? career ?? 'Por definir'}
+                {c}
               </p>
-            </div>
+            ))}
           </div>
-          <dl className="member-grid dni-fields">
-            <div className="wide"><dt>Carrera</dt><dd>{career || '—'}</dd></div>
-            {secondCareer && <div className="wide"><dt>Otra carrera</dt><dd>{secondCareer}</dd></div>}
+          <dl className="dni-stats">
             <div><dt>Ingresó</dt><dd>{joined || 'Por definir'}</dd></div>
             <div><dt>Generación</dt><dd>{generation || 'Por definir'}</dd></div>
             {inductions !== null && <div><dt>Inducciones</dt><dd className="inductions-count">{inductions}</dd></div>}

@@ -2158,9 +2158,6 @@ button:disabled:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.accoun
 .member .stamp-total span { max-width: 6rem; }
 
 .member-id { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 1rem; margin-top: 1rem; }
-.member-photo { position: relative; margin: 0; display: grid; justify-items: center; gap: .45rem; }
-.member-photo .avatar { border-radius: 14px; border: 3px solid var(--culture-ink); box-shadow: 0 0 0 3px var(--surface), 0 10px 22px -14px rgba(5, 10, 40, .6); background: var(--surface-3); }
-.member-photo figcaption { padding: .12rem .55rem; color: var(--on-gold); background: var(--foil); border-radius: 5px; font-size: .75rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 .member-visa { display: grid; place-items: center; }
 .seal { display: inline-block; flex: none; line-height: 0; color: var(--culture-ink); transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
 .seal svg { overflow: visible; }
@@ -2199,11 +2196,6 @@ button:disabled:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.accoun
 .seal-emblem .o { fill: none; stroke: currentColor; }
 .seal-emblem .pp { fill: var(--seal-paper); stroke: none; }
 .seal-emblem .ps { fill: none; stroke: var(--seal-paper); }
-.member-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem 1rem; margin: 1rem 0 .4rem; padding: .85rem 0; border-block: 1px dashed var(--border-strong); }
-.member-grid dt { color: var(--text-faint); font: 700 .75rem/1 ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; }
-.member-grid dd { margin: .3rem 0 0; font-weight: 800; font-size: 1.02rem; line-height: 1.15; overflow-wrap: anywhere; }
-.member-grid .wide { grid-column: 1 / -1; }
-.member-grid dd.mono { letter-spacing: .06em; font-size: .95rem; }
 .member-myth { margin: .5rem 0 0; color: var(--text-muted); font-style: italic; font-size: .92rem; }
 .member-stats { display: flex; flex-wrap: wrap; gap: .6rem; margin: .9rem 0 0; }
 .member-stats p { display: flex; align-items: center; gap: .55rem; margin: 0; padding: .45rem .75rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-muted); font-size: .85rem; line-height: 1.1; }
@@ -2216,7 +2208,6 @@ button:disabled:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.accoun
 .slot.blank .slot-btn { border-style: dashed; background: transparent; opacity: .55; }
 .flap-mini.gold { color: var(--on-gold); background: var(--foil); }
 .page-no { margin: .55rem 0 0; text-align: center; color: var(--text-faint); font-size: .75rem; letter-spacing: .2em; }
-.member-alias { display: grid; justify-items: start; gap: .35rem; min-width: 0; }
 .alias-label { margin: 0; color: var(--text-faint); font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
 .alias-name { margin: 0; font-stretch: 76%; font-weight: 800; font-size: 1.7rem; line-height: 1; overflow-wrap: anywhere; color: var(--culture-ink); }
 .alias-name.empty { color: var(--text-faint); font-size: 1.1rem; font-weight: 700; }
@@ -2356,7 +2347,6 @@ button.profile-remove.ghost:hover:not(:disabled) { color: var(--on-hero); backgr
 .seal-btn:hover:not(:disabled) { background: transparent; }
 .slot-ghost.big { width: 150px; height: 150px; }
 .seal.photo-seal { color: var(--foil-c); }
-.dni-slots { margin-top: 1rem; }
 .leaf.blank-page { background: var(--surface); border-style: dashed; box-shadow: none; opacity: .85; }
 .blank-body { display: grid; place-items: center; min-height: 440px; }
 .blank-note { margin: 0; color: var(--text-faint); font: 700 .75rem/1.4 ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .16em; text-align: center; text-transform: uppercase; }
@@ -3430,8 +3420,6 @@ button.filter-clear:hover:not(:disabled) { color: var(--danger); background: col
 }
 
 /* Inducciones que lleva cada persona (el pasaporte y la lista) */
-.member-grid dt { line-height: 1.25; }
-.member-grid dd.inductions-count { font-size: 1.7rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .person-meta .inductions-meta { color: var(--text); font-weight: 700; }
 
 /* Acomodar la foto de perfil: un cuadro que se arrastra y se acerca, con el círculo que mostrará el avatar */
@@ -4476,13 +4464,9 @@ button.pp-icon-btn.ghost:disabled { opacity: .35; }
 .pp-screen .leaf-title { font-size: clamp(1.25rem, 6.6vw, 1.7rem); line-height: 1.08; }
 
 /* identidad */
-.pp-screen .dni-body { gap: 0; }
 .pp-screen .member-id { margin-top: 0; gap: .9rem; align-items: center; }
-.pp-screen .member-alias { gap: .25rem; }
 .group-chip { display: inline-flex; align-items: center; gap: .45rem; margin: 0; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
 .group-chip i { background: var(--dot); }
-.pp-screen .member-grid { gap: .5rem .9rem; margin: .55rem 0 .1rem; padding: .6rem 0; }
-.pp-screen .member-grid dd { font-size: .98rem; }
 .pp-screen .slots { gap: .5rem; margin-top: .2rem; }
 .pp-screen .slots .slot-btn { padding: .9rem .4rem .55rem; gap: .25rem; }
 
@@ -4519,7 +4503,6 @@ button.song-toast-btn.ghost:hover:not(:disabled) { background: var(--foil); bord
 @keyframes toast-out { to { opacity: 0; transform: translateY(-10px) scale(.97); } }
 
 /* identidad: sin logo en el encabezado y con la foto grande */
-.pp-screen .member-photo .avatar { border-radius: 18px; }
 
 /* una hoja para la insignia de la carrera (y otra para la otra carrera) y una para la generación */
 .pp-screen .leaf-body.insignia-page { align-items: center; justify-content: space-evenly; gap: 1rem; }
@@ -4579,22 +4562,6 @@ button.song-toast-btn.ghost:hover:not(:disabled) { background: var(--foil); bord
 .pp-screen { --group-ink: var(--culture-ink); grid-template-columns: minmax(0, 1fr); } /* the sheet is never wider than the screen, whatever a line wants */
 .leaf-mark.group { opacity: .2; }
 .leaf-mark.group svg { width: 92%; max-height: 74%; }
-.pp-screen .dni-head .doc-kicker { color: var(--culture-ink); }
-.pp-screen .dni-body { gap: .55rem; justify-content: flex-start; }
-.dni-card { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .9rem; padding: .8rem .85rem; overflow: hidden; background: repeating-radial-gradient(circle at 105% -10%, transparent 0 7px, color-mix(in srgb, var(--group-ink) 13%, transparent) 7px 8px), linear-gradient(135deg, color-mix(in srgb, var(--group-ink) 16%, var(--surface)), var(--surface) 72%); border: 1px solid color-mix(in srgb, var(--group-ink) 50%, var(--border)); border-radius: 18px; box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--surface) 88%, transparent), inset 0 0 0 5px color-mix(in srgb, var(--group-ink) 32%, transparent), 0 18px 26px -22px rgba(3, 29, 68, .8); }
-.pp-screen .dni-card .member-photo .avatar { border: 3px solid var(--group-ink); border-radius: 16px; box-shadow: 0 0 0 3px var(--surface), 0 0 0 4px color-mix(in srgb, var(--group-ink) 55%, transparent), 0 14px 20px -12px rgba(5, 10, 40, .7); }
-.pp-screen .dni-card .member-photo figcaption { margin-top: .2rem; }
-.pp-screen .dni-card .alias-name { font-size: 2.2rem; line-height: .95; text-shadow: 0 1px 0 color-mix(in srgb, var(--surface) 70%, transparent); }
-.pp-screen .dni-card .group-chip { padding: .22rem .65rem .22rem .5rem; color: var(--culture-ink); background: color-mix(in srgb, var(--group-ink) 13%, var(--surface)); border: 1px solid color-mix(in srgb, var(--group-ink) 45%, transparent); border-radius: 999px; font-size: .9rem; }
-.pp-screen .dni-fields { gap: .5rem; margin: 0; padding: 0; border: 0; }
-.pp-screen .dni-fields > div { padding: .4rem .75rem .45rem; background: color-mix(in srgb, var(--group-ink) 7%, color-mix(in srgb, var(--surface-2) 62%, transparent)); border: 1px solid var(--border); border-left: 3px solid var(--group-ink); border-radius: 4px 12px 12px 4px; }
-.pp-screen .dni-fields dt { color: var(--culture-ink); }
-.pp-screen .dni-fields dd { margin-top: .22rem; }
-.dni-code { display: grid; gap: .25rem; margin-top: auto; padding-top: .1rem; }
-.dni-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .1rem .8rem; }
-.dni-user { min-width: 0; overflow-wrap: anywhere; color: var(--text-muted); font-size: .8125rem; font-weight: 700; letter-spacing: .06em; }
-.dni-bars { width: 100%; height: 1.5rem; background: repeating-linear-gradient(90deg, var(--text) 0 2px, transparent 2px 4px, var(--text) 4px 5px, transparent 5px 9px, var(--text) 9px 12px, transparent 12px 14px, var(--text) 14px 15px, transparent 15px 18px); opacity: .82; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
-.dni-number { color: var(--culture-ink); font-size: .9rem; font-weight: 800; letter-spacing: .18em; }
 
 /* =====================================================================
    Pasaporte, cuarta mano: la portada con su propio grabado (el remolino del fondo de la app se queda en el fondo), el botón de abrir
@@ -4648,58 +4615,12 @@ button.pp-cover.ghost:active .pp-cover-hint { transform: scale(.97); }
 
 /* el documento de identidad cabe entero con la zona de lectura más aireada */
 .pp-screen .leaf .mrz { line-height: 1.8; margin-top: .35rem; padding-top: .4rem; }
-.pp-screen .dni-body { gap: .45rem; }
-.dni-card { padding: .65rem .75rem; gap: .8rem; }
-.pp-screen .dni-card .alias-name { font-size: 2rem; }
-.pp-screen .dni-fields { gap: .4rem; }
-.pp-screen .dni-fields > div { padding: .3rem .7rem .35rem; }
-.dni-bars { height: 1.15rem; }
-.dni-code { gap: .15rem; padding-top: 0; }
-.pp-screen .leaf-body.dni-body { padding-bottom: .4rem; }
 @media (prefers-reduced-motion: reduce) { .pp-cover-hint::after { animation: none; } } /* va al final: lo que se declara después gana */
 
 /* =====================================================================
    La hoja de identidad, quieta: nombre y universidad centrados, sin etiquetas doradas y todo a la vista sin desplazarse. Lo que sobra de alto
    se reparte entre los bloques; en un teléfono bajito se encoge la foto y se quitan las barras del código.
    ===================================================================== */
-.dni-card, .dni-fields { min-width: 0; }
-.pp-screen .dni-head .grow { text-align: center; }
-.pp-screen .dni-head .doc-kicker, .pp-screen .dni-head .leaf-title { text-align: center; text-wrap: balance; }
-.pp-screen .dni-head .leaf-title { font-size: clamp(1.2rem, 6vw, 1.55rem); }
-.pp-screen .leaf-body.dni-body { display: flex; flex-direction: column; justify-content: space-between; gap: .5rem; padding: .6rem .1rem .3rem; overflow-y: auto; -webkit-mask-image: none; mask-image: none; }
-.pp-screen .dni-card { padding: .9rem .9rem; gap: 1rem; }
-.pp-screen .dni-card .avatar { width: 128px !important; height: 128px !important; min-width: 128px !important; font-size: 48px !important; }
-.pp-screen .dni-card .alias-name { font-size: 2.4rem; }
-.pp-screen .dni-fields { gap: .5rem; }
-.pp-screen .dni-fields > div { padding: .5rem .8rem .55rem; }
-.pp-screen .dni-code { margin-top: 0; }
-.pp-screen .dni-body.two-careers .dni-card .avatar { width: 96px !important; height: 96px !important; min-width: 96px !important; font-size: 36px !important; }
-.pp-screen .dni-body.two-careers .dni-card { padding: .6rem .75rem; }
-.pp-screen .dni-body.two-careers .dni-card .alias-name { font-size: 1.9rem; }
-.pp-screen .dni-body.two-careers .dni-fields { gap: .4rem; }
-.pp-screen .dni-body.two-careers .dni-fields > div { padding: .28rem .7rem .32rem; }
-@media (max-height: 760px) {
-  .pp-screen .dni-card .avatar { width: 88px !important; height: 88px !important; min-width: 88px !important; font-size: 33px !important; }
-  .pp-screen .dni-card .alias-name { font-size: 1.8rem; }
-  .pp-screen .dni-fields > div { padding: .25rem .65rem .3rem; }
-  .pp-screen .dni-fields dd { margin-top: .12rem; font-size: .92rem; }
-  .pp-screen .leaf-body.dni-body { gap: .35rem; }
-}
-@media (max-height: 680px) {
-  .dni-bars { display: none; }
-  .pp-screen .dni-card .avatar { width: 72px !important; height: 72px !important; min-width: 72px !important; font-size: 27px !important; }
-  .pp-screen .dni-card { padding: .5rem .6rem; gap: .6rem; }
-  .pp-screen .dni-card .alias-name { font-size: 1.55rem; }
-  .pp-screen .dni-head .leaf-title { font-size: 1.15rem; }
-  .pp-screen .dni-fields dt { font-size: .75rem; }
-  .pp-screen .dni-fields { gap: .3rem; }
-  .pp-screen .dni-fields > div { padding: .18rem .6rem .22rem; }
-  .pp-screen .dni-fields dd { font-size: .88rem; }
-  .pp-screen .dni-fields .inductions-count { font-size: 1.1rem; }
-  .pp-screen .dni-card .group-chip { padding-block: .12rem; font-size: .85rem; }
-  .pp-screen .leaf-body.dni-body { gap: .25rem; padding-top: .35rem; }
-  .pp-screen .dni-head { padding-bottom: .2rem; }
-}
 
 /* =====================================================================
    Quinta mano: el texto del pasaporte ya no se corta con guion al final de la línea. Sigue justificado: para que no queden huecos grandes entre
@@ -4770,7 +4691,6 @@ button.ghost.portrait-btn, button.ghost.portrait-btn:hover:not(:disabled) { disp
 .pp-screen .year-disc > .seal-btn { display: flex; justify-content: center; align-items: center; gap: .6rem; border-radius: 999px; }
 .pp-screen .leaf .year-disc > .seal-btn:has(> :nth-child(2))::after, .pp-show.seal .pp-show-piece:has(> :nth-child(2))::after { display: none; }
 /* identity: the nickname and the group of careers, centred beside the photo */
-.pp-screen .dni-card .member-alias { justify-items: center; text-align: center; }
 
 /* While a picture arrives: the seal keeps its room, and a portrait shows the initials under the photo that is coming */
 .seal-wait { display: block; flex: none; }
@@ -5188,5 +5108,41 @@ button.envelope:active:not(.opening) > .env-seal { transform: scale(.95); }
   .pp-screen .leaf.diploma .diploma-of strong { font-size: 1.1rem; }
   .pp-screen .leaf.diploma .insignia-story.page { gap: .35rem; }
   .pp-screen .leaf.diploma .insignia-story.page p { font-size: .8rem; line-height: 1.38; }
+}
+
+/* el documento de identidad: la foto es la protagonista, como una credencial; debajo la carrera, cuatro datos y el código */
+.pp-screen .leaf.dni-leaf { padding-top: 0; overflow: hidden auto; }
+.pp-screen .leaf.dni-leaf > .ornament, .pp-screen .leaf.dni-leaf::before, .pp-screen .leaf.dni-leaf::after { display: none; }
+.pp-screen .leaf.dni-leaf > .leaf-mark.group { top: 36%; }
+.pp-screen .leaf > .dni-hero { position: relative; z-index: 2; display: grid; flex: 0 1 auto; place-items: center; align-self: center; width: calc(100% + 1.9rem); min-height: 9rem; aspect-ratio: 1; overflow: hidden; color: white; background: var(--group-ink); }
+.dni-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; } /* the whole photo: the head is never cut */
+.dni-hero img.dni-hero-blur { inset: -14px; width: calc(100% + 28px); height: calc(100% + 28px); object-fit: cover; filter: blur(10px) brightness(.75); }
+.dni-hero::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(3, 22, 60, .68), rgba(3, 22, 60, 0) 22%, rgba(3, 22, 60, 0) 52%, rgba(3, 22, 60, .92)); }
+.dni-hero::after { content: ''; position: absolute; inset: auto 0 0 0; z-index: 2; height: 6px; background: var(--foil); }
+.dni-hero-initials { font-size: 6rem; font-weight: 900; font-stretch: 76%; opacity: .85; }
+.pp-screen .leaf .dni-hero-uni { position: absolute; inset: .8rem .6rem auto; z-index: 2; margin: 0; font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-align: center; text-transform: uppercase; }
+.dni-hero-name { position: absolute; inset: auto .9rem 1.1rem; z-index: 2; text-align: center; text-shadow: 0 2px 10px rgba(3, 22, 60, .6); }
+.pp-screen .leaf .dni-hero-nick { margin: 0; font-size: clamp(2.2rem, 13vw, 3.4rem); font-weight: 900; font-stretch: 76%; line-height: .95; text-transform: uppercase; overflow-wrap: anywhere; }
+.pp-screen .leaf .dni-hero-nick.empty { font-size: 1.4rem; opacity: .75; }
+.pp-screen .leaf .dni-hero-name h2 { margin: .3rem 0 0; color: white; font-size: .92rem; font-weight: 700; line-height: 1.2; text-wrap: balance; }
+.pp-screen .leaf > .leaf-body.dni-page { display: flex; flex: 1 0 auto; flex-direction: column; align-items: center; justify-content: space-evenly; gap: .5rem; padding: .6rem 0 .2rem; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+.dni-careers { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem; }
+.pp-screen .dni-careers .group-chip { padding: .3rem .9rem; color: var(--culture-ink); background: color-mix(in srgb, var(--group-ink) 13%, var(--surface)); border: 1px solid color-mix(in srgb, var(--group-ink) 45%, transparent); border-radius: 99px; text-align: center; }
+.dni-stats { display: grid; grid-template-columns: 1fr 1fr; width: 100%; margin: 0; }
+.dni-stats > div { display: flex; flex-direction: column-reverse; align-items: center; min-width: 0; padding: .4rem .3rem; text-align: center; border-bottom: 1px solid var(--border); }
+.dni-stats > div:nth-child(odd) { border-right: 1px solid var(--border); }
+.dni-stats > div:last-child:nth-child(odd) { grid-column: 1 / -1; border-right: 0; }
+.dni-stats dt { color: var(--text-muted); font: 700 .75rem/1.2 ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .12em; text-transform: uppercase; }
+.dni-stats dd { margin: 0; color: var(--culture-ink); font-size: 1.35rem; font-weight: 900; font-stretch: 76%; line-height: 1.1; text-transform: uppercase; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.dni-code { display: grid; width: 100%; gap: .2rem; }
+.dni-bars { width: 100%; height: 1.4rem; background: repeating-linear-gradient(90deg, var(--text) 0 2px, transparent 2px 4px, var(--text) 4px 5px, transparent 5px 9px, var(--text) 9px 12px, transparent 12px 14px); }
+.dni-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .1rem .8rem; }
+.dni-user { min-width: 0; overflow-wrap: anywhere; color: var(--text-muted); font-size: .8125rem; font-weight: 700; letter-spacing: .06em; }
+.dni-number { color: var(--culture-ink); font-size: .9rem; font-weight: 800; letter-spacing: .18em; }
+@media (max-height: 680px) {
+  .dni-bars { display: none; }
+  .pp-screen .leaf > .leaf-body.dni-page { gap: .3rem; padding-top: .35rem; }
+  .dni-stats > div { padding: .22rem .3rem; }
+  .dni-stats dd { font-size: 1.1rem; }
 }
 
