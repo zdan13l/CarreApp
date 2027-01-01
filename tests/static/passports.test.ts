@@ -61,7 +61,7 @@ describe('one passport for the whole life in the induction', () => {
     expect(cover).toMatch(/className="pp-cover-sub">Inducción</)
     expect(cover).not.toMatch(/Inducción Javeriana/) // the cover says only «Inducción»
     for (const word of ['theme', 'culture', 'committee', 'role', 'ctx', 'partners']) expect(cover, word).not.toContain(word)
-    const dni = pass.slice(pass.indexOf("if (spec.kind === 'dni')"), pass.indexOf("} else if (spec.kind === 'insignia'"))
+    const dni = pass.slice(pass.indexOf("if (spec.kind === 'dni')"), pass.indexOf("} else if (spec.kind === 'insignias'"))
     for (const word of ['theme', 'culture', 'committee', 'role', 'partners', 'ctx']) expect(dni, word).not.toMatch(new RegExp(`\\b${word}\\b`))
     expect(dni).toMatch(/<dt>Ingresó<\/dt>/) // only the word «Ingresó»
     expect(dni).not.toMatch(/Inductor<|dni-band|Documento de identidad ·/) // no golden tags on the identity sheet
@@ -119,9 +119,10 @@ describe('one passport for the whole life in the induction', () => {
 
   it('the passport never cuts a word with a hyphen: the text stays justified and the lines are longer instead', () => {
     expect(css).not.toMatch(/hyphens:\s*auto/)
-    expect(css).toMatch(/\.pp-screen \.leaf, \.pp-screen \.insignia-story, \.committee-zoom-info, \.insignia-story \{ hyphens: none/)
+    expect(css).toMatch(/\.pp-screen \.leaf, \.committee-zoom-info \{ hyphens: none/)
     expect(css).toMatch(/\.pp-screen \.leaf \{ padding-inline: \.95rem; \}/)
-    expect(css).toMatch(/\.pp-screen \.insignia-story\.page p, [^{]*\{ text-align: justify; text-justify: inter-word/)
+    expect(css).toMatch(/\.pp-screen \.words-text, \.pp-screen \.pp-about \{ text-align: justify; text-justify: inter-word/)
+    expect(css).toMatch(/\.pp-show-story p \{[^}]*text-align: justify[^}]*hyphens: none/)
   })
 
   it('the cover shows only the logo of the group: no plate, ring or second circle around it', () => {
@@ -131,12 +132,13 @@ describe('one passport for the whole life in the induction', () => {
     expect(read('src/lib/passportPdf.ts')).not.toMatch(/<circle cx="300" cy="290" r="152"/)
   })
 
-  it('the Cruz San Pedro Claver has ONE sheet before the insignias (the real medal, with its name), and the insignias no longer repeat it', () => {
-    expect(pass).toMatch(/\| \{ kind: 'cruz' \}/)
-    expect(pass).toMatch(/specs\.push\(\{ kind: 'cruz' \}\)[\s\S]*specs\.push\(\{ kind: 'insignia', medal \}\)/) // first the Cruz, then the insignias
-    expect(pass).toMatch(/spec\.kind === 'cruz'[\s\S]*<CruzClaver/)
-    expect(read('src/lib/passportIndex.ts')).toMatch(/case 'cruz':\s*return 'La Cruz San Pedro Claver'/)
-    expect(read('src/lib/insigniaTexts.ts')).not.toMatch(/CLAVER_TEXT/)
+  it('the insignias are ONE sheet: the medals on their rail and the Cruz San Pedro Claver on a card that opens its story', () => {
+    expect(pass).toMatch(/\| \{ kind: 'insignias'; medals: PersonMedal\[\] \}/)
+    expect(pass).toMatch(/spec\.kind === 'insignias'[\s\S]*className=\{`medal-rail[\s\S]*<Insignia[\s\S]*className="cruz-card"[\s\S]*Toca para conocer su historia/)
+    expect(read('src/lib/passportIndex.ts')).toMatch(/case 'insignias':\s*return spec\.medals\.length > 1 \? 'Tus insignias' : 'Tu insignia'/)
+    const css = read('src/index.css')
+    expect(css).toMatch(/\.cruz-card-text em \{[^}]*background: var\(--puj-blue\)/) // the invitation is blue, not gold
+    expect(css).toMatch(/\.leaf\.insignias-leaf \{ container-type: size/) // the medals shrink on a short phone
     // drawn as the real one: its name across the gold disc, the cross of eight bars and the ribbon with the sky blue
     const cruz = read('src/components/CruzMedal.tsx')
     expect(cruz).toMatch(/S\. PEDRO CLAVER<\/text>/)
@@ -559,12 +561,12 @@ describe('inductions and double program (0044)', () => {
   })
   it('the identity page shows the count and both medals, and the PDF the same', () => {
     const page = read('src/components/MemberPassport.tsx')
-    expect(page).toMatch(/medalsOf\(career, data\.person\.second_career\)/) // each medal has a sheet of its own
-    expect(page).toMatch(/for \(const medal of medalSheetsOf\(data\)\) specs\.push\(\{ kind: 'insignia', medal \}\)/)
+    expect(page).toMatch(/medalsOf\(career, data\.person\.second_career\)/) // both medals share the sheet of the insignias
+    expect(page).toMatch(/specs\.push\(\{ kind: 'insignias', medals \}\)/)
     expect(page).toMatch(/<dt>Inducciones<\/dt>/)
     const pdf = read('src/lib/passportPdf.ts')
     expect(pdf).toMatch(/medalSheetsOf\(ctx\.data\)/)
-    expect(pdf).toMatch(/function insigniaPage\(/)
+    expect(pdf).toMatch(/function insigniasPage\(/)
     expect(pdf).toMatch(/function generationPage\(/)
     expect(pdf).toMatch(/'INDUCCIONES'/)
   })

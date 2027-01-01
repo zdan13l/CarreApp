@@ -2,51 +2,28 @@
 import fs from 'node:fs'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { afterEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import Insignia from '../../src/components/Insignia'
 import PeoplePortraits from '../../src/components/PeoplePortraits'
 import PersonCard from '../../src/components/PersonCard'
+import CruzClaver from '../../src/components/CruzMedal'
 import PassportWindow from '../../src/components/PassportWindow'
-import { paragraphsOf, setBadgeTexts } from '../../src/lib/badgeTexts'
-import { CAREER_TEXT, CRUZ_TEXT, ENGINEER_TEXT, defaultInsigniaParagraphs, insigniaText } from '../../src/lib/insigniaTexts'
+import { CRUZ_TEXT } from '../../src/lib/insigniaTexts'
 import { rootPath } from '../static/helpers'
 
-afterEach(() => setBadgeTexts([]))
-
 describe('insignia story', () => {
-  it('has a text for every career, written without gender (it speaks of «tu ingeniería»)', () => {
-    expect(Object.keys(CAREER_TEXT).sort()).toEqual(['biomec', 'civil', 'general', 'industrial', 'sistemas', 'tronicas'])
-    for (const [key, text] of Object.entries(CAREER_TEXT)) {
-      expect(text, key).toMatch(/^Tu ingeniería /)
-      expect(text.length, key).toBeGreaterThan(60)
-    }
-    expect(new Set(Object.values(CAREER_TEXT)).size).toBe(6) // each one says something different
+  it('the Cruz has its own text, in the words of the coordinator: what it is, whom it is for, and what it means in the Javeriana community', () => {
+    expect(CRUZ_TEXT).toHaveLength(2)
+    expect(CRUZ_TEXT[0]).toMatch(/^Es una de las distinciones más importantes que otorga la Pontificia Universidad Javeriana\./)
+    expect(CRUZ_TEXT[0]).toMatch(/a un estudiante de cada carrera de pregrado/)
+    expect(CRUZ_TEXT[1]).toMatch(/^Esta distinción lleva el nombre del jesuita/)
+    expect(CRUZ_TEXT[1]).toMatch(/el conocimiento cobra verdadero sentido cuando se pone al servicio de los demás\.$/)
   })
-  it('picks the text of the career by its name, and the general one for a career the app does not know', () => {
-    expect(insigniaText('Ingeniería de Sistemas').paragraphs[0]).toBe(CAREER_TEXT.sistemas)
-    expect(insigniaText('Bioingeniería').paragraphs[0]).toBe(CAREER_TEXT.biomec)
-    expect(insigniaText('Ingeniería Civil').paragraphs[0]).toBe(CAREER_TEXT.civil)
-    expect(insigniaText('Arquitectura').paragraphs[0]).toBe(CAREER_TEXT.general)
-    expect(insigniaText('Ingeniería Civil').custom).toBe(false)
-  })
-  it('the insignia no longer explains the Cruz San Pedro Claver: its text is about the career and about engineering', () => {
-    expect(ENGINEER_TEXT).toMatch(/ingeniería/i)
-    for (const key of Object.keys(CAREER_TEXT)) expect(defaultInsigniaParagraphs(key as keyof typeof CAREER_TEXT).join(' '), key).not.toMatch(/Claver/)
-  })
-  it('the Cruz has its own text: what it is, whom it is for, and what it means in the Javeriana community', () => {
-    const text = CRUZ_TEXT.join(' ')
-    expect(text).toMatch(/Cruz San Pedro Claver/)
-    expect(text).toMatch(/distinciones más altas/)
-    expect(text).toMatch(/cada carrera/)
-    expect(text).toMatch(/escudo de la Universidad/)
-    expect(text).toMatch(/servicio/)
-    expect(text).toMatch(/comunidad javeriana/)
-  })
-  it('the text the coordinator wrote for an insignia replaces the one of the app, in paragraphs', () => {
-    setBadgeTexts([{ key: 'civil', passport_text: 'Primero.\n\nSegundo  párrafo\ncon salto.' }, { key: 'sistemas', passport_text: '   ' }])
-    expect(insigniaText('Ingeniería Civil')).toEqual({ paragraphs: ['Primero.', 'Segundo párrafo con salto.'], custom: true })
-    expect(insigniaText('Ingeniería de Sistemas').custom).toBe(false) // blank = the one of the app
-    expect(paragraphsOf('a\n\n\nb')).toEqual(['a', 'b'])
+  it('the story of the Cruz goes under its medal, in the same window', () => {
+    const html = renderToStaticMarkup(createElement(PassportWindow, { shown: { eyebrow: 'De dónde vienen tus insignias', title: 'Cruz San Pedro Claver', kind: 'medal', piece: createElement(CruzClaver, { size: 320 }), story: CRUZ_TEXT.map((t, i) => createElement('p', { key: i }, t)) }, onClose: () => {} }))
+    expect(html).toContain('pp-show medal with-story')
+    expect(html).toContain('class="pp-show-story"')
+    for (const text of CRUZ_TEXT) expect(html).toContain(text)
   })
   it('a medal opens big in the window of the seals: what it is in the head, the X to leave and the piece, without its story', () => {
     const html = renderToStaticMarkup(createElement(PassportWindow, { shown: { eyebrow: 'Tu insignia', title: 'Ingeniería Civil', kind: 'medal', piece: createElement(Insignia, { career: 'Ingeniería Civil', size: 320 }) }, onClose: () => {} }))
@@ -54,7 +31,7 @@ describe('insignia story', () => {
     expect(html).toContain('seal-modal compact pp-window') // the same window as the seals of the coordinator
     expect(html).toContain('Tu insignia')
     expect(html).toContain('aria-label="Cerrar"')
-    for (const text of insigniaText('Ingeniería Civil').paragraphs) expect(html).not.toContain(text)
+    expect(html).not.toContain('pp-show-story')
     const css = fs.readFileSync(rootPath('src/index.css'), 'utf8')
     expect(css).toMatch(/\.pp-show\.medal \.pp-show-piece \{[^}]*animation: medal-hang/) // it keeps swinging
   })
@@ -74,9 +51,9 @@ describe('insignia story', () => {
     // without a career on record the card shows only the photo
     expect(renderToStaticMarkup(createElement(PersonCard, { person: { ...person, career: undefined, second_career: undefined } }))).not.toContain('person-career')
   })
-  it('opens from its own sheet of the passport: the Cruz, each insignia, the theme seal and the generation', () => {
+  it('opens from its own sheet of the passport: the card of the Cruz, each insignia, the theme seal and the generation', () => {
     const src = fs.readFileSync(rootPath('src/components/MemberPassport.tsx'), 'utf8')
-    expect(src).toMatch(/setShown\(\{[^\n]*title: 'Cruz San Pedro Claver'[^\n]*kind: 'medal', piece: <CruzClaver/)
+    expect(src).toMatch(/setShown\(\{[^\n]*title: 'Cruz San Pedro Claver'[^\n]*kind: 'medal', piece: <CruzClaver[^\n]*story: CRUZ_TEXT/)
     expect(src).toMatch(/aria-label=\{m\.other \? 'Ver tu otra insignia en grande' : 'Ver tu insignia de la carrera en grande'\} onClick=\{\(\) => setShown\(\{[^\n]*kind: 'medal', piece: <Insignia career=\{m\.career\}/)
     expect(src).toMatch(/aria-label="Ver el sello de tu generación" onClick=\{\(\) => setShown\(\{[^\n]*kind: 'seal'/)
     expect(src).toMatch(/aria-label="Ver el sello de la temática" onClick=\{\(\) => setShown\(\{ eyebrow: 'Sello de la temática'/)

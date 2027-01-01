@@ -72,24 +72,26 @@ describe('the pages of the booklet', () => {
   const person = { id: 'p', username: 'ana', full_name: 'Ana', photo_path: null }
   const data = (records: MemberRecord[], stamps: MemberPassportData['stamps'] = []): MemberPassportData => ({ person, records, stamps, context: [] })
 
-  it('start with the identity page, the sheet of the insignia and the one of the generation, the collection of committee stamps and the suitcase of the milestones, then the pages of each induction in the fixed order, then the blank ones', () => {
+  it('start with the identity page, the sheet of the insignias and the one of the generation, the collection of committee stamps and the suitcase of the milestones, then the pages of each induction in the fixed order, then the blank ones', () => {
     const specs = pageSpecsOf(data([record('2710')]))
-    expect(specs.map((s) => s.kind)).toEqual(['dni', 'cruz', 'insignia', 'generation', 'committees', 'suitcase', 'induction', 'letter', 'subtheme', 'team', 'visa', 'visa', 'closing', 'blank', 'blank', 'blank']) // the only letter is the coordis' one: a person without a committee has no committee sheet nor letters
+    expect(specs.map((s) => s.kind)).toEqual(['dni', 'insignias', 'generation', 'committees', 'suitcase', 'induction', 'letter', 'subtheme', 'team', 'visa', 'visa', 'closing', 'blank', 'blank', 'blank']) // the only letter is the coordis' one: a person without a committee has no committee sheet nor letters
     expect(specs.filter((s) => s.kind === 'blank')).toHaveLength(BLANK_PAGES)
   })
 
   it('every induction brings its own pages, the newest first, and the blank ones stay at the end waiting for the next', () => {
     const specs = pageSpecsOf(data([record('2720'), record('2710')]))
-    expect(specs.map((s) => (s.kind === 'induction' ? s.record.term.name : s.kind))).toEqual(['dni', 'cruz', 'insignia', 'generation', 'committees', 'suitcase', '2720', 'letter', 'subtheme', 'team', 'visa', 'visa', 'closing', '2710', 'letter', 'subtheme', 'team', 'visa', 'visa', 'closing', 'blank', 'blank', 'blank'])
+    expect(specs.map((s) => (s.kind === 'induction' ? s.record.term.name : s.kind))).toEqual(['dni', 'insignias', 'generation', 'committees', 'suitcase', '2720', 'letter', 'subtheme', 'team', 'visa', 'visa', 'closing', '2710', 'letter', 'subtheme', 'team', 'visa', 'visa', 'closing', 'blank', 'blank', 'blank'])
   })
 
-  it('the insignia of the career has a sheet of its own, and so has the other career of a double program; the generation has one too', () => {
+  it('every medal of the person hangs on one sheet, the other career of a double program next to the first; the generation has its own', () => {
     const one = pageSpecsOf(data([record('2710')])).map((s) => s.kind)
-    expect(one.slice(0, 4)).toEqual(['dni', 'cruz', 'insignia', 'generation'])
+    expect(one.slice(0, 3)).toEqual(['dni', 'insignias', 'generation'])
+    const medals = (specs: ReturnType<typeof pageSpecsOf>) => specs.flatMap((s) => (s.kind === 'insignias' ? s.medals.map((m) => `${m.career}${m.other ? '*' : ''}`) : []))
     const double = pageSpecsOf({ ...data([record('2710')]), person: { ...person, career: 'Ingeniería Civil', second_career: 'Mecatrónica' } })
-    expect(double.slice(0, 5).map((s) => (s.kind === 'insignia' ? `${s.medal.career}${s.medal.other ? '*' : ''}` : s.kind))).toEqual(['dni', 'cruz', 'Ingeniería Civil', 'Mecatrónica*', 'generation'])
+    expect(double.filter((s) => s.kind === 'insignias')).toHaveLength(1)
+    expect(medals(double)).toEqual(['Ingeniería Civil', 'Mecatrónica*'])
     const same = pageSpecsOf({ ...data([record('2710')]), person: { ...person, career: 'Mecatrónica', second_career: 'Electrónica' } }) // two careers of the same group share one medal
-    expect(same.filter((s) => s.kind === 'insignia')).toHaveLength(1)
+    expect(medals(same)).toEqual(['Mecatrónica'])
   })
 
   it('the people of the passport: the mates of the group with their photo, the coordis of a committee first, the generation mates by name; names only before 0072', () => {

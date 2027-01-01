@@ -44,13 +44,15 @@ describe('insignia: the final medal', () => {
     expect(plain).toMatch(/viewBox="2 64 196 196"/)
     expect(big.match(/rotate\(\d+\)/g)?.length).toBe(8) // the eight arms
   })
-  it('the Cruz and the insignias are the same size everywhere in the passport: one width for both', () => {
-    for (const [file, place] of [['src/components/MemberPassport.tsx', 'sheet'], ['src/components/MemberPassport.tsx', 'zoom'], ['src/lib/passportPdf.ts', 'pdf']]) {
-      const code = read(file)
-      expect(code, file).toMatch(new RegExp(`(<CruzClaver size=\\{|CruzClaver, \\{ size: )MEDAL_SIZE\\.${place}`))
-      expect(code, file).toMatch(new RegExp(`(<Insignia [^>]*size=\\{|size: )MEDAL_SIZE\\.${place}`))
-      expect(code, file).not.toMatch(/(<CruzClaver|<Insignia) [^>]*size=\{\d/)
-    }
+  it('the sizes of the medals come from one place: on the sheet, in the card of the Cruz, opened big and in the PDF', () => {
+    const page = read('src/components/MemberPassport.tsx')
+    expect(page).toMatch(/<Insignia career=\{m\.career\} size=\{MEDAL_SIZE\.sheet\}/)
+    expect(page).toMatch(/<CruzClaver size=\{MEDAL_SIZE\.thumb\}/)
+    for (const piece of ['<CruzClaver size={MEDAL_SIZE.zoom}', 'size={MEDAL_SIZE.zoom} other={m.other}']) expect(page).toContain(piece)
+    const pdf = read('src/lib/passportPdf.ts')
+    expect(pdf).toMatch(/Insignia, \{ career: medal\.career, other: medal\.other, size: MEDAL_SIZE\.pdf/)
+    expect(pdf).toMatch(/CruzClaver, \{ size: MEDAL_SIZE\.pdf/)
+    for (const code of [page, pdf]) expect(code).not.toMatch(/(<CruzClaver|<Insignia) [^>]*size=\{\d/)
   })
   it('a career the app does not know keeps the old plate instead of breaking', () => {
     expect(renderToStaticMarkup(createElement(Insignia, { career: 'Arquitectura', size: 80 }))).not.toContain('role="img" aria-label="Insignia de ')

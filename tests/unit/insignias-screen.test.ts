@@ -72,24 +72,11 @@ describe('the Insignias screen', () => {
   })
 })
 
-describe('the text of each insignia (0073)', () => {
-  it('each card of the five groups and the general one has «Editar texto», which opens a pop-up; saving goes to badges.passport_text', () => {
-    const src = read('src', 'pages', 'admin', 'Insignias.tsx')
-    expect(src).toMatch(/Editar texto/)
-    expect(src).toMatch(/<InsigniaTextModal/)
-    expect(src).toMatch(/<SealModal[^>]*eyebrow="Texto de la insignia"/)
-    expect(src).toMatch(/Volver al texto de la app/)
-    expect(src).toMatch(/textKeyOf\(item\) && \(/) // only the insignias the passport can draw
-    const lib = read('src', 'lib', 'badges.ts')
-    expect(lib).toMatch(/update\(\{ passport_text: value \}\)/)
-    expect(lib).toMatch(/Falta aplicar la migración 0073/)
-  })
-  it('the passport reads the texts with the catalog and keeps working before the migration is applied', () => {
-    const cat = read('src', 'lib', 'catalog.ts')
-    expect(cat).toMatch(/select\('key, image_path, group_id, passport_text'\)/)
-    expect(cat).toMatch(/setBadgeTexts\(badges\)/)
-    expect(cat).toMatch(/select\('key, image_path, group_id'\)\) as unknown as typeof bd \/\/ before migration 0073/)
-    expect(read('src', 'lib', 'badges.ts')).toMatch(/before migration 0073/)
+describe('the medals carry no text of their own', () => {
+  it('the cards only take a picture, and the passport no longer reads a text per insignia', () => {
+    expect(render()).not.toContain('Editar texto')
+    expect(read('src', 'lib', 'badges.ts')).not.toContain('passport_text')
+    expect(read('src', 'lib', 'catalog.ts')).not.toContain('passport_text')
   })
 })
 

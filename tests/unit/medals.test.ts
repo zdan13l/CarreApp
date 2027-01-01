@@ -1,10 +1,10 @@
+import { careerKey } from '../../src/components/CareerEmblem'
 // The medals of a person: the one of their career and, in a double program, the one of the other career (generic when it is not an engineering).
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import Insignia from '../../src/components/Insignia'
-import { medalsOf } from '../../src/lib/careers'
-import { ENGINEER_TEXT, OTHER_CAREER_TEXT, insigniaText } from '../../src/lib/insigniaTexts'
+import { careerPlate, medalsOf } from '../../src/lib/careers'
 
 describe('the medals of a person', () => {
   it('one career, one medal; no career, none', () => {
@@ -52,13 +52,14 @@ describe('the generic medal', () => {
   })
 })
 
-describe('the story of the other medal', () => {
-  it('does not tell a lawyer about engineering (the Cruz has its own sheet)', () => {
-    const t = insigniaText('Derecho', true)
-    expect(t.paragraphs).toEqual([OTHER_CAREER_TEXT])
-    expect(t.paragraphs.join(' ')).not.toContain(ENGINEER_TEXT)
+describe('a career that only sounds like an engineering', () => {
+  it('«Diseño Industrial» gets the generic medal, and the engineering keeps its own', () => {
+    expect(careerKey('Diseño Industrial')).toBe('general')
+    for (const name of ['Industrial', 'Ingeniería Industrial', 'Ingenieria en Industrial']) expect(careerKey(name), name).toBe('industrial')
+    expect(medalsOf('Ingeniería Industrial', 'Diseño Industrial').map((m) => m.career)).toEqual(['Ingeniería Industrial', 'Diseño Industrial'])
   })
-  it('another engineering as the other career tells its own story', () => {
-    expect(insigniaText('Ingeniería Civil', true).paragraphs).toContain(ENGINEER_TEXT)
+  it('the plate under a medal says what it is and the name without «Ingeniería»', () => {
+    expect(careerPlate('Ingeniería de Sistemas')).toEqual({ kind: 'Ingeniería', name: 'Sistemas' })
+    expect(careerPlate('Diseño Industrial')).toEqual({ kind: 'Carrera', name: 'Diseño Industrial' })
   })
 })

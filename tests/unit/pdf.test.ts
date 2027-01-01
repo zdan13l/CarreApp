@@ -305,7 +305,7 @@ describe('the pages of the passport', () => {
     expect(all.join('')).not.toMatch(/EN 2710 (ERES|FUISTE) DE/)
   })
 
-  it('draws the sheets of the insignia (one per career) and of the generation with who is in it, the group mates with their photo and the coordi of the committee', () => {
+  it('draws every medal on one sheet, then the story of the Cruz, and the generation with who is in it, the group mates with their photo and the coordi of the committee', () => {
     const base = data('runner', { second_career: 'Mecatrónica' }, [], { team_id: 't', committee_lead: false })
     const people = [
       { kind: 'partner' as const, record_id: 'r2710', committee: null, person_id: 'a', full_name: 'Sara Lucía Montes', nickname: 'Sarita', photo_path: 'people/sara.jpg', is_lead: false },
@@ -315,18 +315,18 @@ describe('the pages of the passport', () => {
     ]
     const d: MemberPassportData = { ...base, people }
     const svgs = passportPageSvgs({ data: d, assets: { photo: null, photos: { 'people/sara.jpg': 'data:image/jpeg;base64,SARA' }, font: 'data:font/woff2;base64,AAAA' }, render: (el) => renderToStaticMarkup(el) })
-    expect(svgs).toHaveLength(22) // 21 + the sheet of the other career
-    expect(svgs[2]).toContain('DE DÓNDE VIENE TU INSIGNIA') // the Cruz San Pedro Claver, once, before the insignias
-    expect(svgs[2]).toContain('CRUZ SAN PEDRO CLAVER')
-    expect(svgs[2]).toContain('distinciones más altas')
-    expect(svgs[2]).toContain('S. PEDRO CLAVER</text>') // the medal as the real one, with its name engraved
-    expect(svgs[3]).toContain('INSIGNIA DE')
-    expect(svgs[3]).not.toContain('Claver') // the insignia of a career does not repeat it
-    expect(svgs[4]).toContain('OTRA INSIGNIA DE')
-    expect(svgs[5]).toContain('TU GENERACIÓN')
-    expect(svgs[5]).toContain('GENERACIÓN 7')
-    expect(svgs[5]).toContain('Cami')
-    expect(svgs[5]).toContain('>Tú<')
+    expect(svgs).toHaveLength(21) // a second career adds no sheet: both medals share one
+    expect(svgs[2]).toContain('TUS INSIGNIAS') // every medal on one sheet
+    expect(svgs[2]).toContain('>SISTEMAS</text>')
+    expect(svgs[2]).toContain('>MECATRÓNICA</text>')
+    expect(svgs[2]).toContain('CRUZ SAN PEDRO CLAVER') // the card that sends to its story
+    expect(svgs[3]).toContain('DE DÓNDE VIENE TU INSIGNIA')
+    expect(svgs[3]).toContain('distinciones más importantes')
+    expect(svgs[3]).toContain('S. PEDRO CLAVER</text>') // the medal as the real one, with its name engraved
+    expect(svgs[4]).toContain('TU GENERACIÓN')
+    expect(svgs[4]).toContain('GENERACIÓN 7')
+    expect(svgs[4]).toContain('Cami')
+    expect(svgs[4]).toContain('>Tú<')
     const committee = svgs.find((s) => s.includes('EN 2710 ERES DE'))!
     expect(committee).toContain('>Lau<') // who coordinates first, with a golden frame
     expect(committee.indexOf('>Lau<')).toBeLessThan(committee.indexOf('>Tú<'))
