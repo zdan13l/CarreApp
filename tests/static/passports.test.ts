@@ -652,7 +652,7 @@ describe('the letters are closed envelopes', () => {
     const envelope = read('src/components/LetterEnvelope.tsx')
     expect(envelope).not.toMatch(/message/)
     const booklet = read('src/components/MemberPassport.tsx')
-    expect(booklet).toMatch(/<LetterEnvelope [^>]*waiting=\{written \? null : emptyLetter\(kind, of\)\}/)
+    expect(booklet).toMatch(/<LetterEnvelope [^>]*waiting=\{written \? null : emptyLetter\(kind, of, spec\.letter\.author\)\}/)
     expect(booklet.match(/written\.message/g)).toHaveLength(1) // only what is read once the envelope is open
     expect(booklet).toMatch(/<LetterReader [^>]*message=\{written\.message\}/)
   })

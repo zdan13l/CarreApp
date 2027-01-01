@@ -22,7 +22,7 @@ import { UsuariosView, userIssues, type UserBase, type UserTeam } from '../../sr
 import { placeUsername, suggestUsers } from '../../src/lib/userSuggestions'
 import { CarreraInductoresView, inductorIssues } from '../../src/pages/admin/CarreraInductoresView'
 import { CarreraPasaporteView, slotsOf } from '../../src/pages/admin/CarreraPasaporte'
-import { authorsFor, careerGroupOf, lettersOf, signOff, type Candidate, type PassportWord } from '../../src/lib/passportWords'
+import { authorsFor, careerGroupOf, emptyLetter, lettersOf, signOff, type Candidate, type PassportWord } from '../../src/lib/passportWords'
 import { committeePatch, toggledCommittee, toggledLead } from '../../src/lib/inductors'
 import { PlaceOptions, withWho } from '../../src/components/PlacePicker'
 import type { PersonRow } from '../../src/pages/admin/Inductores'
@@ -586,7 +586,7 @@ describe('Pasaporte (step 8): the words of the passports, each signed by its aut
   })
   it('has one box for each group of careers, with the two letters of every coordi who studies there', () => {
     expect(slots().careers.map((g) => `${g.group.name} ${shown(g.slots).join(' ')}`)).toEqual([
-      'Tronicas to_group:l from_group:l', 'Sistemas to_group:d to_group:a from_group:d from_group:a', 'Industrial to_group: from_group:', 'Civil to_group:m from_group:m',
+      'Tronicas to_group: from_group:', 'Sistemas to_group:d to_group:a from_group:d from_group:a', 'Industrial to_group: from_group:', 'Civil to_group:m from_group:m',
     ])
     expect(careerGroupOf('Ingeniería Mecatrónica', careers.list)).toBe('g1')
     expect(careerGroupOf('Diseño', careers.list)).toBeNull()
@@ -595,7 +595,8 @@ describe('Pasaporte (step 8): the words of the passports, each signed by its aut
     expect(slots().general[0].title).toBe('Palabras de los coordis para sus inductores')
     expect(committee('caos').map((s) => s.title)).toEqual(['Palabras de Ana para Caos', 'Palabras de Mario para Caos', 'Palabras del comité Caos para Ana', 'Palabras del comité Caos para Mario'])
     expect(committee('caos', [{ term_id: 't1', kind: 'to_lead', committee: 'caos', coordi_id: 'a', message: 'x', author_id: 'n', author_name: 'Nora' }])[2].title).toBe('Palabras de Nora para Ana')
-    expect(slots().careers[0].slots.map((s) => s.title)).toEqual(['Palabras de Laura para Tronicas', 'Palabras de Tronicas para Laura'])
+    expect(slots().careers[1].slots.map((s) => s.title)).toEqual(['Carta de Daniel', 'Carta de Ana', 'Palabras de Sistemas para Daniel', 'Palabras de Sistemas para Ana'])
+    expect(slots().careers[0].slots[0].empty).toContain('coordina un comité distinto de') // Laura only coordinates the committee of the new inductors
   })
   it('ends a letter saying in whose name it is written', () => {
     expect(signOff('to_lead', 'caos')).toBe('En representación del comité Caos')
@@ -649,6 +650,18 @@ describe('Pasaporte (step 8): the words of the passports, each signed by its aut
     const mine = lettersOf({ ...record, committee_lead: true }, '2510', [{ term_id: 't1', kind: 'from_group', committee: null, coordi_id: 'yo', message: 'Gracias', author_name: 'Sofi' }], { name: 'Tomi', group: 'Biomec' })
     expect(mine.general.map((x) => x.title)).toEqual(['Palabras de los coordis para sus inductores', 'Palabras de Sofi para Tomi'])
     expect(mine.byCommittee.caos.map((x) => x.title)).toEqual(['Palabras de su coordi para Caos', 'Palabras del comité Caos para Tomi'])
+  })
+  it('announces the letter of the coordi of the career by their name, before and after it is written', () => {
+    const record = { term_id: 't1', passport_id: 'yo', committee: 'caos', committee_lead: false, term: { name: '2710', is_current: true } }
+    const me = { name: 'Tomi', group: 'Sistemas', coordis: [{ id: 's', name: 'Sara' }] }
+    const career = (words: PassportWord[] = [], r: typeof record = record) => lettersOf(r, '2510', words, me).general.filter((l) => l.kind === 'to_group')
+    const [waiting] = career()
+    expect([waiting.title, waiting.from, waiting.word]).toEqual(['Carta de Sara', 'de Sara', null])
+    expect(emptyLetter(waiting.kind, waiting.committee, waiting.author)).toBe('Sara te dejará aquí unas palabras.')
+    const written = career([{ term_id: 't1', kind: 'to_group', committee: null, coordi_id: 's', message: 'Hola', author_name: 'Sara' }])
+    expect(written.map((l) => [l.title, l.word?.message])).toEqual([['Carta de Sara', 'Hola']]) // one sheet, not the letter and an envelope
+    expect(career([], { ...record, term: { name: '2700', is_current: false } })).toEqual([])
+    expect(lettersOf({ ...record, committee: 'bienvenida', committee_lead: true }, '2510', [], me).general.map((l) => l.kind)).toEqual(['coordis', 'to_group']) // who only coordinates the Chalecómite is not a coordi of their career
   })
 })
 
