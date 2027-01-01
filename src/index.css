@@ -5104,18 +5104,20 @@ button.envelope:active:not(.opening) > .env-seal { transform: scale(.95); }
 }
 
 /* el documento de identidad: la foto es la protagonista, como una credencial; debajo la carrera, cuatro datos y el código */
-.pp-screen .leaf.dni-leaf { padding-top: 0; overflow: hidden auto; }
+.pp-screen .leaf.dni-leaf { container-type: size; padding-top: 0; overflow: hidden auto; }
 .pp-screen .leaf.dni-leaf > .ornament, .pp-screen .leaf.dni-leaf::before, .pp-screen .leaf.dni-leaf::after { display: none; }
-.pp-screen .leaf.dni-leaf > .leaf-mark.group { top: 36%; }
+/* the logo of the group lies whole between the photo (a square as wide as the sheet) and the machine-readable lines: never behind either */
+.pp-screen .leaf.dni-leaf > .leaf-mark.group { top: min(100cqw + 1.9rem, 100cqh - 9.5rem); bottom: 3.6rem; grid-template: minmax(0, 1fr) / minmax(0, 1fr); padding: .25rem 0; }
+.pp-screen .leaf.dni-leaf > .leaf-mark.group svg { width: 100%; height: 100%; max-height: 100%; }
 .pp-screen .leaf > .dni-hero { position: relative; z-index: 2; display: grid; flex: 0 1 auto; place-items: center; align-self: center; width: calc(100% + 1.9rem); min-height: 9rem; aspect-ratio: 1; overflow: hidden; color: white; background: var(--group-ink); }
 .dni-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; } /* the whole photo: the head is never cut */
 .dni-hero img.dni-hero-blur { inset: -14px; width: calc(100% + 28px); height: calc(100% + 28px); object-fit: cover; filter: blur(10px) brightness(.75); }
-.dni-hero::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(3, 22, 60, .68), rgba(3, 22, 60, 0) 22%, rgba(3, 22, 60, 0) 52%, rgba(3, 22, 60, .92)); }
+.dni-hero::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(3, 22, 60, .6), rgba(3, 22, 60, 0) 18%, rgba(3, 22, 60, 0) 64%, rgba(3, 22, 60, .9)); }
 .dni-hero::after { content: ''; position: absolute; inset: auto 0 0 0; z-index: 2; height: 6px; background: var(--foil); }
 .dni-hero-initials { font-size: 6rem; font-weight: 900; font-stretch: 76%; opacity: .85; }
 .pp-screen .leaf .dni-hero-uni { position: absolute; inset: .8rem .6rem auto; z-index: 2; margin: 0; font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-align: center; text-transform: uppercase; }
-.dni-hero-name { position: absolute; inset: auto .9rem 1.1rem; z-index: 2; text-align: center; text-shadow: 0 2px 10px rgba(3, 22, 60, .6); }
-.pp-screen .leaf .dni-hero-nick { margin: 0; font-size: clamp(2.2rem, 13vw, 3.4rem); font-weight: 900; font-stretch: 76%; line-height: .95; text-transform: uppercase; overflow-wrap: anywhere; }
+.dni-hero-name { position: absolute; inset: auto .9rem .85rem; z-index: 2; text-align: center; text-shadow: 0 2px 10px rgba(3, 22, 60, .6); }
+.pp-screen .leaf .dni-hero-nick { margin: 0; font-size: clamp(2rem, 11vw, 3rem); font-weight: 900; font-stretch: 76%; line-height: .95; text-transform: uppercase; overflow-wrap: anywhere; }
 .pp-screen .leaf .dni-hero-nick.empty { font-size: 1.4rem; opacity: .75; }
 .pp-screen .leaf .dni-hero-name h2 { margin: .3rem 0 0; color: white; font-size: .92rem; font-weight: 700; line-height: 1.2; text-wrap: balance; }
 .pp-screen .leaf > .leaf-body.dni-page { display: flex; flex: 1 0 auto; flex-direction: column; align-items: center; justify-content: space-evenly; gap: .5rem; padding: .6rem 0 .2rem; overflow: visible; -webkit-mask-image: none; mask-image: none; }
@@ -5137,6 +5139,20 @@ button.envelope:active:not(.opening) > .env-seal { transform: scale(.95); }
   .pp-screen .leaf > .leaf-body.dni-page { gap: .3rem; padding-top: .35rem; }
   .dni-stats > div { padding: .22rem .3rem; }
   .dni-stats dd { font-size: 1.1rem; }
+}
+/* a double program needs the room of the barcode bars for its second career */
+.pp-screen .dni-careers:has(.group-chip + .group-chip) ~ .dni-code .dni-bars { display: none; }
+/* a sheet that is short for its width: the photo stays a whole square and the data closes up under it, the four figures in one row */
+@container (min-aspect-ratio: 1 / 2) {
+  .pp-screen .leaf .dni-bars { display: none; }
+  .pp-screen .leaf > .leaf-body.dni-page { justify-content: center; gap: .3rem; padding: .35rem 0 0; }
+  .pp-screen .dni-careers .group-chip { padding: .15rem .7rem; font-size: .8125rem; }
+  .pp-screen .leaf .dni-stats { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .pp-screen .leaf .dni-stats > div { grid-column: auto; padding: .1rem .1rem .2rem; border-right: 1px solid var(--border); }
+  .pp-screen .leaf .dni-stats > div:last-child { border-right: 0; }
+  .pp-screen .leaf .dni-stats dt { font-family: inherit; font-size: .75rem; letter-spacing: 0; text-transform: none; }
+  .pp-screen .leaf .dni-stats dd { font-size: 1rem; }
+  .pp-screen .leaf.dni-leaf .mrz { margin-top: .2rem; padding-top: .2rem; line-height: 1.55; }
 }
 
 /* los hitos: la maleta con los stickers ganados y la ventana con todos, que se abre desde ella */
