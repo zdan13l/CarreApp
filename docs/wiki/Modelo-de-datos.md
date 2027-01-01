@@ -111,6 +111,7 @@ erDiagram
   bases ||--o{ passport_records : "su inductor"
   passport_records ||--o{ passport_stamps : "sellos para siempre"
   passports ||--o{ future_letters : "cartas a su yo del futuro"
+  passport_records ||--o| passport_results : "la llegada, al finalizar"
   terms {
     uuid id PK
     text name "2026-2"
@@ -125,6 +126,13 @@ erDiagram
     text message "hasta 3000"
     uuid author_id
     text author_name "apodo con el que firma"
+  }
+  passport_results {
+    uuid record_id PK
+    int place "puesto del grupo"
+    int teams
+    jsonb matches "rival, base y ganado o perdido"
+    jsonb podium "para quien no tuvo grupo"
   }
   future_letters {
     uuid passport_id PK

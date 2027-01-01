@@ -89,6 +89,7 @@ Historial de **todos los scripts SQL aplicados** en el proyecto de Supabase. Cad
 | 0074 | [`0074_carrera_de_la_gente.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0074_carrera_de_la_gente.sql) | 2026-12-24 | El pasaporte sabe qué estudia cada persona que enseña, para mostrarlo al tocar su foto |
 | 0075 | [`0075_cartas_largas.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0075_cartas_largas.sql) | 2026-12-31 | Las cartas del pasaporte pueden ser largas: de 700 a 3000 caracteres |
 | 0076 | [`0076_carta_al_futuro.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0076_carta_al_futuro.sql) | 2026-12-31 | La carta a tu yo del futuro: queda sellada hasta que empiece la siguiente inducción |
+| 0077 | [`0077_resultado_en_el_pasaporte.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0077_resultado_en_el_pasaporte.sql) | **PENDIENTE** | La llegada en el pasaporte: puesto y encuentros, solo cuando la Carrera se finaliza |
 | — | [`push_setup.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/push_setup.sql) | _pendiente_ | Guarda la clave del envío y programa la revisión cada 10 s (se corre una vez, con tu clave) |
 | — | [`seed_admin.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/seed_admin.sql) | 2026-11-15 | Crea el primer administrador y la Carrera inicial (no es una migración; se corre una vez) |
 
@@ -1103,4 +1104,18 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 **Aplicada en producción:** sí, el 2026-12-31 (la aplicó el mantenedor a mano en el SQL Editor; comprobado desde fuera: la función y la tabla existen y están cerradas sin sesión).
 
 **Cómo revertir.** `drop function public.my_future_letters(); drop function public.write_future_letter(text); drop function public.next_letter_code(); drop table public.future_letters;` (borra las cartas escritas).
+
+## 0077 — La llegada en el pasaporte (2026-12-31)
+
+**Qué cambia.** Tabla nueva `passport_results` (por registro del pasaporte: puesto del grupo, cuántos grupos había, cada encuentro con rival, base y si se ganó, perdió o empató; para quien no corrió con un grupo, el podio). Se llena sola cuando una Carrera pasa a **Finalizada**, o cuando se deshabilita estando Terminada (antes de que se reinicien los puntajes), y se borra si se reabre o se vuelve a iniciar. Nadie la lee directamente: cada quien recibe lo suyo con `my_passport_results()`. Al aplicarla guarda también las carreras que ya estén finalizadas.
+
+**Por qué.** La hoja de cierre del pasaporte muestra en qué puesto quedó el grupo y cómo le fue, en vez de contar compañeros y comités.
+
+**Privacidad.** Hasta ahora el teléfono nunca sabía puntos de otros grupos. Con esto, **después de finalizada**, cada quien ve el puesto de su grupo y contra quién ganó o perdió; quien no tuvo grupo ve el podio. Los puntos no salen.
+
+**Verificación.** `tests/db/resultado-en-el-pasaporte-0077.test.ts`. A mano: `select to_regclass('public.passport_results');` debe devolver el nombre. Si no se aplica, la app sigue funcionando: la hoja de cierre dice «Resultados por anunciar».
+
+**Aplicada en producción:** no todavía.
+
+**Cómo revertir.** `drop trigger events_archive_results on public.events; drop function public.events_archive_results(); drop function public.my_passport_results(); drop function public.save_passport_results(uuid); drop table public.passport_results;`
 

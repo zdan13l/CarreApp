@@ -2,6 +2,13 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## La hoja de cierre es la llegada (2026-12-31)
+
+- En vez de contar sellos, compañeros y comités, el cierre de cada inducción muestra una **medalla con el puesto** del grupo, un **mapa** de sus encuentros hasta la meta (ganados y perdidos) y el marcador. Al tocar el mapa se ven los rivales.
+- Lo destacado es el recordatorio: **«Lo importante es servirle a los neos»**.
+- Los resultados aparecen **solo cuando la Carrera se finaliza**; antes dice «Resultados por anunciar». Quien no corrió con un grupo ve el podio. Igual en el PDF.
+- Necesita la migración 0077.
+
 ## La próxima parada y la carta a tu yo del futuro (2026-12-31)
 
 - La primera hoja en blanco del pasaporte es ahora un **pase secreto** de la siguiente inducción: azul noche, con el destino en «???», temática, grupo y comité tachados y el sello «Clasificado».
