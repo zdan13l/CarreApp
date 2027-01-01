@@ -2,6 +2,12 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Los sellos, sobre el papel (2026-12-31)
+
+- Las hojas de sellos ya no usan tarjetas: los sellos de siempre van **sobre el papel**, en tres filas de dos (seis por hoja), y un aro tenue marca dónde caerá el siguiente. Se probó desordenados, como en migración, y se prefirió ordenados.
+- La frase de cada uno («Primera base: ya rompiste el hielo») aparece al tocar el sello. El PDF queda igual que la pantalla.
+- No necesita migración.
+
 ## La hoja de cierre es la llegada (2026-12-31)
 
 - En vez de contar sellos, compañeros y comités, el cierre de cada inducción muestra una **medalla con el puesto** del grupo, un **mapa** de sus encuentros hasta la meta (ganados y perdidos) y el marcador. Al tocar el mapa se ven los rivales.
