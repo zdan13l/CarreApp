@@ -305,6 +305,16 @@ describe('the pages of the passport', () => {
     expect(all.join('')).not.toMatch(/EN 2710 (ERES|FUISTE) DE/)
   })
 
+  it('the identity page of who has no photo: the campus in the colour of the group and the initials in relief', () => {
+    const svgs = passportPageSvgs({ data: data('runner'), assets: { photo: null, campus: 'data:image/jpeg;base64,CAMPUS', font: 'data:font/woff2;base64,AAAA' }, render: (el) => renderToStaticMarkup(el) })
+    expect(svgs[1]).toContain('data:image/jpeg;base64,CAMPUS')
+    expect(svgs[1]).toContain('<feColorMatrix type="matrix"')
+    expect(svgs[1]).toContain('<circle cx="300" cy="200" r="124"')
+    const withPhoto = passportPageSvgs({ data: data('runner'), assets: { photo: 'data:image/jpeg;base64,FOTO', campus: null, font: 'data:font/woff2;base64,AAAA' }, render: (el) => renderToStaticMarkup(el) })
+    expect(withPhoto[1]).not.toContain('<feColorMatrix')
+    expect(withPhoto[1]).not.toContain('r="124"')
+  })
+
   it('draws every medal on one sheet, then the story of the Cruz, and the generation with who is in it, the group mates with their photo and the coordi of the committee', () => {
     const base = data('runner', { second_career: 'Mecatrónica' }, [], { team_id: 't', committee_lead: false })
     const people = [

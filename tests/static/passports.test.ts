@@ -77,6 +77,16 @@ describe('one passport for the whole life in the induction', () => {
     expect(css).not.toMatch(/\.dni-stats[^{]*\{[^}]*border/) // no lines cutting the figures apart
   })
 
+  it('who has no photo gets the campus printed in the colour of their group and their initials in relief inside two rings', () => {
+    const page = read('src/components/MemberPassport.tsx')
+    expect(page).toMatch(/className="dni-hero-campus" src="\/campus-800\.jpg" alt=""/)
+    expect(page).toMatch(/className="dni-hero-monogram" aria-hidden="true"><i><b>\{initialsOf\(person\.full_name\)\}<\/b><\/i>/)
+    const css = read('src/index.css')
+    expect(css).toMatch(/\.dni-hero img\.dni-hero-campus \{[^}]*grayscale\(1\)[^}]*mix-blend-mode: multiply/)
+    expect(css).toMatch(/\.dni-hero-monogram \{[^}]*container-type: size/) // the rings and the letters shrink with the photo area
+    expect(css).toMatch(/\.dni-hero-monogram b \{[^}]*font-size: 55cqw[^}]*text-shadow/)
+  })
+
   it('it looks the same for everyone: no version per role and no control tower', () => {
     expect(pass).toMatch(/<section className="pp"/)
     expect(css).not.toMatch(/\.member\.role-/)
