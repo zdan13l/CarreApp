@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El documento de quien no tiene foto (2027-01-01)
+
+- En vez de las iniciales sobre un color plano: la foto del campus teñida con el color del grupo, y las mismas iniciales en relieve dentro de dos aros. El PDF sale igual. Las iniciales se achican en teléfonos bajos.
+- Sin conexión, si la foto del campus no alcanzó a cargar, queda el color del grupo con las iniciales.
+
 ## Las insignias, en una sola hoja (2027-01-01)
 
 - Las medallas de la persona cuelgan juntas de una barra dorada, cada una con su placa de carrera. Las medallas ya no llevan explicación.
