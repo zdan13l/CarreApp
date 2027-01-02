@@ -91,6 +91,7 @@ Historial de **todos los scripts SQL aplicados** en el proyecto de Supabase. Cad
 | 0076 | [`0076_carta_al_futuro.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0076_carta_al_futuro.sql) | 2026-12-31 | La carta a tu yo del futuro: queda sellada hasta que empiece la siguiente inducción |
 | 0077 | [`0077_resultado_en_el_pasaporte.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0077_resultado_en_el_pasaporte.sql) | 2026-12-31 | La llegada en el pasaporte: puesto y encuentros, solo cuando la Carrera se finaliza |
 | 0078 | [`0078_coordi_de_la_carrera.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0078_coordi_de_la_carrera.sql) | 2027-01-01 | Quién escribe y quién lee cada carta: «Carta de Sara», una de los neoinductores para cada persona del Chalecómite |
+| 0079 | [`0079_hitos_de_la_carrera.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0079_hitos_de_la_carrera.sql) | 2027-01-01 | Los hitos que salen de la Carrera: barras, preguntas, minijuegos, barrida, puntuales y juez impecable |
 | — | [`push_setup.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/push_setup.sql) | _pendiente_ | Guarda la clave del envío y programa la revisión cada 10 s (se corre una vez, con tu clave) |
 | — | [`seed_admin.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/seed_admin.sql) | 2026-11-15 | Crea el primer administrador y la Carrera inicial (no es una migración; se corre una vez) |
 
@@ -1138,3 +1139,23 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 
 **Cómo revertir.** Volver a ejecutar `supabase/migrations/0074_carrera_de_la_gente.sql`; y de `0065_cartas_por_coordi.sql`, la restricción `passport_words_coordi_check` y la función `can_read_words`.
 
+## 0079 — Los hitos que salen de la Carrera (2027-01-01)
+
+**Qué cambia.** `passport_results` gana la columna `awards` y, al guardarse la llegada (cuando la Carrera se finaliza), se anota lo que cada persona se ganó:
+
+- `barra`, `pregunta`, `minijuego`: su grupo fue el que más ganó de esa prueba; si hay empate, todos los empatados.
+- `sweep`: su grupo ganó algún cruce 3 a 0.
+- `punctual`: todos sus traslados entre bases (al menos dos) empezaron a tiempo, con el mismo reloj de las alertas de retraso.
+- `judge`: quien atendió una base: ningún punto de sus cruces tuvo que corregirse ni borrarse.
+
+`my_passport_results()` devuelve además `awards`. Al aplicarla vuelve a guardar las carreras ya finalizadas.
+
+**Por qué.** Seis de los 38 hitos del pasaporte necesitan datos que el teléfono no puede ver (los puntos de otros grupos).
+
+**Límite.** La app guarda una sola hora de llegada por cruce (cuando están los dos grupos), así que en `punctual` un rival que llega tarde también hace tarde el cruce.
+
+**Verificación.** `tests/db/hitos-de-la-carrera-0079.test.ts` y `tests/db/resultado-en-el-pasaporte-0077.test.ts`. A mano: `select column_name from information_schema.columns where table_name = 'passport_results' and column_name = 'awards';` debe devolver una fila. Si no se aplica, la app sigue funcionando: esos seis hitos quedan por ganar.
+
+**Aplicada en producción:** pendiente.
+
+**Cómo revertir.** Volver a ejecutar las funciones `save_passport_results` y `my_passport_results` de `0077_resultado_en_el_pasaporte.sql` y `alter table public.passport_results drop column awards;`
