@@ -4951,25 +4951,47 @@ button.ghost.portrait-btn, button.ghost.portrait-btn:hover:not(:disabled) { disp
 .pp-screen .leaf.lead .committee-name { color: var(--on-hero-gold); }
 .committee-tagline { margin: 0; color: var(--accent-line); font-style: italic; font-size: 1rem; line-height: 1.25; }
 
-/* el equipo, como fotos instantáneas un poco torcidas: el coordi lleva marco dorado y su corona */
-.pp-screen .leaf .portraits.polaroids { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: .8rem .6rem; width: 100%; margin: .45rem 0 0; padding: 0; list-style: none; }
-.pp-screen .leaf .portraits.polaroids > li { width: 5.4rem; min-width: 0; padding: 6px 6px 4px; color: rgb(12 23 64); background: rgb(255 253 247); border-radius: 4px; box-shadow: 0 10px 18px -8px rgba(0, 0, 0, .65); rotate: -4deg; }
+/* el equipo, como fotos instantáneas un poco torcidas: el coordi las lleva en negro y oro, como su pase, y su corona. Las tarjetas
+   se reparten el ancho (tres, cuatro o cinco por fila) y el nombre nunca se corta */
+.pp-screen .leaf .portraits.polaroids { --gap: .55rem; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: .85rem var(--gap); width: 100%; margin: .45rem 0 0; padding: 0; list-style: none; }
+.pp-screen .leaf .portraits.polaroids > li { width: min(6.4rem, calc((100% - 2 * var(--gap)) / 3)); min-width: 0; align-self: stretch; align-content: start; padding: 6px 6px 4px; color: rgb(12 23 64); background: rgb(255 253 247); border-radius: 4px; box-shadow: 0 10px 18px -8px rgba(0, 0, 0, .65); rotate: -4deg; }
 .pp-screen .leaf .portraits.polaroids > li:nth-child(3n + 2) { rotate: 3deg; }
 .pp-screen .leaf .portraits.polaroids > li:nth-child(3n) { rotate: -2deg; }
-.pp-screen .leaf .portraits.polaroids.four { max-width: 13rem; }
-.pp-screen .leaf .portraits.polaroids.some { gap: .7rem .4rem; }
-.pp-screen .leaf .portraits.polaroids.some > li { width: 4.4rem; padding: 4px 4px 3px; }
-.pp-screen .leaf .portraits.polaroids.many { gap: .6rem .35rem; }
-.pp-screen .leaf .portraits.polaroids.many > li { width: 3.6rem; padding: 3px 3px 2px; }
-.pp-screen .leaf .portraits.polaroids > li.lead, .pp-screen .leaf.lead .portraits.polaroids > li.me { box-shadow: 0 0 0 2px var(--on-hero-gold), 0 10px 18px -8px rgba(0, 0, 0, .65); }
+.pp-screen .leaf .portraits.polaroids.four { max-width: 14rem; }
+.pp-screen .leaf .portraits.polaroids.four > li { width: min(6.4rem, calc((100% - var(--gap)) / 2)); }
+.pp-screen .leaf .portraits.polaroids.some { --gap: .4rem; row-gap: .7rem; }
+.pp-screen .leaf .portraits.polaroids.some > li { width: min(4.9rem, calc((100% - 3 * var(--gap)) / 4)); padding: 4px 4px 3px; }
+.pp-screen .leaf .portraits.polaroids.many { --gap: .25rem; row-gap: .55rem; }
+.pp-screen .leaf .portraits.polaroids.many > li { width: min(3.85rem, calc((100% - 4 * var(--gap)) / 5)); padding: 2px 2px 1px; }
+.pp-screen .leaf .portraits.polaroids > li.lead, .pp-screen .leaf.lead .portraits.polaroids > li.me { background: linear-gradient(160deg, rgb(42 35 19), rgb(15 12 6)); box-shadow: 0 0 0 1.5px var(--on-hero-gold), inset 0 0 0 1px rgb(15 12 6), inset 0 0 0 2px rgba(232, 198, 101, .6), 0 10px 18px -8px rgba(0, 0, 0, .8); }
+.pp-screen .leaf .portraits.polaroids > li.lead .portrait-photo, .pp-screen .leaf.lead .portraits.polaroids > li.me .portrait-photo { box-shadow: 0 0 0 1px var(--on-hero-gold); }
 .pp-screen .leaf .polaroids .portrait { width: 100%; margin: 0; padding: 0; background: none; border-radius: 2px; box-shadow: none; }
-.pp-screen .leaf .polaroids .portrait-photo { --culture-ink: var(--deep); background: color-mix(in srgb, var(--deep) 13%, rgb(255 255 255)); border-radius: 2px; font-size: 1.35rem; }
-.pp-screen .leaf.lead .polaroids .portrait-photo { --culture-ink: rgb(126 88 6); background: color-mix(in srgb, var(--on-hero-gold) 18%, rgb(255 255 255)); }
-.pp-screen .leaf .polaroids.many .portrait-photo { font-size: .95rem; }
+.pp-screen .leaf .polaroids .portrait-photo { border-radius: 2px; }
 .pp-screen .leaf .polaroids .portrait-crown { top: -14px; bottom: auto; } /* on the top edge, so it never covers the name */
-.pp-screen .leaf .polaroids strong { display: block; max-width: 100%; overflow: hidden; color: rgb(12 23 64); font-size: .8125rem; text-overflow: ellipsis; white-space: nowrap; }
+.pp-screen .leaf .polaroids li.lead .portrait-crown, .pp-screen .leaf.lead .polaroids li.me .portrait-crown { box-shadow: 0 0 0 2px rgb(15 12 6); }
+.pp-screen .leaf .polaroids strong { display: block; max-width: 100%; color: rgb(12 23 64); font-size: .875rem; font-stretch: 80%; line-height: 1.1; overflow-wrap: anywhere; } /* a very long word is the only one that breaks */
+.pp-screen .leaf .polaroids strong.long { font-stretch: 68%; }
+.pp-screen .leaf .polaroids.some strong { font-size: .8125rem; font-stretch: 74%; }
+.pp-screen .leaf .polaroids.some strong.long { font-stretch: 64%; letter-spacing: -.01em; }
+.pp-screen .leaf .polaroids.many strong { font-size: .75rem; font-stretch: 66%; letter-spacing: -.01em; }
+.pp-screen .leaf .polaroids.many strong.long { font-stretch: 62%; letter-spacing: -.02em; }
 .pp-screen .leaf .polaroids li.me strong { color: var(--deep); }
-.pp-screen .leaf.lead .polaroids li.me strong { color: rgb(126 88 6); }
+.pp-screen .leaf .polaroids li.lead strong, .pp-screen .leaf.lead .polaroids li.me strong { color: var(--on-hero-gold); }
+
+@media (max-height: 760px) { /* a short phone: a smaller seal and smaller photos, so the whole team fits; the machine-readable lines give them their place */
+  .pp-screen .leaf:has(> .committee-page) > .mrz { display: none; }
+  .pp-screen .leaf .leaf-body.committee-page { gap: .2rem; }
+  .pp-screen .leaf .committee-emblem > .seal-btn > * { width: 84px !important; height: 84px !important; }
+  .pp-screen .leaf .committee-name { margin-top: 0; font-size: 2rem; }
+  .pp-screen .leaf .committee-tagline { font-size: .875rem; }
+  .pp-screen .leaf .portraits.polaroids { row-gap: .7rem; margin-top: .6rem; }
+  .pp-screen .leaf .portraits.polaroids > li { width: min(5rem, calc((100% - 2 * var(--gap)) / 3)); }
+  .pp-screen .leaf .portraits.polaroids.four > li { width: min(5rem, calc((100% - var(--gap)) / 2)); }
+  .pp-screen .leaf .portraits.polaroids.some { --gap: .25rem; } /* from seven on, five to a row */
+  .pp-screen .leaf .portraits.polaroids.some > li, .pp-screen .leaf .portraits.polaroids.many > li { width: min(3.6rem, calc((100% - 4 * var(--gap)) / 5)); padding: 2px 2px 1px; }
+  .pp-screen .leaf .polaroids.some strong { font-size: .75rem; font-stretch: 66%; }
+  .pp-screen .leaf .polaroids.some strong.long { font-stretch: 62%; letter-spacing: -.02em; }
+}
 
 /* las cartas: la hoja es un sobre cerrado del color de la subtemática, con lacre dorado; adentro no se lee nada hasta abrirlo */
 .envelope-wrap, .letter-reader { --env: color-mix(in srgb, var(--culture-ink) 58%, rgb(0 0 0)); --dress: var(--pass-gold); }

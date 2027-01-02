@@ -250,10 +250,10 @@ function memberData(role: PassportRole, culture: string, career: string, query: 
       { kind: 'partner', record_id: 'rec2', committee: null, person_id: 'x1', full_name: 'Sara Lucía Montes', nickname: 'Sarita', photo_path: '/campus-800.jpg', is_lead: false, career: 'Ingeniería Industrial' },
       ...(role === 'coordinator' ? [] : [{ kind: 'partner' as const, record_id: 'rec2', committee: null, person_id: 'x2', full_name: 'Mateo Andrés Cuervo', nickname: 'Mateo', photo_path: null, is_lead: false, career: 'Ingeniería Civil' }]),
       ...[rec.committee, ...rec.extra_committees].flatMap((key) => [
-        { kind: 'committee' as const, record_id: 'rec2', committee: key, person_id: `l-${key}`, full_name: 'Laura Camila Ortiz', nickname: 'Lau', photo_path: '/campus-800.jpg', is_lead: true },
-        { kind: 'committee' as const, record_id: 'rec2', committee: key, person_id: `m-${key}`, full_name: 'Nicolás Rey', nickname: 'Nico', photo_path: null, is_lead: false },
-        { kind: 'committee' as const, record_id: 'rec2', committee: key, person_id: `n-${key}`, full_name: 'Valentina Gómez', nickname: 'Vane', photo_path: null, is_lead: false },
-        { kind: 'committee' as const, record_id: 'rec2', committee: key, person_id: `o-${key}`, full_name: 'Camilo Mora', nickname: null, photo_path: null, is_lead: false },
+        { kind: 'committee' as const, record_id: 'rec2', committee: key, person_id: `l-${key}`, full_name: 'Laura Camila Ortiz', nickname: 'Lau', photo_path: '/campus-800.jpg', is_lead: true, career: 'Ingeniería Industrial' },
+        { kind: 'committee' as const, record_id: 'rec2', committee: key, person_id: `m-${key}`, full_name: 'Nicolás Rey', nickname: 'Nico', photo_path: null, is_lead: false, career: 'Ingeniería de Sistemas' },
+        { kind: 'committee' as const, record_id: 'rec2', committee: key, person_id: `n-${key}`, full_name: 'Valentina Gómez', nickname: 'Vane', photo_path: null, is_lead: false, career: 'Bioingeniería' },
+        { kind: 'committee' as const, record_id: 'rec2', committee: key, person_id: `o-${key}`, full_name: 'Camilo Mora', nickname: null, photo_path: null, is_lead: false, career: 'Ingeniería Civil' },
       ]),
       // the coordi of their career, who has not written yet (migration 0078)
       { kind: 'career' as const, record_id: 'rec2', committee: null, person_id: 'coordi-carrera', full_name: 'Sara Lucía Montes', nickname: 'Sara', photo_path: null, is_lead: true, career: 'Ingeniería de Sistemas' },

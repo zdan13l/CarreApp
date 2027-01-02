@@ -218,6 +218,18 @@ describe('the pages of the passport', () => {
     expect(plain).not.toBe(lead)
   })
 
+  it('the committee keeps every name whole, gives who has no photo the colour of their career and its coordi a black and gold card', () => {
+    const d = data()
+    const mate = (id: string, full_name: string, nickname: string | null, is_lead = false) => ({ kind: 'committee' as const, record_id: 'r2710', committee: 'caos', person_id: id, full_name, nickname, photo_path: null, is_lead, career: 'Ingeniería Industrial' })
+    d.people = [mate('a', 'Laura Ortiz', 'Lau', true), mate('b', 'Juan Sebastián Rey', 'Juan Sebastián'), mate('c', 'Maximiliano Ruiz', 'Maximiliano')]
+    const sheet = pages(d).find((s) => s.includes('EN 2710 ERES DE'))!
+    expect(sheet).toContain('>Maximiliano</text>')
+    expect(sheet).toContain('>Juan</text>') // two words go in two rows
+    expect(sheet).toContain('>Sebastián</text>')
+    expect(sheet.match(/id="year\dtile"/g)).toHaveLength(4) // nobody has a photo here, the reader included
+    expect(sheet.match(/fill="url\(#black\d\)"/g)).toHaveLength(1) // only the coordi
+  })
+
   it('a coordinator of a committee gets the golden committee stamp and the letter of their group of careers', () => {
     const lead = pages(data('runner', {}, [], { committee_lead: true }))
     expect(lead[11]).toContain('Tus inductores te dejarán') // where the inductors get the letter of the coordis, a coordi gets the one written to them
@@ -390,7 +402,7 @@ describe('the pages of the passport', () => {
     const committee = svgs.find((s) => s.includes('EN 2710 ERES DE'))!
     expect(committee).toContain('>Lau<') // who coordinates first, with a golden frame
     expect(committee.indexOf('>Lau<')).toBeLessThan(committee.indexOf('>Tú<'))
-    expect(committee).toMatch(/fill="#fffdf7" stroke="#f4d575"/)
+    expect(committee).toMatch(/fill="url\(#black\d\)" stroke="#f4d575"/) // the coordi, in black and gold
     expect(committee).toContain('>Nico<')
     const team = svgs.find((s) => s.includes('PASE DORADO'))!
     expect(team).toContain('data:image/jpeg;base64,SARA') // her photo

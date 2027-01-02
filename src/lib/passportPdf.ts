@@ -551,7 +551,7 @@ function cruzPage(ctx: PageContext, no: number, total: number): string {
   return page(ctx, { culture: 'general', bare: true, mrz: mrzOf(ctx.data.person.full_name, 'PUJ<<CRUZ<<SAN<<PEDRO<<CLAVER') }, body, no, total, INKS[1])
 }
 
-/** Who has no photo in the yearbook: a square in the colour of their group of careers (or of the generation), its drawing faint and the initials in relief. */
+/** Who has no photo in the yearbook or among a committee: a square in the colour of their group of careers (or of the generation or committee), its drawing faint and the initials in relief. */
 function careerTile(ctx: PageContext, i: number, career: string | null | undefined, initials: string, at: { x: number; y: number; w: number; h: number }, fallback: string): string {
   const id = `year${i}`
   const logo = groupLogoOf(career, CAREERS)
@@ -936,48 +936,65 @@ function deepOf(hex: string): string {
   return out
 }
 
-/** One instant photo of the team: the picture square, the name under it; who coordinates has a golden frame and a crown. */
-function teamCard(ctx: PageContext, i: number, person: Sitter, x: number, y: number, side: number, lead: boolean, tint: string): string {
+/** A nickname on a card: two rows when it is long and has two words or more. It is never cut: the letters shrink to fit. */
+function cardRows(name: string): string[] {
+  const words = name.split(/\s+/).filter(Boolean)
+  if (words.length < 2 || name.length <= 9) return [name]
+  const splits = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')])
+  return splits.reduce((best, rows) => (Math.max(rows[0].length, rows[1].length) < Math.max(best[0].length, best[1].length) ? rows : best))
+}
+const cardName = (person: Sitter) => (person.me ? 'Tú' : callName(person))
+
+/** One instant photo of a committee: the reader's and the others on cream, whoever coordinates in black and gold; no photo, the tile of their career. */
+function teamCard(ctx: PageContext, i: number, person: Sitter, x: number, y: number, side: number, lead: boolean, tint: string, rows: number): string {
   const pad = Math.max(3, Math.round(side * 0.08))
   const nameSize = Math.max(10, Math.round(side * 0.15))
   const w = side + pad * 2
-  const h = side + nameSize + pad * 2 + 8
+  const h = side + nameSize * rows + pad * 2 + 8
   const tilt = [-4, 3, -2][i % 3]
   const cx = x + w / 2
   const gold = person.is_lead || (lead && person.me)
   const href = person.me && ctx.assets.photo ? ctx.assets.photo : person.photo_path ? ctx.assets.photos?.[person.photo_path] : null
   const initials = (person.full_name.split(/\s+/).slice(0, 2).map((word) => word[0]).join('') || '?').toUpperCase()
-  const box = `x="${x + pad}" y="${y + pad}" width="${side}" height="${side}" rx="2"`
+  const inner = { x: x + pad, y: y + pad, w: side, h: side }
+  const box = `x="${inner.x}" y="${inner.y}" width="${side}" height="${side}" rx="2"`
   const picture = href
-    ? `<clipPath id="team${i}"><rect ${box}/></clipPath><image href="${href}" x="${x + pad}" y="${y + pad}" width="${side}" height="${side}" preserveAspectRatio="xMidYMid slice" clip-path="url(#team${i})"/>`
-    : `<rect ${box} fill="#ffffff"/><rect ${box} fill="${tint}" fill-opacity=".13"/>${text(cx, y + pad + side / 2 + side * 0.13, initials, { size: side * 0.36, weight: 800, fill: tint, anchor: 'middle', stretch: true })}`
-  const name = person.me ? 'Tú' : callName(person)
+    ? `<clipPath id="team${i}"><rect ${box}/></clipPath><image href="${href}" x="${inner.x}" y="${inner.y}" width="${side}" height="${side}" preserveAspectRatio="xMidYMid slice" clip-path="url(#team${i})"/>`
+    : careerTile(ctx, i, person.career, initials, inner, tint)
+  const name = cardRows(cardName(person))
+  const size = Math.min(nameSize, Math.floor(((w - 4) / (Math.max(...name.map((row) => row.length)) * 0.56)) * 10) / 10)
+  const fill = gold ? PILOT_GOLD : person.me ? tint : INK
+  const foot = y + h - pad - 1 - (rows - name.length) * nameSize * 0.5
+  const written = name.map((row, k) => text(cx, foot - (name.length - 1 - k) * nameSize, row, { size, weight: 800, fill, anchor: 'middle', stretch: true })).join('')
+  const card = gold
+    ? `<linearGradient id="black${i}" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#2a2313"/><stop offset="1" stop-color="#0f0c06"/></linearGradient>
+       <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="url(#black${i})" stroke="${FOIL[3]}" stroke-width="2.5"/>
+       <rect x="${x + 2.4}" y="${y + 2.4}" width="${w - 4.8}" height="${h - 4.8}" rx="2.5" fill="none" stroke="${FOIL[3]}" stroke-opacity=".55" stroke-width=".8"/>`
+    : `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#fffdf7"/>`
   const crown = person.is_lead
-    ? `<g transform="translate(${cx} ${y + 2})"><circle r="9" fill="#f4d575" stroke="#fffdf7" stroke-width="2"/><path d="M-5 3.5L-6 -3.5L-2.5 -.5L0 -5L2.5 -.5L6 -3.5L5 3.5Z" fill="#1a1200"/></g>`
+    ? `<g transform="translate(${cx} ${y + 2})"><circle r="9" fill="#f4d575" stroke="#0f0c06" stroke-width="2"/><path d="M-5 3.5L-6 -3.5L-2.5 -.5L0 -5L2.5 -.5L6 -3.5L5 3.5Z" fill="#1a1200"/></g>`
     : ''
   return `<g transform="rotate(${tilt} ${cx} ${y + h / 2})">
     <rect x="${x + 2}" y="${y + 6}" width="${w}" height="${h}" rx="4" fill="#000000" opacity=".3"/>
-    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#fffdf7"${gold ? ` stroke="${FOIL[3]}" stroke-width="3"` : ''}/>
-    ${picture}${crown}
-    ${text(cx, y + h - pad - 1, name.slice(0, Math.max(4, Math.floor(w / (nameSize * 0.52)))), { size: nameSize, weight: 800, fill: person.me ? tint : INK, anchor: 'middle', stretch: true })}
+    ${card}${picture}${gold ? `<rect ${box} fill="none" stroke="${FOIL[3]}" stroke-width="1"/>` : ''}${crown}${written}
   </g>`
 }
 
-/** The team as big as the room under the name lets it be. */
 function teamPhotos(ctx: PageContext, people: Sitter[], lead: boolean, tint: string): string {
   const top = 436
   const room = 318
   const gap = 12
+  const lines = people.some((person) => cardRows(cardName(person)).length > 1) ? 2 : 1
   let best = { perRow: 3, side: 0 }
   for (let perRow = 2; perRow <= 9; perRow++) {
     const rows = Math.ceil(people.length / perRow)
-    const side = Math.min(112, Math.floor(488 / perRow) - 26, Math.floor((room / rows - gap) * 0.76) - 6)
+    const side = Math.min(112, Math.floor(488 / perRow) - 26, Math.floor((room / rows - gap) * (lines > 1 ? 0.68 : 0.76)) - 6)
     if (side > best.side) best = { perRow, side }
   }
   const side = Math.max(34, best.side)
   const pad = Math.max(3, Math.round(side * 0.08))
   const w = side + pad * 2
-  const h = side + Math.max(10, Math.round(side * 0.15)) + pad * 2 + 8
+  const h = side + Math.max(10, Math.round(side * 0.15)) * lines + pad * 2 + 8
   const rows = Math.ceil(people.length / best.perRow)
   const y0 = top + Math.max(0, (room - rows * (h + gap)) / 2)
   return people
@@ -985,7 +1002,7 @@ function teamPhotos(ctx: PageContext, people: Sitter[], lead: boolean, tint: str
       const row = Math.floor(i / best.perRow)
       const inRow = Math.min(best.perRow, people.length - row * best.perRow)
       const x = 300 - (inRow * w + (inRow - 1) * gap) / 2 + (i % best.perRow) * (w + gap)
-      return teamCard(ctx, i, person, x, y0 + row * (h + gap), side, lead, tint)
+      return teamCard(ctx, i, person, x, y0 + row * (h + gap), side, lead, tint, lines)
     })
     .join('')
 }
@@ -998,7 +1015,7 @@ function committeePage(ctx: PageContext, record: MemberRecord, which: { key: str
   const deep = deepOf(committee ? committeeInk(committee.key, committee.ink, committee.color) : INKS[1])
   const accent = lead ? FOIL[3] : '#ffe9c2'
   const crew = committeeMatesOf(ctx.data, record, which.key)
-  const me: Sitter = { full_name: person.full_name, nickname: person.nickname ?? null, photo_path: person.photo_path, is_lead: lead, me: true }
+  const me: Sitter = { full_name: person.full_name, nickname: person.nickname ?? null, photo_path: person.photo_path, is_lead: lead, career: careerOfData(ctx.data), me: true }
   const leads = crew.filter((m) => m.is_lead)
   const others = crew.filter((m) => !m.is_lead)
   const team = (lead ? [me, ...leads, ...others] : [...leads, me, ...others]).slice(0, 36)
@@ -1012,7 +1029,7 @@ function committeePage(ctx: PageContext, record: MemberRecord, which: { key: str
     <circle cx="300" cy="190" r="96" fill="none" stroke="${accent}" stroke-width="3.4"/>
     ${text(300, 356, name, { size: Math.min(62, Math.round(900 / Math.max(name.length, 1))), weight: 800, fill: lead ? FOIL[3] : '#ffffff', anchor: 'middle', stretch: true })}
     ${committee?.tagline ? text(300, 388, committee.tagline, { size: 17, italic: true, fill: accent, anchor: 'middle' }) : ''}
-    ${teamPhotos(ctx, team, lead, lead ? '#7e5806' : deep)}`
+    ${teamPhotos(ctx, team, lead, deep)}`
   const l = look(ctx, record)
   const enamel: [string, string] = lead ? ['#342910', '#0b0a07'] : [deep, mixHex(deep, '#000000', 0.45)]
   return page(ctx, { culture: 'general', mrz: l.mrz, enamel, bare: true }, body, no, total, accent)

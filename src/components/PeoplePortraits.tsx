@@ -35,7 +35,7 @@ export default function PeoplePortraits({ people, size, className = '', fullName
                 </span>
                 {m.is_lead && <span className="portrait-crown"><Crown size={12} fill="currentColor" /></span>}
               </span>
-              <strong>{name}</strong>
+              <strong className={name.split(/\s+/).some((w) => w.length >= 10) ? 'long' : undefined}>{name}</strong>
               {fullName && callName(m) !== m.full_name && <small>{m.full_name}</small>}
               {detail?.(m, i)}
             </button>

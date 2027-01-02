@@ -623,6 +623,8 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
       const team = lead ? [me, ...leads, ...others] : [...leads, me, ...others] // who coordinates first
       const current = record.term.is_current
       const kicker = lead ? `${current ? 'Coordinas' : 'Coordinaste'} en ${record.term.name}` : `En ${record.term.name} ${current ? 'eres' : 'fuiste'} de`
+      // who has no photo: a tile in the colour of their career, as in the yearbook
+      const noPhoto = (m: PassportPersonRow) => <CareerInitials name={m.full_name} career={m.career} fallback="var(--deep, var(--ink-1))" />
       articleStyle = { '--committee': committee ? committeeColour(committee.key, committee.ink, committee.color) : 'var(--ink-1)' } as CSSProperties
       articleClass = ` committee-colour${lead ? ' lead' : ''}`
       ornament = 'general'
@@ -639,7 +641,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
           )}
           <h2 className="committee-name">{committee ? committee.name : 'Tu comité'}</h2>
           {committee?.tagline && <p className="committee-tagline">{committee.tagline}</p>}
-          <PeoplePortraits people={team} size="s" className={`polaroids${team.length === 4 ? ' four' : team.length > 12 ? ' many' : team.length > 6 ? ' some' : ''}`} onOpen={openPerson(`Comité ${committee?.name ?? ''}`)} />
+          <PeoplePortraits people={team} size="s" className={`polaroids${team.length === 4 ? ' four' : team.length > 12 ? ' many' : team.length > 6 ? ' some' : ''}`} blank={noPhoto} onOpen={openPerson(`Comité ${committee?.name ?? ''}`, noPhoto)} />
         </div>
       )
     } else if (spec.kind === 'team') {
