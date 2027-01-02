@@ -95,6 +95,7 @@ Historial de **todos los scripts SQL aplicados** en el proyecto de Supabase. Cad
 | 0080 | [`0080_carta_a_los_coordis.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0080_carta_a_los_coordis.sql) | 2027-01-02 | La carta de los inductores a los coordis: una por inducción, la leen solo los coordis |
 | 0081 | [`0081_los_coordis_no_ven_su_carta.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0081_los_coordis_no_ven_su_carta.sql) | 2027-01-02 | Los coordis no leen la carta que ellos les escriben a los inductores |
 | 0082 | [`0082_la_generacion_firma_al_chalecomite.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0082_la_generacion_firma_al_chalecomite.sql) | 2027-01-02 | Lo que los neoinductores le escriben al Chalecómite lo firma toda su generación |
+| 0083 | [`0083_los_osos.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0083_los_osos.sql) | pendiente | Los hitos chistosos de la maleta (quién perdió más, 3 a 0, los tres últimos, llegar tarde) y los de las bases |
 | — | [`push_setup.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/push_setup.sql) | _pendiente_ | Guarda la clave del envío y programa la revisión cada 10 s (se corre una vez, con tu clave) |
 | — | [`seed_admin.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/seed_admin.sql) | 2026-11-15 | Crea el primer administrador y la Carrera inicial (no es una migración; se corre una vez) |
 
@@ -1198,3 +1199,15 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 **Aplicada en producción:** sí, el 2027-01-02 (la aplicó el mantenedor a mano en el SQL Editor; comprobado desde fuera con una lectura sin sesión: `neo_generation_name` existe y está cerrada).
 
 **Cómo revertir.** `drop trigger generations_resign_neos on public.generations; drop function public.passport_words_resign_neos(); drop function public.neo_generation_name(uuid);` y volver a ejecutar `passport_words_sign` de `0066_firma_con_apodo.sql`.
+
+## 0083 — Los osos (2027-01-02)
+
+**Qué cambia.** Al guardarse la llegada de una Carrera, además de lo de 0079 se anota por persona: `lost-barra`, `lost-pregunta` y `lost-minijuego` (su grupo fue el que más perdió de esa prueba; los empates cuentan), `swept` (perdió un cruce 3 a 0), `bottom` (quedó entre los tres últimos sin estar en el podio) y `late` (algún cruce suyo empezó tarde). A quien atendió una base: `express` y `stayed` (la base con los cruces más cortos o más largos en promedio, sin contar los que tuvieron una prueba anulada), `intense` (la que más veces apuró a los grupos), `woken` (el coordi le mandó un afán) y `var` (hubo que corregir un punto suyo). Las Carreras ya finalizadas se vuelven a anotar.
+
+**Por qué.** La hoja de la maleta tiene hitos nuevos que salen de esos datos.
+
+**Verificación.** `tests/db/hitos-de-la-carrera-0079.test.ts`. A mano: `select prosrc like '%lost-barra%' from pg_proc where proname = 'save_passport_results';` debe dar `true`. Si no se aplica, la app sigue funcionando: «Casi casi», «Salados» y «Cuarto, qué rabia» salen igual (se cuentan de los cruces y del puesto) y los demás hitos de «Los osos», «Exprés» y los de las bases no se ganan todavía.
+
+**Aplicada en producción:** pendiente.
+
+**Cómo revertir.** Volver a ejecutar la función `save_passport_results` de `0079_hitos_de_la_carrera.sql`.

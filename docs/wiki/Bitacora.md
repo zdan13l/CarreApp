@@ -2,6 +2,15 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## 2027-01-02 — La maleta: «Los osos» y nombres nuevos
+
+- Familia nueva de hitos para reírse, «Los osos», con sello mordido: «Casi casi» (perder un cruce), «Salados» (tres seguidos), «El sótano» (los tres últimos), «Afónicos», «En blanco» y «Troncos» (el que más barras, preguntas o minijuegos perdió), «Trapeados» (3 a 0), «Cinco minuticos» (llegar tarde) y «Cuarto, qué rabia» (quedar de cuarto).
+- «Doble U» en «Tu pasaporte», para quien estudia doble programa.
+- Cinco hitos de base: «Exprés» (en «Tu rol»), y en «Los osos» «Se quedaron a vivir», «Despierten», «Intensos» y «Llamen al VAR».
+- «Ancestro» en «El viaje», cuando la persona deja de ser inductora.
+- «El chaleco» → «Chalequito», «El saco» → «Saco», «Viajero frecuente» → «Viejito». Sale «Capitán». Ahora son 53.
+- Migración 0083 (pendiente de aplicar): sin ella solo se ganan «Casi casi», «Salados», «Cuarto, qué rabia», «Ancestro» y «Doble U» de los nuevos.
+
 ## El sobre champaña de las cartas generales (2027-01-02)
 
 La carta de los coordis a sus inductores y la del inductor representante a los coordis van en un sobre champaña con filo dorado, marco y corona de laurel alrededor del sello (la opción D de cuatro propuestas), por llegar y escrita, en la app y en el PDF. Los demás sobres no cambian. Sin SQL.
