@@ -454,22 +454,25 @@ function insigniasPage(ctx: PageContext, medals: { career: string; other: boolea
   const several = medals.length > 1
   const centres = several ? [165, 435] : [300]
   const width = several ? 140 : 148
-  const hung = medals.map((medal, i) => {
+  const plates = medals.map((medal) => {
     const plate = careerPlate(medal.career || 'Ingeniería')
-    const name = wrap(plate.name.toUpperCase(), several ? 18 : 26).slice(0, 4) // a very long name takes a taller plate, it is not cut
+    return { kind: plate.kind, name: wrap(plate.name.toUpperCase(), several ? 18 : 26).slice(0, 4) } // a very long name takes a taller plate, it is not cut
+  })
+  const height = Math.max(...plates.map((p) => (p.name.length > 2 ? 46 + p.name.length * 17 : 74))) // both plates as tall as the taller one
+  const hung = medals.map((medal, i) => {
+    const { kind, name } = plates[i]
     const size = name.length > 2 ? 15 : name.length > 1 ? 18 : 23
-    const height = name.length > 2 ? 46 + name.length * 17 : 74
+    const drop = Math.round((height - (name.length > 2 ? 46 + name.length * 17 : 74)) / 2) // what is written stays in the middle of its plate
     return `${pieces(ctx).piece(createElement(Insignia, { career: medal.career, size: MEDAL_SIZE.pdf }), centres[i] - width / 2, 176, width, Math.round(width * 1.87), 0)}
     <rect x="${centres[i] - 108}" y="462" width="216" height="${height}" rx="8" fill="${FOIL[1]}" stroke="${FOIL[2]}" stroke-width="1.5"/>
-    ${text(centres[i], 482, plate.kind.toUpperCase(), { size: 10, mono: true, spacing: 2.5, fill: '#5a3d0a', anchor: 'middle' })}
-    ${lines(centres[i], name.length > 2 ? 503 : name.length > 1 ? 504 : 516, name, name.length > 2 ? 17 : 20, { size, weight: 800, fill: '#241800', anchor: 'middle', stretch: true })}`
+    ${text(centres[i], 482 + drop, kind.toUpperCase(), { size: 10, mono: true, spacing: 2.5, fill: '#5a3d0a', anchor: 'middle' })}
+    ${lines(centres[i], (name.length > 2 ? 503 : name.length > 1 ? 504 : 516) + drop, name, name.length > 2 ? 17 : 20, { size, weight: 800, fill: '#241800', anchor: 'middle', stretch: true })}`
   }).join('')
   const body = `
     <rect x="22" y="22" width="556" height="796" rx="7" fill="none" stroke="${FOIL[2]}" stroke-width="2.6"/>
     <rect x="30" y="30" width="540" height="780" rx="4" fill="none" stroke="${FOIL[2]}" stroke-opacity=".6"/>
-    ${text(300, 72, 'PONTIFICIA UNIVERSIDAD JAVERIANA', { size: 11, mono: true, spacing: 3, fill: FAINT, anchor: 'middle' })}
-    ${lines(300, 114, [several ? 'TUS INSIGNIAS' : 'TU INSIGNIA'], 38, { size: 36, weight: 800, fill: INKS[1], anchor: 'middle', stretch: true })}
-    ${text(300, 140, `de ${diplomaName(ctx.data.person.full_name)}`, { size: 14, weight: 700, fill: FAINT, anchor: 'middle' })}
+    ${lines(300, 102, [several ? 'TUS INSIGNIAS' : 'TU INSIGNIA'], 38, { size: 36, weight: 800, fill: INKS[1], anchor: 'middle', stretch: true })}
+    ${text(300, 132, `de ${diplomaName(ctx.data.person.full_name)}`, { size: 14, weight: 700, fill: FAINT, anchor: 'middle' })}
     <rect x="56" y="166" width="488" height="13" rx="6.5" fill="${FOIL[2]}"/>
     ${hung}
     <linearGradient id="cruzCard" x1="0" y1="0" x2="1" y2=".25"><stop offset="0" stop-color="#0d3584"/><stop offset="1" stop-color="#1c52b8"/></linearGradient>

@@ -5127,7 +5127,7 @@ button.envelope:active:not(.opening) > .env-seal { transform: scale(.95); }
 .insignia-frame { position: absolute; inset: 9px; z-index: 1; border: 2px solid var(--foil-c); border-radius: 9px; pointer-events: none; }
 .insignia-frame::before { content: ''; position: absolute; inset: 3px; border: 1px solid color-mix(in srgb, var(--foil-c) 60%, transparent); border-radius: 6px; }
 .pp-screen .leaf.insignias-leaf > .insignias-head { flex: none; margin-top: .9rem; padding-bottom: 0; background: none; text-align: center; }
-.pp-screen .leaf.insignias-leaf .insignias-head :is(.doc-kicker, .leaf-title) { text-align: center; }
+.pp-screen .leaf.insignias-leaf .insignias-head .leaf-title { text-align: center; }
 .pp-screen .leaf.insignias-leaf .insignias-head .leaf-title { font-size: 1.85rem; line-height: 1.15; }
 .insignias-of { margin: 0; color: var(--text-muted); font-size: .85rem; font-weight: 700; }
 .pp-screen .leaf-body.insignias-body { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: space-between; gap: .6rem; padding-block: .6rem 0; overflow: visible; }
@@ -5137,7 +5137,7 @@ button.envelope:active:not(.opening) > .env-seal { transform: scale(.95); }
 .medal-rail li { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; container-type: inline-size; }
 .medal-rail .insignia-big svg { width: auto; height: clamp(6.5rem, 35cqh, 13.25rem); }
 .medal-rail.solo .insignia-big svg { height: clamp(7.5rem, 40cqh, 15.5rem); }
-.medal-plate { --plate: 9.4rem; display: grid; justify-items: center; width: 100%; max-width: var(--plate); margin: .5rem 0 0; padding: .3rem .35rem .4rem; text-align: center; border-radius: 6px; background: linear-gradient(160deg, var(--foil-b), var(--foil-d) 55%, var(--foil-c)); box-shadow: 0 3px 6px rgba(3, 22, 60, .25); }
+.medal-plate { --plate: 9.4rem; flex: 1; display: grid; justify-items: center; align-content: center; width: 100%; max-width: var(--plate); margin: .5rem 0 0; padding: .3rem .35rem .4rem; text-align: center; border-radius: 6px; background: linear-gradient(160deg, var(--foil-b), var(--foil-d) 55%, var(--foil-c)); box-shadow: 0 3px 6px rgba(3, 22, 60, .25); }
 .medal-rail.solo .medal-plate { --plate: 13rem; }
 .medal-plate small { font-family: ui-monospace, 'SF Mono', Consolas, monospace; font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--medal-ink); }
 /* the name fits its plate by its longest word, so that no word is cut in two */
@@ -5173,7 +5173,7 @@ button.cruz-card > svg { position: absolute; left: .65rem; bottom: .55rem; width
 /* en un teléfono bajo se van las líneas de más y las medallas se achican: la tarjeta siempre se ve */
 @container (max-height: 470px) {
   .pp-screen .leaf.insignias-leaf > .insignias-head { margin-top: .35rem; }
-  .pp-screen .leaf.insignias-leaf .insignias-head .doc-kicker, .insignias-of { display: none; }
+  .insignias-of { display: none; }
   .medal-rail .insignia-big svg { height: 25cqh; }
   .medal-rail.solo .insignia-big svg { height: 30cqh; }
   .medal-rail.tall .insignia-big svg { height: 23cqh; } /* a very long name takes more lines: the medals give them room */

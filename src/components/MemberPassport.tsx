@@ -424,7 +424,6 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
         <span className="insignia-frame" aria-hidden="true" />
         <header className="leaf-head insignias-head">
           <div className="grow">
-            <p className="doc-kicker">Pontificia Universidad Javeriana</p>
             <h2 className="leaf-title">{several ? 'Tus insignias' : 'Tu insignia'}</h2>
             <p className="insignias-of">de {diplomaName(person.full_name)}</p>
           </div>
