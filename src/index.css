@@ -4361,7 +4361,9 @@ button.pp-icon-btn.ghost:disabled { opacity: .35; }
 .pp-screen .leaf .team-page > .gold-pass { flex: 0 1 auto; } /* on a short phone the pass gives way: its photo shrinks */
 .pp-screen .leaf .pass-strip { display: flex; flex: none; justify-content: space-between; align-items: center; gap: .5rem; margin: 0; padding: .5rem .75rem; color: var(--on-hero-gold); background: rgb(26 20 5); border-radius: 14px 14px 0 0; font-size: .75rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
 .pass-strip span { display: inline-flex; align-items: center; gap: .3rem; }
-.pp-screen .leaf button.pass-photo { position: relative; display: grid; flex: 0 1 12.5rem; place-items: center; min-height: 4.5rem; margin: .5rem .55rem 0; padding: 0; overflow: hidden; color: var(--pass-soft); background: var(--pass-cream); border: 0; border-radius: 10px; box-shadow: 0 0 0 3px var(--pass-cream); font-size: 2.6rem; font-weight: 800; font-stretch: 76%; }
+/* las fotos de los grupos y las bases son cuadradas: su marco también. Es tan ancho como el pase y, en un teléfono bajo, se achica sin dejar de ser cuadrado */
+.pass-window { display: grid; flex: 0 1 auto; place-items: center; width: calc(100% - 1.1rem); max-width: 24rem; min-height: 7rem; aspect-ratio: 1; margin: .55rem auto 0; container-type: size; }
+.pp-screen .leaf button.pass-photo { position: relative; display: grid; place-items: center; width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); min-height: 0; margin: 0; padding: 0; overflow: hidden; color: var(--pass-soft); background: var(--pass-cream); border: 0; border-radius: 10px; box-shadow: 0 0 0 3px var(--pass-cream); font-size: 2.6rem; font-weight: 800; font-stretch: 76%; }
 .pass-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; } /* the whole photo: nobody is left out of it */
 .pass-photo img.pass-photo-blur { inset: -12px; width: calc(100% + 24px); height: calc(100% + 24px); object-fit: cover; filter: blur(8px) brightness(.8); }
 .pass-route { display: grid; flex: none; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .55rem; padding: .5rem .85rem 0; }
@@ -4383,22 +4385,35 @@ button.pp-icon-btn.ghost:disabled { opacity: .35; }
 .pp-screen .leaf .pass-cards .portrait-photo { --culture-ink: var(--pass-soft); background: rgb(241 226 176); border-radius: 7px; font-size: 1.5rem; }
 .pp-screen .leaf .pass-cards strong { max-width: 100%; margin-top: .15rem; overflow: hidden; color: var(--pass-ink); font-size: 1rem; font-stretch: 76%; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
 .pp-screen .leaf .pass-cards small { color: var(--pass-soft); line-height: 1.15; }
-.pass-seat { margin-top: .1rem; padding: .05rem .45rem; color: var(--on-hero-gold); background: var(--pass-ink); border-radius: 99px; font-size: .75rem; font-weight: 800; }
 .pp-screen .leaf .portraits.pass-cards.many { --gap: .35rem; --w: calc((100% - 3 * var(--gap)) / 4); }
 .pp-screen .leaf .pass-cards.many .portrait-photo { font-size: 1.05rem; }
 .pp-screen .leaf .pass-cards.many strong { font-size: .8125rem; }
-.pass-alone { flex: none; margin: .4rem .8rem 0; font-size: .875rem; font-weight: 600; line-height: 1.3; }
 .pass-bars { flex: none; height: 20px; margin: .5rem .85rem .35rem; background: repeating-linear-gradient(90deg, var(--pass-ink) 0 2px, transparent 2px 4px, var(--pass-ink) 4px 5px, transparent 5px 9px); opacity: .75; }
+.pp-screen .leaf:has(> .team-page > .gold-pass) > .mrz { display: none; } /* the pass has its own barcode: its photo takes those lines */
+@media (max-height: 900px) {
+  .pp-screen .leaf .pass-cards .portrait { width: 4.4rem; } /* on a phone the photo of the group goes first */
+}
 @media (max-height: 760px) {
-  .pass-bars { display: none; }
+  .pass-bars { height: 14px; margin: .35rem .85rem .2rem; } /* the barcode stays on every phone */
   .pass-route b { font-size: 1.7rem; }
   .pp-screen .leaf .pass-name { margin-bottom: .35rem; font-size: 1.2rem; }
 }
 @media (max-height: 700px) {
   .pp-screen .leaf .pass-strip { padding-block: .35rem; }
   .pp-screen .leaf .pass-label { margin-block: .35rem .25rem; }
-  .pp-screen .leaf .pass-cards .portrait { width: 3.8rem; } /* the three cards still fit whole on a small phone */
+  .pp-screen .leaf .pass-cards .portrait { width: 3.2rem; } /* the three cards still fit whole on a small phone, and the square photo keeps its size */
+  .pp-screen .leaf .portraits.pass-cards > li { padding-block: 4px; }
+  .pp-screen .leaf .pass-route { padding-top: .35rem; }
+  .pp-screen .leaf .pass-route b { font-size: 1.45rem; }
+  .pp-screen .leaf .pass-name { margin-bottom: .25rem; font-size: 1.05rem; }
   .pp-screen .leaf .pass-cards .portrait-photo { font-size: 1.1rem; }
+}
+@media (max-height: 600px) {
+  .pass-window { min-height: 5rem; }
+  .pass-route { display: none; } /* the smallest phones: the name stays, the flight line goes */
+  .pp-screen .leaf .pass-name { margin-top: .45rem; }
+  .pp-screen .leaf .pass-cards .portrait { width: 2.7rem; }
+  .pp-screen .leaf .pass-cards .portrait-photo { font-size: .95rem; }
 }
 
 /* un mensaje pequeño y genérico bajo cada sello */

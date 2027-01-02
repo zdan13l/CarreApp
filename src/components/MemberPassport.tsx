@@ -669,16 +669,18 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
                 <span><Star size={12} fill="currentColor" aria-hidden="true" /> Pase dorado</span>
                 <span>Inducción {record.term.name}</span>
               </p>
-              <button type="button" className="pass-photo" aria-haspopup="dialog" aria-label={`Ver el sello dorado: ${name}`} onClick={() => setShown({ eyebrow: photo.top, title: photo.bottom, subtitle: role === 'runner' ? 'Es único: el grupo con el que corres' : 'Es único: tú no corres, tu sello es tu base', kind: 'seal', piece: photoSeal(250) })}>
-                {url ? (
-                  <>
-                    <img className="pass-photo-blur" src={url} alt="" />
-                    <img src={url} alt="" />
-                  </>
-                ) : (
-                  <span aria-hidden="true">{airportCode(name)}</span>
-                )}
-              </button>
+              <div className="pass-window">
+                <button type="button" className="pass-photo" aria-haspopup="dialog" aria-label={`Ver el sello dorado: ${name}`} onClick={() => setShown({ eyebrow: photo.top, title: photo.bottom, subtitle: role === 'runner' ? 'Es único: el grupo con el que corres' : 'Es único: tú no corres, tu sello es tu base', kind: 'seal', piece: photoSeal(250) })}>
+                  {url ? (
+                    <>
+                      <img className="pass-photo-blur" src={url} alt="" />
+                      <img src={url} alt="" />
+                    </>
+                  ) : (
+                    <span aria-hidden="true">{airportCode(name)}</span>
+                  )}
+                </button>
+              </div>
               <div className="pass-route" aria-hidden="true">
                 <b>PUJ</b>
                 <span>
@@ -695,15 +697,9 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
                 people={passengers}
                 size="s"
                 className={`pass-cards${passengers.length > 3 ? ' many' : ''}`}
-                detail={(m, i) => (
-                  <>
-                    {passengers.length <= 3 && m.career && <small>{shortCareer(m.career)}</small>}
-                    <span className="pass-seat mono">{String(i + 1).padStart(2, '0')}</span>
-                  </>
-                )}
+                detail={(m) => passengers.length <= 3 && m.career && <small>{shortCareer(m.career)}</small>}
                 onOpen={openPerson(role === 'base' ? 'En tu base' : 'En tu grupo')}
               />
-              {!mates.length && <p className="pass-alone">{role === 'base' ? 'Nadie más contigo en esta base todavía.' : 'Todavía nadie más en tu grupo.'}</p>}
               <span className="pass-bars" aria-hidden="true" />
             </div>
           </div>
