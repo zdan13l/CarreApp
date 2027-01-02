@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## La portada de la inducción dice solo el rol (2027-01-01)
+
+- Debajo de la temática va «Corredor», «Base» o «Coordinador», sin la carrera, en la pantalla y en el PDF.
+- En un teléfono bajo el número quedaba cortado y el rol no se veía: ahora la medalla se ajusta al alto de la hoja.
+
 ## La foto del pase dorado es cuadrada (2027-01-01)
 
 - Las fotos de grupos y bases son cuadradas y en el marco apaisado quedaban pequeñas, con los lados borrosos. Ahora el marco es cuadrado, en la pantalla y en el PDF.
