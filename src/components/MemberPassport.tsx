@@ -721,7 +721,8 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
     } else if (spec.kind === 'letter') {
       // the sheet is the closed envelope: nothing of what it says is on it
       const { kind, committee: of, title, from, group, word: written } = spec.letter
-      const to = readerOf(data, record).name
+      // a letter to a committee or to a group of careers is addressed to it; the others, to whoever reads
+      const to = spec.letter.addressee ?? readerOf(data, record).name
       // the envelope says where it comes from: a committee (its colour and its logo, golden for who coordinates it) or the group of careers of the
       // person (its colour, with the symbol of the subtheme of that career in this induction)
       const host = of ? committeeOf(of) : null

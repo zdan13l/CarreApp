@@ -658,6 +658,14 @@ describe('Pasaporte (step 8): the words of the passports, each signed by its aut
     expect(mine.general.map((x) => x.title)).toEqual(['Palabras de los coordis para sus inductores', 'Palabras de Sofi para Tomi'])
     expect(mine.byCommittee.caos.map((x) => x.title)).toEqual(['Palabras del comité Caos para Tomi'])
   })
+  it('is addressed to the committee or to the group of careers when it is written to them, and by name when it is for one person', () => {
+    const record = { term_id: 't1', passport_id: 'yo', committee: 'caos', committee_lead: false, extra_committees: ['bienvenida'], extra_leads: [], term: { name: '2710', is_current: true } }
+    const me = { name: 'Tomi', group: 'Sistemas', coordis: [{ id: 's', name: 'Sara' }] }
+    const addressed = (r: typeof record, words: PassportWord[] = []) => { const l = lettersOf(r, words, me); return [...l.general, ...Object.values(l.byCommittee).flat()].map((x) => [x.kind, x.addressee]) }
+    expect(addressed(record)).toEqual([['coordis', null], ['to_group', 'Sistemas'], ['committee', 'Caos'], ['committee', 'Bienvenida'], ['from_neos', null]])
+    const toMe: PassportWord[] = [{ term_id: 't1', kind: 'to_lead', committee: 'caos', coordi_id: 'yo', message: 'Gracias' }, { term_id: 't1', kind: 'from_group', committee: null, coordi_id: 'yo', message: 'Gracias' }]
+    expect(addressed({ ...record, committee_lead: true, extra_committees: [] }, toMe).filter(([kind]) => kind !== 'coordis' && kind !== 'to_group')).toEqual([['from_group', null], ['to_lead', null]])
+  })
   it('announces the letter of the coordi of the career by their name, before and after it is written', () => {
     const record = { term_id: 't1', passport_id: 'yo', committee: 'caos', committee_lead: false, term: { name: '2710', is_current: true } }
     const me = { name: 'Tomi', group: 'Sistemas', coordis: [{ id: 's', name: 'Sara' }] }

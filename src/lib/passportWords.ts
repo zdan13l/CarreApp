@@ -74,6 +74,7 @@ export interface Letter {
   from: string // «de los coordis»: what a closed envelope says
   group: string | null // the group of careers of the letter, when it is one of those
   author: string | null // who writes it, when it is one person and it is known
+  addressee: string | null // the committee or the group of careers it is written to; null: it is for the reader, who is greeted by their name
   word: PassportWord | null
 }
 
@@ -95,7 +96,8 @@ export function lettersOf(record: Holder, words: PassportWord[], me: { name?: st
     const group = kind === 'to_group' || kind === 'from_group' ? (me.group ?? null) : null
     const author = kind === 'coordis' ? null : (word?.author_name ?? writer)
     const who = { coordi: toMe ? me.name : null, author, group }
-    return { kind, committee, group, author, word, title: letterTitle(kind, committee, who), from: wordsFrom(letterEnds(kind, committee, who)[0]) }
+    const addressee = kind === 'committee' ? committeeName(committee ?? '') : kind === 'to_group' ? group : null
+    return { kind, committee, group, author, addressee, word, title: letterTitle(kind, committee, who), from: wordsFrom(letterEnds(kind, committee, who)[0]) }
   }
   const letters = (kind: WordKind, committee: string | null, rows: PassportWord[], waits: boolean): Letter[] =>
     (rows.length ? rows : waits ? [null] : []).map((word) => one(kind, committee, word))
