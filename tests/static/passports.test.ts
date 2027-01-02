@@ -275,8 +275,9 @@ describe('one passport for the whole life in the induction', () => {
     expect(pass).toMatch(/role === 'base' \? 'Tripulación' : 'Pasajeros'/)
     expect(pass).toMatch(/passengers\.length <= 3 && m\.career && <small>\{shortCareer\(m\.career\)\}<\/small>/)
     expect(css).toMatch(/\.pass-photo img \{[^}]*object-fit: contain; \}/) // nobody of a group photo is left out
-    expect(css).toMatch(/\.pass-window \{[^}]*aspect-ratio: 1;/) // the photos of groups and bases are square: so is their frame
-    expect(pass).toMatch(/<div className="pass-window">/)
+    expect(css).toMatch(/\.pass-window \{[^}]*aspect-ratio: var\(--ratio, 1\);/) // the frame takes the shape of the photo: no band around it
+    expect(css).not.toMatch(/pass-photo-blur/)
+    expect(pass).toMatch(/<div className="pass-window" style=\{\{ '--ratio': ratio \}/)
     expect(pass).not.toMatch(/pass-seat|pass-alone/) // no seat numbers and no «nobody else» line: the room is for the photo and the barcode
     expect(css).not.toMatch(/\.pass-bars \{[^}]*display: none/) // the barcode shows on every phone
     expect(css).toMatch(/\.team-page > \.gold-pass \{ flex: 0 1 auto; \}/) // it gives way on a short phone

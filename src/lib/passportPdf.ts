@@ -140,6 +140,7 @@ export interface PdfAssets {
   crest?: string // the crest of the postage stamp of the letters to oneself
   measure?: Measure // the real widths of the words of the letters, to wrap and justify them
   photos?: Record<string, string> // the photos of groups and bases (by storage path) as data URLs
+  ratios?: Record<string, number> // and the shape of the ones of groups and bases (width over height), so their frame is theirs
   logos?: Record<string, string> // the logos of the committees as data URLs: `meraki` (the coloured one) and `meraki-gold` (the golden one, for who coordinates)
   stampArt?: Record<string, string> // the drawing of each committee inside its stamp, by key
   font: string // the data URL of the font
@@ -768,7 +769,6 @@ function boardingPass(ctx: PageContext, record: MemberRecord, name: string, path
   // the photos of the groups and bases are square, so its frame is too: as big as what goes on board leaves room for
   const cardsHigh = many ? Math.ceil(passengers.length / perRow) * 106 - 10 : w + 24
   const side = Math.min(320, 456 - cardsHigh)
-  const left = 300 - side / 2
   const top = 128
   const route = top + side + 48
   const cut = route + 52
@@ -781,9 +781,14 @@ function boardingPass(ctx: PageContext, record: MemberRecord, name: string, path
     })
     .join('')
   const href = path ? ctx.assets.photos?.[path] : null
-  const window = `x="${left}" y="${top}" width="${side}" height="${side}"`
+  // the frame takes the shape of the picture, inside the square: the whole photo, with no band around it
+  const ratio = (href && path && ctx.assets.ratios?.[path]) || 1
+  const wide = Math.round(side * Math.min(1, ratio))
+  const tall = Math.round(side / Math.max(1, ratio))
+  const [x, y] = [300 - wide / 2, top + (side - tall) / 2]
+  const window = `x="${x}" y="${y}" width="${wide}" height="${tall}"`
   const photo = href
-    ? `<clipPath id="passPhoto"><rect ${window} rx="12"/></clipPath><filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter><g clip-path="url(#passPhoto)"><image href="${href}" x="${left - 14}" y="${top - 14}" width="${side + 28}" height="${side + 28}" preserveAspectRatio="xMidYMid slice" filter="url(#soft)"/><rect ${window} fill="#000000" opacity=".22"/><image href="${href}" ${window} preserveAspectRatio="xMidYMid meet"/></g>`
+    ? `<clipPath id="passPhoto"><rect ${window} rx="12"/></clipPath><image href="${href}" ${window} preserveAspectRatio="xMidYMid meet" clip-path="url(#passPhoto)"/>`
     : `<rect ${window} rx="12" fill="#fffaea"/>${text(300, top + side / 2 + 30, airportCode(name), { size: 90, weight: 800, fill: PASS_SOFT, anchor: 'middle', stretch: true })}`
   const dashes = (x1: number, x2: number, y: number) => `<path d="M${x1} ${y}H${x2}" stroke="${PASS_INK}" stroke-opacity=".5" stroke-width="2" stroke-dasharray="7 6"/>`
   const rings = (cx: number, cy: number) => Array.from({ length: 34 }, (_, i) => `<circle cx="${cx}" cy="${cy}" r="${10 + i * 9}"/>`).join('')
@@ -797,7 +802,7 @@ function boardingPass(ctx: PageContext, record: MemberRecord, name: string, path
     <path transform="translate(90 95)" d="M0 -8L2.4 -2.6L8 -2L3.8 1.8L5 7.4L0 4.4L-5 7.4L-3.8 1.8L-8 -2L-2.4 -2.6Z" fill="${GOLD}"/>
     ${text(106, 100, 'PASE DORADO', { size: 13, mono: true, weight: 800, spacing: 2, fill: GOLD })}
     ${text(518, 100, `INDUCCIÓN ${record.term.name}`, { size: 13, mono: true, weight: 800, spacing: 2, fill: GOLD, anchor: 'end' })}
-    <rect x="${left - 3}" y="${top - 3}" width="${side + 6}" height="${side + 6}" rx="15" fill="#fffaea"/>
+    <rect x="${x - 3}" y="${y - 3}" width="${wide + 6}" height="${tall + 6}" rx="15" fill="#fffaea"/>
     ${photo}
     ${text(78, route, 'PUJ', { size: 50, weight: 800, fill: PASS_INK, stretch: true })}
     ${text(522, route, airportCode(name), { size: 50, weight: 800, fill: PASS_INK, anchor: 'end', stretch: true })}
@@ -1263,17 +1268,21 @@ async function letterMeasure(): Promise<Measure | undefined> {
 }
 
 /** The photos the pages need (the person, their groups and bases) as data URLs: an SVG drawn as a picture cannot load them itself. */
-async function loadPhotos(data: MemberPassportData): Promise<{ photo: string | null; campus: string | null; photos: Record<string, string> }> {
+async function loadPhotos(data: MemberPassportData): Promise<{ photo: string | null; campus: string | null; photos: Record<string, string>; ratios: Record<string, number> }> {
   const url = photoUrl(data.person.photo_path)
   const photo = url ? await dataUrl(url) : null
   const campus = photo ? null : await dataUrl('/campus-800.jpg')
   const photos: Record<string, string> = {}
+  const ratios: Record<string, number> = {}
   for (const r of data.records) {
     const seal = photoSealOf(r, contextOf(data, r))
     const href = seal?.path ? photoUrl(seal.path) : null
     if (seal?.path && href && !photos[seal.path]) {
       const d = await dataUrl(href)
-      if (d) photos[seal.path] = d
+      if (d) {
+        photos[seal.path] = d
+        ratios[seal.path] = await ratioOf(d)
+      }
     }
   }
   const wanted = new Set<string>()
@@ -1286,8 +1295,16 @@ async function loadPhotos(data: MemberPassportData): Promise<{ photo: string | n
       if (d) photos[path] = d
     }),
   )
-  return { photo, campus, photos }
+  return { photo, campus, photos, ratios }
 }
+
+/** The shape of a picture, width over height (square when it cannot be read). */
+const ratioOf = (src: string) => new Promise<number>((resolve) => {
+  const img = new Image()
+  img.onload = () => resolve(img.naturalWidth / img.naturalHeight || 1)
+  img.onerror = () => resolve(1)
+  img.src = src
+})
 
 /** The logos the pages need: the coloured one of every committee the booklet introduces, on a white background like the paper, and the golden one on black where the person coordinates. */
 export async function loadLogos(data: MemberPassportData): Promise<Record<string, string>> {

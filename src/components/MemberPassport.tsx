@@ -658,18 +658,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
                 <span><Star size={12} fill="currentColor" aria-hidden="true" /> Pase dorado</span>
                 <span>Inducción {record.term.name}</span>
               </p>
-              <div className="pass-window">
-                <button type="button" className="pass-photo" aria-haspopup="dialog" aria-label={`Ver el sello dorado: ${name}`} onClick={() => setShown({ eyebrow: photo.top, title: photo.bottom, subtitle: role === 'runner' ? 'Es único: el grupo con el que corres' : 'Es único: tú no corres, tu sello es tu base', kind: 'seal', piece: photoSeal(250) })}>
-                  {url ? (
-                    <>
-                      <img className="pass-photo-blur" src={url} alt="" />
-                      <img src={url} alt="" />
-                    </>
-                  ) : (
-                    <span aria-hidden="true">{airportCode(name)}</span>
-                  )}
-                </button>
-              </div>
+              <PassPhoto key={url} url={url} code={airportCode(name)} label={`Ver el sello dorado: ${name}`} onOpen={() => setShown({ eyebrow: photo.top, title: photo.bottom, subtitle: role === 'runner' ? 'Es único: el grupo con el que corres' : 'Es único: tú no corres, tu sello es tu base', kind: 'seal', piece: photoSeal(250) })} />
               <div className="pass-route" aria-hidden="true">
                 <b>PUJ</b>
                 <span>
@@ -985,6 +974,22 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
       {shown && <PassportWindow shown={shown} style={articleStyle} onClose={() => setShown(null)} />}
       {letter && createPortal(letter, document.body)}
     </section>
+  )
+}
+
+/** The photo of a group or a base, whole: its frame takes the shape of the picture, so nothing is cut and no band is left around it. */
+function PassPhoto({ url, code, label, onOpen }: { url: string | null; code: string; label: string; onOpen: () => void }) {
+  const [ratio, setRatio] = useState(1) // width over height; square until the picture arrives
+  return (
+    <div className="pass-window" style={{ '--ratio': ratio } as CSSProperties}>
+      <button type="button" className="pass-photo" aria-haspopup="dialog" aria-label={label} onClick={onOpen}>
+        {url ? (
+          <img src={url} alt="" onLoad={(e) => { const { naturalWidth: w, naturalHeight: h } = e.currentTarget; if (w && h) setRatio(w / h) }} />
+        ) : (
+          <span aria-hidden="true">{code}</span>
+        )}
+      </button>
+    </div>
   )
 }
 
