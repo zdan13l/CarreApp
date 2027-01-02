@@ -1,8 +1,11 @@
 import { X } from 'lucide-react'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { writtenOn } from '../lib/futureLetters'
 import { WORDS_MAX } from '../lib/passportWords'
+import { AirHead } from './Airmail'
+import Signature from './Signature'
 
-// Writing to your future self: the whole screen is the paper. Closing it keeps the draft on this phone; sealing it asks first (inside this same
+// Writing to your future self: the whole screen is the airmail paper. Closing it keeps the draft on this phone; sealing it asks first (inside this same
 // screen, because afterwards nobody can read it), sends it and forgets the draft.
 export default function FutureLetterEditor({ code, to, draftKey, replaces, style, onSeal, onClose }: {
   code: string
@@ -16,6 +19,7 @@ export default function FutureLetterEditor({ code, to, draftKey, replaces, style
   const [message, setMessage] = useState(() => localStorage.getItem(draftKey) ?? '')
   const [step, setStep] = useState<'write' | 'confirm' | 'sealing'>('write')
   const [error, setError] = useState<string | null>(null)
+  const [today] = useState(() => writtenOn(new Date().toISOString()))
   const field = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
@@ -43,7 +47,7 @@ export default function FutureLetterEditor({ code, to, draftKey, replaces, style
   }
 
   return (
-    <div className="letter-reader letter-editor" role="dialog" aria-modal="true" aria-label={`Carta para tu yo de la inducción ${code}`} style={style}>
+    <div className="letter-reader letter-editor air" role="dialog" aria-modal="true" aria-label={`Carta para tu yo de la inducción ${code}`} style={style}>
       <header>
         <button type="button" className="reader-close" onClick={onClose} aria-label="Cerrar sin sellar">
           <X size={22} aria-hidden="true" />
@@ -56,6 +60,7 @@ export default function FutureLetterEditor({ code, to, draftKey, replaces, style
       </header>
       <div className="reader-paper">
         <div className="reader-sheet">
+          <AirHead date={today} code={code} />
           <p className="reader-to">{to} del futuro,</p>
           <textarea
             ref={field}
@@ -66,7 +71,10 @@ export default function FutureLetterEditor({ code, to, draftKey, replaces, style
             aria-label="Tu carta"
             placeholder="¿Cómo te sientes hoy? ¿Qué no quieres olvidar? ¿Qué esperas para la próxima inducción?"
           />
-          <small className="mono editor-count">{message.length}/{WORDS_MAX}</small>
+          <div className="air-sign">
+            <small className="mono editor-count">{message.length}/{WORDS_MAX}</small>
+            <Signature name={to} />
+          </div>
         </div>
       </div>
       <footer>

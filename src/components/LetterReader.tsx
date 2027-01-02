@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { AirHead, BrokenWax } from './Airmail'
 import type { LetterDress } from './LetterEnvelope'
 import Signature from './Signature'
 
@@ -13,7 +14,7 @@ const savedSize = () => {
   return Number.isInteger(n) && n >= 0 && n < SIZES.length ? n : 1
 }
 
-export default function LetterReader({ term, title, from, to, message, signature, signOff, author, mark, dress, style, onClose }: {
+export default function LetterReader({ term, title, from, to, message, signature, signOff, author, mark, dress, air, style, onClose }: {
   term: string
   title: string
   from: string
@@ -24,6 +25,7 @@ export default function LetterReader({ term, title, from, to, message, signature
   author: string | null
   mark: ReactNode
   dress?: LetterDress // the seal at the end wears what the envelope wore
+  air?: { date: string; code: string } // a letter to oneself: airmail paper, dated on top, with the broken wax of having been opened
   style?: CSSProperties
   onClose: () => void
 }) {
@@ -52,7 +54,7 @@ export default function LetterReader({ term, title, from, to, message, signature
   }
 
   return (
-    <div className={`letter-reader${dress ? ` dress-${dress.kind}` : ''}`} role="dialog" aria-modal="true" aria-label={title} style={dress ? ({ ...style, '--dress': dress.colour } as CSSProperties) : style}>
+    <div className={`letter-reader${dress ? ` dress-${dress.kind}` : ''}${air ? ' air' : ''}`} role="dialog" aria-modal="true" aria-label={title} style={dress ? ({ ...style, '--dress': dress.colour } as CSSProperties) : style}>
       <header>
         <button ref={close} type="button" className="reader-close" onClick={onClose} aria-label="Cerrar la carta">
           <X size={22} aria-hidden="true" />
@@ -68,18 +70,28 @@ export default function LetterReader({ term, title, from, to, message, signature
       </header>
       <div className="reader-paper" ref={paper} onScroll={track} tabIndex={0}>
         <div className="reader-sheet" style={{ fontSize: `${SIZES[size]}rem` }}>
+          {air && <AirHead date={air.date} code={air.code} />}
           <p className="reader-to">{to},</p>
           <p className="reader-words">{message}</p>
-          <div className="letter-signature">
-            {signature && <Signature name={signature} />}
-            <p>
-              <small>{signOff}</small>
-              {author && <strong>{author}</strong>}
-            </p>
-          </div>
-          <span className="env-seal small" aria-hidden="true">
-            <span>{mark}</span>
-          </span>
+          {air ? (
+            <div className="air-end">
+              <BrokenWax code={air.code} initial={signature?.charAt(0) ?? ''} />
+              {signature && <Signature name={signature} />}
+            </div>
+          ) : (
+            <>
+              <div className="letter-signature">
+                {signature && <Signature name={signature} />}
+                <p>
+                  <small>{signOff}</small>
+                  {author && <strong>{author}</strong>}
+                </p>
+              </div>
+              <span className="env-seal small" aria-hidden="true">
+                <span>{mark}</span>
+              </span>
+            </>
+          )}
         </div>
       </div>
       <div className="reader-progress" aria-hidden="true">

@@ -251,8 +251,13 @@ describe('the pages of the passport', () => {
     const svgs = pages(d)
     expect(svgs).toHaveLength(before + 1)
     expect(svgs.at(-3)).toContain('Hola desde el pasado')
+    expect(svgs.at(-3)).toContain('del futuro,') // on airmail paper, with its stamp and the broken wax
+    expect(svgs.at(-3)).toContain('JAVERIANA, BOGOTÁ')
+    expect(svgs.at(-3)).toContain('ABIERTA EN 2710')
     expect(svgs.at(-2)).toContain('INDUCCIÓN 2730')
     expect(svgs.at(-2)).toContain('Tu carta va a bordo')
+    expect(svgs.at(-2)).toContain('NO ABRIR HASTA LA 2730')
+    expect(svgs.at(-2)).not.toContain('Se abre en la')
     expect(svgs.at(-2)).not.toContain('Embarque por abrir')
   })
 

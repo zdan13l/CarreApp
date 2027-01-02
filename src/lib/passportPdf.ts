@@ -59,6 +59,7 @@ import EntryMedal from '../components/EntryMedal'
 import MilestoneSuitcase from '../components/MilestoneSuitcase'
 import { earnedCount, MILESTONE_COUNT, milestonesOf, suitcasesOf } from './milestones'
 import Stamp from '../components/Stamp'
+import { BrokenWax, PostageStamp } from '../components/Airmail'
 
 export const PAGE_W = 600
 export const PAGE_H = 840
@@ -135,6 +136,7 @@ type Render = (element: ReactElement) => string
 export interface PdfAssets {
   photo: string | null // the picture of the person as a data URL
   campus?: string | null // the picture of the campus, for the identity page of who has no photo
+  crest?: string // the crest of the postage stamp of the letters to oneself
   photos?: Record<string, string> // the photos of groups and bases (by storage path) as data URLs
   logos?: Record<string, string> // the logos of the committees as data URLs: `meraki` (the coloured one) and `meraki-gold` (the golden one, for who coordinates)
   stampArt?: Record<string, string> // the drawing of each committee inside its stamp, by key
@@ -165,7 +167,7 @@ function css(font: string, script?: string): string {
   const inks = INKS.map((c, i) => (i ? `--ink-${i}:${c};` : '')).join('') + Object.entries(SEAL_COLORS).map(([k, c]) => `--seal-${k}:${c};`).join('')
   return `
 @font-face{font-family:'Archivo Variable';src:url(${font}) format('woff2');font-weight:100 900;font-stretch:62% 125%}
-svg{--puj-yellow:#f6cd00;--puj-blue:#2d5799;--puj-white:#ffffff;--cruz-celeste:#72c3de;--sticker-blue:#1f49b8;--case:#ecdfbd;--case-light:#f7efd9;--case-deep:#d5c190;--case-ink:#0b1a47;--case-stitch:#7d5a1e;--case-strap:#a8652f;--case-strap-deep:#633619;--ms-paper:#f6edd4;--ms-blue:#1d3f8f;--ms-green:#17603f;--ms-purple:#5a2f8f;--ms-red:#b0391f;--ms-teal:#0f6b70;--ms-wine:#93204c;--ms-amber:#8a5a00;--ms-navy:#142a63;--ms-face:#fffbf1;${inks}--seal-paper:${PAPER};--emblem-paper:${PAPER};--stamp-paper:${PAPER};--surface:${PAPER};--ok:#066543;--danger:#a71c26;--medal-ink:#3a2a02;--text:${INK};--text-muted:${MUTED};--text-faint:${FAINT};--foil-a:${FOIL[0]};--foil-b:${FOIL[1]};--foil-c:${FOIL[2]};--foil-d:${FOIL[3]};--plate-a:#0a1f4a;--plate-b:#031538;--plate-line:rgba(242,207,122,.28);--plate-disc:rgba(2,12,36,.55)}
+svg{--puj-yellow:#f6cd00;--puj-blue:#2d5799;--puj-white:#ffffff;--cruz-celeste:#72c3de;--sticker-blue:#1f49b8;--case:#ecdfbd;--case-light:#f7efd9;--case-deep:#d5c190;--case-ink:#0b1a47;--case-stitch:#7d5a1e;--case-strap:#a8652f;--case-strap-deep:#633619;--ms-paper:#f6edd4;--ms-blue:#1d3f8f;--ms-green:#17603f;--ms-purple:#5a2f8f;--ms-red:#b0391f;--ms-teal:#0f6b70;--ms-wine:#93204c;--ms-amber:#8a5a00;--ms-navy:#142a63;--ms-face:#fffbf1;${inks}--seal-paper:${PAPER};--emblem-paper:${PAPER};--stamp-paper:${PAPER};--surface:${PAPER};--ok:#066543;--danger:#a71c26;--medal-ink:#3a2a02;--text:${INK};--text-muted:${MUTED};--text-faint:${FAINT};--foil-a:${FOIL[0]};--foil-b:${FOIL[1]};--foil-c:${FOIL[2]};--foil-d:${FOIL[3]};--plate-a:#0a1f4a;--plate-b:#031538;--plate-line:rgba(242,207,122,.28);--plate-disc:rgba(2,12,36,.55);--post-paper:#fffdf6;--post-navy:#031d44;--post-navy-2:#15396f;--wax-light:#fdf1c8;--wax-deep:#bc9238;--wax-ring:#7a5b18;--wax-ink:#52390a;--wax-caption:#645222}
 text{font-family:'Archivo Variable',Helvetica,Arial,sans-serif}
 ${script ? `@font-face{font-family:'Great Vibes';src:url(${script}) format('woff2')}` : ''}
 .script{font-family:'Great Vibes',cursive}
@@ -1049,31 +1051,67 @@ function closingPage(ctx: PageContext, record: MemberRecord, no: number, total: 
   return page(ctx, l, body, no, total, l.ink)
 }
 
-/** A letter to their future self that has opened: printed whole, signed with their own nickname. */
+// the airmail of the letter to oneself, the same colours as on the screen
+const AIR = { paper: '#f7f0de', paper2: '#eee1be', line: '#c9ac68', ink: '#1c2a4a', blue: '#2c4f8f', gold: '#c79a3a', faint: '#645222' }
+const airDefs = `<pattern id="air" patternUnits="userSpaceOnUse" width="34" height="34" patternTransform="rotate(45)"><rect width="34" height="34" fill="${AIR.paper}"/><rect width="11" height="34" fill="${AIR.gold}"/><rect x="17" width="11" height="34" fill="${AIR.blue}"/></pattern><radialGradient id="wax" cx=".34" cy=".28" r=".8"><stop offset="0" stop-color="#fdf1c8"/><stop offset=".8" stop-color="#bc9238"/></radialGradient>`
+
+/** The airmail envelope seen from behind: closed with the wax of their initial, or open and waiting for the letter. */
+function envelope(x: number, y: number, w: number, h: number, initial: string | null, note = ''): string {
+  const pad = 8
+  const mid = x + w / 2
+  const line = `stroke="${AIR.line}" stroke-width="1.4"`
+  if (initial !== null) {
+    const [left, top, right, bottom] = [x + pad, y + pad, x + w - pad, y + h - pad]
+    const apex = top + (bottom - top) * 0.62
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="url(#air)"/><rect x="${left}" y="${top}" width="${right - left}" height="${bottom - top}" fill="${AIR.paper}"/>
+    <path d="M${left} ${bottom}L${left + (right - left) * 0.42} ${top + (bottom - top) * 0.48}M${right} ${bottom}L${left + (right - left) * 0.58} ${top + (bottom - top) * 0.48}" fill="none" ${line} opacity=".7"/>
+    <path d="M${left} ${top}L${mid} ${apex}L${right} ${top}Z" fill="${AIR.paper2}" ${line}/>
+    <circle cx="${mid}" cy="${y + h * 0.6}" r="27" fill="url(#wax)"/><circle cx="${mid}" cy="${y + h * 0.6}" r="20" fill="none" stroke="#7a5b18" stroke-opacity=".4" stroke-width="2.5"/>
+    ${text(mid, y + h * 0.6 + 11, initial, { size: 32, weight: 400, anchor: 'middle', script: true, fill: '#52390a' })}
+    ${text(mid, bottom - 7, note.toUpperCase(), { size: 10, mono: true, spacing: 1, fill: AIR.faint, anchor: 'middle' })}`
+  }
+  const mouth = y + h * 0.35
+  const notch = mouth + (y + h - mouth) * 0.52
+  const sheet = y + h * 0.16
+  return `<path d="M${mid} ${y}L${x + w} ${mouth}H${x}Z" fill="url(#air)"/><path d="M${mid} ${y + h * 0.07}L${x + w * 0.88} ${mouth}H${x + w * 0.12}Z" fill="${AIR.paper2}"/>
+  <rect x="${x + w * 0.09}" y="${sheet}" width="${w * 0.82}" height="${h * 0.6}" rx="3" fill="#fffdf6"/>
+  ${[1, 2, 3, 4].map((n) => `<path d="M${x + w * 0.13} ${sheet + n * 13}H${x + w * 0.87}" stroke="${AIR.blue}" stroke-opacity=".28"/>`).join('')}
+  <path d="M${x} ${mouth}L${mid} ${notch}L${x + w} ${mouth}V${y + h}H${x}Z" fill="url(#air)"/>
+  <path d="M${x + pad} ${mouth + 5}L${mid} ${notch}L${x + w - pad} ${mouth + 5}V${y + h - pad}H${x + pad}Z" fill="${AIR.paper}"/>
+  <path d="M${x + pad} ${y + h - pad}L${x + w * 0.42} ${notch - 6}M${x + w - pad} ${y + h - pad}L${x + w * 0.58} ${notch - 6}M${x} ${mouth}L${mid} ${notch}L${x + w} ${mouth}" fill="none" ${line}/>`
+}
+
+/** A letter to their future self that has opened: printed whole on airmail paper, with its stamp, the broken wax and their own signature. */
 function pastLetterPages(ctx: PageContext, letter: FutureLetter, no: number, total: number): string[] {
+  const { piece } = pieces(ctx)
   const to = callName(ctx.data.person)
-  const ink = INKS[1]
-  const sheet: PageLook = { culture: 'general', mrz: mrzOf(ctx.data.person.full_name, `PUJ<<CARTA<<${letter.opens_in}`) }
   const sheets = letterSheets(paragraphs((letter.message ?? '').trim()))
+  const small = { size: 11, mono: true, spacing: 2, fill: AIR.faint }
   return sheets.map((rows, i) => {
     const count = sheets.length > 1 ? ` · HOJA ${i + 1} DE ${sheets.length}` : ''
+    const last = i === sheets.length - 1
+    const top = i === 0 ? 256 : 128
     const head = i === 0
-      ? `${lines(56, 124, ['CARTA DE TU YO DEL PASADO'], 34, { size: 30, weight: 800, fill: ink, stretch: true })}
-    ${rule(sheet, 176)}`
-      : rule(sheet, 108)
-    const signed = i === sheets.length - 1
-      ? `${text(420, 650, to, { size: 40, weight: 400, anchor: 'middle', script: true })}<path d="M300 668H540" stroke="${LINE}"/>${text(420, 688, `Escrita el ${writtenOn(letter.written_at)}`, { size: 11, fill: MUTED, anchor: 'middle' })}`
+      ? `${text(56, 78, 'JAVERIANA, BOGOTÁ', small)}${text(56, 98, writtenOn(letter.written_at).toUpperCase(), small)}
+    ${text(56, 130, `CARTA · ${letter.opens_in} · DE TU YO DEL PASADO${count}`, small)}
+    ${piece(createElement(PostageStamp, { code: letter.opens_in, crest: ctx.assets.crest }), 448, 50, 96, 120, 3)}
+    ${text(56, 214, `${to} del futuro,`, { size: 38, weight: 400, fill: AIR.blue, script: true })}`
+      : text(56, 84, `CARTA · ${letter.opens_in}${count}`, small)
+    const ruled = Array.from({ length: Math.floor(((last ? 632 : 772) - top) / 21) + 1 }, (_, n) => `<path d="M56 ${top + 6 + n * 21}H544" stroke="${AIR.blue}" stroke-opacity=".16"/>`).join('')
+    const signed = last
+      ? `${piece(createElement(BrokenWax, { code: letter.opens_in, initial: to.charAt(0) }), 54, 648, 148, 126)}
+    ${text(462, 742, to, { size: Math.min(46, Math.round(420 / Math.max(to.length, 1))), weight: 400, fill: AIR.blue, anchor: 'middle', script: true })}`
       : ''
-    const body = `
-    ${text(56, 82, `CARTA · ${letter.opens_in}${count}`, { size: 12, mono: true, spacing: 3, fill: FAINT })}
-    ${head}
-    ${lines(56, i === 0 ? 214 : 146, rows, 21, { size: 15 })}
-    ${signed}`
-    return page(ctx, sheet, body, no + i, total, ink)
+    return frame(
+      `<rect x="20" y="20" width="560" height="800" rx="8" fill="url(#air)"/><rect x="34" y="34" width="532" height="772" rx="3" fill="${AIR.paper}"/>
+    ${head}${ruled}${lines(56, top, rows, 21, { size: 15, weight: 500, fill: AIR.ink })}${signed}
+    ${text(300, 794, `${no + i} / ${total}`, { size: 10, mono: true, spacing: 3, fill: AIR.faint, anchor: 'middle' })}`,
+      airDefs,
+    )
   })
 }
 
-/** The secret boarding pass of the next induction, as on the screen, with the sealed letter on board if there is one. */
+/** The secret boarding pass of the next induction, as on the screen, with the airmail envelope of the letter on board. */
 function ticketPage(ctx: PageContext, no: number, total: number): string {
   const { data } = ctx
   const code = nextInduction(data.future, data.records.map((r) => r.term.name))
@@ -1085,7 +1123,7 @@ function ticketPage(ctx: PageContext, no: number, total: number): string {
   const body = `
     ${text(56, 82, 'PRÓXIMA PARADA', { size: 12, mono: true, spacing: 3, fill: FAINT })}
     ${text(56, 124, `INDUCCIÓN ${code}`, { size: 34, weight: 800, fill: INKS[1], stretch: true })}
-    <rect x="56" y="152" width="488" height="612" rx="20" fill="#031d44"/>
+    <rect x="56" y="152" width="488" height="640" rx="20" fill="#031d44"/>
     <rect x="56" y="152" width="488" height="46" rx="20" fill="url(#foil)"/><rect x="56" y="178" width="488" height="20" fill="url(#foil)"/>
     ${text(80, 181, 'PASE SECRETO', { size: 13, weight: 800, fill: PASS_INK, spacing: 3 })}${text(520, 181, `JV ${code}`, { size: 13, weight: 800, fill: PASS_INK, spacing: 3, anchor: 'end' })}
     ${text(154, 278, 'PUJ', { size: 52, weight: 800, fill: light, anchor: 'middle', stretch: true })}${text(154, 304, 'JAVERIANA', { size: 11, mono: true, fill: gold, spacing: 2, anchor: 'middle' })}
@@ -1095,10 +1133,11 @@ function ticketPage(ctx: PageContext, no: number, total: number): string {
     ${field(88, 420, 'GRUPO O BASE', undefined, 110)}${field(316, 420, 'COMITÉ', undefined, 130)}
     <g transform="rotate(-8 430 500)"><rect x="352" y="480" width="156" height="36" rx="6" fill="none" stroke="${gold}" stroke-width="2.5"/>${text(430, 504, 'CLASIFICADO', { size: 14, weight: 800, fill: gold, spacing: 4, anchor: 'middle' })}</g>
     <path d="M76 556H524" stroke="${gold}" stroke-width="2" stroke-dasharray="7 7" opacity=".65"/><circle cx="56" cy="556" r="14" fill="${PAPER}"/><circle cx="544" cy="556" r="14" fill="${PAPER}"/>
-    ${text(300, 642, sealed ? 'Tu carta va a bordo' : 'Embarque por abrir', { size: 40, weight: 400, fill: GOLD, anchor: 'middle', script: true })}
-    ${lines(300, 684, sealed ? [`Sellada el ${writtenOn(sealed.written_at)}.`, `Se abre en la ${sealed.opens_in}.`] : [`Tu pase se activa cuando empiece`, `la inducción ${code}.`], 22, { size: 15, fill: light, anchor: 'middle' })}
+    ${sealed ? envelope(190, 574, 220, 124, callName(data.person).charAt(0), `No abrir hasta la ${sealed.opens_in}`) : envelope(190, 570, 220, 132, null)}
+    ${text(300, 736, sealed ? 'Tu carta va a bordo' : 'Embarque por abrir', { size: 38, weight: 400, fill: GOLD, anchor: 'middle', script: true })}
+    ${lines(300, 762, sealed ? [`Sellada el ${writtenOn(sealed.written_at)}.`] : [`Tu pase se activa cuando empiece`, `la inducción ${code}.`], 19, { size: 14, fill: light, anchor: 'middle' })}
     ${text(300, 812, `${no} / ${total}`, { size: 10, mono: true, spacing: 3, fill: FAINT, anchor: 'middle' })}`
-  return frame(`<rect x="20" y="20" width="560" height="800" fill="none" stroke="${LINE}" stroke-width="1.6" rx="6"/>${body}`, foilDefs)
+  return frame(`<rect x="20" y="20" width="560" height="800" fill="none" stroke="${LINE}" stroke-width="1.6" rx="6"/>${body}`, foilDefs + airDefs)
 }
 
 function blankPage(ctx: PageContext, n: number, no: number, total: number): string {
@@ -1292,17 +1331,18 @@ function sealFilesOf(data: MemberPassportData): string[] {
 
 /** The passport as a PDF (A5, one page per page of the booklet). */
 export async function buildPassportPdf(data: MemberPassportData, scale = 2.2): Promise<Blob> {
-  const [{ renderToStaticMarkup }, fontModule, scriptModule, photos, logos, stampArt] = await Promise.all([
+  const [{ renderToStaticMarkup }, fontModule, scriptModule, photos, logos, stampArt, crest] = await Promise.all([
     import('react-dom/server'),
     import('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?inline'),
     import('@fontsource/great-vibes/files/great-vibes-latin-400-normal.woff2?inline'),
     loadPhotos(data),
     loadLogos(data),
     loadStampArt(data),
+    dataUrl('/crest-simple.svg'),
     embedBadgePictures(), // the pictures inside the medals of the insignias, for the same reason
     embedSealAssets(sealFilesOf(data)), // the seals are pictures turned into ink: an SVG drawn as a picture cannot fetch them itself
   ])
-  const svgs = passportPageSvgs({ data, assets: { ...photos, logos, stampArt, font: fontModule.default, script: scriptModule.default }, render: (el) => renderToStaticMarkup(el) })
+  const svgs = passportPageSvgs({ data, assets: { ...photos, logos, stampArt, crest: crest ?? undefined, font: fontModule.default, script: scriptModule.default }, render: (el) => renderToStaticMarkup(el) })
   const pages = []
   for (const svg of svgs) pages.push({ jpeg: await svgToJpeg(svg, scale), width: Math.round(PAGE_W * scale), height: Math.round(PAGE_H * scale) })
   const bytes = jpegPdf(pages, { width: 420, height: 588, title: `Pasaporte de ${data.person.full_name}` })

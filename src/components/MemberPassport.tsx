@@ -848,7 +848,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
     content = <LetterEnvelope term={past.opens_in} title={title} from="de tu yo del pasado" to={to} waiting={null} mark={mark} onOpen={() => setReading(true)} />
     if (reading) {
       letter = (
-        <LetterReader term={past.opens_in} title={title} from="de tu yo del pasado" to={to} message={past.message ?? ''} signature={to} signOff={`Escrita el ${writtenOn(past.written_at)}`} author={null} mark={mark} style={articleStyle} onClose={() => setReading(false)} />
+        <LetterReader term={past.opens_in} title={title} from="de tu yo del pasado" to={`${to} del futuro`} message={past.message ?? ''} signature={to} signOff={`Escrita el ${writtenOn(past.written_at)}`} author={null} mark={mark} air={{ date: writtenOn(past.written_at), code: past.opens_in }} style={articleStyle} onClose={() => setReading(false)} />
       )
     }
   } else if (spec.n === 0) {

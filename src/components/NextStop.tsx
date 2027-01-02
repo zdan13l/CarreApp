@@ -1,5 +1,6 @@
 import { PenLine, Plane } from 'lucide-react'
 import { writtenOn, type FutureLetter } from '../lib/futureLetters'
+import { AirEnvelope } from './Airmail'
 
 // The first of the sheets that wait: the secret boarding pass of the next induction. Where it goes, its theme, group and committee are still
 // classified; the only thing that can be put on board is a letter to your future self, sealed until that induction starts.
@@ -71,25 +72,23 @@ export default function NextStop({ code, passenger, sealed, canWrite, onWrite }:
         <div className="st-stub">
           {sealed ? (
             <>
-              <span className="st-envelope" aria-hidden="true">
-                <i />
-              </span>
+              <AirEnvelope seal={passenger.charAt(0)} note={`No abrir hasta la ${sealed.opens_in}`} />
               <p>
                 <b>Tu carta va a bordo</b>
-                <span>
-                  Sellada el {writtenOn(sealed.written_at)}. Se abre en la {sealed.opens_in}.
-                </span>
+                <span>Sellada el {writtenOn(sealed.written_at)}.</span>
               </p>
               <button type="button" className="st-again gilded" onClick={onWrite}>Escribir otra encima</button>
             </>
           ) : canWrite ? (
             <>
-              <span className="st-envelope open" aria-hidden="true">
-                <i />
-              </span>
+              <AirEnvelope seal={null} />
               <p>
                 <b>Equipaje: una carta</b>
-                <span>Escríbele a tu yo de la {code}. Nadie la lee hasta que llegue, ni tú.</span>
+                <span>
+                  Escríbele a tu yo de la {code}.
+                  <br />
+                  Nadie la lee hasta que llegue, ni tú.
+                </span>
               </p>
               <button type="button" className="st-write gilded" onClick={onWrite}>
                 <PenLine size={18} aria-hidden="true" />
@@ -97,10 +96,13 @@ export default function NextStop({ code, passenger, sealed, canWrite, onWrite }:
               </button>
             </>
           ) : (
-            <p>
-              <b>Embarque por abrir</b>
-              <span>Tu pase se activa cuando empiece la inducción {code}.</span>
-            </p>
+            <>
+              <AirEnvelope seal={null} />
+              <p>
+                <b>Embarque por abrir</b>
+                <span>Tu pase se activa cuando empiece la inducción {code}.</span>
+              </p>
+            </>
           )}
         </div>
       </div>
