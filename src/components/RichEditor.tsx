@@ -22,7 +22,9 @@ export default function RichEditor({ value, onChange, label, placeholder, readOn
 }) {
   const box = useRef<HTMLDivElement>(null)
   const written = useRef<string | null>(null) // what the box holds: it is only redrawn when the value comes from outside
+  const armed = useRef<Partial<Record<Command, boolean>>>({}) // chosen before writing: kept until the first letter is typed
   const [on, setOn] = useState<Command[]>([])
+  const show = () => setOn(TOOLS.map((t) => t.command).filter((c) => document.queryCommandState(c)))
 
   useLayoutEffect(() => {
     if (!box.current || value === written.current) return
@@ -41,8 +43,7 @@ export default function RichEditor({ value, onChange, label, placeholder, readOn
     }
     // the buttons show the format where the caret is
     const read = () => {
-      if (!el.contains(window.getSelection()?.anchorNode ?? null)) return
-      setOn(TOOLS.map((t) => t.command).filter((c) => document.queryCommandState(c)))
+      if (el.contains(window.getSelection()?.anchorNode ?? null)) show()
     }
     document.addEventListener('selectionchange', read)
     return () => document.removeEventListener('selectionchange', read)
@@ -56,11 +57,29 @@ export default function RichEditor({ value, onChange, label, placeholder, readOn
   }
 
   const format = (command: Command) => {
-    box.current?.focus()
+    const el = box.current
+    const selection = window.getSelection()
+    if (!el || !selection) return
+    const inside = el.contains(selection.anchorNode)
+    el.focus()
+    if (!inside) {
+      // writing goes on after what is there, not before it
+      selection.selectAllChildren(el)
+      selection.collapseToEnd()
+    }
     document.execCommand('styleWithCSS', false, 'false') // tags, not inline styles
     document.execCommand(command)
-    setOn(TOOLS.map((t) => t.command).filter((c) => document.queryCommandState(c)))
+    if (selection.isCollapsed) armed.current[command] = document.queryCommandState(command)
+    show()
     emit()
+  }
+
+  // tapping where to write moves the caret and the browser forgets what was chosen: it is put back
+  const keep = () => {
+    const chosen = Object.entries(armed.current) as [Command, boolean][]
+    if (!chosen.length || !window.getSelection()?.isCollapsed) return
+    for (const [command, wanted] of chosen) if (document.queryCommandState(command) !== wanted) document.execCommand(command)
+    show()
   }
 
   const paste = (e: ClipboardEvent) => {
@@ -90,8 +109,15 @@ export default function RichEditor({ value, onChange, label, placeholder, readOn
         tabIndex={0}
         data-placeholder={placeholder}
         data-empty={value === '' || undefined}
-        onInput={emit}
-        onBlur={() => setOn([])}
+        onInput={() => {
+          armed.current = {}
+          emit()
+        }}
+        onClick={keep}
+        onBlur={() => {
+          armed.current = {}
+          setOn([])
+        }}
         onPaste={paste}
         onDrop={(e) => e.preventDefault()}
       />

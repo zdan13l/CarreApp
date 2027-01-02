@@ -5153,7 +5153,8 @@ button.envelope:active:not(.opening) > .env-seal { transform: scale(.95); }
 .letter-editor.air .rich-box { color: var(--air-ink); background-image: repeating-linear-gradient(180deg, transparent 0 27px, color-mix(in srgb, var(--air-blue) 20%, transparent) 27px 28px); }
 .letter-editor.air .rich-box[data-empty]::before { color: rgb(92 96 122); }
 .letter-editor.air .rich button.rich-tool, .letter-editor.air .rich button.rich-tool:hover:not(:disabled) { color: var(--air-blue); background: transparent; border-color: color-mix(in srgb, var(--air-blue) 40%, transparent); }
-.letter-editor.air .rich button.rich-tool[aria-pressed='true'] { color: var(--air-paper); background: var(--air-blue); border-color: var(--air-blue); }
+/* also with the pointer or the finger still on it: without this the rule of hover above hides that it is on */
+.letter-editor.air .rich button.rich-tool[aria-pressed='true'], .letter-editor.air .rich button.rich-tool[aria-pressed='true']:hover:not(:disabled) { color: var(--air-paper); background: var(--air-blue); border-color: var(--air-blue); }
 .letter-editor.air .editor-count { color: rgb(100 82 34); }
 .letter-editor.air .editor-count.over { color: var(--air-red); font-weight: 800; }
 @media (max-height: 560px) { .letter-editor.air .air-head, .letter-editor.air .air-sign .signature { display: none; } } /* with the keyboard up, the words come first */
