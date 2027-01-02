@@ -2356,9 +2356,14 @@ button.profile-remove.ghost:hover:not(:disabled) { color: var(--on-hero); backgr
 .letter-words .rich-box:focus { outline: none; border-color: var(--sky); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sky) 25%, transparent); }
 /* escribir con negrilla, cursiva y subrayado */
 .rich { display: flex; flex-direction: column; min-height: 0; gap: .35rem; }
-.rich-tools { display: flex; flex: none; gap: .35rem; }
-.rich button.rich-tool, .rich button.rich-tool:hover:not(:disabled) { width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; color: var(--text); background: var(--inset); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); }
-.rich button.rich-tool[aria-pressed='true'], .rich button.rich-tool[aria-pressed='true']:hover:not(:disabled) { color: var(--on-gold); background: var(--gold); border-color: var(--gold); }
+.rich-tools { display: inline-flex; flex: none; align-self: flex-start; overflow: hidden; border: 1.5px solid var(--border-strong); border-radius: 999px; }
+.rich button.rich-tool, .rich button.rich-tool:hover:not(:disabled) { width: 56px; min-width: 56px; height: 44px; min-height: 44px; padding: 0; font-size: 1.15rem; color: var(--text); background: var(--inset); border: 0; border-radius: 0; }
+.rich button.rich-tool + button.rich-tool { border-left: 1.5px solid var(--border-strong); }
+.rich button.rich-tool:focus-visible { outline-offset: -4px; }
+.rich button.rich-bold { font-weight: 800; }
+.rich button.rich-italic { font-family: Georgia, 'Times New Roman', serif; font-style: italic; }
+.rich button.rich-underline { text-decoration: underline; text-underline-offset: 3px; }
+.rich button.rich-tool[aria-pressed='true'], .rich button.rich-tool[aria-pressed='true']:hover:not(:disabled) { color: var(--on-gold); background: var(--gold); }
 .rich-box { position: relative; min-height: 0; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; text-align: justify; hyphens: none; }
 .rich-box[data-empty]::before { content: attr(data-placeholder); position: absolute; left: 0; right: 0; color: var(--text-faint); text-align: left; pointer-events: none; }
 .letter-sign { display: grid; gap: .4rem; font-weight: 700; }
@@ -5152,9 +5157,11 @@ button.envelope:active:not(.opening) > .env-seal { transform: scale(.95); }
 .letter-editor.air .reader-sheet { height: 100%; }
 .letter-editor.air .rich-box { color: var(--air-ink); background-image: repeating-linear-gradient(180deg, transparent 0 27px, color-mix(in srgb, var(--air-blue) 20%, transparent) 27px 28px); }
 .letter-editor.air .rich-box[data-empty]::before { color: rgb(92 96 122); }
-.letter-editor.air .rich button.rich-tool, .letter-editor.air .rich button.rich-tool:hover:not(:disabled) { color: var(--air-blue); background: transparent; border-color: color-mix(in srgb, var(--air-blue) 40%, transparent); }
+.letter-editor.air .rich-tools { border-color: var(--air-blue); }
+.letter-editor.air .rich button.rich-tool, .letter-editor.air .rich button.rich-tool:hover:not(:disabled) { color: var(--air-blue); background: transparent; }
+.letter-editor.air .rich button.rich-tool + button.rich-tool { border-left-color: var(--air-blue); }
 /* also with the pointer or the finger still on it: without this the rule of hover above hides that it is on */
-.letter-editor.air .rich button.rich-tool[aria-pressed='true'], .letter-editor.air .rich button.rich-tool[aria-pressed='true']:hover:not(:disabled) { color: var(--air-paper); background: var(--air-blue); border-color: var(--air-blue); }
+.letter-editor.air .rich button.rich-tool[aria-pressed='true'], .letter-editor.air .rich button.rich-tool[aria-pressed='true']:hover:not(:disabled) { color: var(--air-paper); background: var(--air-blue); }
 .letter-editor.air .editor-count { color: rgb(100 82 34); }
 .letter-editor.air .editor-count.over { color: var(--air-red); font-weight: 800; }
 @media (max-height: 560px) { .letter-editor.air .air-head, .letter-editor.air .air-sign .signature { display: none; } } /* with the keyboard up, the words come first */

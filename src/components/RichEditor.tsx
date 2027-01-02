@@ -1,13 +1,13 @@
-import { Bold, Italic, Underline } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type ClipboardEvent } from 'react'
 import { fromDom, richHtml } from '../lib/richText'
 
 // Where a letter is written: the words show their bold, italic and underline while they are typed. The buttons (and Ctrl+B, I, U) use the
 // editing commands of the browser; what is saved is the marked text of lib/richText, never HTML. Pasting brings only the words.
+// one capsule with the three, each letter drawn with its own format
 const TOOLS = [
-  { command: 'bold', label: 'Negrilla', Icon: Bold },
-  { command: 'italic', label: 'Cursiva', Icon: Italic },
-  { command: 'underline', label: 'Subrayado', Icon: Underline },
+  { command: 'bold', label: 'Negrilla', letter: 'B' },
+  { command: 'italic', label: 'Cursiva', letter: 'I' },
+  { command: 'underline', label: 'Subrayado', letter: 'U' },
 ] as const
 
 type Command = (typeof TOOLS)[number]['command']
@@ -90,10 +90,10 @@ export default function RichEditor({ value, onChange, label, placeholder, readOn
   return (
     <div className="rich">
       <div className="rich-tools" role="toolbar" aria-label="Formato del texto">
-        {TOOLS.map(({ command, label: name, Icon }) => (
+        {TOOLS.map(({ command, label: name, letter }) => (
           // pressing a button must not take the selection away from the words
-          <button key={command} type="button" className="rich-tool gilded" aria-label={name} title={name} aria-pressed={on.includes(command)} disabled={readOnly} onMouseDown={(e) => e.preventDefault()} onClick={() => format(command)}>
-            <Icon size={18} aria-hidden="true" />
+          <button key={command} type="button" className={`rich-tool rich-${command} gilded`} aria-label={name} title={name} aria-pressed={on.includes(command)} disabled={readOnly} onMouseDown={(e) => e.preventDefault()} onClick={() => format(command)}>
+            <span aria-hidden="true">{letter}</span>
           </button>
         ))}
       </div>
