@@ -144,10 +144,11 @@ describe('one passport for the whole life in the induction', () => {
 
   it('the insignias are ONE sheet: the medals on their rail and the Cruz San Pedro Claver on a card that opens its story', () => {
     expect(pass).toMatch(/\| \{ kind: 'insignias'; medals: PersonMedal\[\] \}/)
-    expect(pass).toMatch(/spec\.kind === 'insignias'[\s\S]*className=\{`medal-rail[\s\S]*<Insignia[\s\S]*className="cruz-card"[\s\S]*Toca para conocer su historia/)
+    expect(pass).toMatch(/spec\.kind === 'insignias'[\s\S]*className=\{`medal-rail[\s\S]*<Insignia[\s\S]*className="cruz-card"[\s\S]*Conocer su historia/)
     expect(read('src/lib/passportIndex.ts')).toMatch(/case 'insignias':\s*return spec\.medals\.length > 1 \? 'Tus insignias' : 'Tu insignia'/)
     const css = read('src/index.css')
-    expect(css).toMatch(/\.cruz-card-text em \{[^}]*background: var\(--puj-blue\)/) // the invitation is blue, not gold
+    expect(css).toMatch(/button\.cruz-card \{[^}]*background: [^;]*var\(--cruz-card\)/) // the card is blue, never gold
+    expect(css).toMatch(/button\.cruz-card > svg \{ position: absolute/) // the Cruz peeks over the card
     expect(css).toMatch(/\.leaf\.insignias-leaf \{ container-type: size/) // the medals shrink on a short phone
     // drawn as the real one: its name across the gold disc, the cross of eight bars and the ribbon with the sky blue
     const cruz = read('src/components/CruzMedal.tsx')

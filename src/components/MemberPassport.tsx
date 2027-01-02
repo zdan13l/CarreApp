@@ -451,9 +451,8 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
             <span className="cruz-card-text">
               <small>{several ? 'De dónde vienen' : 'De dónde viene'}</small>
               <strong>Cruz San Pedro Claver</strong>
-              <em>Toca para conocer su historia</em>
+              <em>Conocer su historia</em>
             </span>
-            <ChevronRight size={18} aria-hidden="true" />
           </button>
         </div>
       </>

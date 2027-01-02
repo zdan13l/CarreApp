@@ -452,7 +452,6 @@ function suitcasePage(ctx: PageContext, index: number, count: number, no: number
 /** Every medal of the person on one sheet, hung from a golden rail, as on the screen; the story of the Cruz goes on the next one (a page cannot be tapped). */
 function insigniasPage(ctx: PageContext, medals: { career: string; other: boolean }[], no: number, total: number): string {
   const several = medals.length > 1
-  const blue = '#2d5799' // the blue of the flag of the University
   const centres = several ? [165, 435] : [300]
   const width = several ? 140 : 148
   const hung = medals.map((medal, i) => {
@@ -473,11 +472,15 @@ function insigniasPage(ctx: PageContext, medals: { career: string; other: boolea
     ${text(300, 140, `de ${diplomaName(ctx.data.person.full_name)}`, { size: 14, weight: 700, fill: FAINT, anchor: 'middle' })}
     <rect x="56" y="166" width="488" height="13" rx="6.5" fill="${FOIL[2]}"/>
     ${hung}
-    <rect x="56" y="586" width="488" height="128" rx="16" fill="${blue}" fill-opacity=".08" stroke="${blue}" stroke-opacity=".55" stroke-width="1.5"/>
-    ${pieces(ctx).piece(createElement(CruzClaver, { size: MEDAL_SIZE.thumb }), 82, 598, 60, 102, 0)}
-    ${text(166, 624, several ? 'DE DÓNDE VIENEN' : 'DE DÓNDE VIENE', { size: 11, mono: true, spacing: 2.5, fill: FAINT })}
-    ${lines(166, 656, ['CRUZ SAN PEDRO CLAVER'], 26, { size: 24, weight: 800, fill: INK, stretch: true })}
-    ${text(166, 688, 'Su historia, en la hoja siguiente', { size: 14, weight: 700, fill: blue })}`
+    <linearGradient id="cruzCard" x1="0" y1="0" x2="1" y2=".25"><stop offset="0" stop-color="#0d3584"/><stop offset="1" stop-color="#1c52b8"/></linearGradient>
+    <clipPath id="cruzCardClip"><rect x="56" y="606" width="488" height="112" rx="14"/></clipPath>
+    <rect x="56" y="606" width="488" height="112" rx="14" fill="url(#cruzCard)"/>
+    <g clip-path="url(#cruzCardClip)"><rect x="56" y="711" width="163" height="7" fill="#f6cd00"/><rect x="219" y="711" width="163" height="7" fill="#ffffff"/><rect x="382" y="711" width="162" height="7" fill="#72c3de"/></g>
+    ${pieces(ctx).piece(createElement(CruzClaver, { size: MEDAL_SIZE.thumb }), 78, 580, 76, 128, 0)}
+    ${text(176, 634, several ? 'DE DÓNDE VIENEN' : 'DE DÓNDE VIENE', { size: 11, mono: true, spacing: 2.5, fill: '#cfe0ff' })}
+    ${lines(176, 665, ['CRUZ SAN PEDRO CLAVER'], 26, { size: 24, weight: 800, fill: '#ffffff', stretch: true })}
+    <rect x="176" y="677" width="252" height="25" rx="12.5" fill="#ffffff"/>
+    ${text(302, 694, 'Su historia, en la hoja siguiente', { size: 12, weight: 800, fill: '#0d3584', anchor: 'middle' })}`
   return page(ctx, { culture: 'general', plain: true, mrz: mrzOf(ctx.data.person.full_name, several ? 'PUJ<<INSIGNIAS' : `PUJ<<${careerKey(medals[0].career).toUpperCase()}<<INSIGNIA`) }, body, no, total, INKS[1])
 }
 
