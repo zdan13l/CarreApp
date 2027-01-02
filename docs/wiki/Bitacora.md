@@ -2,6 +2,10 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El lacre de las cartas de Industrial (2027-01-02)
+
+- El calendario azteca de la subtemática mexicana tiene tanto grabado que en el lacre del sobre quedaba como un encaje. El lacre usa ahora un dibujo simplificado (`public/sellos/subtemas/lacre-mexicana.svg`); las marcas de agua y las medallas siguen con el original, y las otras cuatro subtemáticas no cambian. No necesita SQL.
+
 ## Negrilla, cursiva, subrayado y texto justificado en las cartas (2027-01-02)
 
 - Al escribir las palabras del paso «Pasaporte» y la carta a tu yo del futuro hay tres botones unidos en una sola cápsula (negrilla, cursiva, subrayado; también Ctrl+B, I, U) y el formato se ve mientras se escribe. Pegar trae solo el texto.
