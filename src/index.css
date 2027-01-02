@@ -1258,6 +1258,8 @@ button:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.account-item):n
   background-image: linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 55%);
 }
 button.btn-danger { background-image: none; }
+/* los que no pintan fondo (un título que despliega, una fila, un sello) no llevan el brillo: en oscuro se veía como una franja gris sobre las letras */
+button.profile-toggle, button.team-row, button.radar-row-main, button.seal-btn, button.seal-add, button.filter-clear, button.reader-size, button.ring-round.out { background-image: none !important; }
 
 /* ---------- Escudo, portada del documento (marcador del corredor) ---------- */
 .status-bar { position: sticky; overflow: hidden; isolation: isolate; border-radius: var(--radius); }

@@ -47,6 +47,41 @@ describe('visual rules', () => {
   })
 })
 
+describe('buttons that paint no background', () => {
+  it('do not get the gold sheen of the buttons, which in dark mode shows as a grey band over their letters', () => {
+    const plain = css.replace(/\/\*[\s\S]*?\*\//g, '')
+    const sheen = /^button((?::not\(\.[\w-]+\))+) \{\s*background-image: linear-gradient/m.exec(plain)
+    expect(sheen, 'the sheen rule').not.toBeNull()
+    const excluded = new Set([...sheen![1].matchAll(/\.([\w-]+)/g)].map((m) => m[1]))
+    const off = /^(button\.[^{]*)\{ background-image: none !important; \}/m.exec(plain)
+    expect(off, 'the list of buttons without sheen').not.toBeNull()
+    for (const m of off![1].matchAll(/\.([\w-]+)/g)) excluded.add(m[1])
+    excluded.add('btn-danger')
+
+    // every class whose resting rule leaves the background empty
+    const clear = new Set<string>()
+    for (const [, selectors, body] of plain.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (!/(^|;)\s*background(-color)?:\s*(none|transparent)\s*(;|$)/.test(body.trim())) continue
+      for (const selector of selectors.split(',')) {
+        if (/:(hover|active|focus|disabled)|::|\[/.test(selector)) continue
+        for (const m of (selector.trim().split(/\s+/).at(-1) ?? '').matchAll(/\.([\w-]+)/g)) clear.add(m[1])
+      }
+    }
+
+    const found: string[] = []
+    for (const { file, text } of code.filter((s) => s.file.endsWith('.tsx'))) {
+      for (const button of text.matchAll(/<button\b/g)) {
+        const names = /^(?:[^>]|=>)*?className=("[^"]*"|\{`[^`]*`\}|\{[^}]*\})/.exec(text.slice(button.index + 7))?.[1]
+        if (!names) continue
+        const classes = names.match(/[a-zA-Z][\w-]*/g) ?? []
+        if (classes.some((c) => excluded.has(c))) continue
+        for (const c of classes) if (clear.has(c)) found.push(`${file}: .${c}`)
+      }
+    }
+    expect([...new Set(found)]).toEqual([])
+  })
+})
+
 describe('accessibility', () => {
   /** Opening tags `<button ...>` (JSX-aware: a `>` inside `{...}` does not end the tag). */
   function buttonTags(text: string): { tag: string; line: number }[] {
