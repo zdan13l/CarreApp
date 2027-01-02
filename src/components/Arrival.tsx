@@ -1,5 +1,4 @@
-import { useId } from 'react'
-import { baseLines, NEOS_TITLE, podiumMetal, ROUTE_WIDTH, routeLayout, type MedalFace, type Metal, type RouteStop } from '../lib/arrival'
+import { arcLetters, baseLines, NEOS_TITLE, podiumMetal, ROUTE_WIDTH, routeLayout, type MedalFace, type Metal, type RouteStop } from '../lib/arrival'
 
 // The medal of arrival, the route through the bases and the seal of what matters most. Plain SVG, so the screen and the PDF draw the same pieces.
 const OUTCOME_COLOUR = { won: 'var(--ok)', lost: 'var(--danger)', draw: 'var(--text-faint)' } as const
@@ -82,24 +81,25 @@ export function ArrivalRoute({ stops, width }: { stops: RouteStop[]; width?: num
   )
 }
 
-/** The round seal with what matters most. It brings its own navy enamel, so its gold letters read on a dark page and on paper. */
+/** The round seal of the arrival: «Lo importante es servirle a los neos», each letter set on its own so no phone can cut it. */
 export function NeosSeal({ size }: { size?: number }) {
-  const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
   return (
     <svg viewBox="0 0 150 150" width={size} height={size} role="img" aria-label={NEOS_TITLE}>
       <g transform="rotate(-9 75 75)" style={{ stroke: 'var(--foil-b)' }}>
         <circle cx="75" cy="75" r="72" strokeWidth="3" style={{ fill: 'var(--plate-b)' }} />
         <circle cx="75" cy="75" r="67" fill="none" strokeWidth="1" />
         <circle cx="75" cy="75" r="40" fill="none" strokeWidth="1.5" strokeDasharray="2 3" />
-        <path id={`${uid}t`} d="M23 75A52 52 0 0 1 127 75" fill="none" stroke="none" />
-        <path id={`${uid}b`} d="M13 75A62 62 0 0 0 137 75" fill="none" stroke="none" />
         <g textAnchor="middle" fontWeight="800" stroke="none" style={{ fill: 'var(--foil-b)' }}>
-          <text fontSize="13.5">
-            <textPath href={`#${uid}t`} startOffset="50%" textLength="156" lengthAdjust="spacingAndGlyphs">LO IMPORTANTE ES SERVIRLE</textPath>
-          </text>
-          <text fontSize="14.5" letterSpacing="2">
-            <textPath href={`#${uid}b`} startOffset="50%">A LOS NEOS</textPath>
-          </text>
+          {arcLetters('LO IMPORTANTE ES SERVIRLE', { radius: 52, spread: 210 }).map((l, i) => (
+            <text key={i} fontSize="12.5" transform={`translate(${l.x} ${l.y}) rotate(${l.turn}) scale(.9 1)`}>
+              {l.char}
+            </text>
+          ))}
+          {arcLetters('A LOS NEOS', { radius: 62, spread: 114, bottom: true }).map((l, i) => (
+            <text key={i} fontSize="14.5" transform={`translate(${l.x} ${l.y}) rotate(${l.turn})`}>
+              {l.char}
+            </text>
+          ))}
         </g>
         <path d="M75 96C40 73 55 49 75 64C95 49 110 73 75 96Z" stroke="none" style={{ fill: 'var(--foil-b)' }} />
       </g>

@@ -234,13 +234,12 @@ describe('the pages of the passport', () => {
     expect(closing()).toContain('Llegada a destino')
     expect(closing()).toContain('>3.º<')
     expect(closing()).toContain('1 ganado · 0 perdidos')
-    expect(closing()).toContain('LO IMPORTANTE ES SERVIRLE')
-    expect(closing()).toContain('A LOS NEOS')
+    expect(closing()).toContain('aria-label="Lo importante es servirle a los neos"')
     expect(closing()).not.toContain('COMPAÑERO')
     d.results = [{ record_id: record.id, announced: true, place: null, matches: [], podium: [{ place: 1, team: 'Fénix' }] }]
     expect(closing()).toContain('Fénix')
     d.results = [{ record_id: record.id, announced: false }]
-    expect(closing()).toContain('Resultados por anunciar')
+    expect(closing()).toContain('RESULTADOS POR ANUNCIAR')
   })
 
   it('print the ticket of the next induction with the sealed letter on board, and an opened letter whole before it', () => {

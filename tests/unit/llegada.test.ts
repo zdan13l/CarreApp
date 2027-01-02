@@ -3,7 +3,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { ArrivalMedal, ArrivalRoute, NeosSeal } from '../../src/components/Arrival'
-import { arrivalOf, baseLines, podiumMetal, podiumSteps, routeLayout, serviceOf, tallyText, walkedStops, type ArrivalMatch } from '../../src/lib/arrival'
+import { arcLetters, arrivalOf, baseLines, podiumMetal, podiumSteps, routeLayout, serviceOf, tallyText, walkedStops, type ArrivalMatch } from '../../src/lib/arrival'
 
 const match = (round: number, outcome: ArrivalMatch['outcome']): ArrivalMatch => ({ round, base: `Base ${round}`, rival: 'Fénix', outcome })
 
@@ -69,8 +69,15 @@ describe('the arrival of an induction', () => {
 
   it('stamps what matters most on a round seal', () => {
     const seal = renderToStaticMarkup(createElement(NeosSeal, {}))
-    expect(seal).toContain('LO IMPORTANTE ES SERVIRLE')
-    expect(seal).toContain('A LOS NEOS')
+    // letter by letter: a textPath loses on an iPhone whatever does not fit its path
+    expect([...seal.matchAll(/<text[^>]*>([^<]+)<\/text>/g)].map((m) => m[1]).join('')).toBe('LOIMPORTANTEESSERVIRLEALOSNEOS')
+    expect(seal).not.toContain('textPath')
+    const top = arcLetters('LO NEOS', { radius: 52, spread: 180 })
+    expect(top.map((l) => l.char).join('')).toBe('LONEOS')
+    expect(top[0].x).toBeLessThan(75)
+    expect(top.at(-1)!.x).toBeGreaterThan(75)
+    for (const l of top) expect(Math.hypot(l.x - 75, l.y - 75)).toBeCloseTo(52, 1)
+    expect(arcLetters('NEOS', { radius: 62, spread: 90, bottom: true }).every((l) => l.y > 75)).toBe(true)
   })
 
   it('strikes the medal of the second place in silver and of the third in bronze, and keeps the gold for the rest', () => {

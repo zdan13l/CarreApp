@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Fingerprint, List, Plane, Star, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Fingerprint, Hourglass, List, Plane, Star, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { ageOf } from '../lib/birthday'
@@ -829,7 +829,17 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
             ) : (
               route && <div className="arrival-route">{route}</div>
             )}
-            {arrival.state === 'pending' && <p className="arrival-waiting">Resultados por anunciar</p>}
+            {arrival.state === 'pending' && (
+              <p className="arrival-waiting">
+                <i aria-hidden="true">
+                  <Hourglass size={17} />
+                </i>
+                <span>
+                  <b>Resultados por anunciar</b>
+                  <small>Se revelan al cerrar la Carrera</small>
+                </span>
+              </p>
+            )}
             <div className="arrival-foot">
               <div className="arrival-neos">
                 <NeosSeal />

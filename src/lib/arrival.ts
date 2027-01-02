@@ -155,3 +155,31 @@ export function serviceOf(
   const face = rounds.length ? { top: 'RECIBISTE', big: String(rounds.length * 2), bottom: 'GRUPOS' } : { top: 'TU BASE', big: airportCode(name), bottom: term }
   return { face, title: /^base\b/i.test(name) ? name : `Base ${name}`, rounds }
 }
+
+// how wide each capital of the app's letter is, in ems (the ones missing take the width of an A)
+const CAPITALS: Record<string, number> = { ' ': 0.24, A: 0.74, E: 0.64, I: 0.31, L: 0.6, M: 0.9, N: 0.77, O: 0.79, P: 0.67, R: 0.72, S: 0.67, T: 0.64, V: 0.71 }
+
+export interface ArcLetter {
+  char: string
+  x: number
+  y: number
+  turn: number
+}
+
+/**
+ * Words around a circle, letter by letter, over an arc of `spread` degrees at the top (or the bottom, still read from left to right).
+ * A `textPath` drops whatever does not fit its path, and iPhone ignores the `textLength` that would squeeze it: each letter has its own place instead.
+ */
+export function arcLetters(words: string, { center = 75, radius, spread, bottom = false }: { center?: number; radius: number; spread: number; bottom?: boolean }): ArcLetter[] {
+  const widths = [...words].map((char) => (CAPITALS[char] ?? 0.74) + 0.12)
+  const total = widths.reduce((a, b) => a + b, 0)
+  let walked = 0
+  return [...words].flatMap((char, i) => {
+    const degrees = ((walked + widths[i] / 2) / total - 0.5) * spread
+    walked += widths[i]
+    if (char === ' ') return []
+    const a = (degrees * Math.PI) / 180
+    const round = (n: number) => Math.round(n * 100) / 100
+    return [{ char, x: round(center + radius * Math.sin(a)), y: round(center + (bottom ? 1 : -1) * radius * Math.cos(a)), turn: round(bottom ? -degrees : degrees) }]
+  })
+}

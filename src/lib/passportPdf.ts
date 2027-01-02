@@ -4,7 +4,7 @@
 // written out instead of read from the CSS variables.
 // The pages are the ones of the booklet of the screen: the cover and the identity page are general (no theme, no committee, no role);
 // every induction has its own pages (the induction, the committee, the visas) in its own theme; blank pages wait at the end.
-import { Plane } from 'lucide-react'
+import { Hourglass, Plane } from 'lucide-react'
 import { ArrivalMedal, ArrivalRoute, NeosSeal } from '../components/Arrival'
 import { spotOf, STAMP_OF_HEIGHT, STAMP_OF_WIDTH } from './visaSpots'
 import { stampLook } from './stamp'
@@ -1069,12 +1069,16 @@ function closingPage(ctx: PageContext, record: MemberRecord, no: number, total: 
     const label = (y: number, words: string) => text(300, y, words, { size: 11, mono: true, spacing: 2.4, fill: FAINT, anchor: 'middle' })
     return `${text(300, under + 30, service.title.toUpperCase(), { size: 22, weight: 800, fill: l.ink, anchor: 'middle', stretch: true })}${rounds.length ? `${label(under + 56, rounds.length === 1 ? 'TU RONDA' : `TUS ${rounds.length} RONDAS`)}${dots.join('')}` : ''}${!podium.length ? '' : strip ? `${label(494, 'PODIO DE LA CARRERA')}${podium.map(chip(506)).join('')}` : podium.map(step(596, [180, 144, 116])).join('')}`
   }
+  const pending = arrival.state === 'pending'
   const routeTop = under + (place ? 66 : 34)
   const route = () => {
     const natural = (420 * routeLayout(stops.length).height) / ROUTE_WIDTH
-    return `${text(300, routeTop - 10, 'TU RECORRIDO', { size: 11, mono: true, spacing: 2.4, fill: FAINT, anchor: 'middle' })}${piece(createElement(ArrivalRoute, { stops, width: 420 }), 90, routeTop, 420, Math.min(natural, 590 - routeTop))}`
+    return `${text(300, routeTop - 10, 'TU RECORRIDO', { size: 11, mono: true, spacing: 2.4, fill: FAINT, anchor: 'middle' })}${piece(createElement(ArrivalRoute, { stops, width: 420 }), 90, routeTop, 420, Math.min(natural, (pending ? 564 : 590) - routeTop))}`
   }
-  const tally = arrival.state === 'pending' ? 'Resultados por anunciar' : matches.length ? tallyText(matches) : ''
+  const tally = matches.length ? tallyText(matches) : ''
+  // the same gold plate as on the screen, while the results are a secret
+  const waiting = () =>
+    `<rect x="150" y="570" width="300" height="46" rx="11" fill="#031538" stroke="${FOIL[2]}" stroke-width="2"/><circle cx="178" cy="593" r="16" fill="${FOIL[1]}"/>${piece(createElement(Hourglass, { size: 18 }), 169, 584, 18, 18, 0, '#3a2a02')}${text(320, 591, 'RESULTADOS POR ANUNCIAR', { size: 14, weight: 800, fill: FOIL[1], anchor: 'middle', spacing: 0.6 })}${text(320, 607, 'Se revelan al cerrar la Carrera', { size: 10.5, fill: '#c7cbdd', anchor: 'middle' })}`
   const name = callName(person)
   const body = `
     ${text(56, 82, `CIERRE · ${record.term.name}`, { size: 12, mono: true, spacing: 3, fill: FAINT })}
@@ -1086,6 +1090,7 @@ function closingPage(ctx: PageContext, record: MemberRecord, no: number, total: 
     ${place ? text(300, under + 30, (result?.team ?? '').toUpperCase(), { size: 22, weight: 800, fill: l.ink, anchor: 'middle', stretch: true }) : ''}
     ${stops.length ? route() : ''}
     ${tally ? text(300, stops.length || service ? 612 : 540, tally, { size: 15, weight: 800, anchor: 'middle' }) : ''}
+    ${pending ? waiting() : ''}
     ${piece(createElement(NeosSeal, { size: 130 }), 100, 624, 130)}
     ${text(390, 700, name, { size: Math.min(36, Math.round(340 / Math.max(name.length, 1))), weight: 400, anchor: 'middle', script: true })}
     <path d="M290 712H490" stroke="${LINE}"/>
