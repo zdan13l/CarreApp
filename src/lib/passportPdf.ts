@@ -352,18 +352,22 @@ function watermarkOf(ctx: PageContext, look: PageLook, ink: string): string {
 function page(ctx: PageContext, look: PageLook, body: string, no: number, total: number, ink: string): string {
   const { piece } = pieces(ctx)
   const strip = (y: number) => piece(createElement(CultureOrnament, { culture: look.culture as never, height: 14 }), 36, y, 528, 14, 0, ink)
-  const strips = look.bare || look.plain ? '' : `${strip(34)}${strip(802)}`
+  const greek = look.culture === 'griega'
+  // the Greek meander is a band from edge to edge, painted over the golden line of the sheet
+  const band = (y: number) => piece(createElement(CultureOrnament, { culture: 'griega', height: 17 }), 0, y, PAGE_W, 34)
+  const strips = look.bare || look.plain ? '' : greek ? `${band(12)}${band(800)}` : `${strip(34)}${strip(802)}`
+  const [under, over] = greek ? ['', strips] : [strips, '']
   if (!look.enamel) {
     const watermark = look.symbol || !(look.bare || look.plain) ? watermarkOf(ctx, look, ink) : ''
     const double = look.symbol ? `<rect x="21" y="21" width="558" height="798" fill="none" stroke="${FOIL[2]}" stroke-opacity=".4" rx="5"/>` : ''
-    return frame(`${paperLayer(ctx)}${watermark}${double}${strips}${body}${footer(look, no, total)}${trim(true)}`)
+    return frame(`${paperLayer(ctx)}${watermark}${double}${under}${body}${footer(look, no, total)}${trim(true)}${over}`)
   }
   const [light, deep] = look.enamel
   const enamel = `<radialGradient id="enamel" cx=".5" cy=".46" r=".75"><stop offset="0" stop-color="${light}"/><stop offset="1" stop-color="${deep}"/></radialGradient>${foilDefs}`
   const rings = Array.from({ length: 62 }, (_, i) => `<circle cx="300" cy="436" r="${8 + i * 9}"/>`).join('')
   const edge = look.plain ? '' : `<rect x="20" y="20" width="560" height="800" fill="none" stroke="${GOLD}" stroke-width="1.6" rx="6"/>`
   const double = look.framed ? `<rect x="27" y="27" width="546" height="786" fill="none" stroke="${GOLD}" stroke-opacity=".45" rx="3"/>` : ''
-  return frame(`<rect width="${PAGE_W}" height="${PAGE_H}" fill="url(#enamel)"/><g fill="none" stroke="${GOLD}" stroke-width=".8" opacity=".12">${rings}</g>${edge}${double}${strips}${body}${footer(look, no, total)}${trim(false)}`, enamel, deep)
+  return frame(`<rect width="${PAGE_W}" height="${PAGE_H}" fill="url(#enamel)"/><g fill="none" stroke="${GOLD}" stroke-width=".8" opacity=".12">${rings}</g>${edge}${double}${under}${body}${footer(look, no, total)}${trim(false)}${over}`, enamel, deep)
 }
 
 /** The line under the header of a sheet: gold that fades at both ends, or the dotted ring of the medal on the sheets of a subtheme that has one. */
@@ -1287,7 +1291,7 @@ function closingPage(ctx: PageContext, record: MemberRecord, no: number, total: 
     else if (rounds.length) rest.push(label(rounds.length === 1 ? 'TU RONDA' : `TUS ${rounds.length} RONDAS`), dots(rounds))
     if (podium.length) {
       if (record.role === 'base') rest.push(label('PODIO DE LA CARRERA'), strip())
-      else rest.push(steps([206, 170, 142]))
+      else rest.push(steps([164, 138, 118])) // low steps: the coordi's medal is the figure of the sheet
     }
   } else if (group) rest.push(named(group))
   if (matches.length) rest.push(score())

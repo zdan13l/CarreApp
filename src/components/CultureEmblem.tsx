@@ -157,12 +157,26 @@ const RUNE_PATHS = ['M2 14V0M2 4.5L9 0.5M2 9L9 5', 'M2 14V0M2 0L8 5V14', 'M2 0V1
 export function CultureOrnament({ culture, height = 14 }: { culture: CultureKey; height?: number }) {
   const id = useId().replace(/:/g, '')
   const h = height
+  // Greece has a band of its own, twice as tall and edge to edge: the meander in gold on navy, between two fine lines
+  if (culture === 'griega') {
+    const s = h / 14
+    return (
+      <svg className="ornament greek-band" width="100%" height={h * 2} role="presentation" aria-hidden="true">
+        <defs>
+          <pattern id={id} patternUnits="userSpaceOnUse" x="50%" width={18 * s} height={h * 2}>
+            <path d={`M${1.5 * s} ${21 * s}V${7 * s}H${15.5 * s}V${17 * s}H${8.5 * s}V${12 * s}H${12 * s}M0 ${21 * s}H${18 * s}`} fill="none" strokeWidth={2.2 * s} style={{ stroke: 'var(--foil-b)' }} />
+          </pattern>
+        </defs>
+        <rect width="100%" height={h * 2} style={{ fill: 'var(--plate-a)' }} />
+        <rect y={1.8 * s} width="100%" height={1.4 * s} style={{ fill: 'var(--foil-c)' }} />
+        <rect y={24.8 * s} width="100%" height={1.4 * s} style={{ fill: 'var(--foil-c)' }} />
+        <rect width="100%" height={h * 2} fill={`url(#${id})`} />
+      </svg>
+    )
+  }
   let width = 24
   let unit: ReactNode
-  if (culture === 'griega') {
-    width = h * 2.2
-    unit = <path className="o" d={`M0 ${h * 0.9}V${h * 0.1}H${h * 1.1}V${h * 0.62}H${h * 0.42}V${h * 0.36}`} strokeWidth="1.3" />
-  } else if (culture === 'nordica') {
+  if (culture === 'nordica') {
     const k = (h * 0.9) / 14
     width = RUNE_PATHS.length * 12
     unit = (
