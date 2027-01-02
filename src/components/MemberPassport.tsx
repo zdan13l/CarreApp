@@ -433,7 +433,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
           </div>
         </header>
         <div className="leaf-body insignias-body">
-          <ul className={`medal-rail${several ? '' : ' solo'}${spec.medals.some((m) => plateFit(careerPlate(m.career).name).long) ? ' tall' : ''}`}>
+          <ul className={`medal-rail${several ? '' : ' solo'}`}>
             {spec.medals.map((m) => {
               const plate = careerPlate(m.career || 'Ingeniería')
               return (

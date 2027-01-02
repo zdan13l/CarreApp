@@ -5130,7 +5130,7 @@ button.envelope:active:not(.opening) > .env-seal { transform: scale(.95); }
 .pp-screen .leaf .slot:not(.striking):nth-child(6) button.slot-btn > :first-child { animation-delay: 1.24s; }
 
 /* la hoja de las insignias: todas las medallas colgadas de una barra dorada y, en una tarjeta azul, de dónde vienen */
-.pp-screen .leaf.insignias-leaf { container-type: size; overflow: hidden auto; padding-inline: 1.1rem; }
+.pp-screen .leaf.insignias-leaf { container-type: size; overflow: hidden auto; padding-inline: .9rem; }
 .pp-screen .leaf.insignias-leaf > .mrz { margin-bottom: .65rem; }
 .pp-screen .leaf.insignias-leaf > .ornament, .pp-screen .leaf.insignias-leaf > .leaf-mark, .pp-screen .leaf.insignias-leaf::before, .pp-screen .leaf.insignias-leaf::after { display: none; }
 .insignia-frame { position: absolute; inset: 9px; z-index: 1; border: 2px solid var(--foil-c); border-radius: 9px; pointer-events: none; }
@@ -5139,21 +5139,22 @@ button.envelope:active:not(.opening) > .env-seal { transform: scale(.95); }
 .pp-screen .leaf.insignias-leaf .insignias-head .leaf-title { text-align: center; }
 .pp-screen .leaf.insignias-leaf .insignias-head .leaf-title { font-size: 1.85rem; line-height: 1.15; }
 .insignias-of { margin: 0; color: var(--text-muted); font-size: .85rem; font-weight: 700; }
-.pp-screen .leaf-body.insignias-body { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: space-between; gap: .6rem; padding-block: .6rem 0; overflow: visible; }
-.medal-rail { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; margin: 0; padding: 0; list-style: none; }
-.medal-rail.solo { grid-template-columns: minmax(0, 1fr); }
+.pp-screen .leaf-body.insignias-body { flex: 1 1 0; min-height: 17rem; display: flex; flex-direction: column; justify-content: space-between; gap: .6rem; padding-block: .6rem 0; overflow: visible; }
+/* las medallas se quedan con todo el alto libre del teléfono (hasta donde el ancho de su columna deja; lo que sobre se reparte arriba y abajo): la fila de ellas crece y la de las placas mide lo que diga la más larga */
+.medal-rail { --medal-max: min(93.5cqw, 22rem); position: relative; flex: 1 1 0; min-height: 9rem; max-height: calc(var(--medal-max) + 5rem); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(5.5rem, var(--medal-max)) auto; align-content: start; margin: auto 0; padding: 0; list-style: none; }
+.medal-rail.solo { --medal-max: min(187cqw, 22rem); grid-template-columns: minmax(0, 1fr); }
 .medal-rail::before { content: ''; position: absolute; left: 0; right: 0; top: 2px; height: .6rem; border-radius: 99px; background: linear-gradient(90deg, var(--foil-a), var(--foil-b), var(--foil-a), var(--foil-d)); box-shadow: 0 3px 6px rgba(3, 22, 60, .25); }
-.medal-rail li { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; container-type: inline-size; }
-.medal-rail .insignia-big svg { width: auto; height: clamp(6.5rem, 35cqh, 13.25rem); }
-.medal-rail.solo .insignia-big svg { height: clamp(7.5rem, 40cqh, 15.5rem); }
-.medal-plate { --plate: 9.4rem; flex: 1; display: grid; justify-items: center; align-content: center; width: 100%; max-width: var(--plate); margin: .5rem 0 0; padding: .3rem .35rem .4rem; text-align: center; border-radius: 6px; background: linear-gradient(160deg, var(--foil-b), var(--foil-d) 55%, var(--foil-c)); box-shadow: 0 3px 6px rgba(3, 22, 60, .25); }
+.medal-rail li { position: relative; display: grid; grid-row: span 2; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); justify-items: center; min-width: 0; }
+.medal-rail .insignia-big { position: relative; width: 100%; min-height: 0; }
+.medal-rail .insignia-big svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.medal-plate { --plate: 9.4rem; container-type: inline-size; display: grid; justify-items: center; align-content: center; width: calc(100% - .4rem); max-width: var(--plate); margin: .5rem 0 0; padding: .3rem .35rem .4rem; text-align: center; border-radius: 6px; background: linear-gradient(160deg, var(--foil-b), var(--foil-d) 55%, var(--foil-c)); box-shadow: 0 3px 6px rgba(3, 22, 60, .25); }
 .medal-rail.solo .medal-plate { --plate: 13rem; }
 .medal-plate small { font-family: ui-monospace, 'SF Mono', Consolas, monospace; font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--medal-ink); }
 /* the name fits its plate by its longest word, so that no word is cut in two */
-.medal-plate strong { --word: 10; --cap: 1.2rem; font-stretch: 76%; font-weight: 900; font-size: clamp(.75rem, calc((min(100cqw, var(--plate)) - .9rem) / (var(--word) * .62)), var(--cap)); line-height: 1.05; text-transform: uppercase; color: var(--medal-ink); overflow-wrap: anywhere; }
+.medal-plate strong { --word: 10; --cap: 1.2rem; font-stretch: 76%; font-weight: 900; font-size: clamp(.75rem, calc((min(100cqw, var(--plate)) - .2rem) / (var(--word) * .62)), var(--cap)); line-height: 1.05; text-transform: uppercase; color: var(--medal-ink); overflow-wrap: anywhere; }
 .medal-plate strong.narrow { font-stretch: 62%; }
 /* la tarjeta azul: la Cruz grande se asoma por encima y abajo corre la cinta de la medalla */
-button.cruz-card { position: relative; display: flex; align-items: center; width: 100%; min-height: 5.4rem; margin-top: 1.4rem; padding: .55rem .5rem .75rem 5.4rem; text-align: left; color: var(--puj-white); background: linear-gradient(90deg, var(--puj-yellow) 0 33.3%, var(--puj-white) 0 66.6%, var(--cruz-celeste) 0) bottom / 100% 5px no-repeat, var(--cruz-card); border: 0; border-radius: 12px; box-shadow: 0 6px 14px rgba(3, 22, 60, .35); }
+button.cruz-card { position: relative; display: flex; align-items: center; width: 100%; min-height: 5.4rem; margin-top: 2.5rem; padding: .55rem .5rem .75rem 5.4rem; text-align: left; color: var(--puj-white); background: linear-gradient(90deg, var(--puj-yellow) 0 33.3%, var(--puj-white) 0 66.6%, var(--cruz-celeste) 0) bottom / 100% 5px no-repeat, var(--cruz-card); border: 0; border-radius: 12px; box-shadow: 0 6px 14px rgba(3, 22, 60, .35); }
 button.cruz-card:hover:not(:disabled) { background: linear-gradient(90deg, var(--puj-yellow) 0 33.3%, var(--puj-white) 0 66.6%, var(--cruz-celeste) 0) bottom / 100% 5px no-repeat, var(--cruz-card-hover); }
 button.cruz-card > svg { position: absolute; left: .65rem; bottom: .55rem; width: auto; height: 6.75rem; filter: drop-shadow(0 5px 5px rgba(0, 0, 0, .4)); }
 .cruz-card-text { flex: 1; min-width: 0; display: grid; justify-items: start; gap: .18rem; }
@@ -5168,27 +5169,22 @@ button.cruz-card > svg { position: absolute; left: .65rem; bottom: .55rem; width
   .pp-screen .leaf.insignias-leaf > .mrz { letter-spacing: .08em; text-indent: .08em; }
 }
 @container (max-height: 620px) {
-  .medal-rail .insignia-big svg { height: 32cqh; }
-  .medal-rail.solo .insignia-big svg { height: 37cqh; }
-  button.cruz-card { margin-top: 1.1rem; }
+  button.cruz-card { margin-top: 2.2rem; }
 }
 @container (max-height: 540px) {
-  .medal-rail .insignia-big svg { height: 29cqh; }
-  .medal-rail.solo .insignia-big svg { height: 33cqh; }
   .pp-screen .leaf.insignias-leaf > .insignias-head { margin-top: .6rem; }
-  button.cruz-card { min-height: 4.8rem; margin-top: .8rem; }
+  button.cruz-card { min-height: 4.8rem; margin-top: 1.8rem; }
   button.cruz-card > svg { height: 5.75rem; }
 }
-/* en un teléfono bajo se van las líneas de más y las medallas se achican: la tarjeta siempre se ve */
+/* en un teléfono bajo se van las líneas de más (las medallas se achican solas): la tarjeta siempre se ve */
 @container (max-height: 470px) {
   .pp-screen .leaf.insignias-leaf > .insignias-head { margin-top: .35rem; }
   .insignias-of { display: none; }
-  .medal-rail .insignia-big svg { height: 25cqh; }
-  .medal-rail.solo .insignia-big svg { height: 30cqh; }
-  .medal-rail.tall .insignia-big svg { height: 23cqh; } /* a very long name takes more lines: the medals give them room */
+  .pp-screen .leaf-body.insignias-body { min-height: 13rem; }
+  .medal-rail { min-height: 7.5rem; }
   .medal-plate small { display: none; }
   .cruz-card-text small { display: none; }
-  button.cruz-card { min-height: 3.9rem; margin-top: .7rem; padding-block: .4rem .65rem; padding-left: 4rem; }
+  button.cruz-card { min-height: 3.9rem; margin-top: 1.4rem; padding-block: .4rem .65rem; padding-left: 4rem; }
   button.cruz-card > svg { bottom: .45rem; height: 4.5rem; }
 }
 /* la historia de la Cruz, en la misma ventana que la medalla, bajo una línea dorada */
