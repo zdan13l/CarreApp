@@ -97,7 +97,7 @@ describe('one passport for the whole life in the induction', () => {
   it('every induction has its own pages in its own theme: the induction, the committee and the visas; blank pages wait at the end', () => {
     expect(pass).toMatch(/specs\.push\(\{ kind: 'induction', record \}\)/)
     expect(pass).toMatch(/specs\.push\(\{ kind: 'committee', record, committee: m\.key/) // one page for each committee of the person
-    expect(pass).toMatch(/export const BLANK_PAGES = 3/)
+    expect(pass).toMatch(/export const BLANK_PAGES = 2/)
     expect(pass).toMatch(/className="theme-number">\{record\.term\.name\}/) // the cover of the induction: its number...
     expect(pass).toMatch(/\{theme\.name\}<\/h2>/) // ...and its theme
     expect(pass).toMatch(/lettersOf\(record, data\.words \?\? \[\], readerOf\(data, record\)\)/) // the letters written to this person, each with its signature
@@ -568,7 +568,7 @@ describe('the stamps of the passport', () => {
 
   it('a real passport has pages left: empty visa pages in every induction and blank pages for the next ones', () => {
     expect(read('src/components/MemberPassport.tsx')).toMatch(/export const MIN_VISA_PAGES = 2/)
-    expect(read('src/components/MemberPassport.tsx')).toMatch(/export const BLANK_PAGES = 3/)
+    expect(read('src/components/MemberPassport.tsx')).toMatch(/export const BLANK_PAGES = 2/)
   })
 })
 

@@ -81,8 +81,6 @@ export function indexOf(specs: PageSpec[]): IndexSection[] {
       section = { ...chapter, first: page, entries: [] }
       sections.push(section)
     }
-    // the blank pages are one line: «Páginas en blanco» once (the ticket of the next induction has its own)
-    if (spec.kind === 'blank' && spec.n > 1) return
     section.entries.push({ page, label: pageLabel(spec) })
   })
   return sections

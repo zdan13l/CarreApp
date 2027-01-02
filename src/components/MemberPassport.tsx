@@ -76,7 +76,7 @@ import { earnedCount, FAMILY_NAMES, MILESTONE_COUNT, milestonesOf, suitcasesOf, 
 //             group, then for each committee its page and the words of its coordi, the group they run with or the base they staff (and who
 //             is with them), the visa pages with the stamps and a small generic message each, and the closing page of the induction.
 //   then      the letters to your future self that have opened, the secret ticket of the next induction (where a new one is written) and
-//             blank pages that wait for the inductions to come.
+//             one last sheet that waits for the inductions to come, with nothing after it.
 // Everything is read from what the database already stores; nothing here is invented.
 export interface MemberRecord extends PassportRecordRow {
   term: TermRow
@@ -96,7 +96,7 @@ export interface MemberPassportData {
 
 export const PER_PAGE = STAMPS_PER_PAGE
 export const MIN_VISA_PAGES = 2 // the pages of an induction that wait for its stamps
-export const BLANK_PAGES = 3 // pages that wait for the next inductions: the first one is the secret ticket of the next
+export const BLANK_PAGES = 2 // what waits at the end: the secret ticket of the next induction and the last sheet, for the ones to come
 
 export const STAMP_WORD: Record<PassportRole, { one: string; many: string; verb: string }> = {
   runner: { one: 'base visitada', many: 'bases visitadas', verb: 'Visitaste' },

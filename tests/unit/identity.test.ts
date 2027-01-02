@@ -74,13 +74,14 @@ describe('the pages of the booklet', () => {
 
   it('start with the identity page, the sheet of the insignias and the one of the generation, the collection of committee stamps and the suitcase of the milestones, then the pages of each induction in the fixed order, then the blank ones', () => {
     const specs = pageSpecsOf(data([record('2710')]))
-    expect(specs.map((s) => s.kind)).toEqual(['dni', 'insignias', 'generation', 'committees', 'suitcase', 'induction', 'letter', 'subtheme', 'team', 'visa', 'visa', 'closing', 'blank', 'blank', 'blank']) // the only letter is the coordis' one: a person without a committee has no committee sheet nor letters
+    expect(specs.map((s) => s.kind)).toEqual(['dni', 'insignias', 'generation', 'committees', 'suitcase', 'induction', 'letter', 'subtheme', 'team', 'visa', 'visa', 'closing', 'blank', 'blank']) // the only letter is the coordis' one: a person without a committee has no committee sheet nor letters
     expect(specs.filter((s) => s.kind === 'blank')).toHaveLength(BLANK_PAGES)
+    expect(specs.at(-1)).toEqual({ kind: 'blank', n: 1 }) // «Páginas para tus próximas inducciones» is the last sheet of the booklet
   })
 
   it('every induction brings its own pages, the newest first, and the blank ones stay at the end waiting for the next', () => {
     const specs = pageSpecsOf(data([record('2720'), record('2710')]))
-    expect(specs.map((s) => (s.kind === 'induction' ? s.record.term.name : s.kind))).toEqual(['dni', 'insignias', 'generation', 'committees', 'suitcase', '2720', 'letter', 'subtheme', 'team', 'visa', 'visa', 'closing', '2710', 'letter', 'subtheme', 'team', 'visa', 'visa', 'closing', 'blank', 'blank', 'blank'])
+    expect(specs.map((s) => (s.kind === 'induction' ? s.record.term.name : s.kind))).toEqual(['dni', 'insignias', 'generation', 'committees', 'suitcase', '2720', 'letter', 'subtheme', 'team', 'visa', 'visa', 'closing', '2710', 'letter', 'subtheme', 'team', 'visa', 'visa', 'closing', 'blank', 'blank'])
   })
 
   it('every medal of the person hangs on one sheet, the other career of a double program next to the first; the generation has its own', () => {
