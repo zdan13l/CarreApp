@@ -29,21 +29,22 @@ describe('the generation catalog', () => {
     expect(seals('Mariposas')).toContain('gen-peluches.png')
     expect(seals('Mariposas')).not.toContain('event-seal')
   })
-  it.each(['Funados', 'Fantasmitas', 'Champiñones', 'Peluches', 'Barbies', 'Minichips'])('%s brings its whole logo: drawn as it is, with no silhouette around it, also after reading the table', (name) => {
+  it.each(['toño', 'Funados', 'Fantasmitas', 'Textiles', 'Champiñones', 'Peluches', 'Barbies', 'Minichips'])('%s brings its whole logo: drawn as it is, with no silhouette around it, also after reading the table', (name) => {
     const key = generationKeyOf(name)
+    const file = key === 'tono' ? 'ogs' : key // «toño» is the generation of the OG's logo
     // the table still says what the generation had before (Barbies: a ticket with a drawing): the logo replaces it
     // (Funados and Fantasmitas only exist in the table)
-    const table = [...original, base({ key: 'funados', name: 'Funados' }), base({ key: 'fantasmitas', name: 'Fantasmitas' })].map((r) => (r.key === key ? { ...r, kind: 'ticket' as const, source_file: 'ink/gen-barbies.png' } : r))
+    const table = [...original, base({ key: 'tono', name: 'toño' }), base({ key: 'funados', name: 'Funados' }), base({ key: 'fantasmitas', name: 'Fantasmitas' })].map((r) => (r.key === key ? { ...r, kind: 'ticket' as const, source_file: 'ink/gen-barbies.png' } : r))
     const inTheApp = original.some((r) => r.key === key)
     for (const again of inTheApp ? [false, true] : [true]) {
       if (again) setGenerations(table, (p) => p)
       const html = seals(name)
-      expect(html).toContain(`generaciones/${key}.webp`)
+      expect(html).toContain(`generaciones/${file}.webp`)
       expect(html).toContain('logo-seal')
       expect(html).not.toContain('shape-seal')
       expect(html).not.toContain('gen-barbies.png')
     }
-    expect(existsSync(`public/sellos/generaciones/${key}.webp`)).toBe(true)
+    expect(existsSync(`public/sellos/generaciones/${file}.webp`)).toBe(true)
   })
   it('the seal the coordi edits (shape, colour, picture) is shown instead of the one of always, in every passport', () => {
     setGenerations(original.map((r) => (r.key === 'barbies' ? { ...r, shape: 'hexagon', color: '#ff00aa', image_path: 'generations/x.png' } : r)), (p) => `https://files.test/${p}`)
@@ -59,6 +60,11 @@ describe('the generation catalog', () => {
     expect(sealedGenerationsOf('Minichips').length).toBe(1)
     expect(seals('Minichips')).toContain('event-seal')
     expect(seals('Minichips')).not.toContain('minichips.webp') // the edit wins; a colour logo never goes inside a silhouette as ink
+  })
+  it('renaming «toño» to «OG\'s» keeps its logo: the database makes the key from the new name', () => {
+    setGenerations([...original, base({ key: 'ogs', name: "OG's" })], (p) => p)
+    expect(generationKeyOf("OG's")).toBe('ogs')
+    expect(seals("OG's")).toContain('generaciones/ogs.webp')
   })
   it('a person with two generations gets both seals', () => {
     expect(sealedGenerationsOf('Champiñones / Barbies').length).toBe(2)

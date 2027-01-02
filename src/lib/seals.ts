@@ -242,7 +242,12 @@ export interface GenerationLogo {
 
 // the whole logo the coordi sent for a generation, cut to its outline, by the key of the generation (the table does not know about them).
 // `round`: one with a shape of its own sits inside a round disc: `fit` is its width on it and `lift` how far up its middle goes, in discs
+// the «OG's» is the generation the table calls «toño»: both names carry the logo, so renaming it does not lose it
+const OGS_LOGO: GenerationLogo = { file: 'generaciones/ogs.webp', ratio: 635 / 840, tone: 'var(--logo-ogs)', round: { fit: 0.68 } } // the hourglass and the lamp, a shield
 const GENERATION_LOGOS: Record<string, GenerationLogo> = {
+  tono: OGS_LOGO,
+  ogs: OGS_LOGO,
+  textiles: { file: 'generaciones/textiles.webp', ratio: 677 / 840, tone: 'var(--logo-textiles)', round: { fit: 0.66 } }, // the T of thread, a spool
   funados: { file: 'generaciones/funados.webp', ratio: 713 / 840, tone: 'var(--logo-funados)', round: { fit: 0.78 } }, // the hooded one, a hexagon
   fantasmitas: { file: 'generaciones/fantasmitas.webp', ratio: 839 / 840, tone: 'var(--logo-fantasmitas)', round: { fit: 0.9 } }, // the shooting star
   champinones: { file: 'generaciones/champinones.webp', ratio: 840 / 783, tone: 'var(--logo-champinones)', round: { fit: 0.8, lift: 0.09 } }, // the mushroom, a triangle
@@ -256,7 +261,7 @@ const BUILT_IN_GENERATIONS: GenerationSeal[] = [
   { key: 'peluches', name: 'Peluches', term: '2610', kind: null, ink: 5, logo: GENERATION_LOGOS.peluches },
   { key: 'barbies', name: 'Barbies', term: '2630', kind: null, ink: 4, logo: GENERATION_LOGOS.barbies },
   { key: 'minichips', name: 'Minichips', term: '2710', kind: null, ink: 3, logo: GENERATION_LOGOS.minichips },
-  { key: 'textiles', name: 'Textiles', term: null, kind: 'spool', ink: 1 },
+  { key: 'textiles', name: 'Textiles', term: null, kind: null, ink: 1, logo: GENERATION_LOGOS.textiles },
 ]
 export const GENERATIONS: GenerationSeal[] = [...BUILT_IN_GENERATIONS]
 

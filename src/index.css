@@ -2694,6 +2694,8 @@ button.map-recenter.ghost.icon { width: 44px; min-width: 44px; padding: 0; justi
   --logo-fantasmitas: #9a6a12;
   --logo-champinones: #b22c3c;
   --logo-peluches: #1f4b7c;
+  --logo-textiles: #1c4a5a;
+  --logo-ogs: #263b44;
   --seal-horus: #d1b26b;
   --seal-anubis: #9397ae;
   --seal-khepri: #73bbb9;
@@ -2717,6 +2719,8 @@ button.map-recenter.ghost.icon { width: 44px; min-width: 44px; padding: 0; justi
   --logo-fantasmitas: #9a6a12;
   --logo-champinones: #b22c3c;
   --logo-peluches: #1f4b7c;
+  --logo-textiles: #1c4a5a;
+  --logo-ogs: #263b44;
   --seal-horus: #b07a00;
   --seal-anubis: #444b73;
   --seal-khepri: #0e8a86;
@@ -4821,6 +4825,7 @@ button.ghost.portrait-btn, button.ghost.portrait-btn:hover:not(:disabled) { disp
 .career-initials b { --deep: color-mix(in srgb, var(--tile) 55%, black); font-size: 42cqw; font-weight: 900; font-stretch: 76%; line-height: 1; text-shadow: .025em .025em 0 var(--deep), .05em .05em 0 var(--deep), .075em .075em 0 var(--deep), .08em .12em .2em rgba(3, 22, 60, .45); }
 /* el apodo, como rótulo del álbum: letra condensada y un trazo dorado encima */
 .pp-screen .leaf.yearbook .portraits strong { line-height: 1.1; color: color-mix(in srgb, var(--gen) 60%, var(--text)); font-stretch: 84%; font-weight: 800; font-size: 1.05rem; letter-spacing: .02em; }
+:root:not([data-theme='light']) .pp-screen .leaf.yearbook .portraits li:not(.me) strong { color: color-mix(in srgb, var(--gen) 30%, var(--text)); } /* on the night paper a dark ink (the OG's, Textiles) needs more of the letters */
 .pp-screen .leaf.yearbook .portraits strong::before { content: ''; display: block; width: 1.2rem; height: 2px; margin: 0 auto; border-radius: 2px; background: var(--foil); }
 .pp-screen .leaf.yearbook .portraits li.me strong { color: var(--on-gold); }
 .pp-screen .leaf.yearbook .portraits li.me strong::before { background: var(--on-gold); }
