@@ -2,6 +2,10 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El saludo de las cartas al comité y a la carrera (2027-01-02)
+
+- Las cartas de un coordi a su comité o a su grupo de carrera saludan ahora al comité o a la carrera («Para Conzumo», «Para Sistemas»), en el sobre y dentro. Las que van a una persona (al coordi, de los neoinductores, a tu yo del futuro) siguen con el apodo, y la de todos los coordis no cambió. No necesita SQL.
+
 ## El símbolo de los lacres, centrado (2027-01-02)
 
 - En el lacre del sobre y en el del final de la carta, el símbolo de la subtemática quedaba unos píxeles por debajo del centro (heredaba un margen de otra hoja). Ahora va centrado en todas las carreras. El dibujo es el de siempre: se probó uno simplificado para Industrial y se quitó porque el coordi quiere el actual. No necesita SQL.
