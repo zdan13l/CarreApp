@@ -94,7 +94,7 @@ Historial de **todos los scripts SQL aplicados** en el proyecto de Supabase. Cad
 | 0079 | [`0079_hitos_de_la_carrera.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0079_hitos_de_la_carrera.sql) | 2027-01-01 | Los hitos que salen de la Carrera: barras, preguntas, minijuegos, barrida, puntuales y juez impecable |
 | 0080 | [`0080_carta_a_los_coordis.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0080_carta_a_los_coordis.sql) | 2027-01-02 | La carta de los inductores a los coordis: una por inducción, la leen solo los coordis |
 | 0081 | [`0081_los_coordis_no_ven_su_carta.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0081_los_coordis_no_ven_su_carta.sql) | 2027-01-02 | Los coordis no leen la carta que ellos les escriben a los inductores |
-| 0082 | [`0082_la_generacion_firma_al_chalecomite.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0082_la_generacion_firma_al_chalecomite.sql) | pendiente | Lo que los neoinductores le escriben al Chalecómite lo firma toda su generación |
+| 0082 | [`0082_la_generacion_firma_al_chalecomite.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0082_la_generacion_firma_al_chalecomite.sql) | 2027-01-02 | Lo que los neoinductores le escriben al Chalecómite lo firma toda su generación |
 | — | [`push_setup.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/push_setup.sql) | _pendiente_ | Guarda la clave del envío y programa la revisión cada 10 s (se corre una vez, con tu clave) |
 | — | [`seed_admin.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/seed_admin.sql) | 2026-11-15 | Crea el primer administrador y la Carrera inicial (no es una migración; se corre una vez) |
 
@@ -1195,6 +1195,6 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 
 **Verificación.** `tests/db/la-generacion-firma-0082.test.ts`. A mano: `select prosrc like '%neo_generation_name%' from pg_proc where proname = 'passport_words_sign';` debe dar `true`. Si no se aplica, la app sigue funcionando: ya muestra y guarda la firma de la generación.
 
-**Aplicada en producción:** pendiente.
+**Aplicada en producción:** sí, el 2027-01-02 (la aplicó el mantenedor a mano en el SQL Editor; comprobado desde fuera con una lectura sin sesión: `neo_generation_name` existe y está cerrada).
 
 **Cómo revertir.** `drop trigger generations_resign_neos on public.generations; drop function public.passport_words_resign_neos(); drop function public.neo_generation_name(uuid);` y volver a ejecutar `passport_words_sign` de `0066_firma_con_apodo.sql`.
