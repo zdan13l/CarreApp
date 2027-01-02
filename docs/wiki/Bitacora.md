@@ -2,9 +2,9 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
-## El lacre de las cartas de Industrial (2027-01-02)
+## El símbolo de los lacres, centrado (2027-01-02)
 
-- El calendario azteca de la subtemática mexicana tiene tanto grabado que en el lacre del sobre quedaba como un encaje. El lacre usa ahora un dibujo simplificado (`public/sellos/subtemas/lacre-mexicana.svg`); las marcas de agua y las medallas siguen con el original, y las otras cuatro subtemáticas no cambian. No necesita SQL.
+- En el lacre del sobre y en el del final de la carta, el símbolo de la subtemática quedaba unos píxeles por debajo del centro (heredaba un margen de otra hoja). Ahora va centrado en todas las carreras. El dibujo es el de siempre: se probó uno simplificado para Industrial y se quitó porque el coordi quiere el actual. No necesita SQL.
 
 ## Negrilla, cursiva, subrayado y texto justificado en las cartas (2027-01-02)
 
