@@ -23,18 +23,22 @@ describe('the generation catalog', () => {
     setGenerations([...original, base({ key: 'sinsello', name: 'Sin Sello' })], (p) => p)
     expect(sealedGenerationsOf('Sin Sello')).toEqual([])
     expect(seals('Sin Sello')).toBe('')
-    expect(seals('Barbies')).toContain('gen-barbies.png')
-    expect(seals('Barbies')).not.toContain('event-seal')
+    expect(seals('Peluches')).toContain('gen-peluches.png')
+    expect(seals('Peluches')).not.toContain('event-seal')
   })
-  it('Minichips brings its whole logo: drawn as it is, with no silhouette around it, also after reading the table', () => {
+  it.each(['Minichips', 'Barbies'])('%s brings its whole logo: drawn as it is, with no silhouette around it, also after reading the table', (name) => {
+    const key = generationKeyOf(name)
+    // the table still says what the generation had before (Barbies: a ticket with a drawing): the logo replaces it
+    const table = original.map((r) => (r.key === 'barbies' ? { ...r, kind: 'ticket' as const, source_file: 'ink/gen-barbies.png' } : r))
     for (const again of [false, true]) {
-      if (again) setGenerations(original, (p) => p) // the table knows nothing about logos: they stay by the key
-      const html = seals('Minichips')
-      expect(html).toContain('generaciones/minichips.webp')
+      if (again) setGenerations(table, (p) => p)
+      const html = seals(name)
+      expect(html).toContain(`generaciones/${key}.webp`)
       expect(html).toContain('logo-seal')
       expect(html).not.toContain('shape-seal')
+      expect(html).not.toContain('gen-barbies.png')
     }
-    expect(existsSync('public/sellos/generaciones/minichips.webp')).toBe(true)
+    expect(existsSync(`public/sellos/generaciones/${key}.webp`)).toBe(true)
   })
   it('the seal the coordi edits (shape, colour, picture) is shown instead of the one of always, in every passport', () => {
     setGenerations(original.map((r) => (r.key === 'barbies' ? { ...r, shape: 'hexagon', color: '#ff00aa', image_path: 'generations/x.png' } : r)), (p) => `https://files.test/${p}`)
@@ -42,11 +46,11 @@ describe('the generation catalog', () => {
     expect(html).toContain('event-seal')
     expect(html).toContain('#ff00aa')
     expect(html).toContain('https://files.test/generations/x.png')
-    expect(html).not.toContain('gen-barbies.png')
+    expect(html).not.toContain('generaciones/barbies.webp')
   })
   it('an edit with only shape and colour keeps the picture the app brings; a generation with no seal gets one once it is edited', () => {
-    setGenerations(original.map((r) => (r.key === 'barbies' ? { ...r, shape: 'shield', color: '#112233' } : r.key === 'minichips' ? { ...r, shape: 'circle', color: '#445566' } : r)), (p) => p)
-    expect(seals('Barbies')).toContain('gen-barbies.png')
+    setGenerations(original.map((r) => (r.key === 'peluches' ? { ...r, shape: 'shield', color: '#112233' } : r.key === 'minichips' ? { ...r, shape: 'circle', color: '#445566' } : r)), (p) => p)
+    expect(seals('Peluches')).toContain('gen-peluches.png')
     expect(sealedGenerationsOf('Minichips').length).toBe(1)
     expect(seals('Minichips')).toContain('event-seal')
     expect(seals('Minichips')).not.toContain('minichips.webp') // the edit wins; a colour logo never goes inside a silhouette as ink

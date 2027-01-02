@@ -482,7 +482,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
             <h2 className="leaf-title">{generation || 'Por definir'}</h2>
           </div>
         </header>
-        <div className={`year-disc${sealed.length > 1 ? ' two' : first?.logo && !first.shape ? ' own' : ''}`}>
+        <div className={`year-disc${sealed.length > 1 ? ' two' : first?.logo && !first.shape ? `${first.logo.pill ? ' pill' : ''} own` : ''}`}>
           {generation ? (
             <WhenPicturesReady urls={sealed.flatMap((g) => { const file = generationPicture(g); return file ? [assetUrl(file)] : [] })} height={size}>
               <button type="button" className="seal-btn" aria-haspopup="dialog" aria-label="Ver el sello de tu generación" onClick={() => setShown({ eyebrow: 'Sello de tu generación', title: generation, subtitle: 'Quienes entraron contigo a la inducción', kind: 'seal', piece: seal(sealed.length > 1 ? 132 : 250) })}>

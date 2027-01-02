@@ -11,7 +11,7 @@ import { byYear, GeneracionesView } from '../../src/pages/admin/Generaciones'
 const read = (...p: string[]) => fs.readFileSync(path.join(__dirname, '..', '..', ...p), 'utf8')
 const noop = () => {}
 const row = (over: Partial<GenerationRow>): GenerationRow => ({ key: 'peluches', name: 'Peluches', term: '2610', sort_order: 1, kind: 'arch', ink: 2, source_file: null, shape: null, color: null, image_path: null, ...over })
-const rows = [row({}), row({ key: 'barbies', name: 'Barbies', term: null, sort_order: 2, kind: null }), row({ key: 'mariposas', name: 'Mariposas', term: '2810', sort_order: 3, kind: null, shape: 'shield', color: '#8948d4' })]
+const rows = [row({}), row({ key: 'sorpresa', name: 'Sorpresa', term: null, sort_order: 2, kind: null }), row({ key: 'mariposas', name: 'Mariposas', term: '2810', sort_order: 3, kind: null, shape: 'shield', color: '#8948d4' })]
 const members = { peluches: [{ id: 'p1', name: 'Cami' }, { id: 'p2', name: 'Dani' }] }
 const render = (over: Partial<Parameters<typeof GeneracionesView>[0]> = {}) =>
   renderToStaticMarkup(createElement(MemoryRouter, null, createElement(GeneracionesView, { rows, members, busy: false, error: null, missing: false, onAdd: noop, onSave: noop, onRemove: noop, ...over })))
@@ -55,10 +55,10 @@ describe('the Generaciones screen', () => {
     expect(page).toContain('aria-label="Editar la generación Peluches"')
     expect(page).toContain('href="/admin/sellos?kind=generation&amp;ref=peluches"')
     expect(page).toContain('aria-label="Cambiar el sello de Mariposas"')
-    expect(page).toContain('aria-label="Crear el sello de Barbies"')
+    expect(page).toContain('aria-label="Crear el sello de Sorpresa"')
     expect(page).toMatch(/<button[^>]*disabled=""[^>]*aria-label="Eliminar la generación Peluches"/) // it has members
-    expect(page).toMatch(/aria-label="Eliminar la generación Barbies"/)
-    expect(page).not.toMatch(/<button[^>]*disabled=""[^>]*aria-label="Eliminar la generación Barbies"/)
+    expect(page).toMatch(/aria-label="Eliminar la generación Sorpresa"/)
+    expect(page).not.toMatch(/<button[^>]*disabled=""[^>]*aria-label="Eliminar la generación Sorpresa"/)
   })
 
   it('shows the members by nickname, each one a link that opens them in Inductores', () => {

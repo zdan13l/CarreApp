@@ -547,7 +547,7 @@ function yearCard(ctx: PageContext, i: number, person: Sitter, x: number, y: num
 }
 
 /** The colour the page of a generation takes from its own logo (the PDF cannot read the CSS variable the app uses). */
-const LOGO_TONES: Record<string, string> = { minichips: '#5a2d14' }
+const LOGO_TONES: Record<string, string> = { minichips: '#5a2d14', barbies: '#d6377c' }
 
 /** The generation as the page of a yearbook, the same as on the screen: a band in the colour of its seal, the seal riding on its edge and
  * everybody's photo with their nickname. */

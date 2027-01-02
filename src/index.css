@@ -2688,7 +2688,8 @@ button.map-recenter.ghost.icon { width: 44px; min-width: 44px; padding: 0; justi
 /* Seal inks: each of the fifteen seals has a colour of its own, tied to what it shows (no two seals share one). Light = paper, dark = by night; the
    coordinator's tower is always dark. */
 :root {
-  --logo-minichips: #5a2d14; /* the generation whose logo is its own seal */
+  --logo-minichips: #5a2d14; /* the generations whose logo is their own seal */
+  --logo-barbies: #d6377c;
   --seal-horus: #d1b26b;
   --seal-anubis: #9397ae;
   --seal-khepri: #73bbb9;
@@ -2706,7 +2707,8 @@ button.map-recenter.ghost.icon { width: 44px; min-width: 44px; padding: 0; justi
   --seal-tigre: #e89eb4;
 }
 :root[data-theme='light'] {
-  --logo-minichips: #5a2d14; /* the generation whose logo is its own seal */
+  --logo-minichips: #5a2d14; /* the generations whose logo is their own seal */
+  --logo-barbies: #d6377c;
   --seal-horus: #b07a00;
   --seal-anubis: #444b73;
   --seal-khepri: #0e8a86;
@@ -4783,7 +4785,9 @@ button.ghost.portrait-btn, button.ghost.portrait-btn:hover:not(:disabled) { disp
 .pp-screen .leaf.yearbook .year-band .leaf-title { font-size: 2.2rem; line-height: 1.05; }
 .year-disc { position: relative; z-index: 4; flex: none; align-self: center; display: grid; place-items: center; width: 8.7rem; height: 8.7rem; margin-top: -3.2rem; border-radius: 50%; background: var(--surface); box-shadow: 0 0 0 3px var(--pass-gold), 0 12px 18px -10px rgba(0, 0, 0, .55); }
 .year-disc.two { width: auto; height: 8rem; margin-top: -2.8rem; padding: 0 1.4rem; border-radius: 999px; }
-.year-disc.own { width: 11.6rem; } /* a logo that brings its own oval: the disc is the oval that frames it */
+.year-disc.own { width: 11.6rem; } /* a logo that brings its own outline: the disc is the shape that frames it */
+.year-disc.own.pill { border-radius: 999px; }
+.year-disc.two .logo-seal { max-width: min(8.2rem, 34vw); } /* two logos side by side never leave the sheet */
 .logo-seal { display: inline-block; max-width: 100%; line-height: 0; filter: drop-shadow(0 2px 3px rgba(3, 22, 60, .22)); }
 .year-disc.own .logo-seal { max-width: 10.9rem; filter: none; }
 .pp-show.seal .pp-show-piece > .logo-seal { max-width: min(94%, 20rem); } /* opened big, it keeps some paper around */

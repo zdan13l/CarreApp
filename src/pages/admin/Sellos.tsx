@@ -281,7 +281,7 @@ export function SellosView(p: SellosViewProps) {
                     <SealEditor
                       name={g.name}
                       design={design}
-                      fallbackImage={g.source_file}
+                      fallbackImage={logoOfGeneration(g.key) ? null : g.source_file}
                       defaultColor={hslToHex((i * 53 + 15) % 360, 62, 40)}
                       resetLabel="Volver al de siempre"
                       onReset={g.shape ? () => p.onResetGeneration(g) : undefined}

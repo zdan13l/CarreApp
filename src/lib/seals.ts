@@ -236,12 +236,13 @@ export interface GenerationLogo {
   file: string // in /public/sellos
   ratio: number // width / height
   tone: string // the colour the page of the generation takes from it
+  pill?: boolean // its outline has straight sides: the disc that frames it has them too
 }
 
 const BUILT_IN_GENERATIONS: GenerationSeal[] = [
   { key: 'champinones', name: 'Champiñones', term: '2510', kind: 'block', ink: 2, source: { file: 'ink/gen-champinones.png' } },
   { key: 'peluches', name: 'Peluches', term: '2610', kind: 'arch', ink: 5, source: { file: 'ink/gen-peluches.png' } },
-  { key: 'barbies', name: 'Barbies', term: '2630', kind: 'ticket', ink: 4, source: { file: 'ink/gen-barbies.png' } },
+  { key: 'barbies', name: 'Barbies', term: '2630', kind: null, ink: 4, logo: { file: 'generaciones/barbies.webp', ratio: 840 / 541, tone: 'var(--logo-barbies)', pill: true } }, // the girl with the ponytail
   { key: 'minichips', name: 'Minichips', term: '2710', kind: null, ink: 3, logo: { file: 'generaciones/minichips.webp', ratio: 840 / 661, tone: 'var(--logo-minichips)' } }, // the crowned cookie
   { key: 'textiles', name: 'Textiles', term: null, kind: 'spool', ink: 1 },
 ]
@@ -267,7 +268,7 @@ export function setGenerations(rows: GenerationRow[], urlOf: (path: string) => s
     term: r.term,
     kind: r.kind,
     ink: (r.ink >= 1 && r.ink <= 5 ? r.ink : 1) as GenerationSeal['ink'],
-    source: r.source_file ? { file: r.source_file } : undefined,
+    source: r.source_file && !logoOfGeneration(r.key) ? { file: r.source_file } : undefined, // a logo replaces the drawing it had before
     logo: logoOfGeneration(r.key), // the table does not know about logos: the app brings them, by the key of the generation
     shape: r.shape ?? undefined,
     color: r.color ?? undefined,
