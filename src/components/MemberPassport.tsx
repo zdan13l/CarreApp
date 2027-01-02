@@ -51,7 +51,7 @@ import WhenPicturesReady from './WhenPicturesReady'
 import CommitteeLogo from './CommitteeLogo'
 import CultureEmblem, { CultureOrnament } from './CultureEmblem'
 import Mrz from './Mrz'
-import MythologySeal, { subthemeSymbolFile } from './MythologySeal'
+import MythologySeal, { subthemeSymbolFile, subthemeWaxFile } from './MythologySeal'
 import PassportIndex from './PassportIndex'
 import PeoplePortraits from './PeoplePortraits'
 import PersonCard from './PersonCard'
@@ -724,13 +724,14 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
       const to = readerOf(data, record).name
       // the envelope says where it comes from: a committee (its colour and its logo, golden for who coordinates it) or the group of careers of the
       // person (its colour, with the symbol of the subtheme of that career in this induction)
+      const wax = subthemeWaxFile(record.term.theme, culture.key)
       const host = of ? committeeOf(of) : null
       const dress: LetterDress | undefined = host
         ? { kind: 'committee', name: host.name, colour: committeeColour(host.key, host.ink, host.color) }
         : group ? { kind: 'career', name: group, colour: groupLogoOf(record.career, CAREERS).colour } : undefined
       const mark = host ? (
         <CommitteeLogo committee={host.key} gold={committeesOfRecord(record).some((m) => m.key === host.key && m.lead)} tone="blanco" nameless size={90} />
-      ) : symbol ? <span className="mark-symbol" style={{ '--symbol': `url(${assetUrl(symbol)})` } as CSSProperties} /> : <CultureEmblem culture={ornament} size={64} />
+      ) : wax ? <span className="mark-symbol" style={{ '--symbol': `url(${assetUrl(wax)})` } as CSSProperties} /> : <CultureEmblem culture={ornament} size={64} />
       articleClass += ' envelope-leaf'
       content = <LetterEnvelope term={record.term.name} title={title} from={from} to={to} waiting={written ? null : emptyLetter(kind, spec.letter.author)} mark={mark} dress={dress} onOpen={() => setReading(true)} />
       if (reading && written) {

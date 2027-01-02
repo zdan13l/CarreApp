@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { subthemeMedalFile, subthemeSymbolFile } from '../../src/components/MythologySeal'
+import { subthemeMedalFile, subthemeSymbolFile, subthemeWaxFile } from '../../src/components/MythologySeal'
 import { THEMES } from '../../src/lib/themes'
 
 const FIVE = ['nordica', 'griega', 'mexicana', 'china', 'egipcia']
@@ -24,6 +24,15 @@ describe('the medals of the subthemes of Mitologías', () => {
     expect(subthemeSymbolFile(own.key, 'china')).toBe('subtemas/simbolo-china.webp')
     expect(subthemeMedalFile(own.key, 'maya')).toBeNull()
     delete THEMES[own.key]
+  })
+
+  it('the wax of the letters takes the symbol of each, and a simpler drawing where its engraving cannot be read that small', () => {
+    for (const key of FIVE) {
+      const file = subthemeWaxFile('mitologias', key)!
+      expect(file).toBe(key === 'mexicana' ? 'subtemas/lacre-mexicana.svg' : `subtemas/simbolo-${key}.webp`)
+      expect(fs.existsSync(path.resolve(__dirname, '../../public/sellos', file)), key).toBe(true)
+    }
+    expect(subthemeWaxFile('mitologias', 'maya')).toBeNull()
   })
 
   it('and none for another theme', () => {
