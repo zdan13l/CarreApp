@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## La carta de los inductores a los coordis (2027-01-02)
+
+- En el paso «Pasaporte» hay un apartado nuevo, «Para los coordis»: una persona que no es coordi escribe en nombre de los inductores del semestre. La reciben los coordis de esa inducción, justo después de la carta general, con el saludo «Coordis».
+- **Necesita la migración 0080.** Sin ella el resto sigue igual y guardar esa carta avisa que falta aplicarla.
+
 ## El saludo de las cartas al comité y a la carrera (2027-01-02)
 
 - Las cartas de un coordi a su comité o a su grupo de carrera saludan ahora al comité o a la carrera («Para Conzumo», «Para Sistemas»), en el sobre y dentro. Las que van a una persona (al coordi, de los neoinductores, a tu yo del futuro) siguen con el apodo, y la de todos los coordis no cambió. No necesita SQL.

@@ -92,6 +92,7 @@ Historial de **todos los scripts SQL aplicados** en el proyecto de Supabase. Cad
 | 0077 | [`0077_resultado_en_el_pasaporte.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0077_resultado_en_el_pasaporte.sql) | 2026-12-31 | La llegada en el pasaporte: puesto y encuentros, solo cuando la Carrera se finaliza |
 | 0078 | [`0078_coordi_de_la_carrera.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0078_coordi_de_la_carrera.sql) | 2027-01-01 | Quién escribe y quién lee cada carta: «Carta de Sara», una de los neoinductores para cada persona del Chalecómite |
 | 0079 | [`0079_hitos_de_la_carrera.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0079_hitos_de_la_carrera.sql) | 2027-01-01 | Los hitos que salen de la Carrera: barras, preguntas, minijuegos, barrida, puntuales y juez impecable |
+| 0080 | [`0080_carta_a_los_coordis.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0080_carta_a_los_coordis.sql) | pendiente | La carta de los inductores a los coordis: una por inducción, la leen solo los coordis |
 | — | [`push_setup.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/push_setup.sql) | _pendiente_ | Guarda la clave del envío y programa la revisión cada 10 s (se corre una vez, con tu clave) |
 | — | [`seed_admin.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/seed_admin.sql) | 2026-11-15 | Crea el primer administrador y la Carrera inicial (no es una migración; se corre una vez) |
 
@@ -1159,3 +1160,15 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 **Aplicada en producción:** sí, el 2027-01-01 (la aplicó el mantenedor a mano en el SQL Editor; comprobado desde fuera con una lectura: la columna `awards` existe y la tabla sigue cerrada sin sesión).
 
 **Cómo revertir.** Volver a ejecutar las funciones `save_passport_results` y `my_passport_results` de `0077_resultado_en_el_pasaporte.sql` y `alter table public.passport_results drop column awards;`
+
+## 0080 — La carta de los inductores a los coordis (2027-01-02)
+
+**Qué cambia.** `passport_words` acepta un tipo nuevo, `from_inductors`: una carta por inducción, sin comité ni coordi (`committee` y `coordi_id` vacíos). `can_read_words` la entrega solo a quien coordina un comité en esa inducción y no está deshabilitado; ni quien la firma la lee desde su pasaporte. La firma es el apodo de quien la escribe, como en las demás.
+
+**Por qué.** Los coordis les escriben a todos los inductores, y los inductores les responden con una carta escrita por uno de ellos.
+
+**Verificación.** `tests/db/carta-a-los-coordis-0080.test.ts`. A mano: `select prosrc like '%from_inductors%' from pg_proc where proname = 'can_read_words';` debe dar `true`. Si no se aplica, la app sigue funcionando: guardar la carta a los coordis avisa que falta la migración, y en el pasaporte de los coordis su sobre queda sin escribir.
+
+**Aplicada en producción:** pendiente.
+
+**Cómo revertir.** `delete from public.passport_words where kind = 'from_inductors';`, volver a ejecutar `can_read_words` de `0078_coordi_de_la_carrera.sql`, y restaurar las restricciones `passport_words_kind_check` y `passport_words_check` de `0065_cartas_por_coordi.sql` y `passport_words_coordi_check` de `0078`.
