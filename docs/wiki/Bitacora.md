@@ -9,7 +9,7 @@ Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 - Cinco hitos de base: «Exprés» (en «Tu rol»), y en «Los osos» «Se quedaron a vivir», «Despierten», «Intensos» y «Llamen al VAR».
 - «Ancestro» en «El viaje», cuando la persona deja de ser inductora.
 - «El chaleco» → «Chalequito», «El saco» → «Saco», «Viajero frecuente» → «Viejito». Sale «Capitán». Ahora son 53.
-- Migración 0083 (pendiente de aplicar): sin ella solo se ganan «Casi casi», «Salados», «Cuarto, qué rabia», «Ancestro» y «Doble U» de los nuevos.
+- Migración 0083 (aplicada el 2027-01-02): sin ella solo se ganan «Casi casi», «Salados», «Cuarto, qué rabia», «Ancestro» y «Doble U» de los nuevos.
 
 ## El sobre champaña de las cartas generales (2027-01-02)
 
