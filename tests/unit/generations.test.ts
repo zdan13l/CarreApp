@@ -4,6 +4,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it } from 'vitest'
 import GenerationSeals from '../../src/components/GenerationSeal'
+import SealEditor from '../../src/components/SealEditor'
 import { GENERATIONS, generationKeyOf, generationsOf, sealedGenerationsOf, setGenerations, type GenerationRow } from '../../src/lib/seals'
 
 const base = (r: Partial<GenerationRow> & { key: string; name: string }): GenerationRow => ({ term: null, sort_order: 1, kind: null, ink: 1, source_file: null, shape: null, color: null, image_path: null, ...r })
@@ -62,5 +63,22 @@ describe('the generation catalog', () => {
     setGenerations([...original, base({ key: 'mariposas', name: 'Mariposas', term: '2810', sort_order: 99, shape: 'oval', color: '#123456' })], (p) => p)
     expect(GENERATIONS[GENERATIONS.length - 1].name).toBe('Mariposas')
     expect(sealedGenerationsOf('Mariposas').length).toBe(1)
+  })
+})
+
+describe('the workshop with a generation that brings its logo', () => {
+  const logo = createElement('img', { alt: 'el logo' })
+  const editor = (over: Record<string, unknown> = {}) => renderToStaticMarkup(createElement(SealEditor, { name: 'Barbies', defaultColor: '#112233', builtIn: logo, resetLabel: 'Volver al de siempre', onSave: async () => null, ...over }))
+  it('shows the logo as it is, and cannot save over it before something is chosen', () => {
+    const html = editor()
+    expect(html).toContain('alt="el logo"')
+    expect(html).toContain('El logo que trae la app')
+    expect(html).toMatch(/<button[^>]*class="seal-save"[^>]*disabled=""/)
+    expect(html).not.toContain('aria-checked="true"')
+  })
+  it('says so when a saved seal hides the logo', () => {
+    const html = editor({ design: { shape: 'scallop', color: '#572800', imagePath: null, imageUrl: null } })
+    expect(html).toContain('este sello lo tapa')
+    expect(html).not.toContain('alt="el logo"')
   })
 })

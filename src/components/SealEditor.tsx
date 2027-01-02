@@ -1,5 +1,5 @@
 import { Check, ImageOff, LoaderCircle, Upload } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { hslToHex } from '../lib/color'
 import { pictureToInk } from '../lib/customSeals'
 import { confirmDialog } from '../lib/dialog'
@@ -51,6 +51,7 @@ export default function SealEditor({
   name,
   design,
   fallbackImage,
+  builtIn,
   defaultColor,
   others = [],
   resetLabel,
@@ -61,6 +62,7 @@ export default function SealEditor({
   name: string
   design?: SealDesign | null
   fallbackImage?: string | null
+  builtIn?: ReactNode // a whole logo the app brings for it (a generation): shown as it is until the coordi chooses something else
   defaultColor: string
   others?: { shape: string; color: string; image_path: string | null }[] // the other seals of the same kind in the same carrera: two cannot look alike
   resetLabel?: string
@@ -78,6 +80,8 @@ export default function SealEditor({
   const [preparing, setPreparing] = useState(false)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
+  const [touched, setTouched] = useState(false)
+  const showsLogo = Boolean(builtIn) && !design && !touched // nothing was chosen: what everybody sees is the logo, and saving would hide it
 
   // the picture is turned into ink in the browser for the preview; a picture the browser cannot read (a HEIC, a broken file) says so instead of
   // leaving the seal waiting
@@ -140,16 +144,19 @@ export default function SealEditor({
   return (
     <div className="seal-editor seal-studio">
       <div className={`seal-stage${preparing ? ' preparing' : ''}`} style={{ ['--stage' as string]: color }}>
-        <EventSealView shape={shape} color={color} imageUrl={shownImage} initial={name} size={168} label="Previsualización del sello" />
-        <small>{preparing ? <><LoaderCircle size={14} className="spin" aria-hidden="true" /> Preparando la imagen…</> : 'Así se verá el sello'}</small>
+        {showsLogo ? builtIn : <EventSealView shape={shape} color={color} imageUrl={shownImage} initial={name} size={168} label="Previsualización del sello" />}
+        <small>{preparing ? <><LoaderCircle size={14} className="spin" aria-hidden="true" /> Preparando la imagen…</> : showsLogo ? 'El logo que trae la app' : builtIn && !design ? 'Si lo guardas, reemplaza al logo' : 'Así se verá el sello'}</small>
       </div>
 
       <div className="seal-fields">
+        {Boolean(builtIn) && (showsLogo
+          ? <p className="muted">Este es el sello de «{name}». Para cambiarlo, elige una forma, un color o una imagen.</p>
+          : design ? <p className="warn">La app trae un logo para «{name}» y este sello lo tapa. Con «{resetLabel}» vuelve el logo.</p> : null)}
         <section className="seal-field">
           <h4>Forma</h4>
           <div className="shape-grid" role="radiogroup" aria-label="Forma">
             {SHAPES.map((s) => (
-              <button key={s} type="button" role="radio" aria-checked={shape === s} aria-label={SHAPE_LABEL[s]} className={`shape-option${shape === s ? ' on' : ''}`} onClick={() => setShape(s)}>
+              <button key={s} type="button" role="radio" aria-checked={!showsLogo && shape === s} aria-label={SHAPE_LABEL[s]} className={`shape-option${!showsLogo && shape === s ? ' on' : ''}`} onClick={() => { setShape(s); setTouched(true) }}>
                 <EventSealView shape={s} color={color} initial={name} size={36} label="" />
                 <span>{SHAPE_LABEL[s]}</span>
               </button>
@@ -160,13 +167,13 @@ export default function SealEditor({
         <div className="seal-field-pair">
           <section className="seal-field">
             <h4>Color</h4>
-            <ColorField color={color} onChange={setColor} disabled={busy} />
+            <ColorField color={color} onChange={(c) => { setColor(c); setTouched(true) }} disabled={busy} />
           </section>
 
           <section className="seal-field">
             <h4>Imagen</h4>
             <div className="image-row">
-              <input ref={input} type="file" accept="image/png,image/jpeg,image/webp" hidden aria-label="Imagen del sello" onChange={(e) => { setMsg(null); setFile(e.target.files?.[0] ?? null); setRemoveImage(false); e.target.value = '' }} />
+              <input ref={input} type="file" accept="image/png,image/jpeg,image/webp" hidden aria-label="Imagen del sello" onChange={(e) => { setMsg(null); setFile(e.target.files?.[0] ?? null); setRemoveImage(false); setTouched(true); e.target.value = '' }} />
               <button type="button" className="ghost" disabled={busy || preparing} onClick={() => input.current?.click()}>
                 <Upload size={16} aria-hidden="true" /> {file ? 'Elegir otra imagen' : hasImage ? 'Cambiar imagen' : 'Subir imagen'}
               </button>
@@ -194,7 +201,7 @@ export default function SealEditor({
       <footer className="seal-actions">
         {onReset && <button type="button" className="ghost danger seal-reset" disabled={busy} onClick={() => void reset()}>{resetLabel ?? 'Quitar sello'}</button>}
         {onCancel && <button type="button" className="ghost danger" disabled={busy} onClick={onCancel}>Cancelar</button>}
-        <button type="button" className="seal-save" disabled={busy || preparing || Boolean(duplicate)} onClick={() => void save()}>{busy ? 'Guardando…' : 'Guardar sello'}</button>
+        <button type="button" className="seal-save" disabled={busy || preparing || showsLogo || Boolean(duplicate)} onClick={() => void save()}>{busy ? 'Guardando…' : 'Guardar sello'}</button>
       </footer>
     </div>
   )

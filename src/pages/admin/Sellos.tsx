@@ -6,7 +6,7 @@ import CommitteeLogo from '../../components/CommitteeLogo'
 import CommitteeLogoEditor from '../../components/CommitteeLogoEditor'
 import CustomSealsManager from '../../components/CustomSealsManager'
 import ElementSeal, { sealNote } from '../../components/ElementSeal'
-import GenerationSeals from '../../components/GenerationSeal'
+import GenerationSeals, { LogoSeal } from '../../components/GenerationSeal'
 import GroupSeal from '../../components/GroupSeal'
 import InfoBox from '../../components/InfoBox'
 import SealCard from '../../components/SealCard'
@@ -22,7 +22,7 @@ import { imageUrl, removeEventSeal, saveEventSeal, type EventSeal, type SealShap
 import { loadGenerationRows, resetGenerationSeal, saveGenerationSeal } from '../../lib/generations'
 import { toneColourOf } from '../../lib/groupTone'
 import { loadElementsAndSeals, SECTIONS, sectionOf, type SealElement, type SealSection } from '../../lib/sealElements'
-import { logoOfGeneration, type GenerationRow } from '../../lib/seals'
+import { logoAccent, logoOfGeneration, type GenerationRow } from '../../lib/seals'
 import { photoUrl } from '../../lib/storage'
 import { supabase } from '../../lib/supabase'
 import { byYear } from './Generaciones'
@@ -274,14 +274,16 @@ export function SellosView(p: SellosViewProps) {
             {[...p.generations].sort(byYear).map((g, i) => {
               const design: SealDesign | null = g.shape && g.color ? { shape: g.shape as SealShape, color: g.color, imagePath: g.image_path, imageUrl: g.image_path ? photoUrl(g.image_path) : null } : null
               const entered = g.term ? `Entraron en ${g.term}` : 'Sin semestre de entrada'
-              const ink = g.color ?? (g.ink >= 1 && g.ink <= 5 ? `var(--ink-${g.ink})` : null)
+              const logo = logoOfGeneration(g.key)
+              const ink = g.color ?? (logo ? logoAccent(logo) : g.ink >= 1 && g.ink <= 5 ? `var(--ink-${g.ink})` : null)
               if (p.open === g.key)
                 modal = (
                   <SealModal key={g.key} eyebrow="Sello de la generación" title={g.name} subtitle={entered} accent={ink ?? undefined} onClose={close}>
                     <SealEditor
                       name={g.name}
                       design={design}
-                      fallbackImage={logoOfGeneration(g.key) ? null : g.source_file}
+                      fallbackImage={logo ? null : g.source_file}
+                      builtIn={logo ? <LogoSeal logo={logo} name={g.name} size={200} /> : undefined}
                       defaultColor={hslToHex((i * 53 + 15) % 360, 62, 40)}
                       resetLabel="Volver al de siempre"
                       onReset={g.shape ? () => p.onResetGeneration(g) : undefined}

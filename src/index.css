@@ -3617,6 +3617,7 @@ button.mini.btn-danger { box-shadow: none; }
 }
 .committee-head { display: flex; align-items: center; gap: .8rem; padding-bottom: .8rem; border-bottom: 1px dashed var(--border-strong); }
 .committee-seal-slot { flex: none; display: grid; place-items: center; width: 72px; height: 72px; color: var(--accent); }
+.generation-card .committee-seal-slot:has(.logo-seal) { width: 94px; background: none; border-radius: 0; } /* a logo has its own outline: no circle behind it, and room to be read */
 .committee-title { display: grid; gap: .2rem; justify-items: start; min-width: 0; }
 .committee-title h2 { margin: 0; overflow-wrap: anywhere; }
 .committee-badges { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .15rem; }

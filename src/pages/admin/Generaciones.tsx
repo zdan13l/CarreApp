@@ -9,7 +9,7 @@ import { useCatalogVersion } from '../../lib/catalogStore'
 import { confirmDialog } from '../../lib/dialog'
 import { inductorsFilterLink } from '../../lib/inductors'
 import { workshopLink } from '../../lib/sealElements'
-import { generationKeyOf, logoOfGeneration, type GenerationRow } from '../../lib/seals'
+import { generationKeyOf, logoAccent, logoOfGeneration, type GenerationRow } from '../../lib/seals'
 import { deletePhoto } from '../../lib/storage'
 import { supabase } from '../../lib/supabase'
 import { errMsg } from './AdminContext'
@@ -128,7 +128,10 @@ export const byYear = (a: Row, b: Row): number => {
 }
 
 /** The colour of a generation: the one of its edited seal, else the ink of the seal the app brings. */
-const generationAccent = (r: Row): CSSProperties => ({ ['--accent' as string]: r.color ?? (r.ink >= 1 && r.ink <= 5 ? `var(--ink-${r.ink})` : 'var(--gold)') })
+const generationAccent = (r: Row): CSSProperties => {
+  const logo = logoOfGeneration(r.key)
+  return { ['--accent' as string]: r.color ?? (logo ? logoAccent(logo) : r.ink >= 1 && r.ink <= 5 ? `var(--ink-${r.ink})` : 'var(--gold)') }
+}
 
 interface ViewProps {
   rows: Row[]
@@ -195,7 +198,7 @@ function GenerationCard({ r, people, busy, onSave, onRemove }: { r: Row; people:
   return (
     <section className="card committee-card generation-card" style={generationAccent(r)}>
       <header className="committee-head">
-        <span className="committee-seal-slot">{hasSeal ? <GenerationSeals generation={r.name} size={64} /> : <span className="ink-seal" aria-hidden="true">{r.name.trim().charAt(0).toUpperCase()}</span>}</span>
+        <span className="committee-seal-slot">{hasSeal ? <GenerationSeals generation={r.name} size={64} wide /> : <span className="ink-seal" aria-hidden="true">{r.name.trim().charAt(0).toUpperCase()}</span>}</span>
         {editing ? (
           <form className="row-edit committee-edit-form grow" onSubmit={submit}>
             <input value={name} maxLength={30} autoFocus onChange={(e) => setName(e.target.value)} aria-label={`Nombre de la generación ${r.name}`} />

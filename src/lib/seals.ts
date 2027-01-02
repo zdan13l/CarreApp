@@ -281,6 +281,8 @@ export function setGenerations(rows: GenerationRow[], urlOf: (path: string) => s
 export const hasGenerationSeal = (g: GenerationSeal) => Boolean(g.kind || g.shape || g.logo)
 /** The logo the app brings for a generation (by its key). */
 export const logoOfGeneration = (key: string): GenerationLogo | undefined => BUILT_IN_GENERATIONS.find((b) => b.key === key)?.logo
+/** The colour of a logo as the accent of a card of the coordi: mixed with the letters so a dark one also reads in the dark theme. */
+export const logoAccent = (logo: GenerationLogo) => `color-mix(in srgb, ${logo.tone} 68%, var(--text))`
 /** The picture inside the edited seal: the one uploaded for it, else the one the app brings. */
 export const generationPicture = (g: GenerationSeal): string | undefined => g.imageUrl ?? g.source?.file ?? (g.shape ? undefined : g.logo?.file) // a logo is not ink: it never goes inside a silhouette
 
