@@ -657,6 +657,17 @@ describe('the letters are closed envelopes', () => {
     expect(booklet).toMatch(/<LetterReader [^>]*message=\{written\.message\}/)
   })
 
+  it('shows where it comes from: a committee with its ribbon and logo, the career with its frame and the symbol of the subtheme', () => {
+    const envelope = read('src/components/LetterEnvelope.tsx')
+    expect(envelope).toMatch(/dress\?\.name \?\?/) // on top only its name
+    expect(envelope).toMatch(/dress\?\.kind === 'committee' && <span className="env-ribbon"/)
+    expect(envelope).toMatch(/dress\?\.kind === 'career' && <span className="env-frame"/)
+    const booklet = read('src/components/MemberPassport.tsx')
+    expect(booklet).toMatch(/kind: 'committee', name: host\.name/)
+    expect(booklet).toMatch(/kind: 'career', name: group/)
+    expect(booklet).toMatch(/<CommitteeLogo committee=\{host\.key\} gold=\{[^}]*\.lead\)\}/) // golden for who coordinates it
+  })
+
   it('opens with Escape closing the letter first, and the arrows not turning the page under it', () => {
     expect(read('src/components/MemberPassport.tsx')).toMatch(/if \(reading \|\| writing\) \{[^}]*if \(e\.key !== 'Escape'\) return\s*setReading\(false\)\s*setWriting\(false\)/)
   })
