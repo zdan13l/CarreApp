@@ -2,6 +2,10 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Logos de Funados, Fantasmitas, Champiñones y Peluches (2027-01-02)
+
+- Los cuatro logos que mandó el coordi reemplazan los sellos anteriores, completos y recortados a su forma (hexágono, estrella, triángulo y sello de Peluches). En la hoja de la generación y en el PDF van dentro de un círculo; la franja toma el color de cada logo. No necesita SQL.
+
 ## Los logos nuevos en Generaciones y Sellos (2027-01-01)
 
 - Los Minichips tenían un sello guardado en el taller (festón café con la galleta), que tapa al logo en todas partes; las pantallas no lo decían. Ahora el editor avisa y «Volver al de siempre» trae el logo.
