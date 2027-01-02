@@ -211,7 +211,7 @@ export function pageSpecsOf(data: MemberPassportData): PageSpec[] {
     specs.push({ kind: 'induction', record })
     const letters = lettersOf(record, data.words ?? [], readerOf(data, record))
     const write = (list: Letter[]) => list.forEach((letter) => specs.push({ kind: 'letter', record, letter }))
-    write(letters.general.filter((l) => l.kind === 'coordis')) // the words of all the coordis
+    write(letters.general.filter((l) => l.kind === 'coordis' || l.kind === 'from_inductors')) // the words of all the coordis and, for a coordi, the answer of the inductors
     specs.push({ kind: 'subtheme', record })
     write(letters.general.filter((l) => l.kind === 'to_group' || l.kind === 'from_group')) // the words of the coordi of their group of careers
     committeesOfRecord(record).forEach((m) => { // who was in no committee has no sheet: the collection already shows them all

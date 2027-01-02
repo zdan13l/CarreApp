@@ -1184,7 +1184,7 @@ export function passportPageSvgs(ctx: PageContext): string[] {
       svgs.push(...written)
       no += written.length
     })
-    write(letters.general.filter((x) => x.kind === 'coordis'))
+    write(letters.general.filter((x) => x.kind === 'coordis' || x.kind === 'from_inductors'))
     svgs.push(subthemePage(ctx, r, no++, total))
     write(letters.general.filter((x) => x.kind === 'to_group' || x.kind === 'from_group'))
     for (const w of committeesOfRecord(r)) {

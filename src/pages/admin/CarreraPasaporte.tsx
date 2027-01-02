@@ -1,4 +1,4 @@
-import { ArrowRight, CircleCheck, Contact, Eye, Feather, GraduationCap, HeartHandshake, PenLine, Users } from 'lucide-react'
+import { ArrowRight, CircleCheck, Contact, Eye, Feather, GraduationCap, HeartHandshake, Megaphone, PenLine, Users } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import CommitteeLogo from '../../components/CommitteeLogo'
@@ -84,11 +84,14 @@ export default function CarreraPasaporte() {
     setBusy(false)
     return !r.error
   }
-  const save = (d: Draft) => run(() => supabase!.from('passport_words').upsert({ term_id: termId, ...d }, { onConflict: 'term_id,kind,committee,coordi_id' }), (e) =>
+  const save = (d: Draft) => run(() => supabase!.from('passport_words').upsert({ term_id: termId, ...d }, { onConflict: 'term_id,kind,committee,coordi_id' }), (e) => {
+    const why = (e as { message?: string }).message ?? ''
     // a database that still stops at 700 characters (before migration 0075)
-    /passport_words_message_check/.test((e as { message?: string }).message ?? '') && d.message.trim().length > 700
-      ? 'No se guardó: para textos de más de 700 caracteres falta aplicar la migración 0075 en Supabase.'
-      : 'No se pudo guardar el texto.')
+    if (/passport_words_message_check/.test(why) && d.message.trim().length > 700) return 'No se guardó: para textos de más de 700 caracteres falta aplicar la migración 0075 en Supabase.'
+    // or that does not know the letter to the coordis yet
+    if (d.kind === 'from_inductors' && /passport_words_(kind_|coordi_)?check/.test(why)) return 'No se guardó: para la carta a los coordis falta aplicar la migración 0080 en Supabase.'
+    return 'No se pudo guardar el texto.'
+  })
   const remove = (kind: WordKind, committee: string | null, coordi: string | null) => run(() => {
     let q = supabase!.from('passport_words').delete().eq('term_id', termId!).eq('kind', kind)
     q = committee ? q.eq('committee', committee) : q.is('committee', null)
@@ -129,6 +132,7 @@ export interface Slot {
 
 export interface Slots {
   general: Slot[]
+  toCoordis: Slot[] // the one of the inductors to all the coordis
   committees: { committee: Committee; slots: Slot[] }[]
   careers: { group: CareerGroup; slots: Slot[] }[] // one box for each group of careers, whether or not it has a coordi
   stray: Slot[] // written to or from the career of somebody who is no longer a coordi of any group
@@ -195,6 +199,7 @@ export function slotsOf(committees: Committee[], people: Candidate[], careers: C
 
   return {
     general: [slot('coordis', null, null, null, 'Todos los inductores', 'Ningún comité tiene coordi todavía.')],
+    toCoordis: [slot('from_inductors', null, null, null, 'Solo los coordis', 'No hay ningún inductor que no sea coordi en esta inducción.')],
     committees: committees.map((c) => ({ committee: c, slots: of(c) })),
     careers: boxes,
     stray: letters.filter((w) => w.coordi_id && !placed.has(w.coordi_id)).map((w) => slot(w.kind, null, w.coordi_id!, null, `Solo se ve si ${nameOf(w.coordi_id!)} vuelve a un grupo`, 'Ya no tiene grupo de carrera.')),
@@ -218,7 +223,7 @@ export function CarreraPasaporteView({ eventName, termId, termName, words, peopl
 }) {
   const [editing, setEditing] = useState<{ slot: Slot; colour: string } | null>(null)
   const slots = slotsOf(committees, people, careers, words ?? [], termId, termName)
-  const all = [...slots.general, ...slots.committees.flatMap((g) => g.slots), ...slots.careers.flatMap((g) => g.slots), ...slots.stray]
+  const all = [...slots.general, ...slots.toCoordis, ...slots.committees.flatMap((g) => g.slots), ...slots.careers.flatMap((g) => g.slots), ...slots.stray]
   const of = (s: Slot) => wordOf(words ?? [], termId, s.kind, s.committee, s.coordi)
   const texts = all.filter((s) => of(s)).length
   const signed = all.filter((s) => { const w = of(s); return w && signatureOf(w) }).length
@@ -247,7 +252,7 @@ export function CarreraPasaporteView({ eventName, termId, termName, words, peopl
     <>
       <PageTitle step={8}>Pasaporte</PageTitle>
       <InfoBox icon={<Feather size={24} aria-hidden="true" />} title="¿Qué palabras lleva el pasaporte?">
-        <p>Las que se escriben las personas de esta inducción: los coordis a sus inductores, cada comité con sus coordis, cada grupo de carrera con su coordi y los neoinductores con cada persona de {neoName}.</p>
+        <p>Las que se escriben las personas de esta inducción: los coordis a sus inductores, una persona en nombre de los inductores a los coordis, cada comité con sus coordis, cada grupo de carrera con su coordi y los neoinductores con cada persona de {neoName}.</p>
         <p>Cada texto sale en el pasaporte firmado con el apodo de quien lo escribió, y solo lo ve a quien va dirigido.</p>
       </InfoBox>
       {error && <p className="error" role="alert">{error}</p>}
@@ -283,6 +288,10 @@ export function CarreraPasaporteView({ eventName, termId, termName, words, peopl
 
           <Section id="pw-general" icon={<Users size={20} />} title="Para todos los inductores">
             <ul className="letter-grid single">{slots.general.map((s) => card(s, 'var(--gold)'))}</ul>
+          </Section>
+
+          <Section id="pw-coordis" icon={<Megaphone size={20} />} title="Para los coordis">
+            <ul className="letter-grid single">{slots.toCoordis.map((s) => card(s, 'var(--gold)'))}</ul>
           </Section>
 
           <Section id="pw-committees" icon={<HeartHandshake size={20} />} title="Comités">
