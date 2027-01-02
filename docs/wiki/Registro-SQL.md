@@ -1156,6 +1156,6 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 
 **Verificación.** `tests/db/hitos-de-la-carrera-0079.test.ts` y `tests/db/resultado-en-el-pasaporte-0077.test.ts`. A mano: `select column_name from information_schema.columns where table_name = 'passport_results' and column_name = 'awards';` debe devolver una fila. Si no se aplica, la app sigue funcionando: esos seis hitos quedan por ganar.
 
-**Aplicada en producción:** pendiente.
+**Aplicada en producción:** sí, el 2027-01-01 (la aplicó el mantenedor a mano en el SQL Editor; comprobado desde fuera con una lectura: la columna `awards` existe y la tabla sigue cerrada sin sesión).
 
 **Cómo revertir.** Volver a ejecutar las funciones `save_passport_results` y `my_passport_results` de `0077_resultado_en_el_pasaporte.sql` y `alter table public.passport_results drop column awards;`
