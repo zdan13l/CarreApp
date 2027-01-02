@@ -2,6 +2,10 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## La portada de la inducción no se desplaza (2027-01-02)
+
+En algunos teléfonos (por ejemplo 360 × 740) la portada se podía desplazar. Ahora la hoja se reparte el alto: la medalla toma lo que dejan las letras y se achica en los teléfonos bajos. Probado de 320 × 568 a 430 × 932.
+
 ## El lacre de la carta general (2027-01-02)
 
 La carta de los coordis a sus inductores y la del inductor representante a los coordis se sellan con el logo de la temática (en Mitologías, la medalla; en otra temática, el emblema general sobre el lacre dorado), en la app y en el PDF. Sin SQL.
