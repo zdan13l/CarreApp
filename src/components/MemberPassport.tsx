@@ -732,7 +732,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
         isMythology(theme) ? <span className="mark-theme"><MythologySeal size={128} /></span> : <CultureEmblem culture="general" size={64} />
       ) : symbol ? <span className="mark-symbol" style={{ '--symbol': `url(${assetUrl(symbol)})` } as CSSProperties} /> : <CultureEmblem culture={ornament} size={64} />
       articleClass += ' envelope-leaf'
-      content = <LetterEnvelope term={record.term.name} title={title} from={from} to={to} waiting={written ? null : emptyLetter(kind, spec.letter.author)} mark={mark} dress={dress} onOpen={() => setReading(true)} />
+      content = <LetterEnvelope term={record.term.name} title={title} from={from} to={to} waiting={written ? null : emptyLetter(kind, spec.letter.author)} mark={mark} dress={dress} gala={ofAll} onOpen={() => setReading(true)} />
       if (reading && written) {
         letter = (
           <LetterReader term={record.term.name} title={title} from={from} to={to} message={written.message} signature={signatureOf(written)} signOff={signOff(kind, of, group)} author={signedName(written)} mark={mark} dress={dress} style={articleStyle} onClose={() => setReading(false)} />

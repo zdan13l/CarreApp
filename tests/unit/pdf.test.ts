@@ -249,8 +249,10 @@ describe('the pages of the passport', () => {
     const svgs = pages(data())
     const ofAll = svgs.find((s) => s.includes('DE LOS COORDIS'))!
     expect(ofAll).toContain('mitologias-oro.webp')
+    expect(ofAll).toContain('#e6d19a') // its envelope is the champagne one
     const committee = svgs.find((s) => s.includes('>CAOS · 2710<'))!
     expect(committee).not.toContain('mitologias-oro.webp')
+    expect(committee).not.toContain('#e6d19a')
   })
 
   it('a coordinator of a committee gets the golden committee stamp and the letter of their group of careers', () => {

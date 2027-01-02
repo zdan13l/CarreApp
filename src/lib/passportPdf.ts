@@ -56,6 +56,7 @@ import {
 import MythologySeal, { MYTHOLOGY_SEAL_FILE, subthemeMedalFile, subthemeSymbolFile } from '../components/MythologySeal'
 import { CultureSeal, SubthemeSeal, TextSeal } from '../components/Seals'
 import EntryMedal from '../components/EntryMedal'
+import Laurel from '../components/Laurel'
 import MilestoneSuitcase from '../components/MilestoneSuitcase'
 import { earnedCount, MILESTONE_COUNT, milestonesOf, suitcasesOf } from './milestones'
 import Stamp from '../components/Stamp'
@@ -1101,11 +1102,41 @@ function letterSeal(ctx: PageContext, record: MemberRecord, letter: Letter, cx: 
   return { mark, name: letter.group, ribbon: null, framed: Boolean(letter.group) }
 }
 
+/** The letter of everybody (the coordis to the inductors, and an inductor to the coordis) goes in a champagne envelope, as on the screen. */
+const isGala = (letter: Letter) => letter.kind === 'coordis' || letter.kind === 'from_inductors'
+const CHAMPAGNE = { ground: '#e6d19a', left: '#e8d6a2', right: '#ddc487', bottom: '#f1e4b8', flap: '#f9efcd', edge: '#fffaf0', line: '#b08428', ink: '#57400a', soft: '#7d5f17' }
+
+/** Its folds inside a box, the flap ending at (cx, tip): the foil edge on the flap, the grain of tiny dots and the foil frame. */
+function champagneFolds(box: { x: number; y: number; w: number; h: number }, tip: number): string {
+  const { x, y, w, h } = box
+  const cx = x + w / 2
+  const [right, bottom] = [x + w, y + h]
+  const id = `gala${++pieceNo}`
+  const edge = `stroke="${CHAMPAGNE.edge}" stroke-opacity=".9"`
+  const flap = `M${x} ${y}L${cx} ${tip}L${right} ${y}`
+  return `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x}" y1="0" x2="${right}" y2="0">${FOIL.map((c, i) => `<stop offset="${[0, 0.36, 0.6, 1][i]}" stop-color="${c}"/>`).join('')}</linearGradient>
+    <pattern id="${id}dots" width="24" height="23" patternUnits="userSpaceOnUse"><circle cx="12" cy="11" r="1.7" fill="#a8842a" opacity=".22"/></pattern>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${CHAMPAGNE.ground}"/>
+    <path d="M${x} ${y}L${cx + w * 0.025} ${tip - h * 0.03}L${x} ${bottom}Z" fill="${CHAMPAGNE.left}" ${edge}/><path d="M${right} ${y}L${cx - w * 0.025} ${tip - h * 0.03}L${right} ${bottom}Z" fill="${CHAMPAGNE.right}" ${edge}/>
+    <path d="M${x} ${bottom}L${cx} ${tip - h * 0.08}L${right} ${bottom}Z" fill="${CHAMPAGNE.bottom}" ${edge}/>
+    <path d="M${x} ${y + 7}L${cx} ${tip + 9}L${right} ${y + 7}Z" fill="#5a3d00" opacity=".14"/><path d="${flap}Z" fill="${CHAMPAGNE.flap}" ${edge}/>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id}dots)"/>
+    <path d="${flap}" fill="none" stroke="url(#${id})" stroke-width="9"/><path d="M${x} ${y + 14}L${cx} ${tip + 14}L${right} ${y + 14}" fill="none" stroke="url(#${id})" stroke-width="1.6"/>
+    <rect x="${x + 16}" y="${y + 16}" width="${w - 32}" height="${h - 32}" rx="7" fill="none" stroke="url(#${id})" stroke-width="2.6"/>`
+}
+
+/** The laurel round the seal of that letter, of a radius of `r`. */
+function laurelAt(ctx: PageContext, cx: number, cy: number, r: number): string {
+  const side = (r * 2 * 200) / 112
+  return pieces(ctx).piece(createElement(Laurel, { size: side }), cx - side / 2, cy - side / 2, side, side, 0)
+}
+
 /** The colour of the envelopes of an induction: the ink of its subtheme, deep. */
 const envelopeInk = (ink: string) => mixHex(ink, '#000000', 0.42)
 
 /** A letter nobody has written yet: the whole sheet is its closed envelope, as on the screen, and it says what is waiting. */
 function waitingLetter(ctx: PageContext, record: MemberRecord, letter: Letter, to: string, no: number, total: number): string {
+  if (isGala(letter)) return waitingGala(ctx, record, letter, to, no, total)
   const l = look(ctx, record)
   const env = envelopeInk(l.ink)
   const light = mixHex(env, '#ffffff', 0.15)
@@ -1128,6 +1159,22 @@ function waitingLetter(ctx: PageContext, record: MemberRecord, letter: Letter, t
   return frame(`${body}${trim(false)}`, `<linearGradient id="envfoil" x1="0" y1="0" x2="1" y2="1">${FOIL.map((c, i) => `<stop offset="${[0, 0.36, 0.58, 1][i]}" stop-color="${c}"/>`).join('')}</linearGradient>`, env)
 }
 
+/** The same sheet for the letter of everybody: the champagne envelope, with a faded seal inside its laurel. */
+function waitingGala(ctx: PageContext, record: MemberRecord, letter: Letter, to: string, no: number, total: number): string {
+  const seal = letterSeal(ctx, record, letter, 300, 452, 56)
+  const body = `
+    ${champagneFolds({ x: 20, y: 20, w: 560, h: 800 }, 452)}
+    ${text(300, 86, `Carta por llegar · ${record.term.name}`.toUpperCase(), { size: 13, mono: true, spacing: 3.4, fill: CHAMPAGNE.soft, anchor: 'middle' })}
+    <g opacity=".45">${laurelAt(ctx, 300, 452, 56)}</g>
+    <circle cx="300" cy="452" r="57" fill="#f6e6ac"/><g opacity=".36">${seal.mark}</g><circle cx="300" cy="452" r="61" fill="none" stroke="${CHAMPAGNE.soft}" stroke-width="1.6" stroke-dasharray="5 7" opacity=".7"/>
+    ${text(300, 636, `Para ${to}`, { size: Math.min(54, Math.round(760 / Math.max(to.length + 5, 1))), weight: 400, fill: CHAMPAGNE.ink, anchor: 'middle', script: true })}
+    ${text(300, 670, letter.from.toUpperCase(), { size: 12, mono: true, spacing: 3, fill: CHAMPAGNE.soft, anchor: 'middle' })}
+    ${text(300, 716, letter.title, { size: 12, weight: 600, fill: CHAMPAGNE.ink, anchor: 'middle' })}
+    ${lines(300, 746, wrap(emptyLetter(letter.kind, letter.author), 52), 19, { size: 14, italic: true, fill: CHAMPAGNE.ink, anchor: 'middle' })}
+    ${text(300, 786, `${no} / ${total}`, { size: 10, mono: true, spacing: 3, fill: CHAMPAGNE.soft, anchor: 'middle' })}`
+  return frame(`${body}${trim(false)}`, '', CHAMPAGNE.ground)
+}
+
 /** One letter of the induction: what was written to this person, opened out of its envelope and signed by its author, on as many sheets as it takes. */
 function letterPages(ctx: PageContext, record: MemberRecord, letter: Letter, no: number, total: number): string[] {
   const l = look(ctx, record)
@@ -1147,9 +1194,24 @@ function letterPages(ctx: PageContext, record: MemberRecord, letter: Letter, no:
     const top = first ? 338 : 122
     const bottom = last ? 592 : 736
     const ruled = Array.from({ length: Math.floor((bottom - top) / 21) + 1 }, (_, n) => `<path d="M56 ${top + 6 + n * 21}H544" stroke="${l.ink}" stroke-opacity=".13"/>`).join('')
-    const seal = letterSeal(ctx, record, letter, first ? 300 : 530, first ? 148 : 74, first ? 40 : 24)
+    const gala = isGala(letter)
+    const seal = letterSeal(ctx, record, letter, first ? 300 : 530, first ? (gala ? 122 : 148) : 74, first ? (gala ? 30 : 40) : 24)
     const heading = wrap(title, 44).slice(0, 2)
-    const opening = first
+    const band = `<path d="M13 25Q13 13 25 13H575Q587 13 587 25V74H13Z" fill="${gala ? CHAMPAGNE.ground : env}"/>
+    ${text(56, 50, `Carta · ${record.term.name}${count}`.toUpperCase(), { size: 12, mono: true, spacing: 3, fill: gala ? CHAMPAGNE.soft : GOLD })}
+    ${seal.mark}`
+    const opening = first && gala
+      ? `<clipPath id="envtop"><path d="M13 25Q13 13 25 13H575Q587 13 587 25V248H13Z"/></clipPath>
+    <rect x="13" y="248" width="574" height="7" fill="#000000" opacity=".14"/>
+    <g clip-path="url(#envtop)">${champagneFolds({ x: 13, y: 13, w: 574, h: 235 }, 142)}</g>
+    ${text(300, 56, `Carta · ${record.term.name}${count}`.toUpperCase(), { size: 12, mono: true, spacing: 3, fill: CHAMPAGNE.soft, anchor: 'middle' })}
+    ${laurelAt(ctx, 300, 122, 30)}
+    ${seal.mark}
+    ${text(300, 204, `Para ${to}`, { size: Math.min(34, Math.round(600 / Math.max(to.length + 5, 1))), weight: 400, fill: CHAMPAGNE.ink, anchor: 'middle', script: true })}
+    ${text(300, 224, letter.from.toUpperCase(), { size: 11, mono: true, spacing: 2.6, fill: CHAMPAGNE.soft, anchor: 'middle' })}
+    ${heading.map((row, n) => caps(300, 284 + n * 22 + (heading.length > 1 ? -6 : 4), row, 19, l.ink, 'middle')).join('')}
+    ${rule(l, 312)}`
+      : first
       ? `<clipPath id="envtop"><path d="M13 25Q13 13 25 13H575Q587 13 587 25V248H13Z"/></clipPath>
     <rect x="13" y="248" width="574" height="7" fill="#000000" opacity=".14"/>
     <g clip-path="url(#envtop)"><rect x="13" y="0" width="574" height="248" fill="${env}"/>
@@ -1164,9 +1226,7 @@ function letterPages(ctx: PageContext, record: MemberRecord, letter: Letter, no:
     ${text(300, 242, letter.from.toUpperCase(), { size: 11, mono: true, spacing: 2.6, fill: '#ffffff', anchor: 'middle' })}
     ${heading.map((row, n) => caps(300, 284 + n * 22 + (heading.length > 1 ? -6 : 4), row, 19, l.ink, 'middle')).join('')}
     ${rule(l, 312)}`
-      : `<path d="M13 25Q13 13 25 13H575Q587 13 587 25V74H13Z" fill="${env}"/>
-    ${text(56, 50, `Carta · ${record.term.name}${count}`.toUpperCase(), { size: 12, mono: true, spacing: 3, fill: GOLD })}
-    ${seal.mark}`
+      : band
     const signed = last
       ? `${letterSeal(ctx, record, letter, 130, 668, 34).mark}
     ${signature ? text(420, 640, signature, { size: Math.min(44, Math.round(520 / Math.max(signature.length, 1))), weight: 400, anchor: 'middle', script: true }) : ''}

@@ -5087,6 +5087,37 @@ button.envelope:active:not(.opening) > .env-seal { transform: scale(.95); }
 .envelope.waiting .env-seal .mark-theme { opacity: .55; }
 @container (max-height: 460px) { .envelope > .env-seal:has(.mark-theme) { width: 7rem; height: 7rem; } }
 .reader-sheet .env-seal.small:has(.mark-theme) { width: 4.5rem; height: 4.5rem; border-radius: 50%; }
+/* la carta de todos (coordis e inductores): sobre champaña con filo dorado y corona de laurel. Igual en claro y en oscuro */
+.envelope-wrap.gala .envelope, .envelope-wrap.gala button.envelope, .envelope-wrap.gala button.envelope:hover:not(:disabled) { color: rgb(87 64 10); background: url(/papel.svg), rgb(230 209 154); background-blend-mode: multiply, normal; }
+.envelope-wrap.gala .env-pocket path, .envelope-wrap.gala .env-flap path { stroke: rgb(255 250 240); }
+.envelope-wrap.gala .env-left { fill: rgb(232 214 162); }
+.envelope-wrap.gala .env-right { fill: rgb(221 196 135); }
+.envelope-wrap.gala .env-bottom { fill: rgb(241 228 184); }
+.envelope-wrap.gala .env-flap { overflow: visible; filter: drop-shadow(0 6px 7px rgba(90, 61, 0, .3)); }
+.envelope-wrap.gala .env-flap path { fill: rgb(249 239 205); }
+.envelope-wrap.gala .env-flap path.env-foil { fill: none; stroke-width: 8px; }
+.envelope-wrap.gala .env-flap path.env-foil.thin { stroke-width: 1.4px; transform: translateY(13px); }
+.envelope-wrap.gala .env-frame { border-color: rgb(176 132 40); }
+.envelope-wrap.gala .env-frame::after { inset: -12px; border: 0; border-radius: 0; background: radial-gradient(rgba(168, 132, 42, .22) 1.6px, transparent 2.1px) 0 0 / 24px 23px; } /* the grain of the paper */
+.envelope-wrap.gala .env-kicker, .envelope-wrap.gala .env-hint { color: rgb(107 78 12); }
+.envelope-wrap.gala .env-names b { color: rgb(87 64 10); }
+.envelope-wrap.gala .env-names span { color: rgb(125 95 23); }
+.envelope-wrap.gala .envelope.waiting .env-hint { color: rgb(87 64 10); }
+.envelope-wrap.gala { --seal: min(7rem, 16cqh); }
+@container (max-height: 460px) { /* the smallest phones: the name gives way to the wreath */
+  .envelope-wrap.gala .env-names b { font-size: 1.85rem; }
+  .envelope-wrap.gala .env-names { bottom: 2.8rem; }
+  .envelope-wrap.gala .envelope.waiting .env-names { bottom: 3.9rem; }
+}
+.envelope-wrap.gala .envelope > .env-seal { width: var(--seal); height: var(--seal); border-radius: 50%; }
+.envelope-wrap.gala .envelope:not(.waiting) > .env-seal::after { border-color: rgb(164 124 40); }
+.envelope-wrap.gala .envelope.waiting > .env-seal { background: rgb(246 230 172); border-color: rgba(122, 91, 24, .7); }
+.envelope-wrap.gala .envelope.waiting .env-seal .mark-theme { opacity: .3; filter: grayscale(1); }
+.envelope-wrap.gala .envelope.waiting > .env-seal > span { color: rgba(122, 91, 24, .65); }
+.env-laurel { position: absolute; left: 50%; top: 54.6%; width: calc(var(--seal) * 200 / 112); translate: -50% -50%; pointer-events: none; filter: drop-shadow(0 3px 3px rgba(90, 61, 0, .3)); transition: opacity .2s ease-out; }
+.env-laurel svg { display: block; width: 100%; height: auto; }
+.envelope.waiting .env-laurel { opacity: .45; }
+.envelope.opening .env-laurel { opacity: 0; }
 .dress-career .env-names { bottom: 3.7rem; }
 .dress-career .env-hint { bottom: 1.65rem; }
 .dress-career .envelope.waiting .env-names { bottom: 4.7rem; }

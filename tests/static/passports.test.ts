@@ -689,6 +689,12 @@ describe('the letters are closed envelopes', () => {
     expect(booklet).toMatch(/<CommitteeLogo committee=\{host\.key\} gold=\{[^}]*\.lead\)\}/) // golden for who coordinates it
   })
 
+  it('the letter of everybody (the coordis and the inductors) goes in the champagne envelope with its laurel', () => {
+    expect(read('src/components/MemberPassport.tsx')).toMatch(/const ofAll = kind === 'coordis' \|\| kind === 'from_inductors'[\s\S]*gala=\{ofAll\}/)
+    expect(read('src/components/LetterEnvelope.tsx')).toMatch(/gala && \([\s\S]*env-laurel[\s\S]*<Laurel \/>/)
+    expect(read('src/index.css')).toMatch(/\.envelope-wrap\.gala \.env-flap path\.env-foil \{ fill: none;/)
+  })
+
   it('opens with Escape closing the letter first, and the arrows not turning the page under it', () => {
     expect(read('src/components/MemberPassport.tsx')).toMatch(/if \(reading \|\| writing\) \{[^}]*if \(e\.key !== 'Escape'\) return\s*setReading\(false\)\s*setWriting\(false\)/)
   })
