@@ -36,7 +36,7 @@ const kindsFor = async (user: string, termId: string) =>
   (await db.asUser(user).sql<{ kind: string; committee: string | null }>(`select kind, committee from public.passport_words where term_id = $1`, [termId])).map((r) => `${r.kind}:${r.committee ?? ''}`).sort()
 
 describe('who reads each text', () => {
-  it('everybody reads the coordis; each other text only who it is written to', async () => {
+  it('the coordis are read by everybody but the coordis themselves (0081); each other text only by who it is written to', async () => {
     const t = await newTerm()
     const member = await person(t.id, { committee: 'caos' })
     const lead = await person(t.id, { committee: 'caos', lead: true })
@@ -51,8 +51,8 @@ describe('who reads each text', () => {
     await add(t.id, 'from_neos', 'bienvenida', 'Hola', null, welcoming)
     const caos = ['committee:caos', 'coordis:'] // the letter of a committee is read by its people only (0078)
     expect(await kindsFor(member, t.id)).toEqual(caos)
-    expect(await kindsFor(lead, t.id)).toEqual([...caos, 'to_lead:caos'].sort())
-    expect(await kindsFor(extraLead, t.id)).toEqual([...caos, 'to_lead:caos'].sort())
+    expect(await kindsFor(lead, t.id)).toEqual(['committee:caos', 'to_lead:caos'])
+    expect(await kindsFor(extraLead, t.id)).toEqual(['committee:caos', 'to_lead:caos'])
     expect(await kindsFor(welcoming, t.id)).toEqual(['coordis:', 'from_neos:bienvenida']) // what the new inductors wrote to them
     expect(await kindsFor(other, t.id)).toEqual(['coordis:']) // another member of the same committee does not read it
     expect(await kindsFor(neo, t.id)).toEqual(['coordis:', 'to_neos:bienvenida'])

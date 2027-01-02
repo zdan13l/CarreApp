@@ -1,4 +1,5 @@
-// Migration 0080: one letter from the inductors of an induction to its coordis, read only by them.
+// Migrations 0080 and 0081: one letter from the inductors of an induction to its coordis, read only by them, and the one of the coordis, read
+// by everybody but them.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createDb, type TestDb } from './harness'
 
@@ -23,6 +24,7 @@ beforeAll(async () => {
   await add('Dani', 'carrera', false)
   await add('Nico', null, false)
   await db.sql(`insert into public.passport_words (term_id, kind, message, author_id, author_name) values ($1, 'from_inductors', 'Gracias', $2, 'x')`, [term, who.Dani])
+  await db.sql(`insert into public.passport_words (term_id, kind, message) values ($1, 'coordis', 'Gracias a todos')`, [term])
 })
 afterAll(async () => {
   await db.close()
@@ -40,6 +42,10 @@ describe('the letter of the inductors to the coordis', () => {
     expect(await reads('Dani')).toEqual([]) // not even whoever signs it
     expect(await reads('Nico')).toEqual([])
     expect((await db.asAnon().sql(`select * from public.passport_words`).catch(() => [])).length).toBe(0)
+  })
+  it('the one of the coordis reaches the inductors and not the coordis themselves', async () => {
+    const general = async (nick: string) => (await db.asUser(who[nick]).sql(`select 1 from public.passport_words where kind = 'coordis'`)).length
+    expect([await general('Sara'), await general('Vale'), await general('Dani'), await general('Nico')]).toEqual([0, 0, 1, 1])
   })
   it('stops reaching a coordi who is disabled in that induction', async () => {
     await db.sql(`update public.passport_records set disabled = true where passport_id = $1`, [who.Vale])
