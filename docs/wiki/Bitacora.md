@@ -2,6 +2,10 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## «De inducción» en el índice y los títulos (2027-01-02)
+
+El índice y los títulos dicen «Portada de inducción», «Cierre de inducción», «Coordis de inducción» y «¿Retirar a … de inducción?». Las frases corridas siguen igual.
+
 ## La portada de la inducción no se desplaza (2027-01-02)
 
 En algunos teléfonos (por ejemplo 360 × 740) la portada se podía desplazar. Ahora la hoja se reparte el alto: la medalla toma lo que dejan las letras y se achica en los teléfonos bajos. Probado de 320 × 568 a 430 × 932.
