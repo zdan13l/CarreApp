@@ -2,6 +2,10 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El sobre champaña de las cartas generales (2027-01-02)
+
+La carta de los coordis a sus inductores y la del inductor representante a los coordis van en un sobre champaña con filo dorado, marco y corona de laurel alrededor del sello (la opción D de cuatro propuestas), por llegar y escrita, en la app y en el PDF. Los demás sobres no cambian. Sin SQL.
+
 ## La hoja de tu comité sin el lema (2027-01-02)
 
 Debajo del logo queda solo el nombre del comité: se quitó el lema pequeño («La copa de Dionisio»), en la app y en el PDF.
