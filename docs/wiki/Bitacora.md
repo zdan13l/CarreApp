@@ -3,7 +3,7 @@
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
 ## La hoja de tu comité: nombres completos, sin foto y el coordi (2027-01-02)
-- Los nombres largos ya no se cortan. Quien no tiene foto sale con el cuadro del color de su carrera (como en la hoja de generación). El coordi va en negro y oro, como su pase. Igual en el PDF. En un teléfono pequeño el sello y las fotos se achican. Sin migración. En el PDF tampoco se recortan ya los nombres de la hoja de generación ni del pase dorado.
+- Los nombres largos ya no se cortan. Quien no tiene foto sale con el cuadro del color de su carrera (como en la hoja de generación). El coordi va en negro y oro, como su pase. Igual en el PDF. En un teléfono pequeño el sello y las fotos se achican. Sin migración. En el PDF tampoco se recortan ya los nombres de la hoja de generación ni del pase dorado. En el pase de tu grupo o base, quien no tiene foto también sale con el color de su carrera y los nombres van completos.
 
 ## Las cinco subtemáticas con su banda (2027-01-02)
 - Nórdica, mexicana, china y egipcia pasan a tener una banda como la griega (azul de lado a lado, dibujo en oro, misma altura): runas, pirámides con sol, monedas de la suerte y jeroglíficos. Igual en el PDF. Sin migración.
