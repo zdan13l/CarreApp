@@ -226,7 +226,7 @@ function memberData(role: PassportRole, culture: string, career: string, query: 
     role === 'runner'
       ? [mStamp('rec2', 'visited', 'Atrio', 1), mStamp('rec2', 'visited', 'Biblioteca', 2), mStamp('rec2', 'visited', 'Cafetería', 3), mStamp('rec2', 'visited', 'Capilla', 4)]
       : role === 'base'
-        ? [mStamp('rec2', 'hosted', 'Atrio', 1), mStamp('rec2', 'hosted', 'Atrio', 2), mStamp('rec2', 'hosted', 'Atrio', 3)]
+        ? [1, 2, 3, 4, 5, 6, 7, 8].map((round) => mStamp('rec2', 'hosted', 'Atrio', round))
         : []
   // while the results are a secret the closing page draws the route from these stamps: all eight bases here
   if (role === 'runner' && query.get('llegada') === 'pendiente') stamps.push(...SAMPLE_GAMES.slice(stamps.length).map(([base], i) => mStamp('rec2', 'visited', base, stamps.length + i + 1)))
@@ -236,11 +236,11 @@ function memberData(role: PassportRole, culture: string, career: string, query: 
     person: { id: 'p1', username: 'daniel.rodriguez', full_name: query.get('nombre') ?? 'Daniel Arturo Rodríguez Peña', photo_path: query.get('foto'), nickname: 'Dani', song: SAMPLE_SONG, generation: query.has('sin') ? null : query.get('gen') ?? 'Peluches', joined_term: query.has('sin') ? null : '2024-2', career: query.get('carrera') ?? career, second_career: query.get('otra'), birth_date: query.has('sin') ? null : '2005-03-15', inductions: query.has('sin') ? 0 : Number(query.get('ind') ?? 2) },
     records: [rec, old],
     careers: { groups: [{ id: 'g2', name: 'Sistemas' }], list: [{ name: career, group_id: 'g2' }] },
-    // ?llegada=pendiente · base · larga draw the closing page in its other states
+    // ?llegada=pendiente · base · larga draw the closing page in its other states; ?puesto=1 · 2 · 7 change the place and the metal
     results: query.get('llegada') === 'pendiente' ? [{ record_id: 'rec2', announced: false }] : [
       query.get('llegada') === 'base' || role !== 'runner'
         ? { record_id: 'rec2', announced: true, place: null, teams: 12, matches: [], awards: role === 'base' ? ['judge'] : [], podium: [{ place: 1, team: 'Fénix' }, { place: 2, team: 'Dioses Nórdicos' }, { place: 3, team: 'Titanes' }] }
-        : { record_id: 'rec2', announced: true, team: 'Dioses Nórdicos', place: 3, teams: 12, matches: (query.get('llegada') === 'larga' ? [...SAMPLE_GAMES, ...SAMPLE_GAMES.slice(0, 3)] : SAMPLE_GAMES).map(([base, rival, outcome], i) => ({ round: i + 1, base, rival, outcome })), podium: [], awards: ['barra', 'sweep', 'punctual'] },
+        : { record_id: 'rec2', announced: true, team: 'Dioses Nórdicos', place: Number(query.get('puesto') ?? 3), teams: 12, matches: (query.get('llegada') === 'larga' ? [...SAMPLE_GAMES, ...SAMPLE_GAMES.slice(0, 3)] : SAMPLE_GAMES).map(([base, rival, outcome], i) => ({ round: i + 1, base, rival, outcome })), podium: [], awards: ['barra', 'sweep', 'punctual'] },
     ],
     // ?carta=sellada · ?carta=abierta draw the letter to the future self in its other states
     future: { next: '2730', letters: query.get('carta') === 'sellada' ? [{ opens_in: '2730', written_at: '2026-11-20T12:00:00', opened: false, message: null }] : query.get('carta') === 'abierta' ? [{ opens_in: '2710', written_at: '2026-05-08T12:00:00', opened: true, message: 'Hola, yo del futuro:\n\nHoy fue mi primer día de comité y todavía me tiemblan las manos. [b]No olvides a la gente que te recibió.[/b]\n\nOjalá en la próxima inducción seas [i]tú[/i] quien reciba así a [u]alguien[/u].' }] : [] },

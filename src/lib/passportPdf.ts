@@ -8,7 +8,7 @@ import { Plane } from 'lucide-react'
 import { ArrivalMedal, ArrivalRoute, NeosSeal } from '../components/Arrival'
 import { spotOf, STAMP_OF_HEIGHT, STAMP_OF_WIDTH } from './visaSpots'
 import { stampLook } from './stamp'
-import { arrivalOf, routeLayout, ROUTE_WIDTH, tallyText, walkedStops, type RouteStop } from './arrival'
+import { arrivalOf, podiumSteps, routeLayout, ROUTE_WIDTH, serviceOf, tallyText, walkedStops, type RouteStop } from './arrival'
 import { nextInduction, writtenOn, type FutureLetter } from './futureLetters'
 import { emptyLetter, lettersOf, signatureOf, signedName, signOff, type Letter } from './passportWords'
 import { createElement, type ReactElement } from 'react'
@@ -100,6 +100,8 @@ const ENAMEL: Record<string, [string, string]> = { nordica: ['#4a2c8f', '#1a0f40
 const GOLD = '#ffc53d'
 const ON_NIGHT = '#c9d6ff' // the quiet letters on the navy
 const FOIL = ['#a47c28', '#f7de8f', '#b98b30', '#f4d575']
+const SILVER = ['#7d8796', '#f6f8fc', '#97a2b3', '#cbd3de']
+const BRONZE = ['#96582a', '#f6cba3', '#b4713c', '#dc9d66']
 const PASS_INK = '#241800' // the letters of the golden pass, and the quieter ones on its cream cards
 const PASS_SOFT = '#5c4306'
 
@@ -170,7 +172,7 @@ function css(font: string, script?: string): string {
   const inks = INKS.map((c, i) => (i ? `--ink-${i}:${c};` : '')).join('') + Object.entries(SEAL_COLORS).map(([k, c]) => `--seal-${k}:${c};`).join('')
   return `
 @font-face{font-family:'Archivo Variable';src:url(${font}) format('woff2');font-weight:100 900;font-stretch:62% 125%}
-svg{--puj-yellow:#f6cd00;--puj-blue:#2d5799;--puj-white:#ffffff;--cruz-celeste:#72c3de;--sticker-blue:#1f49b8;--case:#ecdfbd;--case-light:#f7efd9;--case-deep:#d5c190;--case-ink:#0b1a47;--case-stitch:#7d5a1e;--case-strap:#a8652f;--case-strap-deep:#633619;--ms-paper:#f6edd4;--ms-blue:#1d3f8f;--ms-green:#17603f;--ms-purple:#5a2f8f;--ms-red:#b0391f;--ms-teal:#0f6b70;--ms-wine:#93204c;--ms-amber:#8a5a00;--ms-navy:#142a63;--ms-face:#fffbf1;${inks}--seal-paper:${PAPER};--emblem-paper:${PAPER};--stamp-paper:${PAPER};--surface:${PAPER};--ok:#066543;--danger:#a71c26;--medal-ink:#3a2a02;--text:${INK};--text-muted:${MUTED};--text-faint:${FAINT};--foil-a:${FOIL[0]};--foil-b:${FOIL[1]};--foil-c:${FOIL[2]};--foil-d:${FOIL[3]};--plate-a:#0a1f4a;--plate-b:#031538;--plate-line:rgba(242,207,122,.28);--plate-disc:rgba(2,12,36,.55);--post-paper:#fffdf6;--post-navy:#031d44;--post-navy-2:#15396f;--wax-light:#fdf1c8;--wax-deep:#bc9238;--wax-ring:#7a5b18;--wax-ink:#52390a;--wax-caption:#645222}
+svg{--puj-yellow:#f6cd00;--puj-blue:#2d5799;--puj-white:#ffffff;--cruz-celeste:#72c3de;--sticker-blue:#1f49b8;--case:#ecdfbd;--case-light:#f7efd9;--case-deep:#d5c190;--case-ink:#0b1a47;--case-stitch:#7d5a1e;--case-strap:#a8652f;--case-strap-deep:#633619;--ms-paper:#f6edd4;--ms-blue:#1d3f8f;--ms-green:#17603f;--ms-purple:#5a2f8f;--ms-red:#b0391f;--ms-teal:#0f6b70;--ms-wine:#93204c;--ms-amber:#8a5a00;--ms-navy:#142a63;--ms-face:#fffbf1;${inks}--seal-paper:${PAPER};--emblem-paper:${PAPER};--stamp-paper:${PAPER};--surface:${PAPER};--ok:#066543;--danger:#a71c26;--medal-ink:#3a2a02;--text:${INK};--text-muted:${MUTED};--text-faint:${FAINT};--foil-a:${FOIL[0]};--foil-b:${FOIL[1]};--foil-c:${FOIL[2]};--foil-d:${FOIL[3]};--silver-a:${SILVER[0]};--silver-b:${SILVER[1]};--silver-c:${SILVER[2]};--silver-d:${SILVER[3]};--bronze-a:${BRONZE[0]};--bronze-b:${BRONZE[1]};--bronze-c:${BRONZE[2]};--bronze-d:${BRONZE[3]};--plate-a:#0a1f4a;--plate-b:#031538;--plate-line:rgba(242,207,122,.28);--plate-disc:rgba(2,12,36,.55);--post-paper:#fffdf6;--post-navy:#031d44;--post-navy-2:#15396f;--wax-light:#fdf1c8;--wax-deep:#bc9238;--wax-ring:#7a5b18;--wax-ink:#52390a;--wax-caption:#645222}
 text{font-family:'Archivo Variable',Helvetica,Arial,sans-serif}
 ${script ? `@font-face{font-family:'Great Vibes';src:url(${script}) format('woff2')}` : ''}
 .script{font-family:'Great Vibes',cursive}
@@ -1027,22 +1029,46 @@ function closingPage(ctx: PageContext, record: MemberRecord, no: number, total: 
   const place = result?.place ?? null
   const stops: RouteStop[] = matches.length ? matches : arrival.state === 'pending' ? walkedStops(ctx.data.stamps, record.id) : []
   const title = arrival.state === 'announced' ? 'Llegada a destino' : arrival.state === 'pending' ? 'Sigue la aventura' : 'Hasta la próxima'
-  const podium = result && !place ? (result.podium ?? []) : []
-  const medal = (y: number, w: number) => piece(createElement(ArrivalMedal, { place, teams: result?.teams, size: w }), 300 - w / 2, y, w, (w * 236) / 200)
-  const step = (p: { place: number; team: string }) => {
+  const service = serviceOf(record.role, arrival, ctx.data.stamps, record.id, ctx.data.context?.find((c) => c.record_id === record.id)?.base_name, record.term.name)
+  const podium = result && !place ? podiumSteps(result.podium) : []
+  const strip = record.role === 'base' && !!service
+  const medal = (y: number, w: number) => piece(createElement(ArrivalMedal, { place, teams: result?.teams, size: w, face: service?.face }), 300 - w / 2, y, w, (w * 236) / 200)
+  const METAL = { 1: FOIL, 2: SILVER, 3: BRONZE } as Record<number, string[]>
+  const metalDefs = `<defs>${[1, 2, 3].map((n) => `<linearGradient id="step-${n}" x1="0" y1="0" x2="1" y2=".4">${[2, 1, 3, 1, 2].map((tone, i) => `<stop offset="${[0, 0.32, 0.56, 0.76, 1][i]}" stop-color="${METAL[n][tone]}"/>`).join('')}</linearGradient>`).join('')}</defs>`
+  // the steps of the podium: tall, first in the middle; or a strip, from first to third
+  const step = (floor: number, heights: number[]) => (p: { place: number; teams: string[] }) => {
     const x = p.place === 1 ? 220 : p.place === 2 ? 56 : 384
-    const h = p.place === 1 ? 230 : p.place === 2 ? 180 : 140
-    return `<rect x="${x}" y="${470 - h}" width="160" height="${h}" rx="10" fill="${p.place === 1 ? '#fbf0c9' : '#eef1fb'}"/><rect x="${x}" y="466" width="160" height="6" fill="${FOIL[2]}"/>${text(x + 80, 470 - h + 48, `${p.place}.º`, { size: 38, weight: 800, fill: l.ink, anchor: 'middle', stretch: true })}${lines(x + 80, 470 - h + 78, wrap(p.team, 18).slice(0, 2), 18, { size: 14, weight: 800, anchor: 'middle' })}`
+    const h = heights[p.place - 1] ?? heights[2]
+    const names = p.teams.flatMap((team) => wrap(team, 18).slice(0, 2))
+    return `<rect x="${x}" y="${floor - h}" width="160" height="${h}" rx="10" fill="url(#step-${p.place})"/>${text(x + 80, floor - h + 42, `${p.place}.º`, { size: 34, weight: 800, fill: '#3a2a02', anchor: 'middle', stretch: true })}${lines(x + 80, floor - h + 70, names.slice(0, 4), 18, { size: 14, weight: 800, anchor: 'middle', fill: '#3a2a02' })}`
+  }
+  const chip = (y: number) => (p: { place: number; teams: string[] }, i: number) => {
+    const w = (488 - (podium.length - 1) * 8) / podium.length
+    const x = 56 + i * (w + 8)
+    const names = p.teams.flatMap((team) => wrap(team, 18).slice(0, 2)).slice(0, 3)
+    return `<rect x="${x}" y="${y}" width="${w}" height="80" rx="10" fill="url(#step-${p.place})"/>${text(x + w / 2, y + 25, `${p.place}.º`, { size: 21, weight: 800, fill: '#3a2a02', anchor: 'middle', stretch: true })}${lines(x + w / 2, y + 44, names, 15, { size: 13, weight: 800, anchor: 'middle', fill: '#3a2a02' })}`
   }
   // with a long route the medal is smaller, so the three rows of bases keep their size
-  const medalWidth = stops.length > 8 ? 136 : stops.length ? 166 : 250
-  const medalTop = stops.length ? 162 : 190
+  const medalWidth = stops.length > 8 ? 136 : stops.length || service ? 166 : 250
+  const medalTop = stops.length || service ? 162 : 190
   const under = medalTop + (medalWidth * 236) / 200
   const top = arrival.state === 'none'
     ? piece(createElement(TextSeal, { center: record.term.name, top: 'Inducción completada', bottom: 'Pontificia Universidad Javeriana', size: 220, tilt: 0 }), 190, 200, 220, 220, -4, l.ink, PAPER)
-    : podium.length
-      ? podium.map(step).join('')
+    : !service && podium.length
+      ? podium.map(step(470, [230, 180, 140])).join('')
       : medal(medalTop, medalWidth)
+  // what a base or the coordi did: their title, the rounds of the base and the podium once it is announced
+  const served = () => {
+    if (!service) return ''
+    const rounds = service.rounds
+    const gap = Math.min(44, 488 / Math.max(rounds.length, 1))
+    const dots = rounds.map((round, i) => {
+      const x = 300 + (i - (rounds.length - 1) / 2) * gap
+      return `<circle cx="${x}" cy="${under + 84}" r="${Math.min(16, gap / 2 - 3)}" fill="#fdf6df" stroke="${FOIL[2]}" stroke-width="2"/>${text(x, under + 89, String(round), { size: 14, weight: 800, anchor: 'middle' })}`
+    })
+    const label = (y: number, words: string) => text(300, y, words, { size: 11, mono: true, spacing: 2.4, fill: FAINT, anchor: 'middle' })
+    return `${text(300, under + 30, service.title.toUpperCase(), { size: 22, weight: 800, fill: l.ink, anchor: 'middle', stretch: true })}${rounds.length ? `${label(under + 56, rounds.length === 1 ? 'TU RONDA' : `TUS ${rounds.length} RONDAS`)}${dots.join('')}` : ''}${!podium.length ? '' : strip ? `${label(494, 'PODIO DE LA CARRERA')}${podium.map(chip(506)).join('')}` : podium.map(step(596, [180, 144, 116])).join('')}`
+  }
   const routeTop = under + (place ? 66 : 34)
   const route = () => {
     const natural = (420 * routeLayout(stops.length).height) / ROUTE_WIDTH
@@ -1054,10 +1080,12 @@ function closingPage(ctx: PageContext, record: MemberRecord, no: number, total: 
     ${text(56, 82, `CIERRE · ${record.term.name}`, { size: 12, mono: true, spacing: 3, fill: FAINT })}
     ${text(56, 124, title, { size: 40, weight: 800, fill: l.ink, stretch: true })}
     ${rule(l, 148)}
+    ${metalDefs}
     ${top}
+    ${served()}
     ${place ? text(300, under + 30, (result?.team ?? '').toUpperCase(), { size: 22, weight: 800, fill: l.ink, anchor: 'middle', stretch: true }) : ''}
     ${stops.length ? route() : ''}
-    ${tally ? text(300, stops.length ? 612 : 540, tally, { size: 15, weight: 800, anchor: 'middle' }) : ''}
+    ${tally ? text(300, stops.length || service ? 612 : 540, tally, { size: 15, weight: 800, anchor: 'middle' }) : ''}
     ${piece(createElement(NeosSeal, { size: 130 }), 100, 624, 130)}
     ${text(390, 700, name, { size: Math.min(36, Math.round(340 / Math.max(name.length, 1))), weight: 400, anchor: 'middle', script: true })}
     <path d="M290 712H490" stroke="${LINE}"/>

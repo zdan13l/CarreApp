@@ -41,7 +41,7 @@ import NextStop from './NextStop'
 import { spotOf, STAMPS_PER_PAGE } from '../lib/visaSpots'
 import { ArrivalMedal, ArrivalRoute, NeosSeal } from './Arrival'
 import EntryMedal from './EntryMedal'
-import { arrivalOf, OUTCOME_WORD, tallyParts, tallyText, walkedStops, type PassportResult, type RouteStop } from '../lib/arrival'
+import { arrivalOf, OUTCOME_WORD, podiumSteps, serviceOf, tallyParts, tallyText, walkedStops, type PassportResult, type RouteStop } from '../lib/arrival'
 import FutureLetterEditor from './FutureLetterEditor'
 import { nextInduction, writtenOn, type FutureLetter, type FutureLetters } from '../lib/futureLetters'
 import PassportWindow, { type PassportShow } from './PassportWindow'
@@ -743,6 +743,21 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
           <ArrivalRoute stops={stops} />
         </>
       )
+      // a base and the coordi did not compete: their page counts the groups instead of naming a place
+      const service = serviceOf(record.role, arrival, data.stamps, record.id, data.context?.find((c) => c.record_id === record.id)?.base_name, record.term.name)
+      const steps = result && !place ? podiumSteps(result.podium) : []
+      const podium = (strip: boolean) => (
+        <ol className={`arrival-podium${strip ? ' strip' : ''}`} aria-label="Podio de la Carrera">
+          {steps.map((p) => (
+            <li key={p.place} className={`step-${p.place}`}>
+              <b>{p.place}.º</b>
+              {p.teams.map((team) => (
+                <span key={team}>{team}</span>
+              ))}
+            </li>
+          ))}
+        </ol>
+      )
       const openMatches = () =>
         setShown({
           eyebrow: 'Tu llegada',
@@ -777,18 +792,28 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
               <div className="closing-seal">
                 <TextSeal center={record.term.name} top="Inducción completada" bottom="Pontificia Universidad Javeriana" size={132} tilt={-4} />
               </div>
-            ) : result && !place && result.podium?.length ? (
-              <ol className="arrival-podium" aria-label="Podio de la Carrera">
-                {result.podium.map((p) => (
-                  <li key={p.team} className={`step-${p.place}`}>
-                    <b>{p.place}.º</b>
-                    <span>{p.team}</span>
-                  </li>
-                ))}
-              </ol>
+            ) : !service && steps.length > 0 ? (
+              podium(false)
             ) : (
               <div className="closing-seal arrival-medal">
-                <ArrivalMedal place={place} teams={result?.teams} />
+                <ArrivalMedal place={place} teams={result?.teams} face={service?.face} />
+              </div>
+            )}
+            {service && <p className="arrival-team">{service.title}</p>}
+            {service && service.rounds.length > 0 && (
+              <div className="arrival-service">
+                <p className="arrival-label">{service.rounds.length === 1 ? 'Tu ronda' : `Tus ${service.rounds.length} rondas`}</p>
+                <ol className="arrival-rounds">
+                  {service.rounds.map((round) => (
+                    <li key={round}>{round}</li>
+                  ))}
+                </ol>
+              </div>
+            )}
+            {service && steps.length > 0 && (
+              <div className="arrival-service">
+                {record.role === 'base' && <p className="arrival-label">Podio de la Carrera</p>}
+                {podium(record.role === 'base')}
               </div>
             )}
             {place !== null && <p className="arrival-team">{result?.team}</p>}

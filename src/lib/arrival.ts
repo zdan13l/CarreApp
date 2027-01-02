@@ -1,5 +1,7 @@
 // The closing page of an induction: where the person's group arrived and how its matches went (migration 0077). The database only announces it
 // once the Carrera is finished; these are the shapes, the words and the layout of the route, shared by the screen and the PDF.
+import { airportCode } from './flight'
+
 export type Outcome = 'won' | 'lost' | 'draw'
 export interface ArrivalMatch {
   round: number
@@ -100,4 +102,56 @@ export function baseLines(name: string, max = 11): string[] {
     else lines.push(word)
   }
   return lines.length > 2 ? [clip(lines[0]), clip(`${lines[1]}…`.length > max ? `${lines[1].slice(0, max - 1)}…` : `${lines[1]}…`)] : lines.map(clip)
+}
+
+export type Metal = 'gold' | 'silver' | 'bronze'
+
+/** The metal of a place: second is silver and third bronze; first, and everybody off the podium, keep the gold. */
+export const podiumMetal = (place: number | null | undefined): Metal => (place === 2 ? 'silver' : place === 3 ? 'bronze' : 'gold')
+
+/** The podium by steps: the groups that tie share their step. */
+export function podiumSteps(podium: { place: number; team: string }[] | undefined): { place: number; teams: string[] }[] {
+  const steps = new Map<number, string[]>()
+  for (const p of podium ?? []) steps.set(p.place, [...(steps.get(p.place) ?? []), p.team])
+  return [...steps].sort(([a], [b]) => a - b).map(([place, teams]) => ({ place, teams }))
+}
+
+/** What the medal says when it is not about a place. */
+export interface MedalFace {
+  top: string
+  big: string
+  bottom: string
+}
+
+export interface ArrivalService {
+  face: MedalFace
+  title: string
+  rounds: number[] // the rounds a base attended, two groups in each
+}
+
+/**
+ * The closing page of who did not compete: a base counts the groups it received (from its own stamps, so it is known before the
+ * results) and the coordi the groups of the Carrera (announced with them). Null for a runner, or a base with no base.
+ */
+export function serviceOf(
+  role: string,
+  arrival: Arrival,
+  stamps: { record_id: string; kind: string; base_name: string | null; round_number: number }[],
+  recordId: string,
+  baseName: string | null | undefined,
+  term: string,
+): ArrivalService | null {
+  if (arrival.state === 'none') return null
+  if (role === 'coordinator') {
+    const teams = arrival.state === 'announced' ? arrival.result.teams : undefined
+    const face = teams ? { top: 'COORDINASTE', big: String(teams), bottom: teams === 1 ? 'GRUPO' : 'GRUPOS' } : { top: 'COORDINASTE', big: term, bottom: 'INDUCCIÓN' }
+    return { face, title: 'Tu Carrera', rounds: [] }
+  }
+  if (role !== 'base') return null
+  const hosted = stamps.filter((s) => s.record_id === recordId && s.kind === 'hosted')
+  const rounds = [...new Set(hosted.map((s) => s.round_number))].sort((a, b) => a - b)
+  const name = (baseName ?? hosted[0]?.base_name)?.trim()
+  if (!name) return null
+  const face = rounds.length ? { top: 'RECIBISTE', big: String(rounds.length * 2), bottom: 'GRUPOS' } : { top: 'TU BASE', big: airportCode(name), bottom: term }
+  return { face, title: /^base\b/i.test(name) ? name : `Base ${name}`, rounds }
 }

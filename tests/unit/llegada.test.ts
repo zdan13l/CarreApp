@@ -3,7 +3,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { ArrivalMedal, ArrivalRoute, NeosSeal } from '../../src/components/Arrival'
-import { arrivalOf, baseLines, routeLayout, tallyText, walkedStops, type ArrivalMatch } from '../../src/lib/arrival'
+import { arrivalOf, baseLines, podiumMetal, podiumSteps, routeLayout, serviceOf, tallyText, walkedStops, type ArrivalMatch } from '../../src/lib/arrival'
 
 const match = (round: number, outcome: ArrivalMatch['outcome']): ArrivalMatch => ({ round, base: `Base ${round}`, rival: 'Fénix', outcome })
 
@@ -71,5 +71,33 @@ describe('the arrival of an induction', () => {
     const seal = renderToStaticMarkup(createElement(NeosSeal, {}))
     expect(seal).toContain('LO IMPORTANTE ES SERVIRLE')
     expect(seal).toContain('A LOS NEOS')
+  })
+
+  it('strikes the medal of the second place in silver and of the third in bronze, and keeps the gold for the rest', () => {
+    expect([1, 2, 3, 4, 12, null].map(podiumMetal)).toEqual(['gold', 'silver', 'bronze', 'gold', 'gold', 'gold'])
+    const medal = (place: number) => renderToStaticMarkup(createElement(ArrivalMedal, { place, teams: 12 }))
+    expect(medal(2)).toContain('--silver-a')
+    expect(medal(3)).toContain('--bronze-a')
+    expect(medal(1)).not.toMatch(/--silver|--bronze/)
+    expect(medal(7)).not.toMatch(/--silver|--bronze/)
+  })
+
+  it('puts the groups that tie on the same step of the podium', () => {
+    expect(podiumSteps([{ place: 3, team: 'C' }, { place: 1, team: 'A' }, { place: 1, team: 'B' }])).toEqual([{ place: 1, teams: ['A', 'B'] }, { place: 3, teams: ['C'] }])
+    expect(podiumSteps(undefined)).toEqual([])
+  })
+
+  it('counts for a base the groups it received and for the coordi the groups of the Carrera', () => {
+    const stamps = [1, 2, 3].map((round_number) => ({ record_id: 'b', kind: 'hosted', base_name: 'Atrio', round_number }))
+    const pending = { state: 'pending' as const }
+    const base = serviceOf('base', pending, stamps, 'b', null, '2710')!
+    expect([base.face.big, base.title, base.rounds]).toEqual(['6', 'Base Atrio', [1, 2, 3]])
+    expect(serviceOf('base', pending, [], 'b', 'Base Norte', '2710')).toMatchObject({ title: 'Base Norte', face: { top: 'TU BASE' }, rounds: [] })
+    expect(serviceOf('base', pending, [], 'b', null, '2710')).toBeNull() // not placed in any base
+    expect(serviceOf('coordinator', pending, [], 'c', null, '2710')!.face).toEqual({ top: 'COORDINASTE', big: '2710', bottom: 'INDUCCIÓN' })
+    const announced = { state: 'announced' as const, result: { record_id: 'c', announced: true, teams: 12 } }
+    expect(serviceOf('coordinator', announced, [], 'c', null, '2710')!.face.big).toBe('12')
+    expect(serviceOf('runner', pending, stamps, 'b', 'Atrio', '2710')).toBeNull()
+    expect(renderToStaticMarkup(createElement(ArrivalMedal, { place: null, face: base.face }))).toContain('RECIBISTE 6 GRUPOS')
   })
 })
