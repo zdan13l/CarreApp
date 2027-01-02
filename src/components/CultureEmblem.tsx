@@ -167,7 +167,7 @@ export function CultureOrnament({ culture, height = 14 }: { culture: CultureKey;
             <path d={`M${1.5 * s} ${21 * s}V${7 * s}H${15.5 * s}V${17 * s}H${8.5 * s}V${12 * s}H${12 * s}M0 ${21 * s}H${18 * s}`} fill="none" strokeWidth={2.2 * s} style={{ stroke: 'var(--foil-b)' }} />
           </pattern>
         </defs>
-        <rect width="100%" height={h * 2} style={{ fill: 'var(--plate-a)' }} />
+        <rect width="100%" height={h * 2} style={{ fill: 'var(--pass-navy-3)' }} />
         <rect y={1.8 * s} width="100%" height={1.4 * s} style={{ fill: 'var(--foil-c)' }} />
         <rect y={24.8 * s} width="100%" height={1.4 * s} style={{ fill: 'var(--foil-c)' }} />
         <rect width="100%" height={h * 2} fill={`url(#${id})`} />
