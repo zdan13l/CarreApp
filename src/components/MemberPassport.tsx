@@ -640,7 +640,6 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
             </div>
           )}
           <h2 className="committee-name">{committee ? committee.name : 'Tu comité'}</h2>
-          {committee?.tagline && <p className="committee-tagline">{committee.tagline}</p>}
           <PeoplePortraits people={team} size="s" className={`polaroids${team.length === 4 ? ' four' : team.length > 12 ? ' many' : team.length > 6 ? ' some' : ''}`} blank={noPhoto} onOpen={openPerson(`Comité ${committee?.name ?? ''}`, noPhoto)} />
         </div>
       )

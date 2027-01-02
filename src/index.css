@@ -4953,7 +4953,6 @@ button.ghost.portrait-btn, button.ghost.portrait-btn:hover:not(:disabled) { disp
 .committee-emblem .committee-logo { border-radius: 50%; }
 .pp-screen .leaf .committee-name { max-width: 100%; margin: .2rem 0 0; color: rgb(255 255 255); font-size: clamp(2rem, 11vw, 3rem); font-stretch: 76%; font-weight: 800; line-height: 1; text-transform: uppercase; overflow-wrap: anywhere; }
 .pp-screen .leaf.lead .committee-name { color: var(--on-hero-gold); }
-.committee-tagline { margin: 0; color: var(--accent-line); font-style: italic; font-size: 1rem; line-height: 1.25; }
 
 /* el equipo, como fotos instantáneas un poco torcidas: el coordi las lleva en negro y oro, como su pase, y su corona. Las tarjetas
    se reparten el ancho (tres, cuatro o cinco por fila) y el nombre nunca se corta */
@@ -4987,7 +4986,6 @@ button.ghost.portrait-btn, button.ghost.portrait-btn:hover:not(:disabled) { disp
   .pp-screen .leaf .leaf-body.committee-page { gap: .2rem; }
   .pp-screen .leaf .committee-emblem > .seal-btn > * { width: 84px !important; height: 84px !important; }
   .pp-screen .leaf .committee-name { margin-top: 0; font-size: 2rem; }
-  .pp-screen .leaf .committee-tagline { font-size: .875rem; }
   .pp-screen .leaf .portraits.polaroids { row-gap: .7rem; margin-top: .6rem; }
   .pp-screen .leaf .portraits.polaroids > li { width: min(5rem, calc((100% - 2 * var(--gap)) / 3)); }
   .pp-screen .leaf .portraits.polaroids.four > li { width: min(5rem, calc((100% - var(--gap)) / 2)); }

@@ -426,6 +426,7 @@ describe('the pages of the passport', () => {
     expect(committee).toContain('>Lau<') // who coordinates first, with a golden frame
     expect(committee.indexOf('>Lau<')).toBeLessThan(committee.indexOf('>Tú<'))
     expect(committee).toMatch(/fill="url\(#black\d\)" stroke="#f4d575"/) // the coordi, in black and gold
+    expect(committee).not.toContain('El fuego de Prometeo') // under the logo, only the name of the committee
     expect(committee).toContain('>Nico<')
     const team = svgs.find((s) => s.includes('PASE DORADO'))!
     expect(team).toContain('data:image/jpeg;base64,SARA') // her photo

@@ -1037,8 +1037,7 @@ function committeePage(ctx: PageContext, record: MemberRecord, which: { key: str
     <circle cx="300" cy="190" r="96" fill="${lead ? '#0b0a07' : '#ffffff'}"/>
     ${committee ? logoImage(ctx, committee.key, lead, 206, 96, 188) : ''}
     <circle cx="300" cy="190" r="96" fill="none" stroke="${accent}" stroke-width="3.4"/>
-    ${text(300, 356, name, { size: Math.min(62, Math.round(900 / Math.max(name.length, 1))), weight: 800, fill: lead ? FOIL[3] : '#ffffff', anchor: 'middle', stretch: true })}
-    ${committee?.tagline ? text(300, 388, committee.tagline, { size: 17, italic: true, fill: accent, anchor: 'middle' }) : ''}
+    ${text(300, 370, name, { size: Math.min(62, Math.round(900 / Math.max(name.length, 1))), weight: 800, fill: lead ? FOIL[3] : '#ffffff', anchor: 'middle', stretch: true })}
     ${teamPhotos(ctx, team, lead, deep)}`
   const l = look(ctx, record)
   const enamel: [string, string] = lead ? ['#342910', '#0b0a07'] : [deep, mixHex(deep, '#000000', 0.45)]
