@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El cierre de la inducción: recorrido y sello (2027-01-02)
+- La hoja de cierre muestra la medalla del puesto y «Tu recorrido»: las bases en filas de cuatro, cada una marcada como ganada o perdida (hasta doce con su nombre). Con los resultados por anunciar sale el mismo recorrido, numerado y sin decir quién ganó, a partir de los sellos del corredor.
+- «Lo importante es servirle a los neos» pasó de un recuadro a un sello redondo junto a la firma. Se quitó la frase «Más que el puesto, queda cómo los recibiste».
+- Bases y coordi no tienen recorrido: ven el podio (y la medalla con «?» mientras no se anuncia). El PDF dibuja lo mismo. Sin migración.
+
 ## La foto del grupo, sin franjas (2027-01-02)
 
 - En la hoja «Tu grupo» (o tu base) el marco ya no es siempre cuadrado: toma la forma de la foto, así que se ve completa y sin las franjas borrosas que aparecían a los lados o arriba y abajo. El PDF hace lo mismo.
@@ -1521,3 +1526,11 @@ Revisión de todas las pantallas del corredor en claro y oscuro a 390x844, 375x6
 - Solo el coordinador corrige puntajes ya enviados.
 - Alerta de demora: tiempo máximo de traslado configurable por el admin, más aviso manual (Bloque 7).
 - Fecha objetivo: **20 de enero** (próxima Carrera).
+
+## El cierre para bases y coordi, y las medallas por puesto (2027-01-02)
+
+* La medalla del puesto es de oro para el primero, de plata para el segundo y de bronce para el tercero; del cuarto en adelante sigue la dorada de siempre.
+* El podio se pinta en oro, plata y bronce; los grupos empatados comparten escalón.
+* La base ya no ve «Puesto por anunciar»: su medalla dice cuántos grupos recibió (dos por ronda, según sus sellos), con el nombre de la base y sus rondas. El podio aparece en una tira cuando se anuncian los resultados.
+* El coordi ve «Coordinaste 2710» y, al anunciar, «Coordinaste N grupos» con el podio.
+* El PDF dibuja lo mismo. No necesita migración. En `/preview/pasaporte-corredor?puesto=1` (o 2, 7) se ve cada medalla.
