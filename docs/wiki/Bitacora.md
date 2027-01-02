@@ -2,6 +2,12 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Medallas del cierre y la greca de Grecia (2027-01-02)
+- Base: hexágono de esmalte azul con su bandera y cinta recta.
+- Coordi: la estrella de una gran cruz, plata detrás de oro, con aro blanco que dice «Coordinaste» (cada letra puesta una por una, por el iPhone).
+- Primer puesto: la misma medalla dorada y del mismo tamaño que las demás, con el centro rubí y «Campeones». La versión grande con laurel se descartó: se buscaba otro color, no otro tamaño.
+- Las hojas de la mitología griega cambian la tira fina por una banda azul de lado a lado con la greca dorada, arriba y abajo. Igual en el PDF. Sin migración.
+
 ## El PDF del pasaporte se ve como la app, y los fallos del cierre (2027-01-02)
 - Todas las hojas de papel llevan el grano, la banda dorada y la marca de agua de la pantalla. Se rehicieron la Cruz, «Quiénes son», las insignias, el pase dorado, las páginas de sellos, las cartas (sobre abierto al empezar; una sin escribir es un sobre cerrado de hoja completa) y la última hoja.
 - En el PDF el podio muestra todos los grupos empatados y los nombres largos de base o grupo se parten en vez de salirse.
