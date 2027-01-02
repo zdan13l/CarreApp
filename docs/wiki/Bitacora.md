@@ -2,6 +2,12 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Negrilla, cursiva, subrayado y texto justificado en las cartas (2027-01-02)
+
+- Al escribir las palabras del paso «Pasaporte» y la carta a tu yo del futuro hay tres botones (negrilla, cursiva, subrayado; también Ctrl+B, I, U) y el formato se ve mientras se escribe. Pegar trae solo el texto.
+- Las cartas se leen justificadas y sin partir palabras, en pantalla y en el PDF.
+- Se guarda como texto con marcas (`[b]`, `[i]`, `[u]`), así que lo ya escrito se ve igual. Las marcas cuentan dentro de los 3000 caracteres. No necesita SQL.
+
 ## La carta a tu yo del futuro va por correo aéreo (2027-01-02)
 
 - En «Próxima parada» la parte de arriba del pase queda igual y abajo hay un sobre de correo aéreo: abierto con la hoja en blanco cuando no se ha escrito, y cerrado con el lacre de la inicial y «No abrir hasta la …» cuando ya está sellada. El texto sin escribir va en dos líneas y el de la sellada ya solo dice cuándo se selló.
