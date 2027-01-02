@@ -2,6 +2,10 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El pase de piloto del coordi (2027-01-02)
+- La hoja «Tu Carrera» del coordi deja el sello de «Carrera coordinada» y pasa a ser un pase como los dorados, en negro y oro: «Comandante de vuelo», solo su foto cortada en diagonal, sus cuatro barras de capitán, PUJ → la inducción y los datos del vuelo. Igual en el PDF. Sin migración.
+- Se corrigió la banda de las hojas griegas: en la pantalla salía negra porque usaba un color que solo existía en el PDF. Ahora es azul en los dos.
+
 ## Medallas del cierre y la greca de Grecia (2027-01-02)
 - Base: hexágono de esmalte azul con su bandera y cinta recta.
 - Coordi: la estrella de una gran cruz, plata detrás de oro, con aro blanco que dice «Coordinaste» (cada letra puesta una por una, por el iPhone).
