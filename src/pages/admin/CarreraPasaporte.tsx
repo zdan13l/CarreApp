@@ -198,7 +198,7 @@ export function slotsOf(committees: Committee[], people: Candidate[], careers: C
   })
 
   return {
-    general: [slot('coordis', null, null, null, 'Todos los inductores', 'Ningún comité tiene coordi todavía.')],
+    general: [slot('coordis', null, null, null, 'Los inductores, no los coordis', 'Ningún comité tiene coordi todavía.')],
     toCoordis: [slot('from_inductors', null, null, null, 'Solo los coordis', 'No hay ningún inductor que no sea coordi en esta inducción.')],
     committees: committees.map((c) => ({ committee: c, slots: of(c) })),
     careers: boxes,
@@ -229,6 +229,7 @@ export function CarreraPasaporteView({ eventName, termId, termName, words, peopl
   const signed = all.filter((s) => { const w = of(s); return w && signatureOf(w) }).length
   const unsigned = texts - signed
   const noWelcome = !of(slots.general[0])
+  const between = [...slots.general, ...slots.toCoordis] // what the coordis write to everybody else, and what they get back
   const complete = !noWelcome && !unsigned && texts === all.length
   const colourOf = (key: string) => {
     const c = committeeOf(key)
@@ -286,12 +287,15 @@ export function CarreraPasaporteView({ eventName, termId, termName, words, peopl
             </div>
           </section>
 
-          <Section id="pw-general" icon={<Users size={20} />} title="Para todos los inductores">
-            <ul className="letter-grid single">{slots.general.map((s) => card(s, 'var(--gold)'))}</ul>
-          </Section>
-
-          <Section id="pw-coordis" icon={<Megaphone size={20} />} title="Para los coordis">
-            <ul className="letter-grid single">{slots.toCoordis.map((s) => card(s, 'var(--gold)'))}</ul>
+          <Section id="pw-general" icon={<Users size={20} />} title="Coordis e inductores">
+            <div className="card letter-committee" style={{ ['--accent' as string]: 'var(--gold)' }}>
+              <header>
+                <span className="letter-committee-logo"><Megaphone size={24} aria-hidden="true" /></span>
+                <h3>Toda la inducción</h3>
+                <span className="letter-committee-count">{between.filter(of).length}/{between.length}</span>
+              </header>
+              <ul className="letter-grid">{between.map((s) => card(s, 'var(--gold)'))}</ul>
+            </div>
           </Section>
 
           <Section id="pw-committees" icon={<HeartHandshake size={20} />} title="Comités">

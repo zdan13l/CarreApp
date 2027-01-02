@@ -198,7 +198,7 @@ describe('the pages of the passport', () => {
 
   it('the sheet of the committee is all in its colour, and black and gold for who coordinated it', () => {
     const plain = pages(data())[13]
-    const lead = pages(data('runner', {}, [], { committee_lead: true }))[15]
+    const lead = pages(data('runner', {}, [], { committee_lead: true }))[14]
     expect(lead).toContain('COORDINAS EN 2710')
     expect(lead).toContain('stop-color="#0b0a07"')
     expect(plain).not.toContain('stop-color="#0b0a07"')
@@ -207,10 +207,10 @@ describe('the pages of the passport', () => {
 
   it('a coordinator of a committee gets the golden committee stamp and the letter of their group of careers', () => {
     const lead = pages(data('runner', {}, [], { committee_lead: true }))
-    expect(lead[12]).toContain('Tus inductores te dejarán') // after the letter of all the coordis, the one the inductors write back to them
-    expect(lead[14]).toContain('para Anita') // a coordi also gets a letter from their group of careers, addressed to them
-    expect(lead[14]).toContain('Tu grupo de carrera te dejará')
-    expect(lead[15]).toContain('COORDI')
+    expect(lead[11]).toContain('Tus inductores te dejarán') // where the inductors get the letter of the coordis, a coordi gets the one written to them
+    expect(lead[13]).toContain('para Anita') // a coordi also gets a letter from their group of careers, addressed to them
+    expect(lead[13]).toContain('Tu grupo de carrera te dejará')
+    expect(lead[14]).toContain('COORDI')
     expect(pages(data())[13]).not.toContain('COORDI')
   })
 

@@ -106,9 +106,11 @@ export function lettersOf(record: Holder, words: PassportWord[], me: { name?: st
   const open = record.term.is_current
   const mine = committeesOfRecord(record)
 
-  const general = letters('coordis', null, of('coordis', null).slice(0, 1), true)
-  // what the inductors write back to all the coordis: only whoever coordinates a committee gets it
-  if (mine.some((c) => c.lead)) general.push(...letters('from_inductors', null, of('from_inductors', null).slice(0, 1), open))
+  // the coordis write to their inductors and do not get their own letter: they get the one the inductors write back to all of them
+  const coordi = mine.some((c) => c.lead)
+  const general = coordi
+    ? letters('from_inductors', null, of('from_inductors', null).slice(0, 1), open)
+    : letters('coordis', null, of('coordis', null).slice(0, 1), true)
   // the one of the coordi of their career: what is written (the database gives only their group's) and, while it is open, an envelope for who has not
   const written = of('to_group', null).filter((w) => w.coordi_id !== id)
   const waiting = open ? (me.coordis ?? []).filter((c) => c.id !== id && !written.some((w) => w.coordi_id === c.id)) : []

@@ -641,7 +641,7 @@ describe('Pasaporte (step 8): the words of the passports, each signed by its aut
     const record = { term_id: 't1', passport_id: 'yo', committee: 'caos', committee_lead: false, term: { name: '2710', is_current: true } }
     const kinds = (r: typeof record, words: PassportWord[] = []) => { const l = lettersOf(r, words); return [...l.general, ...Object.values(l.byCommittee).flat()].map((x) => x.kind) }
     expect(kinds(record)).toEqual(['coordis', 'committee'])
-    expect(kinds({ ...record, committee_lead: true })).toEqual(['coordis', 'from_inductors', 'from_group', 'to_lead']) // only whoever coordinates reads what the committee and the group wrote, and gets no envelope from themselves
+    expect(kinds({ ...record, committee_lead: true })).toEqual(['from_inductors', 'from_group', 'to_lead']) // only whoever coordinates reads what the committee and the group wrote, and gets no envelope from themselves
     expect(kinds({ ...record, committee: 'bienvenida' })).toEqual(['coordis', 'committee', 'from_neos'])
     expect(kinds({ ...record, term: { name: '2700', is_current: false } })).toEqual(['coordis', 'committee']) // an old induction waits for nothing new
     const two: PassportWord[] = [{ term_id: 't1', kind: 'committee', committee: 'caos', coordi_id: 'a', message: '1' }, { term_id: 't1', kind: 'committee', committee: 'caos', coordi_id: 'm', message: '2' }, { term_id: 't1', kind: 'to_group', committee: null, coordi_id: 'a', message: '3' }]
@@ -655,7 +655,7 @@ describe('Pasaporte (step 8): the words of the passports, each signed by its aut
     const neos: PassportWord[] = [{ term_id: 't1', kind: 'from_neos', committee: 'bienvenida', coordi_id: 'yo', message: 'para mí' }, { term_id: 't1', kind: 'from_neos', committee: 'bienvenida', coordi_id: 'otro', message: 'para otro' }]
     expect(lettersOf({ ...record, committee: 'bienvenida' }, neos, { name: 'Tomi' }).byCommittee.bienvenida.filter((l) => l.kind === 'from_neos').map((l) => [l.title, l.word?.message])).toEqual([['Palabras de los neoinductores para Tomi', 'para mí']])
     const mine = lettersOf({ ...record, committee_lead: true }, [{ term_id: 't1', kind: 'from_group', committee: null, coordi_id: 'yo', message: 'Gracias', author_name: 'Sofi' }], { name: 'Tomi', group: 'Biomec' })
-    expect(mine.general.map((x) => x.title)).toEqual(['Palabras de los coordis para sus inductores', 'Palabras de los inductores para los coordis', 'Palabras de Sofi para Tomi'])
+    expect(mine.general.map((x) => x.title)).toEqual(['Palabras de los inductores para los coordis', 'Palabras de Sofi para Tomi']) // not the one the coordis wrote: it is theirs
     expect(mine.byCommittee.caos.map((x) => x.title)).toEqual(['Palabras del comité Caos para Tomi'])
   })
   it('is addressed to the committee or to the group of careers when it is written to them, and by name when it is for one person', () => {
@@ -688,7 +688,7 @@ describe('Pasaporte (step 8): the words of the passports, each signed by its aut
     const written = career([{ term_id: 't1', kind: 'to_group', committee: null, coordi_id: 's', message: 'Hola', author_name: 'Sara' }])
     expect(written.map((l) => [l.title, l.word?.message])).toEqual([['Carta de Sara', 'Hola']]) // one sheet, not the letter and an envelope
     expect(career([], { ...record, term: { name: '2700', is_current: false } })).toEqual([])
-    expect(lettersOf({ ...record, committee: 'bienvenida', committee_lead: true }, [], me).general.map((l) => l.kind)).toEqual(['coordis', 'from_inductors', 'to_group']) // who only coordinates the Chalecómite is not a coordi of their career
+    expect(lettersOf({ ...record, committee: 'bienvenida', committee_lead: true }, [], me).general.map((l) => l.kind)).toEqual(['from_inductors', 'to_group']) // who only coordinates the Chalecómite is not a coordi of their career
   })
 })
 
