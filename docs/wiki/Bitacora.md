@@ -2,6 +2,10 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## La hoja de tu comité sin el lema (2027-01-02)
+
+Debajo del logo queda solo el nombre del comité: se quitó el lema pequeño («La copa de Dionisio»), en la app y en el PDF.
+
 ## «De inducción» en el índice y los títulos (2027-01-02)
 
 El índice y los títulos dicen «Portada de inducción», «Cierre de inducción», «Coordis de inducción» y «¿Retirar a … de inducción?». Las frases corridas siguen igual.
