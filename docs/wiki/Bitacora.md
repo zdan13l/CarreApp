@@ -1534,3 +1534,9 @@ Revisión de todas las pantallas del corredor en claro y oscuro a 390x844, 375x6
 * La base ya no ve «Puesto por anunciar»: su medalla dice cuántos grupos recibió (dos por ronda, según sus sellos), con el nombre de la base y sus rondas. El podio aparece en una tira cuando se anuncian los resultados.
 * El coordi ve «Coordinaste 2710» y, al anunciar, «Coordinaste N grupos» con el podio.
 * El PDF dibuja lo mismo. No necesita migración. En `/preview/pasaporte-corredor?puesto=1` (o 2, 7) se ve cada medalla.
+
+## El sello cortado en el iPhone y la placa de espera (2027-01-02)
+
+* En iPhone el sello decía «PORTANTE ES SERVIRLE»: Safari no respeta el `textLength` que comprimía la frase sobre el arco, y lo que no cabía se perdía. Ahora cada letra tiene su propio lugar en el círculo y no depende del teléfono.
+* «Resultados por anunciar» deja de parecer un botón: es una placa dorada con un reloj de arena y la línea «Se revelan al cerrar la Carrera» (en teléfonos bajos, solo el título). El PDF dibuja la misma.
+* El pasaporte termina en «Páginas para tus próximas inducciones»: se quitó la hoja vacía que quedaba después (el PDF ya terminaba ahí).
