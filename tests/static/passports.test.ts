@@ -652,6 +652,16 @@ describe('the seal of the theme Mitologías (the picture of the five cultures)',
 })
 })
 
+describe('the cover of an induction', () => {
+  it('says the role and not the career, on the screen and in the PDF', () => {
+    const read = (file: string) => fs.readFileSync(file, 'utf8')
+    expect(read('src/lib/passports.ts')).toContain("runner: 'Corredor', base: 'Base', coordinator: 'Coordinador'")
+    expect(read('src/components/MemberPassport.tsx')).toContain('<p className="theme-role mono">{PASSPORT_COVER_ROLE[role]}</p>')
+    expect(read('src/lib/passportPdf.ts')).toContain('PASSPORT_COVER_ROLE[record.role].toUpperCase()')
+    expect(read('src/index.css')).toMatch(/\.pp-screen \.theme-cover \{[^}]*container-type: size; \}/) // and it fits a short phone: the medal gives way
+  })
+})
+
 describe('the letters are closed envelopes', () => {
   const read = (file: string) => fs.readFileSync(file, 'utf8')
 

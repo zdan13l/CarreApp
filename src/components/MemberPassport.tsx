@@ -9,7 +9,7 @@ import CommitteeStamps, { type StampPalette } from './CommitteeStamps'
 import { assetUrl, generationPicture, sealedGenerationsOf, initialsOf } from '../lib/seals'
 import {
   callName,
-  PASSPORT_ROLE_LONG,
+  PASSPORT_COVER_ROLE,
   personNumber,
   type PassportContextRow,
   type PassportPerson,
@@ -593,7 +593,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
           </div>
           <p className="theme-label mono">Temática</p>
           <h2 className="theme-name">{theme.name}</h2>
-          <p className="theme-role mono">{PASSPORT_ROLE_LONG[role]} · {record.career}</p>
+          <p className="theme-role mono">{PASSPORT_COVER_ROLE[role]}</p>
         </div>
       )
     } else if (spec.kind === 'subtheme') {

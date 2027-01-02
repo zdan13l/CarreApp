@@ -21,7 +21,7 @@ import { stampArtOf, stampSheetsOf, type StampSheet } from './committeeStamps'
 import CommitteeStamps, { type StampPalette } from '../components/CommitteeStamps'
 import { assetUrl, embedSealAssets, generationPicture, generationsOf, initialsOf, sealedGenerationsOf, sealForSeed, sealInkVar } from './seals'
 import { ageOf } from './birthday'
-import { callName, personNumber, PASSPORT_ROLE_LONG } from './passports'
+import { callName, personNumber, PASSPORT_COVER_ROLE } from './passports'
 import { jpegPdf } from './pdf'
 import { mrzText, stampTime } from './stamp'
 import { photoUrl } from './storage'
@@ -668,7 +668,7 @@ function induction(ctx: PageContext, record: MemberRecord, no: number, total: nu
     ${text(300, 604, 'TEMÁTICA', { size: 13, mono: true, spacing: 7, fill: ON_NIGHT, anchor: 'middle' })}
     ${lines(300, 658, wrap(theme.name.toUpperCase(), 14).slice(0, 2), 50, { size: 48, weight: 800, fill: 'url(#foil)', anchor: 'middle', stretch: true })}
     <path d="M120 724H480" stroke="${GOLD}" stroke-opacity=".55" stroke-dasharray="3 4"/>
-    ${text(300, 744, `${PASSPORT_ROLE_LONG[record.role]} · ${record.career}`.toUpperCase().slice(0, 52), { size: 10.5, mono: true, spacing: 2, fill: ON_NIGHT, anchor: 'middle' })}`
+    ${text(300, 744, PASSPORT_COVER_ROLE[record.role].toUpperCase(), { size: 10.5, mono: true, spacing: 2, fill: ON_NIGHT, anchor: 'middle' })}`
   return page(ctx, l, body, no, total, GOLD)
 }
 

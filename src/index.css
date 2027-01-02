@@ -4333,7 +4333,20 @@ button.pp-icon-btn.ghost:disabled { opacity: .35; }
 .pp-screen .slot-btn { background: color-mix(in srgb, var(--surface-2) 90%, transparent); }
 
 /* portada de la inducción (la temática) */
-.pp-screen .theme-cover { align-items: center; justify-content: center; gap: .3rem; padding-top: .4rem; text-align: center; }
+.pp-screen .theme-cover { align-items: center; justify-content: center; gap: .3rem; padding-top: .4rem; text-align: center; container-type: size; }
+/* en un teléfono bajo cede la medalla: el número arriba y el rol abajo se ven siempre */
+.pp-screen .theme-cover .theme-medallion .seal-btn > * { max-width: max(5rem, calc(100cqh - 13rem)); max-height: max(5rem, calc(100cqh - 13rem)); }
+@media (max-height: 700px) {
+  .pp-screen .theme-cover { gap: .15rem; padding-top: 0; }
+  .pp-screen .theme-cover .theme-rule { margin: 0; }
+  .pp-screen .theme-cover .theme-medallion { margin: .25rem 0 .1rem; }
+  .pp-screen .theme-cover .theme-role { margin-top: .35rem; padding-top: .4rem; }
+}
+@media (max-height: 600px) {
+  .pp-screen .theme-cover .theme-number { font-size: 2.8rem; }
+  .pp-screen .theme-cover .theme-name { font-size: 1.8rem; }
+  .pp-screen .theme-cover .theme-rule { display: none; }
+}
 .theme-kicker { margin: 0; color: var(--text-faint); font-size: .8125rem; font-weight: 700; letter-spacing: .5em; text-indent: .5em; text-transform: uppercase; }
 .theme-number { margin: 0; color: var(--culture-ink); font-stretch: 76%; font-weight: 800; font-size: 4.8rem; line-height: .9; letter-spacing: .02em; }
 .theme-rule { display: flex; align-items: center; gap: .6rem; width: 11rem; margin: .35rem 0; color: var(--gold-ink); }

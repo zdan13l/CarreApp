@@ -9,7 +9,8 @@ import { foldKeepingEnye, USERNAME_PATTERN } from './username'
 export type PassportRole = 'runner' | 'base' | 'coordinator'
 export const PASSPORT_ROLES: PassportRole[] = ['runner', 'base', 'coordinator']
 export const PASSPORT_ROLE_LABEL: Record<PassportRole, string> = { runner: 'Corredor', base: 'Base', coordinator: 'Coordi' }
-export const PASSPORT_ROLE_LONG: Record<PassportRole, string> = { runner: 'Corredor', base: 'Inductor de base', coordinator: 'Coordi de carrera' }
+// what the cover of an induction says the person was: the role and nothing else (their career is already on the other sheets)
+export const PASSPORT_COVER_ROLE: Record<PassportRole, string> = { runner: 'Corredor', base: 'Base', coordinator: 'Coordinador' }
 
 export interface TermRow {
   id: string
