@@ -2,6 +2,10 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El índice del pasaporte cabe en la pantalla (2027-01-01)
+
+- Un título largo ensanchaba todo el capítulo y los números de página quedaban fuera. Ahora las filas no pasan del ancho del teléfono y el título largo baja a una segunda línea.
+
 ## Los sobres dicen de dónde vienen (2027-01-01)
 
 - Carta de un comité: cinta del color del comité y su logo en el lacre (dorado para quien lo coordina). Arriba, solo el nombre del comité.
