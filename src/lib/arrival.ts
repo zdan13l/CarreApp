@@ -18,7 +18,7 @@ export interface PassportResult {
   teams?: number
   matches?: ArrivalMatch[]
   podium?: { place: number; team: string }[]
-  awards?: string[] // what was earned in the Carrera: 'barra', 'pregunta', 'minijuego', 'sweep', 'punctual', 'judge' (migration 0079)
+  awards?: string[] // what was earned in the Carrera: 'barra', 'pregunta', 'minijuego', 'sweep', 'punctual', 'judge' (migration 0079) and the ones to laugh at: 'bottom', 'lost-barra', 'lost-pregunta', 'lost-minijuego', 'swept', 'late' and, for a base, 'express', 'stayed', 'woken', 'intense', 'var' (0083)
 }
 
 export type Arrival = { state: 'announced'; result: PassportResult } | { state: 'pending' } | { state: 'none' }

@@ -6,7 +6,7 @@ import SealModal from './SealModal'
 // All the milestones, in a window opened from the suitcase of the passport: what has been earned, what is on its way (the closest first) and what
 // has not started, each with how it is won. Tapping one shows its sticker big.
 const INKS: Record<MilestoneFamily, string> = {
-  journey: 'var(--ink-1)', role: 'var(--ink-3)', lead: 'var(--stamp-gold)', committees: 'var(--ink-4)', passport: 'var(--ink-2)', glory: 'var(--stamp-gold)', memory: 'var(--ink-5)',
+  journey: 'var(--ink-1)', role: 'var(--ink-3)', lead: 'var(--stamp-gold)', committees: 'var(--ink-4)', passport: 'var(--ink-2)', glory: 'var(--stamp-gold)', flops: 'var(--ink-2)', memory: 'var(--ink-5)',
 }
 
 const TABS: { key: MilestoneTab; label: string; empty: string }[] = [

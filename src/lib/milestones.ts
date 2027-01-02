@@ -3,7 +3,7 @@
 import type { MemberPassportData, MemberRecord } from '../components/MemberPassport'
 import { COMMITTEES, committeeOf, committeesOfRecord } from './committees'
 
-export type MilestoneFamily = 'journey' | 'role' | 'lead' | 'committees' | 'glory' | 'passport' | 'memory'
+export type MilestoneFamily = 'journey' | 'role' | 'lead' | 'committees' | 'glory' | 'flops' | 'passport' | 'memory'
 
 export const FAMILY_NAMES: Record<MilestoneFamily, string> = {
   journey: 'El viaje',
@@ -11,6 +11,7 @@ export const FAMILY_NAMES: Record<MilestoneFamily, string> = {
   lead: 'Coordis',
   committees: 'Tus comités',
   glory: 'La Carrera',
+  flops: 'Los osos',
   passport: 'Tu pasaporte',
   memory: 'Recuerdos',
 }
@@ -31,16 +32,18 @@ const coordi = <K extends string>(committee: K) =>
 
 // in the order they are listed
 const DEFS = [
-  { key: 'vest', family: 'journey', name: 'El chaleco', need: 1, what: 'Tu primera inducción como inductor: te pusiste el chaleco.', how: 'Vive tu primera inducción.' },
-  { key: 'hoodie', family: 'journey', name: 'El saco', need: 2, what: 'Volviste: tu segunda inducción, ya con saco.', how: 'Regresa a una segunda inducción.' },
-  { key: 'traveller', family: 'journey', name: 'Viajero frecuente', need: 3, what: 'Tres inducciones sirviendo a los neos. Ya conoces el camino.', how: 'Completa tres inducciones.' },
+  { key: 'vest', family: 'journey', name: 'Chalequito', need: 1, what: 'Tu primera inducción como inductor: te pusiste el chaleco.', how: 'Vive tu primera inducción.' },
+  { key: 'hoodie', family: 'journey', name: 'Saco', need: 2, what: 'Volviste: tu segunda inducción, ya con saco.', how: 'Regresa a una segunda inducción.' },
+  { key: 'traveller', family: 'journey', name: 'Viejito', need: 3, what: 'Tres inducciones sirviendo a los neos. Ya conoces el camino.', how: 'Completa tres inducciones.' },
   { key: 'legend', family: 'journey', name: 'Leyenda', need: 5, what: 'Cinco inducciones: ya eres parte de la historia.', how: 'Completa cinco inducciones.' },
+  { key: 'ancestor', family: 'journey', name: 'Ancestro', need: 1, what: 'Ya no eres inductor: ahora los demás cuentan tus historias.', how: 'Llega el día en que dejes de ser inductor.' },
 
   { key: 'runner', family: 'role', name: 'En la pista', need: 1, what: 'Corriste una Carrera al lado de un grupo de neos.', how: 'Corre una Carrera con un grupo.' },
   { key: 'base', family: 'role', name: 'Guardián de base', need: 1, what: 'Atendiste una base y viste llegar a los grupos.', how: 'Atiende una base en una Carrera.' },
   { key: 'bothsides', family: 'role', name: 'Los dos lados', need: 2, what: 'Has corrido y has atendido base: sabes cómo se vive desde ambos lados.', how: 'Corre una Carrera y atiende una base en otra.' },
   { key: 'judge', family: 'role', name: 'Juez impecable', need: 1, what: 'En tu base no hubo que corregir ni un punto.', how: 'Atiende una base sin que haya que corregir sus puntos.' },
   { key: 'fullhouse', family: 'role', name: 'Casa llena', need: 10, what: 'Diez cruces jugados en tus bases.', how: 'Atiende diez cruces en tus bases.' },
+  { key: 'express', family: 'role', name: 'Exprés', need: 1, repeats: true, what: 'Tu base fue la más rápida: los grupos entraban y salían.', how: 'Que tu base sea la que menos se demore en sus cruces.' },
 
   coordi('conzumo'),
   coordi('carrera'),
@@ -48,7 +51,6 @@ const DEFS = [
   coordi('bienvenida'),
   coordi('caos'),
   coordi('clausura'),
-  { key: 'captain', family: 'lead', name: 'Capitán', need: 2, what: 'Coordinaste en dos inducciones.', how: 'Coordina un comité en dos inducciones.' },
 
   { key: 'chameleon', family: 'committees', name: 'Camaleón', need: 3, what: 'Has estado en tres comités distintos.', how: 'Pasa por tres comités distintos.' },
   { key: 'allsix', family: 'committees', name: 'Vuelta completa', need: 6, what: 'Pasaste por todos los comités de la inducción.', how: 'Pasa por todos los comités.' },
@@ -65,8 +67,24 @@ const DEFS = [
   { key: 'comeback', family: 'glory', name: 'Remontada', need: 1, what: 'Empezaron perdiendo y terminaron en el podio.', how: 'Pierde el primer cruce y termina en el podio.' },
   { key: 'punctual', family: 'glory', name: 'Puntuales', need: 1, what: 'Todos tus cruces empezaron a tiempo.', how: 'Termina una Carrera sin que ningún cruce tuyo empiece tarde.' },
 
+  // the other side of the Carrera, to laugh at it
+  { key: 'firstloss', family: 'flops', name: 'Casi casi', need: 1, what: 'Tu grupo perdió un cruce contigo al lado. Casi, casi.', how: 'Pierde un cruce con tu grupo.' },
+  { key: 'jinxed', family: 'flops', name: 'Salados', need: 3, what: 'Tres cruces perdidos seguidos. Alguien que les haga una limpia.', how: 'Pierde tres cruces seguidos en una Carrera.' },
+  { key: 'fourth', family: 'flops', name: 'Cuarto, qué rabia', need: 1, what: 'Tu grupo quedó cuarto: el podio estaba ahí mismo.', how: 'Queda de cuarto en una Carrera.' },
+  { key: 'bottom', family: 'flops', name: 'El sótano', need: 1, what: 'Tu grupo quedó entre los tres últimos. Alguien tenía que hacerlo.', how: 'Queda entre los tres últimos de una Carrera.' },
+  { key: 'lostbarra', family: 'flops', name: 'Afónicos', need: 1, repeats: true, what: 'Tu grupo fue el que más barras perdió en la Carrera.', how: 'Que tu grupo sea el que más barras pierda en una Carrera.' },
+  { key: 'lostpregunta', family: 'flops', name: 'En blanco', need: 1, repeats: true, what: 'Tu grupo fue el que más preguntas perdió en la Carrera.', how: 'Que tu grupo sea el que más preguntas pierda en una Carrera.' },
+  { key: 'lostminijuego', family: 'flops', name: 'Troncos', need: 1, repeats: true, what: 'Tu grupo fue el que más minijuegos perdió en la Carrera.', how: 'Que tu grupo sea el que más minijuegos pierda en una Carrera.' },
+  { key: 'swept', family: 'flops', name: 'Trapeados', need: 1, what: 'Tu grupo perdió un cruce 3 a 0. Trapearon con ustedes.', how: 'Pierde las tres pruebas de un mismo cruce.' },
+  { key: 'late', family: 'flops', name: 'Cinco minuticos', need: 1, what: 'Un cruce tuyo empezó tarde. «Ya vamos llegando».', how: 'Que un cruce de tu grupo empiece tarde.' },
+  { key: 'stayed', family: 'flops', name: 'Se quedaron a vivir', need: 1, repeats: true, what: 'En tu base los cruces duraron más que en ninguna. Ya les iban a cobrar arriendo.', how: 'Que tu base sea la que más se demore en sus cruces.' },
+  { key: 'woken', family: 'flops', name: 'Despierten', need: 1, what: 'El coordi les tuvo que mandar un afán. ¿Siguen ahí?', how: 'Que el coordi tenga que apurar a tu base.' },
+  { key: 'intense', family: 'flops', name: 'Intensos', need: 1, repeats: true, what: 'Ninguna base apuró tanto a los grupos como la tuya.', how: 'Que tu base sea la que más apure a los grupos.' },
+  { key: 'var', family: 'flops', name: 'Llamen al VAR', need: 1, what: 'Hubo que corregir un punto de tu base.', how: 'Que haya que corregir un punto de tu base.' },
+
   { key: 'stamps', family: 'passport', name: 'Cazasellos', need: 10, what: 'Diez sellos de bases en tu pasaporte.', how: 'Junta diez sellos de bases.' },
   { key: 'stamps25', family: 'passport', name: 'Muy sellado', need: 25, what: 'Veinticinco sellos: tu pasaporte ya ha visto de todo.', how: 'Junta veinticinco sellos de bases.' },
+  { key: 'doubleu', family: 'passport', name: 'Doble U', need: 1, what: 'Doble programa: una carrera no te bastaba.', how: 'Estudia doble programa.' },
   { key: 'explorer', family: 'passport', name: 'Explorador', need: 10, what: 'Conoces diez bases distintas.', how: 'Pasa por diez bases distintas.' },
   { key: 'stamps50', family: 'passport', name: 'Sin páginas', need: 50, what: 'Cincuenta sellos de bases. Ya casi no caben.', how: 'Junta cincuenta sellos de bases.' },
 
@@ -128,7 +146,6 @@ export function milestonesOf(data: MemberPassportData): Milestone[] {
   // committees: the different ones, two at once and the ones coordinated
   const doubled = oldest.find((r) => committeesOf(r).length >= 2)
   const busiest: Hits = doubled ? [doubled.term.name, doubled.term.name] : oldest.some((r) => committeesOf(r).length) ? [null] : []
-  const leads: Hits = oldest.filter((r) => committeesOf(r).some((c) => c.lead)).map((r) => r.term.name)
   const leadOf = (committee: string): Hits => oldest.filter((r) => committeesOf(r).some((c) => c.lead && c.key === committee)).map((r) => r.term.name)
   const differentCommittees = firstOfEach(oldest, (r) => committeesOf(r).map((c) => c.key))
 
@@ -149,6 +166,19 @@ export function milestonesOf(data: MemberPassportData): Milestone[] {
     }
   }
   const comebacks: Hits = announced.filter((r) => typeof r.place === 'number' && r.place <= 3 && r.matches[0]?.outcome === 'lost').map((r) => r.term)
+  const losses: Hits = announced.flatMap((r) => r.matches.filter((m) => m.outcome === 'lost').map(() => r.term))
+  let jinx: Hits = []
+  for (const r of announced) {
+    let run: Hits = []
+    for (const m of r.matches) {
+      run = m.outcome === 'lost' ? [...run, r.term] : []
+      if (run.length > jinx.length) jinx = run
+    }
+  }
+  // an ancestor left the induction: it is said on their person, not on any induction
+  const latest = oldest[oldest.length - 1]?.term.name ?? null
+  const ancestor: Hits = data.person.status === 'ancestor' ? [latest] : []
+  const doubleu: Hits = data.person.second_career?.trim() ? [latest] : []
 
   // the team mates of each induction (group, base and committee), and who came back into a team of a later one
   const matesOf = (r: MemberRecord) => (data.people ?? []).filter((p) => p.record_id === r.id && (p.kind === 'partner' || p.kind === 'committee')).map((p) => p.person_id)
@@ -169,6 +199,9 @@ export function milestonesOf(data: MemberPassportData): Milestone[] {
     hoodie: inductions,
     traveller: inductions,
     legend: inductions,
+    ancestor,
+    doubleu,
+    fourth: announced.filter((r) => r.place === 4).map((r) => r.term),
     runner: ran,
     base: hosted,
     bothsides: [...ran.slice(0, 1), ...hosted.slice(0, 1)].sort(byTerm),
@@ -181,7 +214,6 @@ export function milestonesOf(data: MemberPassportData): Milestone[] {
     'lead-bienvenida': leadOf('bienvenida'),
     'lead-caos': leadOf('caos'),
     'lead-clausura': leadOf('clausura'),
-    captain: leads,
     chameleon: differentCommittees,
     allsix: differentCommittees,
     doubleshift: busiest,
@@ -195,6 +227,19 @@ export function milestonesOf(data: MemberPassportData): Milestone[] {
     sweep: awarded('sweep'),
     comeback: comebacks,
     punctual: awarded('punctual'),
+    express: awarded('express'),
+    stayed: awarded('stayed'),
+    woken: awarded('woken'),
+    intense: awarded('intense'),
+    var: awarded('var'),
+    firstloss: losses,
+    jinxed: jinx,
+    bottom: awarded('bottom'),
+    lostbarra: awarded('lost-barra'),
+    lostpregunta: awarded('lost-pregunta'),
+    lostminijuego: awarded('lost-minijuego'),
+    swept: awarded('swept'),
+    late: awarded('late'),
     stamps: seals,
     stamps25: seals,
     explorer: hitsOf(firsts(stampsBy('visited', 'hosted'), (s) => s.base_name ?? '')),
@@ -212,7 +257,7 @@ export function milestonesOf(data: MemberPassportData): Milestone[] {
     const list = hits[d.key]
     const earned = list.length >= need
     const repeats = 'repeats' in d && d.repeats
-    return { ...d, ...(d.family === 'lead' && d.key !== 'captain' ? coordiTexts(d.key.slice('lead-'.length)) : {}), need, have: Math.min(list.length, need), earned, term: earned ? list[need - 1] : null, times: repeats ? list : [] }
+    return { ...d, ...(d.family === 'lead' ? coordiTexts(d.key.slice('lead-'.length)) : {}), need, have: Math.min(list.length, need), earned, term: earned ? list[need - 1] : null, times: repeats ? list : [] }
   })
 }
 

@@ -23,6 +23,8 @@ const SHAPES: Record<MilestoneFamily, string> = {
   committees: 'M0-50L43-25V25L0 50L-43 25V-25Z',
   glory: `M45 0${Array.from({ length: 18 }, (_, i) => `Q${at(53, ((i + 0.5) * Math.PI) / 9)} ${at(45, ((i + 1) * Math.PI) / 9)}`).join('')}Z`,
   passport: 'M-21-48H21L48-21V21L21 48H-21L-48 21V-21Z',
+  // a stamp somebody took a bite out of
+  flops: 'M22.5-42.4A8 8 0 0 0 26-30A8 8 0 0 0 33.5-22A8.5 8.5 0 0 0 45.7-14.8A48 48 0 1 1 22.5-42.4Z',
   memory: 'M-34-46H34Q46-46 46-34V34Q46 46 34 46H-34Q-46 46-46 34V-34Q-46-46-34-46Z',
 }
 const ROSETTE = round(64, (i) => (i % 2 ? 46 : 50))
@@ -30,15 +32,16 @@ const CROWN = 'M-17 -60L-21 -81L-9 -71L0 -87L9 -71L21 -81L17 -60Z'
 
 type Ink = 'blue' | 'green' | 'purple' | 'red' | 'teal' | 'wine' | 'amber' | 'navy'
 const INK_OF: Partial<Record<MilestoneKey, Ink>> = {
-  vest: 'blue', hoodie: 'purple', traveller: 'teal', legend: 'amber',
+  vest: 'blue', hoodie: 'purple', traveller: 'teal', legend: 'amber', ancestor: 'navy',
   runner: 'red', base: 'green', bothsides: 'teal', judge: 'navy', fullhouse: 'wine',
   chameleon: 'green', allsix: 'navy', doubleshift: 'purple',
   firstwin: 'amber', streak: 'red', podium: 'navy', champion: 'amber', barra: 'red', pregunta: 'blue', minijuego: 'purple', sweep: 'teal', comeback: 'wine', punctual: 'green',
+  express: 'teal', stayed: 'green', woken: 'blue', intense: 'red', var: 'purple', doubleu: 'navy', fourth: 'wine', firstloss: 'blue', jinxed: 'navy', bottom: 'green', lostbarra: 'red', lostpregunta: 'purple', lostminijuego: 'wine', swept: 'teal', late: 'amber',
   stamps: 'wine', stamps25: 'blue', explorer: 'green', stamps50: 'purple',
   letter: 'red', capsule: 'teal', company: 'blue', crowd: 'wine', reunion: 'purple',
 }
 
-/** The name cut into lines that fit inside a stamp. */
+/** The name cut into lines that fit inside a stamp: two at most, so a long one gets one letter more per line. */
 export function stickerLines(name: string, max = 10): string[] {
   const out: string[] = []
   for (const word of name.split(' ')) {
@@ -46,7 +49,7 @@ export function stickerLines(name: string, max = 10): string[] {
     if (last && `${last} ${word}`.length <= max) out[out.length - 1] = `${last} ${word}`
     else out.push(word)
   }
-  return out
+  return out.length > 2 && max === 10 ? stickerLines(name, 11) : out
 }
 
 const CONDENSED: CSSProperties = { fontWeight: 900, fontStretch: '72%' }
@@ -175,7 +178,7 @@ export function StickerArt({ milestone, named = false, art = stampArtOf }: ArtPr
               </text>
             </>
           ) : (
-            <text x="0" y="-31" textAnchor="middle" fontSize="6.4" letterSpacing="1.3" className="stamp-text" style={{ ...MONO, fill: ink }}>
+            <text x={family === 'flops' ? -6 : 0} y="-31" textAnchor="middle" fontSize="6.4" letterSpacing="1.3" className="stamp-text" style={{ ...MONO, fill: ink }}>
               INDUCCIÓN
             </text>
           )}

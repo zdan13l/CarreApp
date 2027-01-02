@@ -195,16 +195,253 @@ export const MILESTONE_ART: Partial<Record<MilestoneKey, ReactNode>> = {
       {ground(65)}
     </>
   ),
-  // the wheel of the captain
-  captain: (
+  // a stone head that has seen everything
+  ancestor: (
     <>
-      {line(Array.from({ length: 8 }, (_, i) => `M${at(50, 35, 6, i * 45)}L${at(50, 35, 31, i * 45)}`).join(''), 3.2)}
-      {Array.from({ length: 8 }, (_, i) => <circle key={i} cx={n(50 + 32 * Math.cos((i * Math.PI) / 4))} cy={n(35 + 32 * Math.sin((i * Math.PI) / 4))} r="3.4" fill="currentColor" />)}
-      {ring(50, 35, 21, 5.5)}
-      <circle cx="50" cy="35" r="21" fill="none" stroke={PAPER} strokeWidth="1" strokeDasharray="3 3" />
-      {ring(50, 35, 8, 2.4, { fill: PAPER })}
-      {star(50, 35, 5)}
-      {line('M4 60q6 -5 12 0t12 0M72 60q6 -5 12 0t12 0M8 67q6 -5 12 0t12 0M68 67q6 -5 12 0t12 0', 1.2)}
+      {burst(50, 34, 32, 30, 44)}
+      {washed('M35 6H66Q70 6 70 12L72 34L69 62H33L31 34Q31 6 35 6Z', 2.4, 0.22)}
+      {line('M34 22Q50 16 69 22', 3.2)}
+      {line('M38 28H46M58 28H66', 3.4)}
+      {line('M52 24V44Q52 48 46 47', 2.4)}
+      {line('M40 54Q51 51 63 54', 3)}
+      {line('M31 30H27V46H32M71 30H75V46H70', 1.8)}
+      {line('M42 10L46 16L43 20', 1)}
+      {star(14, 14, 3.4)}
+      {star(86, 20, 2.6)}
+      {line('M10 62q4 -10 8 0M82 62q4 -10 8 0', 1.4)}
+      {ground(65)}
+    </>
+  ),
+  // the dart that missed the target by a hair
+  firstloss: (
+    <>
+      {rays(44, 40, 23, 30, 46, 0.22)}
+      {ring(44, 36, 27, 2.6, { fill: PAPER })}
+      {ring(44, 36, 18, 2)}
+      {ring(44, 36, 9, 2)}
+      {dot(44, 36, 3)}
+      {line('M74 18L93 7', 3.4)}
+      {solid('M68 22L80 12L79 22Z')}
+      {solid('M88 10L90 1L97 5ZM91 10L99 9L95 16Z')}
+      {line('M66 30l5 2M62 20l1 -6M72 27l4 -1', 1.4)}
+      {ground(67)}
+    </>
+  ),
+  // a cloud of its own, raining
+  jinxed: (
+    <>
+      {washed('M26 30C14 30 13 14 27 15C28 3 48 1 53 11C62 4 78 10 74 20C88 18 90 31 78 31Z', 2.4, 0.28)}
+      {line('M29 36L25 44M41 36L37 44M65 36L61 44M76 36L72 44M33 47L31 51M70 47L68 51', 2.2)}
+      {solid('M54 31L44 46H51L46 58L62 40H54L59 31Z')}
+      {bust(26, 54, 5.4)}
+      {line('M22 53l2.6 -1M30 52l-2.6 -1', 1.2)}
+      {ground(70)}
+    </>
+  ),
+  // the turtle that got there last
+  bottom: (
+    <>
+      {rays(48, 52, 19, 32, 50, 0.22)}
+      {washed('M18 50C18 16 72 16 72 50Z', 2.6, 0.26)}
+      {line('M45 24L35 33L38 47M45 24L56 33L53 47M35 33H56M35 33L22 40M56 33L69 40', 1.4)}
+      {washed('M16 50H74L72 55H18Z', 2, 0.35)}
+      {washed('M72 47C76 32 92 30 93 40C93 48 84 50 74 52Z', 2.4, 0.18)}
+      {dot(86, 38, 2)}
+      {line('M83 45Q87 47 91 44', 1.4)}
+      {line('M27 55V63H34M63 55V63H70M18 50L9 53', 3.2)}
+      {line('M4 30H14M2 38H12M6 46H13', 1.4)}
+      {ground(67)}
+    </>
+  ),
+  // the megaphone with no voice left
+  lostbarra: (
+    <>
+      {washed('M14 30L46 15V55L14 41Z', 2.4, 0.22)}
+      <ellipse cx="46" cy="35" rx="5" ry="20" fill={PAPER} stroke="currentColor" strokeWidth="2.4" />
+      {line('M8 30H14V41H8Z', 2, { fill: PAPER })}
+      {line('M22 45L26 61Q27 64 31 63L34 62Q36 61 35 58L32 49', 2.6)}
+      {line('M64 24L86 46M86 24L64 46', 6)}
+      {line('M58 14Q62 8 70 10M74 12Q82 8 90 14', 1.4, { dash: '2 3' })}
+      <text x="72" y="64" textAnchor="middle" fontSize="12" fontWeight="900" className="stamp-text" fill="currentColor">cof</text>
+      {ground(68)}
+    </>
+  ),
+  // a mind gone blank
+  lostpregunta: (
+    <>
+      {washed('M28 8C12 8 10 30 24 34C20 48 40 54 47 45C56 55 76 50 75 38C90 37 92 14 74 13C70 1 50 1 45 9C40 5 32 4 28 8Z', 2.4, 0.1)}
+      {dot(36, 28, 4.6)}
+      {dot(51, 28, 4.6)}
+      {dot(66, 28, 4.6)}
+      {ring(27, 56, 4.4, 1.8, { fill: PAPER })}
+      {ring(17, 64, 2.8, 1.6, { fill: PAPER })}
+      {line('M80 54q4 -6 8 0q-4 6 -8 0M88 54l6 -2M84 51l-2 -5M86 51l3 -4', 1.3)}
+      {line('M70 62q4 -5 2 -9', 0.9, { dash: '2 2' })}
+    </>
+  ),
+  // a log with a face: clumsy as a trunk
+  lostminijuego: (
+    <>
+      {burst(50, 36, 32, 32, 46)}
+      {washed('M31 14H69V62Q50 68 31 62Z', 2.4, 0.22)}
+      <ellipse cx="50" cy="14" rx="19" ry="7" fill={PAPER} stroke="currentColor" strokeWidth="2.4" />
+      <ellipse cx="50" cy="14" rx="12" ry="4.2" fill="none" stroke="currentColor" strokeWidth="1.2" />
+      <ellipse cx="50" cy="14" rx="5" ry="1.8" fill="none" stroke="currentColor" strokeWidth="1.2" />
+      {ring(42, 33, 4.6, 1.8, { fill: PAPER })}
+      {ring(59, 33, 4.6, 1.8, { fill: PAPER })}
+      {dot(43.5, 34, 2)}
+      {dot(57.5, 34, 2)}
+      {line('M41 50Q50 43 60 50', 2.4)}
+      {line('M31 38L18 30L14 36M69 38L82 46L88 42', 3)}
+      {line('M36 20V28M64 44V56M37 52V60', 1.2)}
+      <g transform="rotate(24 86 60)">
+        <rect x="80" y="54" width="12" height="12" rx="2.5" fill={PAPER} stroke="currentColor" strokeWidth="1.8" />
+        {dot(86, 60, 2)}
+      </g>
+      {ground(69)}
+    </>
+  ),
+  // the mop that went over them
+  swept: (
+    <>
+      {line('M70 3L40 40', 4.4)}
+      {washed('M30 38L50 46L46 54L24 45Z', 2.2, 0.35)}
+      {line('M25 46Q14 52 10 64M31 49Q24 56 22 66M37 51Q34 58 35 66M43 53Q45 60 49 65', 2.6)}
+      {washed('M62 44H92L88 65H66Z', 2.2, 0.2)}
+      {line('M62 44Q77 26 92 44', 1.6)}
+      <ellipse cx="77" cy="44" rx="15" ry="3.6" fill={PAPER} stroke="currentColor" strokeWidth="1.8" />
+      {ring(64, 30, 3, 1.4)}
+      {ring(87, 24, 4, 1.4)}
+      {ring(78, 15, 2.4, 1.2)}
+      <text x="22" y="24" textAnchor="middle" fontSize="16" fontWeight="900" letterSpacing="1" className="stamp-text" fill="currentColor">0-3</text>
+      {ground(69)}
+    </>
+  ),
+  // the alarm clock that rang long ago
+  late: (
+    <>
+      {burst(46, 40, 32, 30, 42)}
+      {washed('M22 19C14 13 20 3 31 8Z', 2.4, 0.35)}
+      {washed('M70 19C78 13 72 3 61 8Z', 2.4, 0.35)}
+      {line('M46 13V8M40 7H52', 2.6)}
+      {ring(46, 40, 25, 3.4, { fill: PAPER })}
+      {line(Array.from({ length: 12 }, (_, i) => `M${at(46, 40, 19, i * 30)}L${at(46, 40, 21.5, i * 30)}`).join(''), 1.6)}
+      {line('M46 40L46 27M46 40L33 45', 3)}
+      {dot(46, 40, 3)}
+      {line('M30 61L25 67M62 61L67 67', 3.4)}
+      <text x="80" y="44" textAnchor="middle" fontSize="15" fontWeight="900" className="stamp-text" fill="currentColor">+15</text>
+      {line('M76 20l5 -5M80 27l7 -3M10 24l-5 -4M8 34l-6 -1', 1.6)}
+      {ground(69)}
+    </>
+  ),
+  // the three of the podium and, on the floor, the one who almost got up there
+  fourth: (
+    <>
+      {rays(36, 40, 19, 24, 40, 0.28)}
+      {washed('M24 28H46V65H24Z', 1.8, 0.2)}
+      {line('M4 40H24V65H4ZM46 46H66V65H46Z', 1.8)}
+      <g className="stamp-text" fill="currentColor" textAnchor="middle" fontWeight="900">
+        <text x="35" y="48" fontSize="15">1</text>
+        <text x="14" y="56" fontSize="12">2</text>
+        <text x="56" y="59" fontSize="11">3</text>
+      </g>
+      {star(35, 16, 7)}
+      {bust(83, 44, 7.5)}
+      {line('M79.5 43l2 1M86.5 43l-2 1M80.5 48.5Q83 46.5 85.5 48.5', 1.3)}
+      {solid('M92 44q3.4 5 0 6.6q-3.4 -1.6 0 -6.6Z')}
+      <text x="83" y="29" textAnchor="middle" fontSize="16" fontWeight="900" className="stamp-text" fill="currentColor">4</text>
+      {ground(68)}
+    </>
+  ),
+  // two mortarboards: one career was not enough
+  doubleu: (
+    <>
+      {burst(50, 36, 32, 30, 45)}
+      <g transform="translate(-15 6) rotate(-12 50 30)">
+        {washed('M26 30L50 20L74 30L50 40Z', 2.2, 0.3)}
+        {washed('M37 35V48Q50 56 63 48V35L50 40Z', 2, 0.15)}
+        {line('M30 32V48', 1.6)}
+        {dot(30, 50, 3)}
+      </g>
+      <g transform="translate(15 -6) rotate(12 50 30)">
+        <path d="M26 30L50 20L74 30L50 40ZM37 35V48Q50 56 63 48V35L50 40Z" fill={PAPER} />
+        {washed('M26 30L50 20L74 30L50 40Z', 2.2, 0.3)}
+        {washed('M37 35V48Q50 56 63 48V35L50 40Z', 2, 0.15)}
+        {line('M70 32V48', 1.6)}
+        {dot(70, 50, 3)}
+      </g>
+      <text x="16" y="20" textAnchor="middle" fontSize="14" fontWeight="900" className="stamp-text" fill="currentColor">x2</text>
+      {star(86, 58, 3.4)}
+      {ground(67)}
+    </>
+  ),
+  // a bolt that leaves the flag of the base shaking
+  express: (
+    <>
+      {rays(52, 40, 23, 30, 48, 0.28)}
+      {washed('M58 4L32 40H48L40 66L72 26H54L66 4Z', 2.6, 0.3)}
+      {line('M6 22H28M2 32H24M8 42H26M4 52H30', 2)}
+      {line('M76 40H94M74 50H88M72 60H96', 2)}
+      {star(82, 16, 4)}
+      {ground(68)}
+    </>
+  ),
+  // a sofa and a lamp: they moved in
+  stayed: (
+    <>
+      {washed('M22 36Q22 26 32 26H60Q70 26 70 36V48H22Z', 2.2, 0.16)}
+      {washed('M12 38Q22 36 22 46V50H70V46Q70 36 80 38Q84 40 80 46V60H12V46Q8 40 12 38Z', 2.4, 0.28)}
+      {line('M46 28V50', 1.4)}
+      {line('M18 60V65M74 60V65', 3)}
+      {washed('M82 14H96L93 24H85Z', 1.8, 0.35)}
+      {line('M89 24V64M83 64H95', 2)}
+      {line('M34 6H52V19H34Z', 1.6, { fill: PAPER })}
+      {line('M37 16L41 11L44 14L46 12L49 16', 1.2)}
+      {ground(68)}
+    </>
+  ),
+  // fast asleep in the middle of the Carrera
+  woken: (
+    <>
+      {washed('M10 38Q10 30 18 30H30Q38 30 38 38V44H10Z', 2, 0.14)}
+      <circle cx="29" cy="36" r="10" fill={PAPER} stroke="currentColor" strokeWidth="2" />
+      {line('M23.5 35q2.5 2.4 5 0M31.5 35q2.5 2.4 5 0M27 41q2.5 -1.6 5 0', 1.4)}
+      {washed('M20 48Q40 38 62 45Q80 40 90 48V58H20Z', 2.4, 0.28)}
+      {line('M8 24V64M8 58H92V64', 2.6)}
+      <g className="stamp-text" fill="currentColor" fontWeight="900">
+        <text x="46" y="30" fontSize="11">z</text>
+        <text x="57" y="22" fontSize="15">z</text>
+        <text x="71" y="13" fontSize="19">Z</text>
+      </g>
+      {ground(68)}
+    </>
+  ),
+  // the whistle that never stops
+  intense: (
+    <>
+      {burst(44, 42, 32, 28, 42)}
+      {washed('M44 22H82V36H64A21 21 0 1 1 44 22Z', 2.6, 0.26)}
+      {ring(43, 43, 9, 2.4, { fill: PAPER })}
+      {dot(43, 43, 3.4)}
+      {line('M52 22V16H62V22', 2)}
+      {ring(20, 22, 7, 2)}
+      {line('M25 27L31 31', 2)}
+      {line('M86 22L96 14M88 29H99M86 37L95 44', 2.4)}
+      <text x="81" y="64" textAnchor="middle" fontSize="15" fontWeight="900" className="stamp-text" fill="currentColor">¡YA!</text>
+      {ground(68)}
+    </>
+  ),
+  // the screen where the play is looked at again
+  var: (
+    <>
+      {rays(50, 34, 23, 38, 52, 0.25)}
+      {washed('M14 8H86Q90 8 90 12V52Q90 56 86 56H14Q10 56 10 52V12Q10 8 14 8Z', 2.8, 0.22)}
+      {line('M17 15H83V49H17Z', 1.6, { fill: PAPER })}
+      <text x="50" y="41" textAnchor="middle" fontSize="24" fontWeight="900" letterSpacing="1" className="stamp-text" fill="currentColor">VAR</text>
+      {dot(23, 21, 2.6)}
+      {line('M50 56V63M34 65H66', 3)}
+      {star(5, 66, 3)}
+      {star(95, 66, 3)}
     </>
   ),
   // a chameleon on its branch

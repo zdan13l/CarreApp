@@ -13,12 +13,12 @@ const of = (d: MemberPassportData, key: MilestoneKey) => milestonesOf(d).find((m
 const earned = (d: MemberPassportData) => milestonesOf(d).filter((m) => m.earned).map((m) => m.key)
 
 describe('the milestones a person collects', () => {
-  it('there are thirty-eight, and a new person has only the vest', () => {
+  it('there are fifty-three, and a new person has only the vest', () => {
     const all = milestonesOf(data({ records: [record('a', '2710')] }))
-    expect(MILESTONE_COUNT).toBe(38)
-    expect(all).toHaveLength(38)
-    expect(new Set(all.map((m) => m.key)).size).toBe(38)
-    expect(Object.keys(FAMILY_NAMES).map((f) => all.filter((m) => m.family === f).length)).toEqual([4, 5, 7, 3, 10, 4, 5])
+    expect(MILESTONE_COUNT).toBe(53)
+    expect(all).toHaveLength(53)
+    expect(new Set(all.map((m) => m.key)).size).toBe(53)
+    expect(Object.keys(FAMILY_NAMES).map((f) => all.filter((m) => m.family === f).length)).toEqual([5, 6, 6, 3, 10, 13, 5, 5])
     expect(earned(data({ records: [record('a', '2710')] }))).toEqual(['vest'])
   })
 
@@ -66,7 +66,6 @@ describe('the milestones a person collects', () => {
     expect(of(d, 'lead-caos')).toMatchObject({ earned: true, term: '2810' })
     expect(of(d, 'lead-conzumo').earned).toBe(false)
     expect(of(d, 'lead-carrera')).toMatchObject({ earned: true, term: '2710' }) // coordinated a whole Carrera
-    expect(of(d, 'captain')).toMatchObject({ earned: true, term: '2810' })
   })
 
   it('stamps and different bases', () => {
@@ -90,6 +89,37 @@ describe('the milestones a person collects', () => {
     for (const key of ['firstwin', 'streak', 'podium', 'comeback', 'barra', 'sweep', 'punctual', 'capsule'] as const) expect(of(after, key).earned, key).toBe(true)
     for (const key of ['champion', 'pregunta', 'minijuego', 'judge'] as const) expect(of(after, key).earned, key).toBe(false)
     expect(of(after, 'capsule').term).toBe('2730')
+  })
+
+  it('the ones to laugh at: losing, three in a row, the bottom of the table, 0 to 3 and arriving late', () => {
+    const records = [record('a', '2710')]
+    const matches = ['won', 'lost', 'lost', 'lost'].map((outcome, i) => ({ round: i + 1, base: 'Atrio', rival: 'x', outcome }))
+    const d = data({ records, results: [{ record_id: 'a', announced: true, place: 20, matches, awards: ['bottom', 'lost-barra', 'swept', 'late'] }] })
+    for (const key of ['firstloss', 'jinxed', 'bottom', 'lostbarra', 'swept', 'late'] as const) expect(of(d, key).earned, key).toBe(true)
+    for (const key of ['lostpregunta', 'lostminijuego', 'comeback'] as const) expect(of(d, key).earned, key).toBe(false)
+    const short = data({ records, results: [{ record_id: 'a', announced: true, place: 5, matches: matches.slice(0, 3), awards: [] }] })
+    expect(of(short, 'jinxed')).toMatchObject({ earned: false, have: 2, need: 3 })
+  })
+
+  it('fourth is just outside the podium, and a double program is its own milestone', () => {
+    const records = [record('a', '2710')]
+    const placed = (place: number) => data({ records, results: [{ record_id: 'a', announced: true, place, matches: [], awards: [] }] })
+    expect(of(placed(4), 'fourth')).toMatchObject({ earned: true, term: '2710' })
+    for (const place of [3, 5]) expect(of(placed(place), 'fourth').earned).toBe(false)
+    expect(of(data({ records }), 'doubleu').earned).toBe(false)
+    expect(of(data({ person: { inductions: 1, second_career: 'Derecho' }, records }), 'doubleu')).toMatchObject({ earned: true, term: '2710', name: 'Doble U' })
+  })
+
+  it('a base earns its own: the fastest, the slowest, hurried, hurrying and corrected', () => {
+    const d = data({ records: [record('a', '2710', { role: 'base' })], results: [{ record_id: 'a', announced: true, place: null, matches: [], awards: ['express', 'stayed', 'woken', 'intense', 'var'] }] })
+    for (const key of ['express', 'stayed', 'woken', 'intense', 'var'] as const) expect(of(d, key), key).toMatchObject({ earned: true, term: '2710' })
+    expect(stickerLines('Se quedaron a vivir')).toEqual(['Se quedaron', 'a vivir'])
+  })
+
+  it('who left the induction is an ancestor', () => {
+    expect(of(data({ records: [record('a', '2710')] }), 'ancestor').earned).toBe(false)
+    const d = data({ person: { inductions: 1, status: 'ancestor' }, records: [record('a', '2710')] })
+    expect(of(d, 'ancestor')).toMatchObject({ earned: true, term: '2710', name: 'Ancestro' })
   })
 
   it('the winners of an item win it again every Carrera: one stamp in the suitcase each time', () => {
