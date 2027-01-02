@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Coordis e inductores, en una sola caja (2027-01-02)
+
+- En el paso «Pasaporte», la carta de los coordis a sus inductores y la respuesta del inductor representante van juntas, en una caja partida en dos, como las de comités y grupos de carrera.
+- Los coordis ya no ven en su pasaporte la carta que ellos escriben: en su lugar les llega la de los inductores. **La migración 0081** hace que la base tampoco se la entregue.
+
 ## La carta de los inductores a los coordis (2027-01-02)
 
 - En el paso «Pasaporte» hay un apartado nuevo, «Para los coordis»: una persona que no es coordi escribe en nombre de los inductores del semestre. La reciben los coordis de esa inducción, justo después de la carta general, con el saludo «Coordis».
