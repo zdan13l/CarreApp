@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Al Chalecómite le firma toda la generación (2027-01-02)
+
+- Lo que los neoinductores le escriben a cada persona del Chalecómite ya no lo firma una persona: lo firma toda su generación (en 2710, Minichips), en cada inducción con la generación que entró en ese semestre. En el panel no se elige autor.
+- **La migración 0082** hace que la base ponga esa firma siempre y firme así lo que ya estaba escrito.
+
 ## Coordis e inductores, en una sola caja (2027-01-02)
 
 - La explicación del paso «Pasaporte» ya no dice quién le escribe a quién: cuenta que son pequeños mensajes que guardan lo mucho que se hizo en la inducción. La caja «Toda la inducción» va sin símbolo.
