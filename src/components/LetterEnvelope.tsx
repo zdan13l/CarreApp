@@ -1,16 +1,25 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
 // The sheet of a letter is a closed envelope: it says who it is for and who sends it, and not one word of what it says. Tapping it breaks the seal,
 // lifts the flap and draws the paper out; then the letter is read full screen (LetterReader). A letter nobody has written yet cannot be opened.
+// The envelope also shows where it comes from (`dress`): one of the group of careers has a golden frame and the wax in the colour of the group, one
+// of a committee a ribbon in its colour with its logo on the seal; on top only its name. The others (all the coordis, the past self) go plain.
 const OPENING_MS = 900
 
-export default function LetterEnvelope({ term, title, from, to, waiting, mark, onOpen }: {
+export interface LetterDress {
+  kind: 'career' | 'committee'
+  name: string
+  colour: string // a CSS colour (a token or the one the coordi picked)
+}
+
+export default function LetterEnvelope({ term, title, from, to, waiting, mark, dress, onOpen }: {
   term: string
   title: string // «Palabras de X para Y»
   from: string // «de los coordis»
   to: string // what the reader is called
   waiting: string | null // what the sheet says while nobody has written the letter
   mark: ReactNode // the symbol pressed into the seal
+  dress?: LetterDress
   onOpen: () => void
 }) {
   const [opening, setOpening] = useState(false)
@@ -39,7 +48,9 @@ export default function LetterEnvelope({ term, title, from, to, waiting, mark, o
       <svg className="env-flap" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 0L50 100L100 0Z" />
       </svg>
-      <span className="env-kicker mono">{waiting ? 'Carta por llegar' : 'Carta sellada'} · {term}</span>
+      {dress?.kind === 'committee' && <span className="env-ribbon" aria-hidden="true" />}
+      {dress?.kind === 'career' && <span className="env-frame" aria-hidden="true" />}
+      <span className="env-kicker mono">{dress?.name ?? `${waiting ? 'Carta por llegar' : 'Carta sellada'} · ${term}`}</span>
       <span className="env-seal" aria-hidden="true">
         <span>{mark}</span>
       </span>
@@ -52,7 +63,7 @@ export default function LetterEnvelope({ term, title, from, to, waiting, mark, o
   )
 
   return (
-    <div className="envelope-wrap">
+    <div className={`envelope-wrap${dress ? ` dress-${dress.kind}` : ''}`} style={dress ? ({ '--dress': dress.colour } as CSSProperties) : undefined}>
       <h2 className="sr-only">{title}</h2>
       {waiting ? (
         <div className="envelope waiting">{face}</div>

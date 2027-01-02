@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import type { LetterDress } from './LetterEnvelope'
 import Signature from './Signature'
 
 // A letter taken out of its envelope: the whole screen is the paper, long letters scroll, the size of the words can be chosen (and this phone
@@ -12,7 +13,7 @@ const savedSize = () => {
   return Number.isInteger(n) && n >= 0 && n < SIZES.length ? n : 1
 }
 
-export default function LetterReader({ term, title, from, to, message, signature, signOff, author, mark, style, onClose }: {
+export default function LetterReader({ term, title, from, to, message, signature, signOff, author, mark, dress, style, onClose }: {
   term: string
   title: string
   from: string
@@ -22,6 +23,7 @@ export default function LetterReader({ term, title, from, to, message, signature
   signOff: string
   author: string | null
   mark: ReactNode
+  dress?: LetterDress // the seal at the end wears what the envelope wore
   style?: CSSProperties
   onClose: () => void
 }) {
@@ -50,7 +52,7 @@ export default function LetterReader({ term, title, from, to, message, signature
   }
 
   return (
-    <div className="letter-reader" role="dialog" aria-modal="true" aria-label={title} style={style}>
+    <div className={`letter-reader${dress ? ` dress-${dress.kind}` : ''}`} role="dialog" aria-modal="true" aria-label={title} style={dress ? ({ ...style, '--dress': dress.colour } as CSSProperties) : style}>
       <header>
         <button ref={close} type="button" className="reader-close" onClick={onClose} aria-label="Cerrar la carta">
           <X size={22} aria-hidden="true" />

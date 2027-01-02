@@ -35,7 +35,7 @@ import { groupLogoOf } from '../lib/groupLogo'
 import { isStampSeen, markStampsSeen } from '../lib/stampSeen'
 import CruzClaver from './CruzMedal'
 import Insignia from './Insignia'
-import LetterEnvelope from './LetterEnvelope'
+import LetterEnvelope, { type LetterDress } from './LetterEnvelope'
 import LetterReader from './LetterReader'
 import NextStop from './NextStop'
 import { spotOf, STAMPS_PER_PAGE } from '../lib/visaSpots'
@@ -737,12 +737,20 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
       // the sheet is the closed envelope: nothing of what it says is on it
       const { kind, committee: of, title, from, group, word: written } = spec.letter
       const to = readerOf(data, record).name
-      const mark = symbol ? <span className="mark-symbol" style={{ '--symbol': `url(${assetUrl(symbol)})` } as CSSProperties} /> : <CultureEmblem culture={ornament} size={64} />
+      // the envelope says where it comes from: a committee (its colour and its logo, golden for who coordinates it) or the group of careers of the
+      // person (its colour, with the symbol of the subtheme of that career in this induction)
+      const host = of ? committeeOf(of) : null
+      const dress: LetterDress | undefined = host
+        ? { kind: 'committee', name: host.name, colour: committeeColour(host.key, host.ink, host.color) }
+        : group ? { kind: 'career', name: group, colour: groupLogoOf(record.career, CAREERS).colour } : undefined
+      const mark = host ? (
+        <CommitteeLogo committee={host.key} gold={committeesOfRecord(record).some((m) => m.key === host.key && m.lead)} tone="blanco" nameless size={90} />
+      ) : symbol ? <span className="mark-symbol" style={{ '--symbol': `url(${assetUrl(symbol)})` } as CSSProperties} /> : <CultureEmblem culture={ornament} size={64} />
       articleClass += ' envelope-leaf'
-      content = <LetterEnvelope term={record.term.name} title={title} from={from} to={to} waiting={written ? null : emptyLetter(kind, spec.letter.author)} mark={mark} onOpen={() => setReading(true)} />
+      content = <LetterEnvelope term={record.term.name} title={title} from={from} to={to} waiting={written ? null : emptyLetter(kind, spec.letter.author)} mark={mark} dress={dress} onOpen={() => setReading(true)} />
       if (reading && written) {
         letter = (
-          <LetterReader term={record.term.name} title={title} from={from} to={to} message={written.message} signature={signatureOf(written)} signOff={signOff(kind, of, group)} author={written.author_name ?? null} mark={mark} style={articleStyle} onClose={() => setReading(false)} />
+          <LetterReader term={record.term.name} title={title} from={from} to={to} message={written.message} signature={signatureOf(written)} signOff={signOff(kind, of, group)} author={written.author_name ?? null} mark={mark} dress={dress} style={articleStyle} onClose={() => setReading(false)} />
         )
       }
     } else if (spec.kind === 'closing') {

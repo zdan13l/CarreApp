@@ -8,9 +8,9 @@ import { useTheme } from '../lib/theme'
  * The logo of a committee: ONE drawing for ever (public/comites). The golden one is for the people who coordinate the committee, everyone else gets
  * it in the colour of the committee. A logo made in the seal workshop from a picture (`logoPath`) is drawn on the spot over the same template, and the six
  * files are drawn without their name (and the name of the committee written over them) as soon as a committee is renamed: logo and committee carry the same name. It goes on a white background in the light theme and on a black one in the dark theme (`tone` forces one). A
- * committee without a logo (one the coordinator added) shows a ring with its initial.
+ * committee without a logo (one the coordinator added) shows a ring with its initial. `nameless` leaves the name out, for where it is already written.
  */
-export default function CommitteeLogo({ committee, gold = false, size = 96, label, className, tone }: { committee: string; gold?: boolean; size?: number; label?: string; className?: string; tone?: LogoTone }) {
+export default function CommitteeLogo({ committee, gold = false, size = 96, label, className, tone, nameless = false }: { committee: string; gold?: boolean; size?: number; label?: string; className?: string; tone?: LogoTone; nameless?: boolean }) {
   const [theme] = useTheme()
   const c = committeeOf(committee)
   const name = label ?? `Logo del comité ${c?.name ?? committee}`
@@ -22,10 +22,10 @@ export default function CommitteeLogo({ committee, gold = false, size = 96, labe
   const drawn = useMemo(() => {
     if (!c) return null
     const ink = gold ? 'gold' : (colour ?? 'gold')
-    if (art) return committeeLogoSvg({ art, name: c.name, ink, surface, uid }, size)
-    if (renamed) return committeeLogoSvg({ baked: bakedLogoUrl(c.key, gold, surface), name: c.name, ink, surface, uid }, size)
+    if (art) return committeeLogoSvg({ art, name: nameless ? '' : c.name, ink, surface, uid }, size)
+    if (renamed && !nameless) return committeeLogoSvg({ baked: bakedLogoUrl(c.key, gold, surface), name: c.name, ink, surface, uid }, size)
     return null
-  }, [c, art, renamed, gold, colour, surface, uid, size])
+  }, [c, art, renamed, gold, colour, surface, uid, size, nameless])
   if (drawn) return <span role="img" aria-label={name} className={`committee-logo ${className ?? ''}`} style={{ flex: 'none', display: 'inline-block', width: size, height: size, lineHeight: 0 }} dangerouslySetInnerHTML={{ __html: drawn }} />
   if (!hasFileLogo(committee)) {
     return (
@@ -36,5 +36,5 @@ export default function CommitteeLogo({ committee, gold = false, size = 96, labe
       </svg>
     )
   }
-  return <img src={logoUrl(committee, gold, surface)} width={size} height={size} alt={name} className={`committee-logo ${className ?? ''}`} loading="lazy" decoding="async" style={{ flex: 'none' }} />
+  return <img src={(nameless ? bakedLogoUrl : logoUrl)(committee, gold, surface)} width={size} height={size} alt={name} className={`committee-logo ${className ?? ''}`} loading="lazy" decoding="async" style={{ flex: 'none' }} />
 }
