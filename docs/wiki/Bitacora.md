@@ -2,6 +2,9 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Las cinco subtemáticas con su banda (2027-01-02)
+- Nórdica, mexicana, china y egipcia pasan a tener una banda como la griega (azul de lado a lado, dibujo en oro, misma altura): runas, pirámides con sol, monedas de la suerte y jeroglíficos. Igual en el PDF. Sin migración.
+
 ## El pase de piloto del coordi (2027-01-02)
 - La hoja «Tu Carrera» del coordi deja el sello de «Carrera coordinada» y pasa a ser un pase como los dorados, en negro y oro: «Comandante de vuelo», solo su foto cortada en diagonal, sus cuatro barras de capitán, PUJ → la inducción y los datos del vuelo. Igual en el PDF. Sin migración.
 - Se corrigió la banda de las hojas griegas: en la pantalla salía negra porque usaba un color que solo existía en el PDF. Ahora es azul en los dos.
