@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { createElement } from 'react'
 import { describe, expect, it } from 'vitest'
 import CommitteeLogo from '../../src/components/CommitteeLogo'
-import CultureEmblem from '../../src/components/CultureEmblem'
+import CultureEmblem, { CultureOrnament } from '../../src/components/CultureEmblem'
 import CareerEmblem, { careerKey } from '../../src/components/CareerEmblem'
 import { BLANK_PAGES, committeeMatesOf, generationMatesOf, matesOf, MIN_VISA_PAGES, pageSpecsOf, photoSealOf, visaPagesFor, type MemberPassportData, type MemberRecord } from '../../src/components/MemberPassport'
 import { PhotoSeal, splitWords, TextSeal } from '../../src/components/Seals'
@@ -60,6 +60,18 @@ describe('the mark of a culture is not the stamp of a base', () => {
   it('the five are different', () => {
     const marks = (['nordica', 'griega', 'mexicana', 'china', 'egipcia'] as const).map((culture) => html(createElement(CultureEmblem, { culture })).replace(/id="[^"]*"/g, ''))
     expect(new Set(marks).size).toBe(5)
+  })
+  it('wear a band each, all of the same colours and height, with a drawing of their own', () => {
+    const bands = (['nordica', 'griega', 'mexicana', 'china', 'egipcia'] as const).map((culture) => html(createElement(CultureOrnament, { culture })).replace(/(id="|url\(#)[^")]*/g, '$1'))
+    for (const band of bands) {
+      expect(band).toContain('culture-band')
+      expect(band).toContain('height="28"')
+      expect(band).toContain('var(--pass-navy-3)')
+      expect(band).toContain('var(--foil-b)')
+    }
+    expect(new Set(bands).size).toBe(5)
+    // any other theme keeps its thin strip
+    expect(html(createElement(CultureOrnament, { culture: 'general' }))).not.toContain('culture-band')
   })
 })
 

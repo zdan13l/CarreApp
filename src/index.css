@@ -4564,9 +4564,9 @@ button.pp-icon-btn.ghost:disabled { opacity: .35; }
 .leaf-mark svg { width: 86%; height: auto; max-height: 70%; }
 .pp-screen .leaf > .leaf-mark + .ornament { margin: -.1rem 0 .85rem; }
 /* la greca de Grecia: una banda de lado a lado, pegada arriba (bajo el filo dorado) y abajo, por encima del marco de la hoja */
-.pp-screen .leaf > .ornament.greek-band { position: relative; z-index: 4; flex: none; width: calc(100% + 1.9rem); margin-inline: -.95rem; opacity: 1; }
-.pp-screen .leaf > .ornament.greek-band:first-child, .pp-screen .leaf > .leaf-mark + .ornament.greek-band { margin-top: calc(6px - 1.2rem); margin-bottom: .6rem; }
-.pp-screen .leaf > .ornament.greek-band:last-child { margin-top: .4rem; margin-bottom: calc(6px - .75rem); }
+.pp-screen .leaf > .ornament.culture-band { position: relative; z-index: 4; flex: none; width: calc(100% + 1.9rem); margin-inline: -.95rem; opacity: 1; }
+.pp-screen .leaf > .ornament.culture-band:first-child, .pp-screen .leaf > .leaf-mark + .ornament.culture-band { margin-top: calc(6px - 1.2rem); margin-bottom: .6rem; }
+.pp-screen .leaf > .ornament.culture-band:last-child { margin-top: .4rem; margin-bottom: calc(6px - .75rem); }
 .pp-screen .leaf-body { text-align: left; }
 .pp-screen .leaf-body > :last-child { margin-bottom: .6rem; }
 

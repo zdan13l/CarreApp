@@ -25,7 +25,7 @@ import { callName, personNumber, PASSPORT_COVER_ROLE } from './passports'
 import { jpegPdf } from './pdf'
 import { mrzText, stampTime } from './stamp'
 import { photoUrl } from './storage'
-import { cultureOf, isMythology, themeOf } from './themes'
+import { cultureOf, isMythology, themeOf, hasBand } from './themes'
 import { careerKey } from '../components/CareerEmblem'
 import GroupSeal from '../components/GroupSeal'
 import { groupLogoOf } from './groupLogo'
@@ -354,11 +354,11 @@ function watermarkOf(ctx: PageContext, look: PageLook, ink: string): string {
 function page(ctx: PageContext, look: PageLook, body: string, no: number, total: number, ink: string): string {
   const { piece } = pieces(ctx)
   const strip = (y: number) => piece(createElement(CultureOrnament, { culture: look.culture as never, height: 14 }), 36, y, 528, 14, 0, ink)
-  const greek = look.culture === 'griega'
-  // the Greek meander is a band from edge to edge, painted over the golden line of the sheet
-  const band = (y: number) => piece(createElement(CultureOrnament, { culture: 'griega', height: 17 }), 0, y, PAGE_W, 34)
-  const strips = look.bare || look.plain ? '' : greek ? `${band(12)}${band(800)}` : `${strip(34)}${strip(802)}`
-  const [under, over] = greek ? ['', strips] : [strips, '']
+  const banded = hasBand(look.culture)
+  // the cultures of Mitologías wear a band from edge to edge, painted over the golden line of the sheet
+  const band = (y: number) => piece(createElement(CultureOrnament, { culture: look.culture as never, height: 17 }), 0, y, PAGE_W, 34)
+  const strips = look.bare || look.plain ? '' : banded ? `${band(12)}${band(800)}` : `${strip(34)}${strip(802)}`
+  const [under, over] = banded ? ['', strips] : [strips, '']
   if (!look.enamel) {
     const watermark = look.symbol || !(look.bare || look.plain) ? watermarkOf(ctx, look, ink) : ''
     const double = look.symbol ? `<rect x="21" y="21" width="558" height="798" fill="none" stroke="${FOIL[2]}" stroke-opacity=".4" rx="5"/>` : ''

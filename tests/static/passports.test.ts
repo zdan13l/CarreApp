@@ -185,7 +185,8 @@ describe('one passport for the whole life in the induction', () => {
       expect(css).toMatch(new RegExp(`\\.culture-${c} \\{ --culture-bright`))
       expect(emblem).toMatch(new RegExp(`${c}: `))
     }
-    for (const o of ['griega', 'nordica', 'mexicana', 'china', 'general']) expect(emblem).toMatch(new RegExp(`culture === '${o}'`))
+    for (const o of ['griega', 'nordica', 'mexicana', 'china', 'egipcia']) expect(emblem).toMatch(new RegExp(`\n  (// [^\n]*\n  )?${o}: \{`))
+    expect(emblem).toMatch(/culture === 'general'/)
   })
 
   it('the cover is the size of the phone and, once open, the passport takes the WHOLE screen until it is closed', () => {

@@ -4,6 +4,9 @@
 // induction with a new theme ("2720 · casas de Harry Potter") only needs a new entry here; nothing in the database changes
 // (terms.theme is just the key). A theme this version of the app does not know shows a neutral page instead of another theme's cultures.
 export type CultureKey = string // nordica, griega, mexicana, china, egipcia, general… or one the coordinator added to a theme
+
+/** The five cultures of Mitologías wear a band from edge to edge on their sheets (`CultureOrnament`). */
+export const hasBand = (culture: CultureKey): boolean => ['nordica', 'griega', 'mexicana', 'china', 'egipcia'].includes(culture)
 export type Ornament = 'runes' | 'meander' | 'steps' | 'clouds' | 'lotus' | 'plain'
 
 export interface Culture {
