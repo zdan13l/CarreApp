@@ -2,6 +2,12 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## La foto del pase dorado es cuadrada (2027-01-01)
+
+- Las fotos de grupos y bases son cuadradas y en el marco apaisado quedaban pequeñas, con los lados borrosos. Ahora el marco es cuadrado, en la pantalla y en el PDF.
+- Para hacerle sitio, esa hoja ya no lleva las dos líneas de lectura mecánica del pie y las fotos de los pasajeros son un poco menores.
+- Sin números de asiento (01, 02, 03) ni el aviso de que vas solo: el código de barras se ve en todos los teléfonos.
+
 ## El índice del pasaporte cabe en la pantalla (2027-01-01)
 
 - Un título largo ensanchaba todo el capítulo y los números de página quedaban fuera. Ahora las filas no pasan del ancho del teléfono y el título largo baja a una segunda línea.
