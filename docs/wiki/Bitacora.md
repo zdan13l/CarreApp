@@ -2,6 +2,12 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## La maleta con sellos de tinta y los 38 hitos (2027-01-01)
+
+- La maleta es de cuero claro con un sello de tinta por cada hito ganado (la propuesta C), con un dibujo propio para cada uno; los de coordi son medallas doradas con el logo de su comité. Ya no hay etiqueta con «el próximo».
+- Quedaron 38 hitos: salen nueve que casi nadie iba a sentir como logro (y «Pionero») y entran los ganadores de barras, preguntas y minijuegos (se pueden repetir), «Barrida», «Remontada», «Puntuales», «Juez impecable», «Casa llena», «Reencuentro» y un «Coordi de…» por comité.
+- Migración 0079: lo que solo la base de datos puede saber se anota al finalizar la Carrera.
+
 ## La franja gris en modo oscuro (2027-01-01)
 
 - En «Mi perfil», los títulos que despliegan («Mi usuario», «Contraseña») se veían como subrayados en oscuro: les caía encima el brillo de los botones dorados.
