@@ -63,10 +63,23 @@ describe('the arrival of an induction', () => {
     expect([base.face.big, base.title, base.rounds]).toEqual(['6', 'Base Atrio', [1, 2, 3]])
     expect(serviceOf('base', pending, [], 'b', 'Base Norte', '2710')).toMatchObject({ title: 'Base Norte', face: { top: 'TU BASE' }, rounds: [] })
     expect(serviceOf('base', pending, [], 'b', null, '2710')).toBeNull() // not placed in any base
-    expect(serviceOf('coordinator', pending, [], 'c', null, '2710')!.face).toEqual({ top: 'COORDINASTE', big: '2710', bottom: 'INDUCCIÓN' })
+    expect(serviceOf('coordinator', pending, [], 'c', null, '2710')!.face).toEqual({ kind: 'coordi', top: 'COORDINASTE', big: '2710', bottom: 'INDUCCIÓN' })
     const announced = { state: 'announced' as const, result: { record_id: 'c', announced: true, teams: 12 } }
     expect(serviceOf('coordinator', announced, [], 'c', null, '2710')!.face.big).toBe('12')
     expect(serviceOf('runner', pending, stamps, 'b', 'Atrio', '2710')).toBeNull()
     expect(renderToStaticMarkup(createElement(ArrivalMedal, { place: null, face: base.face }))).toContain('RECIBISTE 6 GRUPOS')
+  })
+
+  it('gives a base and the coordi a medal of their own, neither of them that of a place', () => {
+    const medal = (kind: 'base' | 'coordi') => renderToStaticMarkup(createElement(ArrivalMedal, { place: null, face: { kind, top: 'A', big: '2', bottom: 'B' } }))
+    expect(medal('base')).toContain('host-enamel')
+    expect(medal('coordi')).toContain('coordi-enamel')
+    expect(renderToStaticMarkup(createElement(ArrivalMedal, { place: 1, teams: 12 }))).not.toMatch(/enamel/)
+  })
+
+  it('tells the winner apart from every other place', () => {
+    const medal = (place: number) => renderToStaticMarkup(createElement(ArrivalMedal, { place, teams: 12 }))
+    expect(medal(1)).toContain('CAMPEONES')
+    for (const place of [2, 3, 4]) expect(medal(place)).not.toContain('CAMPEONES')
   })
 })

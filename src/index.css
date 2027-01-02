@@ -80,7 +80,7 @@
   --plate-b: #031538; /* the navy of the shadows */
   --pass-navy: #031d44; --pass-navy-2: #062a5c; --pass-navy-3: #0a2a5c; --pass-gold: #f2cf7a; /* el pase de abordar */
   --puj-yellow: #f6cd00; --puj-blue: #2d5799; --puj-white: #ffffff; /* the flag of the Pontificia Universidad Javeriana: the same in both modes */
-  --cruz-celeste: #72c3de; --medal-ink: #3a2a02;
+  --cruz-celeste: #72c3de; --medal-ink: #3a2a02; --ruby-a: #c52b45; --ruby-b: #6b0a1f; /* the face of the winner's medal */
   --cruz-card: linear-gradient(100deg, #0d3584, #1c52b8); --cruz-card-hover: linear-gradient(100deg, #103f98, #2260cf); --cruz-card-label: #cfe0ff; --cruz-card-ink: #0d3584; /* the blue card of the Cruz: the same in both modes */
   --sticker-blue: #1f49b8; --case: #ecdfbd; --case-light: #f7efd9; --case-deep: #d5c190; --case-ink: #0b1a47; --case-stitch: #7d5a1e; --case-strap: #a8652f; --case-strap-deep: #633619; /* the suitcase of the milestones: the same in both modes */
   --ms-paper: #f6edd4; --ms-face: #fffbf1; --ms-blue: #1d3f8f; --ms-green: #17603f; --ms-purple: #5a2f8f; --ms-red: #b0391f; --ms-teal: #0f6b70; --ms-wine: #93204c; --ms-amber: #8a5a00; --ms-navy: #142a63; /* the inks of its stamps, on their paper */
@@ -145,7 +145,7 @@
   --plate-b: #031538; /* the navy of the shadows */
   --pass-navy: #031d44; --pass-navy-2: #062a5c; --pass-navy-3: #0a2a5c; --pass-gold: #f2cf7a; /* el pase de abordar */
   --puj-yellow: #f6cd00; --puj-blue: #2d5799; --puj-white: #ffffff; /* the flag of the Pontificia Universidad Javeriana: the same in both modes */
-  --cruz-celeste: #72c3de; --medal-ink: #3a2a02;
+  --cruz-celeste: #72c3de; --medal-ink: #3a2a02; --ruby-a: #c52b45; --ruby-b: #6b0a1f; /* the face of the winner's medal */
   --cruz-card: linear-gradient(100deg, #0d3584, #1c52b8); --cruz-card-hover: linear-gradient(100deg, #103f98, #2260cf); --cruz-card-label: #cfe0ff; --cruz-card-ink: #0d3584; /* the blue card of the Cruz: the same in both modes */
   --sticker-blue: #1f49b8; --case: #ecdfbd; --case-light: #f7efd9; --case-deep: #d5c190; --case-ink: #0b1a47; --case-stitch: #7d5a1e; --case-strap: #a8652f; --case-strap-deep: #633619; /* the suitcase of the milestones: the same in both modes */
   --ms-paper: #f6edd4; --ms-face: #fffbf1; --ms-blue: #1d3f8f; --ms-green: #17603f; --ms-purple: #5a2f8f; --ms-red: #b0391f; --ms-teal: #0f6b70; --ms-wine: #93204c; --ms-amber: #8a5a00; --ms-navy: #142a63; /* the inks of its stamps, on their paper */
@@ -5181,6 +5181,7 @@ button.envelope:active:not(.opening) > .env-seal { transform: scale(.95); }
 .pp-screen .leaf .leaf-body.arrival { display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: .35rem; }
 .pp-screen .leaf-body.arrival > .arrival-medal { flex-shrink: 2; } /* on a short phone the medal gives way */
 .arrival-medal { display: flex; flex: 0 1 10rem; justify-content: center; width: 100%; min-height: 5rem; }
+.arrival-medal.grand { flex-basis: 13rem; } /* the coordi's is the biggest of the passport */
 .arrival-medal > svg { width: auto; height: 100%; max-width: 100%; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .25)); }
 .arrival-team { flex: none; margin: 0; color: var(--culture-ink); font-stretch: 76%; font-size: 1.3rem; font-weight: 800; line-height: 1.15; text-align: center; text-transform: uppercase; }
 .arrival-label { display: flex; align-items: center; gap: .5rem; width: 100%; margin: 0; color: var(--text-muted); font-size: .75rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
@@ -5231,6 +5232,7 @@ button.envelope:active:not(.opening) > .env-seal { transform: scale(.95); }
 @media (max-height: 760px) {
   .pp-screen .leaf:has(> .closing-page) > .mrz { display: none; } /* like the cover, a short phone drops the machine-readable lines */
   .arrival-medal { flex-basis: 7rem; min-height: 3.75rem; }
+  .arrival-medal.grand { flex-basis: 10rem; }
   .pp-screen .leaf .leaf-body.arrival { gap: .2rem; padding-block: .25rem; }
   .arrival-score li { padding-block: .35rem .3rem; }
   .arrival-score b { font-size: 2rem; }

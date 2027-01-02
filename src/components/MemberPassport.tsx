@@ -792,7 +792,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
                 <TextSeal center={record.term.name} top={arrival.state === 'pending' ? 'Inducción en curso' : 'Inducción completada'} bottom="Pontificia Universidad Javeriana" size={132} tilt={-4} />
               </div>
             ) : (
-              <div className="closing-seal arrival-medal">
+              <div className={`closing-seal arrival-medal${service?.face.kind === 'coordi' ? ' grand' : ''}`}>
                 <ArrivalMedal place={place} teams={result?.teams} face={service?.face} />
               </div>
             )}

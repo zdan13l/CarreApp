@@ -62,9 +62,11 @@ export function podiumSteps(podium: { place: number; team: string }[] | undefine
 
 /** What the medal says when it is not about a place. */
 export interface MedalFace {
+  kind: 'base' | 'coordi' // each has a medal of its own
   top: string
   big: string
   bottom: string
+  term?: string // the induction, written on the ring of the coordi's once the middle says how many groups
 }
 
 export interface ArrivalService {
@@ -88,7 +90,8 @@ export function serviceOf(
   if (arrival.state === 'none') return null
   if (role === 'coordinator') {
     const teams = arrival.state === 'announced' ? arrival.result.teams : undefined
-    const face = teams ? { top: 'COORDINASTE', big: String(teams), bottom: teams === 1 ? 'GRUPO' : 'GRUPOS' } : { top: 'COORDINASTE', big: term, bottom: 'INDUCCIÓN' }
+    const words = teams ? { big: String(teams), bottom: teams === 1 ? 'GRUPO' : 'GRUPOS' } : { big: term, bottom: 'INDUCCIÓN' }
+    const face: MedalFace = { kind: 'coordi', top: 'COORDINASTE', ...words, ...(teams ? { term } : {}) }
     return { face, title: 'Tu Carrera', rounds: [] }
   }
   if (role !== 'base') return null
@@ -96,7 +99,8 @@ export function serviceOf(
   const rounds = [...new Set(hosted.map((s) => s.round_number))].sort((a, b) => a - b)
   const name = (baseName ?? hosted[0]?.base_name)?.trim()
   if (!name) return null
-  const face = rounds.length ? { top: 'RECIBISTE', big: String(rounds.length * 2), bottom: 'GRUPOS' } : { top: 'TU BASE', big: airportCode(name), bottom: term }
+  const words = rounds.length ? { top: 'RECIBISTE', big: String(rounds.length * 2), bottom: 'GRUPOS' } : { top: 'TU BASE', big: airportCode(name), bottom: term }
+  const face: MedalFace = { kind: 'base', ...words }
   return { face, title: /^base\b/i.test(name) ? name : `Base ${name}`, rounds }
 }
 
