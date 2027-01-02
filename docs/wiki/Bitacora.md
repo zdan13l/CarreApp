@@ -2,6 +2,12 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Los logos nuevos en Generaciones y Sellos (2027-01-01)
+
+- Los Minichips tenían un sello guardado en el taller (festón café con la galleta), que tapa al logo en todas partes; las pantallas no lo decían. Ahora el editor avisa y «Volver al de siempre» trae el logo.
+- El editor de una generación con logo y sin sello guardado mostraba un sello genérico con la inicial: ahora muestra el logo, y no deja guardar hasta que se elija algo.
+- En las tarjetas del coordinador el logo va más grande, sin el círculo detrás, y la línea de color sale del logo.
+
 ## El logo definitivo de las Barbies (2027-01-01)
 
 - El logo que mandó el coordi (la silueta de la cola de caballo, rosado) reemplaza el sello anterior de las Barbies, igual que el de los Minichips: completo, recortado a su forma, en la hoja de la generación (con el disco en forma de cápsula), al abrirlo, en el PDF y en el coordinador. No necesita SQL.
