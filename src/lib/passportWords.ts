@@ -65,7 +65,7 @@ export function letterTitle(kind: WordKind, committee: string | null, who: Lette
 
 /** The line a letter ends with, over the name: in whose name it is written, or what the coordi who writes it is. */
 export function signOff(kind: WordKind, committee: string | null, group?: string | null): string {
-  if (kind === 'coordis') return 'Coordis de la inducción'
+  if (kind === 'coordis') return 'Coordis de inducción'
   if (kind === 'from_inductors') return 'En representación de los inductores'
   if (kind === 'to_lead') return `En representación del comité ${committeeName(committee ?? '')}`
   if (kind === 'from_group') return `En representación de la carrera ${group || ''}`.trim()

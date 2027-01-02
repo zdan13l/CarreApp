@@ -32,7 +32,7 @@ describe('the index of the passport', () => {
     const specs = pageSpecsOf(data([record('2710')]))
     const section = indexOf(specs).find((s) => s.title === 'Inducción 2710')!
     expect(section.entries.map((e) => e.label)).toEqual([
-      'Portada de la inducción',
+      'Portada de inducción',
       'Palabras de los coordis para sus inductores',
       'Tu subtemática',
       'Tu comité · Caos',
@@ -40,7 +40,7 @@ describe('the index of the passport', () => {
       'Tu grupo',
       'Sellos · página 1',
       'Sellos · página 2',
-      'Cierre de la inducción',
+      'Cierre de inducción',
     ])
   })
 

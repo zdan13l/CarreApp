@@ -30,7 +30,7 @@ export function pageLabel(spec: PageSpec): string {
     case 'suitcase':
       return spec.count > 1 ? `Tu maleta · ${spec.index + 1}` : 'Tu maleta'
     case 'induction':
-      return 'Portada de la inducción'
+      return 'Portada de inducción'
     case 'subtheme':
       return 'Tu subtemática'
     case 'letter':
@@ -44,7 +44,7 @@ export function pageLabel(spec: PageSpec): string {
     case 'visa':
       return `Sellos · página ${spec.index + 1}`
     case 'closing':
-      return 'Cierre de la inducción'
+      return 'Cierre de inducción'
     case 'past':
       return `Tu carta · ${spec.letter.opens_in}`
     default:

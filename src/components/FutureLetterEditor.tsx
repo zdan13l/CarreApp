@@ -46,7 +46,7 @@ export default function FutureLetterEditor({ code, to, draftKey, replaces, style
   }
 
   return (
-    <div className="letter-reader letter-editor air" role="dialog" aria-modal="true" aria-label={`Carta para tu yo de la inducción ${code}`} style={style}>
+    <div className="letter-reader letter-editor air" role="dialog" aria-modal="true" aria-label={`Carta para tu yo de inducción ${code}`} style={style}>
       <header>
         <button type="button" className="reader-close" onClick={onClose} aria-label="Cerrar sin sellar">
           <X size={22} aria-hidden="true" />

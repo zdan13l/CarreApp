@@ -155,7 +155,7 @@ describe('the pages of the passport', () => {
     expect(all[11]).toContain('Gracias por darle vida a la')
     expect(all[11]).toContain('Palabras de los') // «Palabras de … para …»
     expect(all[11]).toContain('Dani · Lau')
-    expect(all[11]).toContain('Coordis de la inducción')
+    expect(all[11]).toContain('Coordis de inducción')
     expect(all[11]).toMatch(/class="script">Los coordis</) // the cursive signature of all the coordis
   })
 

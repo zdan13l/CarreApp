@@ -382,7 +382,7 @@ export default function Inductores({ fixedTermId }: { fixedTermId?: string | nul
     })
   }
   async function onDelete(p: PassportPerson) {
-    if (!(await confirmDialog({ title: `¿Retirar a ${p.full_name} de la inducción?`, message: 'Antes pídele que descargue su pasaporte en PDF, al retirarlo se borran su usuario, su foto y sus sellos de todos los semestres para liberar espacio. No se puede deshacer.', confirmLabel: 'Retirar', tone: 'danger', icon: 'trash' }))) return
+    if (!(await confirmDialog({ title: `¿Retirar a ${p.full_name} de inducción?`, message: 'Antes pídele que descargue su pasaporte en PDF, al retirarlo se borran su usuario, su foto y sus sellos de todos los semestres para liberar espacio. No se puede deshacer.', confirmLabel: 'Retirar', tone: 'danger', icon: 'trash' }))) return
     void run(async () => {
       await deleteUser(p.id)
       await deletePhoto(p.photo_path)
