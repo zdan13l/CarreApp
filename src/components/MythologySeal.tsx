@@ -27,15 +27,6 @@ export function subthemeSymbolFile(theme: string | null | undefined, culture: st
   return subthemeMedalFile(theme, culture) ? `subtemas/simbolo-${culture}.webp` : null
 }
 
-// the wax of an envelope is the size of a thumbnail: a symbol too engraved to be read there has a simpler drawing of its own
-const WAX_SYMBOLS: Record<string, string> = { mexicana: 'subtemas/lacre-mexicana.svg' }
-
-/** The symbol pressed into the wax of the letters of a subtheme. */
-export function subthemeWaxFile(theme: string | null | undefined, culture: string): string | null {
-  const symbol = subthemeSymbolFile(theme, culture)
-  return symbol && (WAX_SYMBOLS[culture] ?? symbol)
-}
-
 // the same gold as the medals of the insignias (variables of the design system, which the PDF defines too)
 const RIM = ['var(--foil-b)', 'var(--foil-c)', 'var(--foil-b)', 'var(--foil-c)', 'var(--foil-d)', 'var(--foil-a)']
 
