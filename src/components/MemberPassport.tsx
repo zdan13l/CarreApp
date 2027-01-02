@@ -662,6 +662,8 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
         const me: PassportPersonRow & { me: boolean } = { kind: 'partner', record_id: record.id, committee: null, person_id: person.id, full_name: person.full_name, nickname: person.nickname ?? null, photo_path: person.photo_path, is_lead: false, career, second_career: secondCareer, me: true }
         const mates = matesOf(data, record)
         const passengers = [me, ...mates]
+        // who has no photo: a tile in the colour of their career, as among the committee
+        const noPhoto = (m: PassportPersonRow) => <CareerInitials name={m.full_name} career={m.career} fallback="var(--pass-soft, var(--ink-1))" />
         content = (
           <div className="leaf-body team-page">
             <div className="gold-pass">
@@ -687,7 +689,8 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
                 size="s"
                 className={`pass-cards${passengers.length > 3 ? ' many' : ''}`}
                 detail={(m) => passengers.length <= 3 && m.career && <small>{shortCareer(m.career)}</small>}
-                onOpen={openPerson(role === 'base' ? 'En tu base' : 'En tu grupo')}
+                blank={noPhoto}
+                onOpen={openPerson(role === 'base' ? 'En tu base' : 'En tu grupo', noPhoto)}
               />
               <span className="pass-bars" aria-hidden="true" />
             </div>

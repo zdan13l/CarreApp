@@ -551,13 +551,13 @@ function cruzPage(ctx: PageContext, no: number, total: number): string {
   return page(ctx, { culture: 'general', bare: true, mrz: mrzOf(ctx.data.person.full_name, 'PUJ<<CRUZ<<SAN<<PEDRO<<CLAVER') }, body, no, total, INKS[1])
 }
 
-/** Who has no photo in the yearbook or among a committee: a square in the colour of their group of careers (or of the generation or committee), its drawing faint and the initials in relief. */
-function careerTile(ctx: PageContext, i: number, career: string | null | undefined, initials: string, at: { x: number; y: number; w: number; h: number }, fallback: string): string {
+/** Who has no photo in the yearbook or among a committee or a pass: a square in the colour of their group of careers (or of the generation or committee), its drawing faint and the initials in relief. */
+function careerTile(ctx: PageContext, i: number, career: string | null | undefined, initials: string, at: { x: number; y: number; w: number; h: number }, fallback: string, radius = 2): string {
   const id = `year${i}`
   const logo = groupLogoOf(career, CAREERS)
   const grouped = Boolean(logo.name || logo.key)
   const tile = grouped ? groupInk(career ?? '') : fallback
-  const box = `x="${at.x}" y="${at.y}" width="${at.w}" height="${at.h}" rx="2"`
+  const box = `x="${at.x}" y="${at.y}" width="${at.w}" height="${at.h}" rx="${radius}"`
   const size = at.w * 0.42
   const letters = (d: number, fill: string) => text(at.x + at.w / 2 + d, at.y + at.h / 2 + size * 0.35 + d, initials, { size, weight: 800, fill, anchor: 'middle', stretch: true })
   const deep = mixHex(tile, '#000000', 0.45)
@@ -814,7 +814,7 @@ function passengerCard(ctx: PageContext, i: number, person: Sitter & { career?: 
   const box = `x="${px}" y="${py}" width="${side}" height="${side}" rx="8"`
   const picture = href
     ? `<clipPath id="seat${i}"><rect ${box}/></clipPath><image href="${href}" x="${px}" y="${py}" width="${side}" height="${side}" preserveAspectRatio="xMidYMid slice" clip-path="url(#seat${i})"/>`
-    : `<rect ${box} fill="#f1e2b0"/>${text(cx, py + side / 2 + side * 0.13, initials, { size: side * 0.36, weight: 800, fill: PASS_SOFT, anchor: 'middle', stretch: true })}`
+    : careerTile(ctx, i, person.career, initials, { x: px, y: py, w: side, h: side }, PASS_SOFT, 8)
   const nameSize = small ? 13 : 17
   const name = cardName(person).toUpperCase()
   const size = fittedSize([name], w - 8, nameSize)

@@ -240,7 +240,9 @@ describe('the pages of the passport', () => {
     const svgs = pages(d)
     const year = svgs.find((s) => s.includes('TU GENERACIÓN'))!
     for (const word of ['Juan', 'Sebastián', 'Maximiliano', 'Sebastianchito']) expect(year).toContain(`>${word}</text>`)
-    expect(svgs.find((s) => s.includes('PASE DORADO'))!).toContain('>MAXIMILIANO ANDRÉS</text>')
+    const pass = svgs.find((s) => s.includes('PASE DORADO'))!
+    expect(pass).toContain('>MAXIMILIANO ANDRÉS</text>')
+    expect(pass.match(/id="year\dtile"/g)).toHaveLength(2) // neither of the two has a photo: the colour of their career
   })
 
   it('a coordinator of a committee gets the golden committee stamp and the letter of their group of careers', () => {

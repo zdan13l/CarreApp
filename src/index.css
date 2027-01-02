@@ -4436,11 +4436,13 @@ button.pp-icon-btn.ghost:disabled { opacity: .35; }
 .pp-screen .leaf .pass-cards .portrait-btn { display: grid; justify-items: center; gap: .2rem; width: 100%; }
 .pp-screen .leaf .pass-cards .portrait { width: 100%; margin: 0; padding: 0; background: none; border-radius: 7px; box-shadow: none; }
 .pp-screen .leaf .pass-cards .portrait-photo { --culture-ink: var(--pass-soft); background: rgb(241 226 176); border-radius: 7px; font-size: 1.5rem; }
-.pp-screen .leaf .pass-cards strong { max-width: 100%; margin-top: .15rem; overflow: hidden; color: var(--pass-ink); font-size: 1rem; font-stretch: 76%; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+.pp-screen .leaf .pass-cards strong { max-width: 100%; margin-top: .15rem; color: var(--pass-ink); font-size: 1rem; font-stretch: 76%; line-height: 1.1; text-transform: uppercase; overflow-wrap: anywhere; } /* a name is never cut: two words, two rows */
+.pp-screen .leaf .pass-cards strong.long { font-size: .8125rem; font-stretch: 62%; letter-spacing: -.02em; }
 .pp-screen .leaf .pass-cards small { color: var(--pass-soft); line-height: 1.15; }
 .pp-screen .leaf .portraits.pass-cards.many { --gap: .35rem; --w: calc((100% - 3 * var(--gap)) / 4); }
 .pp-screen .leaf .pass-cards.many .portrait-photo { font-size: 1.05rem; }
 .pp-screen .leaf .pass-cards.many strong { font-size: .8125rem; }
+.pp-screen .leaf .pass-cards.many strong.long { font-size: .75rem; }
 .pass-bars { flex: none; height: 20px; margin: .5rem .85rem .35rem; background: repeating-linear-gradient(90deg, var(--pass-ink) 0 2px, transparent 2px 4px, var(--pass-ink) 4px 5px, transparent 5px 9px); opacity: .75; }
 .pp-screen .leaf:has(> .team-page > .gold-pass) > .mrz { display: none; } /* the pass has its own barcode: its photo takes those lines */
 @media (max-height: 900px) {
