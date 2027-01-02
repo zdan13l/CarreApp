@@ -9,7 +9,7 @@ import { useCatalogVersion } from '../../lib/catalogStore'
 import { confirmDialog } from '../../lib/dialog'
 import { inductorsFilterLink } from '../../lib/inductors'
 import { workshopLink } from '../../lib/sealElements'
-import { generationKeyOf, type GenerationRow } from '../../lib/seals'
+import { generationKeyOf, logoOfGeneration, type GenerationRow } from '../../lib/seals'
 import { deletePhoto } from '../../lib/storage'
 import { supabase } from '../../lib/supabase'
 import { errMsg } from './AdminContext'
@@ -181,7 +181,7 @@ function GenerationCard({ r, people, busy, onSave, onRemove }: { r: Row; people:
   const [editing, setEditing] = useState(false)
   const [name, setName] = useState(r.name)
   const [term, setTerm] = useState(r.term ?? '')
-  const hasSeal = Boolean(r.shape || r.kind) // whatever the seal is today, it is the one everybody sees: changing it in Sellos updates it everywhere
+  const hasSeal = Boolean(r.shape || r.kind || logoOfGeneration(r.key)) // whatever the seal is today, it is the one everybody sees: changing it in Sellos updates it everywhere
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (name.trim() && (name.trim() !== r.name || term.trim() !== (r.term ?? ''))) onSave(r, name.trim(), term.trim())

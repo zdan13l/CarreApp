@@ -122,7 +122,9 @@ describe('the seal workshop', () => {
     expect(gens).toContain('Sin semestre de entrada')
     expect(gens).toContain('>Editar<')
     expect(gens).not.toContain('Editar el de siempre')
-    expect(gens).toContain('Crear sello') // Minichips has none yet
+    expect(gens).not.toContain('Crear sello') // Minichips has the logo the app brings
+    expect(gens).toContain('logo-seal')
+    expect(render({ kind: 'generation', generations: [gen('mariposas', 'Mariposas', { kind: null })] })).toContain('Crear sello') // one the app brings nothing for
     expect(render({ kind: 'committee' }).match(/class="card seal-card"/g)).toHaveLength(COMMITTEES.length)
     expect(render({ kind: 'group' })).toContain('<h2>Tronicas</h2>')
   })

@@ -22,7 +22,7 @@ import { imageUrl, removeEventSeal, saveEventSeal, type EventSeal, type SealShap
 import { loadGenerationRows, resetGenerationSeal, saveGenerationSeal } from '../../lib/generations'
 import { toneColourOf } from '../../lib/groupTone'
 import { loadElementsAndSeals, SECTIONS, sectionOf, type SealElement, type SealSection } from '../../lib/sealElements'
-import type { GenerationRow } from '../../lib/seals'
+import { logoOfGeneration, type GenerationRow } from '../../lib/seals'
 import { photoUrl } from '../../lib/storage'
 import { supabase } from '../../lib/supabase'
 import { byYear } from './Generaciones'
@@ -293,14 +293,14 @@ export function SellosView(p: SellosViewProps) {
               return (
                 <SealCard
                   key={g.key}
-                  art={g.shape || g.kind ? <GenerationSeals generation={g.name} size={84} /> : <span className="ink-seal" aria-hidden="true">{g.name.trim().charAt(0).toUpperCase()}</span>}
+                  art={g.shape || g.kind || logoOfGeneration(g.key) ? <GenerationSeals generation={g.name} size={84} wide /> : <span className="ink-seal" aria-hidden="true">{g.name.trim().charAt(0).toUpperCase()}</span>}
                   title={g.name}
                   note={entered}
                   accent={accentOf(ink)}
-                  action={g.shape || g.kind ? 'Editar' : 'Crear sello'}
+                  action={g.shape || g.kind || logoOfGeneration(g.key) ? 'Editar' : 'Crear sello'}
                   popup
                   onToggle={() => p.onOpen(g.key)}
-                  zoom={{ art: g.shape || g.kind ? <GenerationSeals generation={g.name} size={220} /> : <span className="ink-seal big" aria-hidden="true">{g.name.trim().charAt(0).toUpperCase()}</span>, eyebrow: 'Sello de la generación', color: ink ?? undefined }}
+                  zoom={{ art: g.shape || g.kind || logoOfGeneration(g.key) ? <GenerationSeals generation={g.name} size={220} wide /> : <span className="ink-seal big" aria-hidden="true">{g.name.trim().charAt(0).toUpperCase()}</span>, eyebrow: 'Sello de la generación', color: ink ?? undefined }}
                 />
               )
             })}

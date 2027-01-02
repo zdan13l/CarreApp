@@ -226,16 +226,23 @@ export interface GenerationSeal {
   kind: 'arch' | 'ticket' | 'block' | 'spool' | null // the silhouette of the seal the app brings; null: it brings none yet
   ink: 1 | 2 | 3 | 4 | 5
   source?: InkSource // the picture the app brings
+  logo?: GenerationLogo // a logo that is the whole seal by itself (its own frame, name and year, in its own colours)
   shape?: Exclude<FrameKind, 'medal'> // the seal the coordi edited: its shape, its colour and (optionally) its own picture
   color?: string
   imageUrl?: string
+}
+
+export interface GenerationLogo {
+  file: string // in /public/sellos
+  ratio: number // width / height
+  tone: string // the colour the page of the generation takes from it
 }
 
 const BUILT_IN_GENERATIONS: GenerationSeal[] = [
   { key: 'champinones', name: 'Champiñones', term: '2510', kind: 'block', ink: 2, source: { file: 'ink/gen-champinones.png' } },
   { key: 'peluches', name: 'Peluches', term: '2610', kind: 'arch', ink: 5, source: { file: 'ink/gen-peluches.png' } },
   { key: 'barbies', name: 'Barbies', term: '2630', kind: 'ticket', ink: 4, source: { file: 'ink/gen-barbies.png' } },
-  { key: 'minichips', name: 'Minichips', term: '2710', kind: null, ink: 3 }, // the logo of the newest generation is not defined yet
+  { key: 'minichips', name: 'Minichips', term: '2710', kind: null, ink: 3, logo: { file: 'generaciones/minichips.webp', ratio: 840 / 661, tone: 'var(--logo-minichips)' } }, // the crowned cookie
   { key: 'textiles', name: 'Textiles', term: null, kind: 'spool', ink: 1 },
 ]
 export const GENERATIONS: GenerationSeal[] = [...BUILT_IN_GENERATIONS]
@@ -261,6 +268,7 @@ export function setGenerations(rows: GenerationRow[], urlOf: (path: string) => s
     kind: r.kind,
     ink: (r.ink >= 1 && r.ink <= 5 ? r.ink : 1) as GenerationSeal['ink'],
     source: r.source_file ? { file: r.source_file } : undefined,
+    logo: logoOfGeneration(r.key), // the table does not know about logos: the app brings them, by the key of the generation
     shape: r.shape ?? undefined,
     color: r.color ?? undefined,
     imageUrl: r.image_path ? urlOf(r.image_path) : undefined,
@@ -269,9 +277,11 @@ export function setGenerations(rows: GenerationRow[], urlOf: (path: string) => s
 }
 
 /** Does this generation have a seal to show (the app's own or the one the coordi edited)? */
-export const hasGenerationSeal = (g: GenerationSeal) => Boolean(g.kind || g.shape)
+export const hasGenerationSeal = (g: GenerationSeal) => Boolean(g.kind || g.shape || g.logo)
+/** The logo the app brings for a generation (by its key). */
+export const logoOfGeneration = (key: string): GenerationLogo | undefined => BUILT_IN_GENERATIONS.find((b) => b.key === key)?.logo
 /** The picture inside the edited seal: the one uploaded for it, else the one the app brings. */
-export const generationPicture = (g: GenerationSeal): string | undefined => g.imageUrl ?? g.source?.file
+export const generationPicture = (g: GenerationSeal): string | undefined => g.imageUrl ?? g.source?.file ?? (g.shape ? undefined : g.logo?.file) // a logo is not ink: it never goes inside a silhouette
 
 /** The key of a generation from its name: no accents, no spaces, lower case (the same rule the database uses). */
 export const generationKeyOf = (text: string) => plain(text)

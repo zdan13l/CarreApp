@@ -546,13 +546,16 @@ function yearCard(ctx: PageContext, i: number, person: Sitter, x: number, y: num
   </g>`
 }
 
+/** The colour the page of a generation takes from its own logo (the PDF cannot read the CSS variable the app uses). */
+const LOGO_TONES: Record<string, string> = { minichips: '#5a2d14' }
+
 /** The generation as the page of a yearbook, the same as on the screen: a band in the colour of its seal, the seal riding on its edge and
  * everybody's photo with their nickname. */
 function generationPage(ctx: PageContext, no: number, total: number): string {
   const { person } = ctx.data
   const generation = person.generation?.trim()
   const sealed = sealedGenerationsOf(generation)
-  const own = sealed[0]?.color
+  const own = sealed[0]?.color ?? (sealed[0]?.logo ? LOGO_TONES[sealed[0].key] : undefined)
   const tint = own && /^#[0-9a-f]{6}$/i.test(own) ? own : INKS[sealed[0]?.ink ?? 1]
   const folk: Sitter[] = [{ full_name: person.full_name, nickname: person.nickname ?? null, photo_path: person.photo_path, career: careerOfData(ctx.data), me: true }, ...generationMatesOf(ctx.data)]
   const shown = folk.slice(0, 20)
@@ -568,9 +571,13 @@ function generationPage(ctx: PageContext, no: number, total: number): string {
     })
     .join('')
   const title = (generation || 'Por definir').toUpperCase()
-  const disc = sealed.length > 1 ? `x="138" width="324"` : `x="212" width="176"`
+  // a logo of its own is an oval: its disc is wider and it fills it
+  const oval = sealed.length === 1 && Boolean(sealed[0].logo) && !sealed[0].shape
+  const disc = sealed.length > 1 ? `x="138" width="324"` : oval ? `x="188" width="224"` : `x="212" width="176"`
   const seals = sealed.length > 0
-    ? sealed.slice(0, 2).map((g, i) => pieces(ctx).piece(createElement(GenerationSeals, { generation: g.name, size: 100 }), sealed.length > 1 ? 162 + i * 142 : 223, sealed.length > 1 ? 145 : 136, sealed.length > 1 ? 134 : 154, sealed.length > 1 ? 134 : 154, 0, tint, PAPER)).join('')
+    ? oval
+      ? pieces(ctx).piece(createElement(GenerationSeals, { generation: sealed[0].name, size: 200 }), 197, 132, 206, 162)
+      : sealed.slice(0, 2).map((g, i) => pieces(ctx).piece(createElement(GenerationSeals, { generation: g.name, size: 100 }), sealed.length > 1 ? 162 + i * 142 : 223, sealed.length > 1 ? 145 : 136, sealed.length > 1 ? 134 : 154, sealed.length > 1 ? 134 : 154, 0, tint, PAPER)).join('')
     : generation
       ? pieces(ctx).piece(createElement(TextSeal, { center: generation, top: 'Generación', bottom: 'Inducción Javeriana', size: 154, tilt: 0 }), 223, 136, 154, 154, -3, tint, PAPER)
       : `<circle cx="300" cy="213" r="72" fill="none" stroke="${LINE}" stroke-width="2" stroke-dasharray="6 6"/>`
@@ -1265,7 +1272,7 @@ function sealFilesOf(data: MemberPassportData): string[] {
   for (const g of generationsOf(data.person.generation)) {
     if (g.source) files.push(g.source.file)
     const own = generationPicture(g)
-    if (own) files.push(own) // the picture the coordi gave to the generation's seal
+    if (own) files.push(own) // the picture the coordi gave to the generation's seal, or the logo it brings
   }
   if (data.records.some((r) => isMythology(themeOf(r.term.theme)))) files.push(MYTHOLOGY_SEAL_FILE) // the seal of the theme on the cover of its induction
   for (const r of data.records) { // and the medal of the subtheme each one got
