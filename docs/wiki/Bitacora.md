@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## La franja gris en modo oscuro (2027-01-01)
+
+- En «Mi perfil», los títulos que despliegan («Mi usuario», «Contraseña») se veían como subrayados en oscuro: les caía encima el brillo de los botones dorados.
+- La misma causa estaba en las filas de equipos (Top y Resultados), la lista del Radar, los sellos que se tocan, «Limpiar filtros», A−/A+ de las cartas y dos botones del panel. Quedaron sin brillo y hay una prueba que lo vigila.
+
 ## Mi perfil sin la carrera (2027-01-01)
 
 - En la tarjeta de arriba de «Mi perfil» quedan la foto, el nombre y el usuario; la carrera ya no se muestra.
