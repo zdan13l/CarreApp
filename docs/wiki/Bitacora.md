@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Las placas de las insignias, del mismo tamaño (2027-01-01)
+
+- Con doble carrera, las dos placas doradas miden lo mismo: la que tiene el nombre más largo manda. En pantalla y en el PDF.
+- La hoja de las insignias ya no dice «Pontificia Universidad Javeriana» arriba.
+
 ## El cuadro de la Cruz, con la Cruz asomada (2027-01-01)
 
 - En la hoja de las insignias, la tarjeta de «Cruz San Pedro Claver» pasa a ser azul sólida, con la Cruz grande asomada por encima, la cinta amarilla, blanca y celeste en el borde de abajo y el botón «Conocer su historia». Se eligió entre cuatro propuestas. El PDF la dibuja igual.
