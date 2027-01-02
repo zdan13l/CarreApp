@@ -54,7 +54,7 @@ function Letters({ x = 0, y, size, fill, spacing = 0, children }: { x?: number; 
 }
 
 /** The drawing in the middle of a stamp, in one ink: the rings and the name of the logo are left outside the clip. */
-function Drawing({ id, c, x, y, r, ink, art }: { id: string; c: Committee; x: number; y: number; r: number; ink: string; art: StampArt | null }) {
+export function Drawing({ id, c, x, y, r, ink, art }: { id: string; c: Committee; x: number; y: number; r: number; ink: string; art: StampArt | null }) {
   if (!art) return <Letters x={x} y={y + r * 0.45} size={r * 1.3} fill={ink}>{c.name.charAt(0).toUpperCase()}</Letters>
   const size = art.kind === 'logo' ? r / 0.34 : r * 2
   return (

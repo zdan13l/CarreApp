@@ -237,8 +237,8 @@ function memberData(role: PassportRole, culture: string, career: string, query: 
     // ?llegada=pendiente · base · larga draw the closing page in its other states
     results: query.get('llegada') === 'pendiente' ? [{ record_id: 'rec2', announced: false }] : [
       query.get('llegada') === 'base' || role !== 'runner'
-        ? { record_id: 'rec2', announced: true, place: null, teams: 12, matches: [], podium: [{ place: 1, team: 'Fénix' }, { place: 2, team: 'Dioses Nórdicos' }, { place: 3, team: 'Titanes' }] }
-        : { record_id: 'rec2', announced: true, team: 'Dioses Nórdicos', place: 3, teams: 12, matches: (query.get('llegada') === 'larga' ? [...SAMPLE_GAMES, ...SAMPLE_GAMES] : SAMPLE_GAMES).map(([base, rival, outcome], i) => ({ round: i + 1, base, rival, outcome })), podium: [] },
+        ? { record_id: 'rec2', announced: true, place: null, teams: 12, matches: [], awards: role === 'base' ? ['judge'] : [], podium: [{ place: 1, team: 'Fénix' }, { place: 2, team: 'Dioses Nórdicos' }, { place: 3, team: 'Titanes' }] }
+        : { record_id: 'rec2', announced: true, team: 'Dioses Nórdicos', place: 3, teams: 12, matches: (query.get('llegada') === 'larga' ? [...SAMPLE_GAMES, ...SAMPLE_GAMES] : SAMPLE_GAMES).map(([base, rival, outcome], i) => ({ round: i + 1, base, rival, outcome })), podium: [], awards: ['barra', 'sweep', 'punctual'] },
     ],
     // ?carta=sellada · ?carta=abierta draw the letter to the future self in its other states
     future: { next: '2730', letters: query.get('carta') === 'sellada' ? [{ opens_in: '2730', written_at: '2026-11-20T12:00:00', opened: false, message: null }] : query.get('carta') === 'abierta' ? [{ opens_in: '2710', written_at: '2026-05-08T12:00:00', opened: true, message: 'Hola, yo del futuro:\n\nHoy fue mi primer día de comité y todavía me tiemblan las manos. No olvides a la gente que te recibió.\n\nOjalá en la próxima inducción seas tú quien reciba así a alguien.' }] : [] },
@@ -295,8 +295,8 @@ function PdfPreview({ data }: { data: MemberPassportData }) {
         import('../lib/passportPdf'),
         import('@fontsource/great-vibes/files/great-vibes-latin-400-normal.woff2?inline'),
       ])
-      const logos = await pdf.loadLogos(data)
-      const svgs = pdf.passportPageSvgs({ data, assets: { photo: null, logos, font: font.default, script: script.default }, render: (el) => renderToStaticMarkup(el) })
+      const [logos, stampArt] = await Promise.all([pdf.loadLogos(data), pdf.loadStampArt(data)])
+      const svgs = pdf.passportPageSvgs({ data, assets: { photo: null, logos, stampArt, font: font.default, script: script.default }, render: (el) => renderToStaticMarkup(el) })
       urls = svgs.map((s) => URL.createObjectURL(new Blob([s], { type: 'image/svg+xml' })))
       setPages(urls)
     })()

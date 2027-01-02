@@ -56,7 +56,7 @@ import MythologySeal, { MYTHOLOGY_SEAL_FILE, subthemeMedalFile, subthemeSymbolFi
 import { CultureSeal, SubthemeSeal, TextSeal } from '../components/Seals'
 import EntryMedal from '../components/EntryMedal'
 import MilestoneSuitcase from '../components/MilestoneSuitcase'
-import { earnedCount, MILESTONE_COUNT, milestonesOf, nextMilestone, suitcasesOf } from './milestones'
+import { earnedCount, MILESTONE_COUNT, milestonesOf, suitcasesOf } from './milestones'
 import Stamp from '../components/Stamp'
 
 export const PAGE_W = 600
@@ -164,7 +164,7 @@ function css(font: string, script?: string): string {
   const inks = INKS.map((c, i) => (i ? `--ink-${i}:${c};` : '')).join('') + Object.entries(SEAL_COLORS).map(([k, c]) => `--seal-${k}:${c};`).join('')
   return `
 @font-face{font-family:'Archivo Variable';src:url(${font}) format('woff2');font-weight:100 900;font-stretch:62% 125%}
-svg{--puj-yellow:#f6cd00;--puj-blue:#2d5799;--puj-white:#ffffff;--cruz-celeste:#72c3de;--sticker-blue:#1f49b8;--sticker-green:#1b7a52;--sticker-purple:#6a3fa0;--sticker-red:#b3261e;--sticker-orange:#a85a00;--case:#1c3a80;--case-light:#2e56ae;--case-deep:#0b1a47;--case-strap:#a8652f;--case-strap-deep:#633619;${inks}--seal-paper:${PAPER};--emblem-paper:${PAPER};--stamp-paper:${PAPER};--surface:${PAPER};--ok:#066543;--danger:#a71c26;--medal-ink:#3a2a02;--text:${INK};--text-muted:${MUTED};--text-faint:${FAINT};--foil-a:${FOIL[0]};--foil-b:${FOIL[1]};--foil-c:${FOIL[2]};--foil-d:${FOIL[3]};--plate-a:#0a1f4a;--plate-b:#031538;--plate-line:rgba(242,207,122,.28);--plate-disc:rgba(2,12,36,.55)}
+svg{--puj-yellow:#f6cd00;--puj-blue:#2d5799;--puj-white:#ffffff;--cruz-celeste:#72c3de;--sticker-blue:#1f49b8;--case:#ecdfbd;--case-light:#f7efd9;--case-deep:#d5c190;--case-ink:#0b1a47;--case-stitch:#7d5a1e;--case-strap:#a8652f;--case-strap-deep:#633619;--ms-paper:#f6edd4;--ms-blue:#1d3f8f;--ms-green:#17603f;--ms-purple:#5a2f8f;--ms-red:#b0391f;--ms-teal:#0f6b70;--ms-wine:#93204c;--ms-amber:#8a5a00;--ms-navy:#142a63;--ms-face:#fffbf1;${inks}--seal-paper:${PAPER};--emblem-paper:${PAPER};--stamp-paper:${PAPER};--surface:${PAPER};--ok:#066543;--danger:#a71c26;--medal-ink:#3a2a02;--text:${INK};--text-muted:${MUTED};--text-faint:${FAINT};--foil-a:${FOIL[0]};--foil-b:${FOIL[1]};--foil-c:${FOIL[2]};--foil-d:${FOIL[3]};--plate-a:#0a1f4a;--plate-b:#031538;--plate-line:rgba(242,207,122,.28);--plate-disc:rgba(2,12,36,.55)}
 text{font-family:'Archivo Variable',Helvetica,Arial,sans-serif}
 ${script ? `@font-face{font-family:'Great Vibes';src:url(${script}) format('woff2')}` : ''}
 .script{font-family:'Great Vibes',cursive}
@@ -435,26 +435,17 @@ function paragraphRows(paragraphs: string[], limit: number): { rows: string[]; s
   return { rows: [], size: 10, step: 13 }
 }
 
-/** A suitcase of the milestones with its stickers, as in the booklet; the last one carries the tag of the next sticker. */
+/** A suitcase of the milestones with its stamps, as in the booklet. */
 function suitcasePage(ctx: PageContext, index: number, count: number, no: number, total: number): string {
   const ink = INKS[1]
   const milestones = milestonesOf(ctx.data)
   const { piece } = pieces(ctx)
-  const next = index === count - 1 ? nextMilestone(milestones) : null
-  const tag = next
-    ? `<rect x="80" y="664" width="440" height="66" rx="14" fill="none" stroke="#633619" stroke-width="1.6"/><path d="M92 664H94V730H92C85 730 80 724 80 716V678C80 670 85 664 92 664Z" fill="#a8652f"/><circle cx="108" cy="697" r="6" fill="none" stroke="${GOLD}" stroke-width="3"/>
-      ${text(126, 688, 'TU PRÓXIMO STICKER', { size: 10, mono: true, spacing: 2, fill: MUTED })}
-      ${text(126, 709, next.name.toUpperCase(), { size: 17, weight: 800, fill: INK, stretch: true })}
-      <rect x="126" y="716" width="300" height="6" rx="3" fill="${LINE}"/><rect x="126" y="716" width="${Math.round((next.have / next.need) * 300)}" height="6" rx="3" fill="${ink}"/>
-      ${text(500, 704, `${next.have}/${next.need}`, { size: 20, weight: 800, fill: ink, anchor: 'end' })}`
-    : ''
   const body = `
     ${text(56, 82, `TU EQUIPAJE${count > 1 ? ` · ${index + 1} DE ${count}` : ''}`, { size: 12, mono: true, spacing: 3, fill: FAINT })}
     ${lines(56, 124, ['TUS HITOS'], 38, { size: 34, weight: 800, fill: ink, stretch: true })}
     ${text(544, 124, `${earnedCount(milestones)} de ${MILESTONE_COUNT}`, { size: 22, weight: 800, fill: ink, anchor: 'end', stretch: true })}
     <path d="M56 148H544" stroke="${LINE}" stroke-dasharray="3 4"/>
-    ${piece(createElement(MilestoneSuitcase, { stickers: suitcasesOf(milestones)[index], initials: initialsOf(diplomaName(ctx.data.person.full_name)) }), 70, 172, 460, 470, 0)}
-    ${tag}`
+    ${piece(createElement(MilestoneSuitcase, { stickers: suitcasesOf(milestones)[index], initials: initialsOf(diplomaName(ctx.data.person.full_name)), art: stampArtIn(ctx) }), 105, 164, 390, 560, 0)}`
   return page(ctx, { culture: 'general', mrz: mrzOf(ctx.data.person.full_name, 'PUJ<<EQUIPAJE') }, body, no, total, ink)
 }
 
@@ -606,15 +597,18 @@ const STAMP_PDF: StampPalette = {
   gold: '#8a6008', paper: PAPER, faint: FAINT, line: LINE,
 }
 
+/** The logo of each committee as it was embedded for this PDF. */
+const stampArtIn = (ctx: PageContext) => (c: Committee) => {
+  const href = ctx.assets.stampArt?.[c.key]
+  return href ? { href, kind: c.logoPath ? ('picture' as const) : ('logo' as const) } : null
+}
+
 /** «Tus comités»: the collection of stamps, the same drawing as the sheet of the screen. */
 function stampsPage(ctx: PageContext, sheet: StampSheet, index: number, count: number, no: number, total: number): string {
   const { person } = ctx.data
   const career = person.career?.trim() || ctx.data.records[0]?.career || ''
   const { piece } = pieces(ctx)
-  const art = (c: Committee) => {
-    const href = ctx.assets.stampArt?.[c.key]
-    return href ? { href, kind: c.logoPath ? ('picture' as const) : ('logo' as const) } : null
-  }
+  const art = stampArtIn(ctx)
   const body = `
     ${text(300, 82, `TU COLECCIÓN${count > 1 ? ` · ${index + 1} DE ${count}` : ''}`, { size: 12, mono: true, spacing: 3, fill: FAINT, anchor: 'middle' })}
     ${text(300, 124, 'Tus comités', { size: 40, weight: 800, fill: INKS[1], anchor: 'middle', stretch: true })}

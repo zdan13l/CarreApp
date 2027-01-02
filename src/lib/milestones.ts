@@ -2,17 +2,16 @@
 // reads (inductions, roles, committees, stamps, announced results, letters and mates): nothing is stored and nothing has to be given by hand.
 import type { MemberPassportData, MemberRecord } from '../components/MemberPassport'
 import { COMMITTEES, committeeOf, committeesOfRecord } from './committees'
-import { codeAfter } from './futureLetters'
-import { themeOf } from './themes'
 
-export type MilestoneFamily = 'journey' | 'role' | 'committees' | 'passport' | 'glory' | 'memory'
+export type MilestoneFamily = 'journey' | 'role' | 'lead' | 'committees' | 'glory' | 'passport' | 'memory'
 
 export const FAMILY_NAMES: Record<MilestoneFamily, string> = {
   journey: 'El viaje',
   role: 'Tu rol',
+  lead: 'Coordis',
   committees: 'Tus comités',
-  passport: 'Tu pasaporte',
   glory: 'La Carrera',
+  passport: 'Tu pasaporte',
   memory: 'Recuerdos',
 }
 
@@ -23,51 +22,59 @@ interface Def {
   need: number
   what: string // what it means, said in its window
   how: string // how to get it, for the ones still to come
+  repeats?: boolean // it can be won again in another Carrera: one stamp in the suitcase for each time
 }
 
-// six of each family, in the order they are listed
+/** One for who has coordinated each committee; their name is the one the committee has today. */
+const coordi = <K extends string>(committee: K) =>
+  ({ key: `lead-${committee}` as const, family: 'lead', name: '', need: 1, what: '', how: '' }) as const
+
+// in the order they are listed
 const DEFS = [
-  { key: 'first', family: 'journey', name: 'Primer vuelo', need: 1, what: 'Tu primera inducción como inductor: aquí empezó el viaje.', how: 'Vive tu primera inducción.' },
-  { key: 'return', family: 'journey', name: 'Vuelo de regreso', need: 2, what: 'Volviste: la segunda vez ya no es casualidad.', how: 'Regresa a una segunda inducción.' },
+  { key: 'vest', family: 'journey', name: 'El chaleco', need: 1, what: 'Tu primera inducción como inductor: te pusiste el chaleco.', how: 'Vive tu primera inducción.' },
+  { key: 'hoodie', family: 'journey', name: 'El saco', need: 2, what: 'Volviste: tu segunda inducción, ya con saco.', how: 'Regresa a una segunda inducción.' },
   { key: 'traveller', family: 'journey', name: 'Viajero frecuente', need: 3, what: 'Tres inducciones sirviendo a los neos. Ya conoces el camino.', how: 'Completa tres inducciones.' },
   { key: 'legend', family: 'journey', name: 'Leyenda', need: 5, what: 'Cinco inducciones: ya eres parte de la historia.', how: 'Completa cinco inducciones.' },
-  { key: 'heritage', family: 'journey', name: 'Patrimonio', need: 8, what: 'Ocho inducciones. La inducción no se cuenta sin ti.', how: 'Completa ocho inducciones.' },
-  { key: 'nonstop', family: 'journey', name: 'Sin escalas', need: 3, what: 'Tres inducciones seguidas, sin faltar a ninguna.', how: 'Vive tres inducciones seguidas.' },
 
   { key: 'runner', family: 'role', name: 'En la pista', need: 1, what: 'Corriste una Carrera al lado de un grupo de neos.', how: 'Corre una Carrera con un grupo.' },
   { key: 'base', family: 'role', name: 'Guardián de base', need: 1, what: 'Atendiste una base y viste llegar a los grupos.', how: 'Atiende una base en una Carrera.' },
   { key: 'bothsides', family: 'role', name: 'Los dos lados', need: 2, what: 'Has corrido y has atendido base: sabes cómo se vive desde ambos lados.', how: 'Corre una Carrera y atiende una base en otra.' },
-  { key: 'marathon', family: 'role', name: 'Maratón', need: 3, what: 'Tres Carreras corriendo con tu grupo.', how: 'Corre tres Carreras.' },
-  { key: 'lighthouse', family: 'role', name: 'Faro', need: 3, what: 'Tres Carreras esperando a los grupos en tu base.', how: 'Atiende base en tres Carreras.' },
-  { key: 'tower', family: 'role', name: 'Torre de control', need: 1, what: 'Coordinaste toda una Carrera.', how: 'Coordina una Carrera.' },
+  { key: 'judge', family: 'role', name: 'Juez impecable', need: 1, what: 'En tu base no hubo que corregir ni un punto.', how: 'Atiende una base sin que haya que corregir sus puntos.' },
+  { key: 'fullhouse', family: 'role', name: 'Casa llena', need: 10, what: 'Diez cruces jugados en tus bases.', how: 'Atiende diez cruces en tus bases.' },
+
+  coordi('conzumo'),
+  coordi('carrera'),
+  coordi('meraki'),
+  coordi('bienvenida'),
+  coordi('caos'),
+  coordi('clausura'),
+  { key: 'captain', family: 'lead', name: 'Capitán', need: 2, what: 'Coordinaste en dos inducciones.', how: 'Coordina un comité en dos inducciones.' },
 
   { key: 'chameleon', family: 'committees', name: 'Camaleón', need: 3, what: 'Has estado en tres comités distintos.', how: 'Pasa por tres comités distintos.' },
   { key: 'allsix', family: 'committees', name: 'Vuelta completa', need: 6, what: 'Pasaste por todos los comités de la inducción.', how: 'Pasa por todos los comités.' },
-  { key: 'loyal', family: 'committees', name: 'De la casa', need: 3, what: 'Tres inducciones en el mismo comité: ya es tu casa.', how: 'Quédate tres inducciones en un mismo comité.' },
   { key: 'doubleshift', family: 'committees', name: 'Doble turno', need: 2, what: 'Estuviste en dos comités en una misma inducción.', how: 'Entra a dos comités en una inducción.' },
-  { key: 'lead', family: 'committees', name: 'Al mando', need: 1, what: 'Coordinaste un comité: otros contaron contigo.', how: 'Coordina un comité.' },
-  { key: 'captain', family: 'committees', name: 'Capitán', need: 2, what: 'Coordinaste un comité en dos inducciones.', how: 'Coordina un comité en dos inducciones.' },
-
-  { key: 'stamps', family: 'passport', name: 'Cazasellos', need: 10, what: 'Diez sellos de bases en tu pasaporte.', how: 'Junta diez sellos de bases.' },
-  { key: 'stamps25', family: 'passport', name: 'Muy sellado', need: 25, what: 'Veinticinco sellos: tu pasaporte ya ha visto de todo.', how: 'Junta veinticinco sellos de bases.' },
-  { key: 'stamps50', family: 'passport', name: 'Sin páginas', need: 50, what: 'Cincuenta sellos de bases. Ya casi no caben.', how: 'Junta cincuenta sellos de bases.' },
-  { key: 'explorer', family: 'passport', name: 'Explorador', need: 10, what: 'Conoces diez bases distintas.', how: 'Pasa por diez bases distintas.' },
-  { key: 'polyglot', family: 'passport', name: 'Políglota', need: 3, what: 'Has vivido tres subtemáticas distintas.', how: 'Vive tres subtemáticas distintas.' },
-  { key: 'worlds', family: 'passport', name: 'Otro mundo', need: 2, what: 'Has vivido dos temáticas distintas.', how: 'Vive dos temáticas distintas.' },
 
   { key: 'firstwin', family: 'glory', name: 'Primer triunfo', need: 1, what: 'Tu grupo ganó un cruce contigo al lado.', how: 'Gana un cruce con tu grupo.' },
   { key: 'streak', family: 'glory', name: 'En racha', need: 3, what: 'Tres cruces ganados seguidos en una Carrera.', how: 'Gana tres cruces seguidos en una Carrera.' },
-  { key: 'unbeaten', family: 'glory', name: 'Invictos', need: 1, what: 'Tu grupo terminó una Carrera sin perder un cruce.', how: 'Termina una Carrera ganando todos tus cruces.' },
   { key: 'podium', family: 'glory', name: 'Al podio', need: 1, what: 'Tu grupo quedó entre los tres primeros.', how: 'Queda entre los tres primeros de una Carrera.' },
   { key: 'champion', family: 'glory', name: 'Campeones', need: 1, what: 'Tu grupo ganó la Carrera.', how: 'Gana una Carrera con tu grupo.' },
-  { key: 'twice', family: 'glory', name: 'Doble copa', need: 2, what: 'Dos Carreras ganadas. No fue suerte.', how: 'Gana dos Carreras.' },
+  { key: 'barra', family: 'glory', name: 'Ganador de barras', need: 1, repeats: true, what: 'Tu grupo fue el que más barras ganó en la Carrera.', how: 'Que tu grupo sea el que más barras gane en una Carrera.' },
+  { key: 'pregunta', family: 'glory', name: 'Ganador de preguntas', need: 1, repeats: true, what: 'Tu grupo fue el que más preguntas ganó en la Carrera.', how: 'Que tu grupo sea el que más preguntas gane en una Carrera.' },
+  { key: 'minijuego', family: 'glory', name: 'Ganador de minijuegos', need: 1, repeats: true, what: 'Tu grupo fue el que más minijuegos ganó en la Carrera.', how: 'Que tu grupo sea el que más minijuegos gane en una Carrera.' },
+  { key: 'sweep', family: 'glory', name: 'Barrida', need: 1, what: 'Tu grupo ganó un cruce 3 a 0.', how: 'Gana las tres pruebas de un mismo cruce.' },
+  { key: 'comeback', family: 'glory', name: 'Remontada', need: 1, what: 'Empezaron perdiendo y terminaron en el podio.', how: 'Pierde el primer cruce y termina en el podio.' },
+  { key: 'punctual', family: 'glory', name: 'Puntuales', need: 1, what: 'Todos tus cruces empezaron a tiempo.', how: 'Termina una Carrera sin que ningún cruce tuyo empiece tarde.' },
+
+  { key: 'stamps', family: 'passport', name: 'Cazasellos', need: 10, what: 'Diez sellos de bases en tu pasaporte.', how: 'Junta diez sellos de bases.' },
+  { key: 'stamps25', family: 'passport', name: 'Muy sellado', need: 25, what: 'Veinticinco sellos: tu pasaporte ya ha visto de todo.', how: 'Junta veinticinco sellos de bases.' },
+  { key: 'explorer', family: 'passport', name: 'Explorador', need: 10, what: 'Conoces diez bases distintas.', how: 'Pasa por diez bases distintas.' },
+  { key: 'stamps50', family: 'passport', name: 'Sin páginas', need: 50, what: 'Cincuenta sellos de bases. Ya casi no caben.', how: 'Junta cincuenta sellos de bases.' },
 
   { key: 'letter', family: 'memory', name: 'Querido yo', need: 1, what: 'Le escribiste una carta a tu yo del futuro.', how: 'Escribe una carta a tu yo del futuro.' },
   { key: 'capsule', family: 'memory', name: 'Cápsula del tiempo', need: 1, what: 'Abriste una carta que te escribiste en otra inducción.', how: 'Abre una carta a tu yo del futuro.' },
-  { key: 'letters', family: 'memory', name: 'Puño y letra', need: 3, what: 'Tres cartas escritas a tu yo del futuro.', how: 'Escribe tres cartas a tu yo del futuro.' },
   { key: 'company', family: 'memory', name: 'Buena compañía', need: 10, what: 'Has compartido comité, grupo o base con diez personas.', how: 'Comparte equipo con diez personas.' },
   { key: 'crowd', family: 'memory', name: 'Todo el mundo', need: 30, what: 'Treinta compañeros de equipo. Ya te conoce todo el mundo.', how: 'Comparte equipo con treinta personas.' },
-  { key: 'birthday', family: 'memory', name: 'Cumple en ruta', need: 1, what: 'Pasaste tu cumpleaños en plena Carrera.', how: 'Gana un sello el día de tu cumpleaños.' },
+  { key: 'reunion', family: 'memory', name: 'Reencuentro', need: 1, what: 'Volviste a compartir equipo con alguien en otra inducción.', how: 'Vuelve a compartir equipo con alguien en otra inducción.' },
 ] as const satisfies readonly Def[]
 
 export type MilestoneKey = (typeof DEFS)[number]['key']
@@ -77,6 +84,7 @@ export interface Milestone extends Def {
   have: number
   earned: boolean
   term: string | null // the induction it was earned in, when it is known
+  times: (string | null)[] // every induction it was won in, for the ones that repeat
 }
 
 export const MILESTONE_COUNT = DEFS.length
@@ -85,19 +93,6 @@ export const MILESTONE_COUNT = DEFS.length
 type Hits = (string | null)[]
 
 const byTerm = (a: string | null, b: string | null) => (a ?? '').localeCompare(b ?? '')
-/** The day of the year in Colombia, «MM-DD». */
-const dayOf = (iso: string) => new Date(Date.parse(iso) - 5 * 3600_000).toISOString().slice(5, 10)
-
-/** The longest run of inductions one after another (the ones between semesters do not break it), as the codes of that run. */
-function longestRun(codes: string[]): string[] {
-  let best: string[] = []
-  let run: string[] = []
-  for (const code of codes.filter((c) => !c.endsWith('20'))) {
-    run = run.length && codeAfter(run[run.length - 1]) === code ? [...run, code] : [code]
-    if (run.length > best.length) best = run
-  }
-  return best
-}
 
 /** The first time each different value appears, going from the oldest induction. */
 function firstOfEach(records: MemberRecord[], valuesOf: (r: MemberRecord) => string[]): Hits {
@@ -126,26 +121,24 @@ export function milestonesOf(data: MemberPassportData): Milestone[] {
   const hitsOf = (list: typeof stamps): Hits => list.map((s) => termOf.get(s.record_id) ?? null)
   /** The stamps that brought something new (a Carrera, a base), each at the first time it happened. */
   const firsts = (list: typeof stamps, of: (s: (typeof stamps)[number]) => string) => list.filter((s, i) => list.findIndex((x) => of(x) === of(s)) === i)
-  const carreras = (kind: string) => hitsOf(firsts(stampsBy(kind), (s) => s.event_id ?? s.event_name))
   const ran = hitsOf(stampsBy('visited'))
   const hosted = hitsOf(stampsBy('hosted'))
   const seals = hitsOf(stampsBy('visited', 'hosted'))
 
-  // committees: how many times each one, and the induction where something happened
-  const times = new Map<string, string[]>()
-  for (const r of oldest) for (const c of committeesOf(r)) times.set(c.key, [...(times.get(c.key) ?? []), r.term.name])
-  const loyal = [...times.values()].sort((a, b) => b.length - a.length || (a[2] ?? '').localeCompare(b[2] ?? ''))[0] ?? []
+  // committees: the different ones, two at once and the ones coordinated
   const doubled = oldest.find((r) => committeesOf(r).length >= 2)
   const busiest: Hits = doubled ? [doubled.term.name, doubled.term.name] : oldest.some((r) => committeesOf(r).length) ? [null] : []
   const leads: Hits = oldest.filter((r) => committeesOf(r).some((c) => c.lead)).map((r) => r.term.name)
+  const leadOf = (committee: string): Hits => oldest.filter((r) => committeesOf(r).some((c) => c.lead && c.key === committee)).map((r) => r.term.name)
   const differentCommittees = firstOfEach(oldest, (r) => committeesOf(r).map((c) => c.key))
 
   // the Carrera: only what has been announced
   const announced = (data.results ?? [])
     .filter((r) => r.announced)
-    .map((r) => ({ place: r.place, term: termOf.get(r.record_id) ?? null, matches: [...(r.matches ?? [])].sort((a, b) => a.round - b.round) }))
+    .map((r) => ({ place: r.place, term: termOf.get(r.record_id) ?? null, awards: r.awards ?? [], matches: [...(r.matches ?? [])].sort((a, b) => a.round - b.round) }))
     .sort((a, b) => byTerm(a.term, b.term))
   const placed = (best: number): Hits => announced.filter((r) => typeof r.place === 'number' && r.place <= best).map((r) => r.term)
+  const awarded = (award: string): Hits => announced.filter((r) => r.awards.includes(award)).map((r) => r.term)
   const wins: Hits = announced.flatMap((r) => r.matches.filter((m) => m.outcome === 'won').map(() => r.term))
   let streak: Hits = []
   for (const r of announced) {
@@ -155,58 +148,79 @@ export function milestonesOf(data: MemberPassportData): Milestone[] {
       if (run.length > streak.length) streak = run
     }
   }
-  const unbeaten: Hits = announced.filter((r) => r.matches.length >= 3 && r.matches.every((m) => m.outcome === 'won')).map((r) => r.term)
+  const comebacks: Hits = announced.filter((r) => typeof r.place === 'number' && r.place <= 3 && r.matches[0]?.outcome === 'lost').map((r) => r.term)
+
+  // the team mates of each induction (group, base and committee), and who came back into a team of a later one
+  const matesOf = (r: MemberRecord) => (data.people ?? []).filter((p) => p.record_id === r.id && (p.kind === 'partner' || p.kind === 'committee')).map((p) => p.person_id)
+  const mates = firstOfEach(oldest, matesOf)
+  const met = new Set<string>()
+  const reunions: Hits = []
+  for (const r of oldest) {
+    const now = matesOf(r)
+    if (now.some((p) => met.has(p))) reunions.push(r.term.name)
+    for (const p of now) met.add(p)
+  }
 
   const letters = data.future?.letters ?? []
-  const mates = firstOfEach(oldest, (r) => (data.people ?? []).filter((p) => p.record_id === r.id && (p.kind === 'partner' || p.kind === 'committee')).map((p) => p.person_id))
-  const birthday = data.person.birth_date?.slice(5, 10)
+  const carreraStamps = hitsOf(stampsBy('coordinated'))
 
   const hits: Record<MilestoneKey, Hits> = {
-    first: inductions,
-    return: inductions,
+    vest: inductions,
+    hoodie: inductions,
     traveller: inductions,
     legend: inductions,
-    heritage: inductions,
-    nonstop: longestRun(oldest.map((r) => r.term.name)),
     runner: ran,
     base: hosted,
     bothsides: [...ran.slice(0, 1), ...hosted.slice(0, 1)].sort(byTerm),
-    marathon: carreras('visited'),
-    lighthouse: carreras('hosted'),
-    tower: hitsOf(stampsBy('coordinated')),
+    judge: awarded('judge'),
+    fullhouse: hosted,
+    'lead-conzumo': leadOf('conzumo'),
+    // who coordinated a whole Carrera was its coordi, whatever the committees say
+    'lead-carrera': [...leadOf('carrera'), ...carreraStamps].sort(byTerm),
+    'lead-meraki': leadOf('meraki'),
+    'lead-bienvenida': leadOf('bienvenida'),
+    'lead-caos': leadOf('caos'),
+    'lead-clausura': leadOf('clausura'),
+    captain: leads,
     chameleon: differentCommittees,
     allsix: differentCommittees,
-    loyal,
     doubleshift: busiest,
-    lead: leads,
-    captain: leads,
-    stamps: seals,
-    stamps25: seals,
-    stamps50: seals,
-    explorer: hitsOf(firsts(stampsBy('visited', 'hosted'), (s) => s.base_name ?? '')),
-    polyglot: firstOfEach(oldest, (r) => [r.culture]),
-    worlds: firstOfEach(oldest, (r) => [themeOf(r.term.theme).name]),
     firstwin: wins,
     streak,
-    unbeaten,
     podium: placed(3),
     champion: placed(1),
-    twice: placed(1),
+    barra: awarded('barra'),
+    pregunta: awarded('pregunta'),
+    minijuego: awarded('minijuego'),
+    sweep: awarded('sweep'),
+    comeback: comebacks,
+    punctual: awarded('punctual'),
+    stamps: seals,
+    stamps25: seals,
+    explorer: hitsOf(firsts(stampsBy('visited', 'hosted'), (s) => s.base_name ?? '')),
+    stamps50: seals,
     letter: letters.map(() => null),
     capsule: letters.filter((l) => l.opened && l.message).map((l) => l.opens_in).sort(),
-    letters: letters.map(() => null),
     company: mates,
     crowd: mates,
-    birthday: hitsOf(birthday ? stamps.filter((s) => dayOf(s.stamped_at) === birthday) : []),
+    reunion: reunions,
   }
 
-  return DEFS.map((d) => {
-    // «todos los comités» is as many as there are today
+  return DEFS.map((d): Milestone => {
+    // «todos los comités» is as many as there are today; the coordi ones are named after their committee
     const need = d.key === 'allsix' ? COMMITTEES.length : d.need
     const list = hits[d.key]
     const earned = list.length >= need
-    return { ...d, need, have: Math.min(list.length, need), earned, term: earned ? list[need - 1] : null }
+    const repeats = 'repeats' in d && d.repeats
+    return { ...d, ...(d.family === 'lead' && d.key !== 'captain' ? coordiTexts(d.key.slice('lead-'.length)) : {}), need, have: Math.min(list.length, need), earned, term: earned ? list[need - 1] : null, times: repeats ? list : [] }
   })
+}
+
+/** «Coordi de Meraki», «Coordi del Chalecómite»: with the name the committee has today. */
+function coordiTexts(key: string): { name: string; what: string; how: string } {
+  const committee = committeeOf(key)?.name ?? key.charAt(0).toUpperCase() + key.slice(1)
+  const of = /^chale/i.test(committee) ? `del ${committee}` : `de ${committee}`
+  return { name: `Coordi ${of}`, what: `Fuiste coordi ${of}: otros contaron contigo.`, how: `Coordina ${committee} en una inducción.` }
 }
 
 export const earnedCount = (milestones: Milestone[]) => milestones.filter((m) => m.earned).length
@@ -215,10 +229,14 @@ export const STICKERS_PER_CASE = 8
 
 const chunks = <T>(list: T[], size: number): T[][] => Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, (i + 1) * size))
 
-/** The suitcases of a person: what has been earned, the oldest first, as many suitcases as it takes (always at least one). */
+/** The suitcases of a person: a stamp for what has been earned (one for each time, if it repeats), the oldest first, as many suitcases as it takes
+ *  (always at least one). */
 export function suitcasesOf(milestones: Milestone[]): Milestone[][] {
-  const earned = milestones.filter((m) => m.earned).sort((a, b) => byTerm(a.term, b.term))
-  return earned.length ? chunks(earned, STICKERS_PER_CASE) : [[]]
+  const stamps = milestones
+    .filter((m) => m.earned)
+    .flatMap((m) => (m.times.length ? m.times.map((term) => ({ ...m, term })) : [m]))
+    .sort((a, b) => byTerm(a.term, b.term))
+  return stamps.length ? chunks(stamps, STICKERS_PER_CASE) : [[]]
 }
 
 export type MilestoneTab = 'earned' | 'started' | 'todo'
@@ -231,10 +249,4 @@ export function milestoneGroups(milestones: Milestone[]): Record<MilestoneTab, M
     started: left.filter((m) => m.have > 0).sort((a, b) => b.have / b.need - a.have / a.need || a.need - b.need),
     todo: left.filter((m) => m.have === 0),
   }
-}
-
-/** The one that is closest to being earned: the most advanced of the ones in progress, else the first still to come. */
-export function nextMilestone(milestones: Milestone[]): Milestone | null {
-  const { started, todo } = milestoneGroups(milestones)
-  return started[0] ?? todo[0] ?? null
 }

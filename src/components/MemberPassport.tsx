@@ -65,7 +65,7 @@ import Stamp from './Stamp'
 import MilestoneSticker from './MilestoneSticker'
 import MilestoneSuitcase from './MilestoneSuitcase'
 import MilestonesWindow from './MilestonesWindow'
-import { earnedCount, FAMILY_NAMES, MILESTONE_COUNT, milestonesOf, nextMilestone, suitcasesOf, type Milestone } from '../lib/milestones'
+import { earnedCount, FAMILY_NAMES, MILESTONE_COUNT, milestonesOf, suitcasesOf, type Milestone } from '../lib/milestones'
 
 // The passport of an inductor is the passport of THEIR LIFE IN THE INDUCTION, so it is built in two layers:
 //   general   the cover and the identity page (the DNI): name, photo, nickname, career, entry and generation; then ONE sheet for the insignia of
@@ -322,7 +322,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
     setShown({
       eyebrow: `Hito · ${FAMILY_NAMES[m.family]}`,
       title: m.name,
-      subtitle: m.earned ? (m.term ? `Lo ganaste en ${m.term}` : 'Ya es tuyo') : `Por ganar${m.need > 1 ? ` · ${m.have} de ${m.need}` : ''}`,
+      subtitle: m.times.length > 1 ? `Lo ganaste ${m.times.length} veces: ${m.times.filter(Boolean).join(', ')}` : m.earned ? (m.term ? `Lo ganaste en ${m.term}` : 'Ya es tuyo') : `Por ganar${m.need > 1 ? ` · ${m.have} de ${m.need}` : ''}`,
       kind: 'seal',
       piece: <MilestoneSticker milestone={m} named size={230} />,
       note: <p className="slot-note">{m.earned ? m.what : m.how}</p>,
@@ -521,7 +521,6 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
   } else if (spec.kind === 'suitcase') {
     articleClass = ' stamps-leaf'
     const milestones = milestonesOf(data)
-    const next = spec.index === spec.count - 1 ? nextMilestone(milestones) : null
     content = (
       <>
         <header className="leaf-head milestones-head">
@@ -535,21 +534,6 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
         </header>
         <div className="leaf-body suitcase-body">
           <MilestoneSuitcase stickers={suitcasesOf(milestones)[spec.index]} initials={initialsOf(diplomaName(person.full_name))} onOpen={openMilestone} />
-          {next && (
-            <button type="button" className="luggage-tag" aria-haspopup="dialog" onClick={() => openMilestone(next)}>
-              <span className="tag-hole" aria-hidden="true" />
-              <span className="tag-text">
-                <span className="tag-kicker">Tu próximo sticker</span>
-                <span className="tag-name">{next.name}</span>
-                <span className="tag-bar" aria-hidden="true">
-                  <i style={{ width: `${Math.round((next.have / next.need) * 100)}%` }} />
-                </span>
-              </span>
-              <span className="tag-count">
-                {next.have}/{next.need}
-              </span>
-            </button>
-          )}
           <button type="button" className="all-milestones" aria-haspopup="dialog" onClick={() => setAlbumOpen(true)}>
             Ver los {MILESTONE_COUNT} hitos
           </button>

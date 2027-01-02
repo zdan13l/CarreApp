@@ -79,7 +79,8 @@
   --pass-navy: #031d44; --pass-navy-2: #062a5c; --pass-navy-3: #0a2a5c; --pass-gold: #f2cf7a; /* el pase de abordar */
   --puj-yellow: #f6cd00; --puj-blue: #2d5799; --puj-white: #ffffff; /* the flag of the Pontificia Universidad Javeriana: the same in both modes */
   --cruz-celeste: #72c3de; --medal-ink: #3a2a02;
-  --sticker-blue: #1f49b8; --sticker-green: #1b7a52; --sticker-purple: #6a3fa0; --sticker-red: #b3261e; --sticker-orange: #a85a00; --case: #1c3a80; --case-light: #2e56ae; --case-deep: #0b1a47; --case-strap: #a8652f; --case-strap-deep: #633619; /* the suitcase of the milestones: the same in both modes */
+  --sticker-blue: #1f49b8; --case: #ecdfbd; --case-light: #f7efd9; --case-deep: #d5c190; --case-ink: #0b1a47; --case-stitch: #7d5a1e; --case-strap: #a8652f; --case-strap-deep: #633619; /* the suitcase of the milestones: the same in both modes */
+  --ms-paper: #f6edd4; --ms-face: #fffbf1; --ms-blue: #1d3f8f; --ms-green: #17603f; --ms-purple: #5a2f8f; --ms-red: #b0391f; --ms-teal: #0f6b70; --ms-wine: #93204c; --ms-amber: #8a5a00; --ms-navy: #142a63; /* the inks of its stamps, on their paper */
 }
 
 /* Modo claro: mismas variables, otros valores (el dorado de marca sigue en botones; como texto usa --gold-ink). */
@@ -140,7 +141,8 @@
   --pass-navy: #031d44; --pass-navy-2: #062a5c; --pass-navy-3: #0a2a5c; --pass-gold: #f2cf7a; /* el pase de abordar */
   --puj-yellow: #f6cd00; --puj-blue: #2d5799; --puj-white: #ffffff; /* the flag of the Pontificia Universidad Javeriana: the same in both modes */
   --cruz-celeste: #72c3de; --medal-ink: #3a2a02;
-  --sticker-blue: #1f49b8; --sticker-green: #1b7a52; --sticker-purple: #6a3fa0; --sticker-red: #b3261e; --sticker-orange: #a85a00; --case: #1c3a80; --case-light: #2e56ae; --case-deep: #0b1a47; --case-strap: #a8652f; --case-strap-deep: #633619; /* the suitcase of the milestones: the same in both modes */
+  --sticker-blue: #1f49b8; --case: #ecdfbd; --case-light: #f7efd9; --case-deep: #d5c190; --case-ink: #0b1a47; --case-stitch: #7d5a1e; --case-strap: #a8652f; --case-strap-deep: #633619; /* the suitcase of the milestones: the same in both modes */
+  --ms-paper: #f6edd4; --ms-face: #fffbf1; --ms-blue: #1d3f8f; --ms-green: #17603f; --ms-purple: #5a2f8f; --ms-red: #b0391f; --ms-teal: #0f6b70; --ms-wine: #93204c; --ms-amber: #8a5a00; --ms-navy: #142a63; /* the inks of its stamps, on their paper */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -5229,20 +5231,13 @@ button.cruz-card > svg:last-child { flex: none; color: var(--puj-blue); }
 .suitcase { display: block; flex: 1 1 0; width: 100%; min-height: 11rem; overflow: visible; }
 .sticker-on { --i: 0; }
 .case-sticker[role='button'] { cursor: pointer; }
-.case-sticker:focus-visible { outline: 2px solid var(--puj-white); outline-offset: 2px; }
+.case-sticker:focus-visible { outline: 2px solid var(--case-ink); outline-offset: 2px; }
 .pp-screen .leaf .sticker-on { animation: seal-press .66s cubic-bezier(.2, .9, .2, 1) backwards; animation-delay: calc(var(--i) * 140ms + .25s); }
-.pp-screen .luggage-tag, .pp-screen .luggage-tag:hover:not(:disabled) { display: flex; flex: none; align-items: center; gap: .6rem; width: 100%; min-height: 0; margin: .4rem 0 0; padding: .45rem .7rem .45rem .6rem; color: var(--text); text-align: left; background: var(--surface); border: 1.5px solid var(--case-strap-deep); border-left: .5rem solid var(--case-strap); border-radius: 8px 16px 16px 8px; box-shadow: none; }
-.tag-hole { flex: none; width: .75rem; height: .75rem; border: 2.5px solid var(--foil-c); border-radius: 50%; }
-.tag-text { display: flex; flex: 1; flex-direction: column; gap: .15rem; min-width: 0; }
-.tag-kicker { color: var(--text-muted); font-size: .75rem; font-weight: 700; }
-.tag-name { font-size: 1rem; font-weight: 900; font-stretch: 76%; text-transform: uppercase; line-height: 1.05; }
-.tag-bar { display: block; height: .35rem; overflow: hidden; background: var(--border); border-radius: 3px; }
-.tag-bar i { display: block; height: 100%; background: var(--culture-ink); }
-.tag-count { flex: none; color: var(--culture-ink); font-weight: 900; font-variant-numeric: tabular-nums; }
 .pp-screen .all-milestones, .pp-screen .all-milestones:hover:not(:disabled) { flex: none; align-self: center; min-height: 2.25rem; margin: .4rem 0 0; padding: .35rem 1.2rem; color: var(--puj-white); font-size: .875rem; font-weight: 800; background: var(--sticker-blue); border: 0; border-radius: 99px; box-shadow: 0 6px 14px -8px var(--sticker-blue); }
 @media (prefers-reduced-motion: reduce) { .pp-screen .leaf .sticker-on { animation: none; } }
 @media (max-height: 740px) { .suitcase { min-height: 9rem; } }
-@media (max-height: 700px) { .pp-screen .milestones-head .doc-kicker { display: none; } .tag-kicker { display: none; } .pp-screen .all-milestones { min-height: 1.75rem; margin: .2rem 0 0; padding: .15rem 1rem; } }
+@media (max-height: 640px) { .pp-screen .leaf:has(> .suitcase-body) > .mrz { display: none; } } /* a very small phone: the suitcase takes those lines */
+@media (max-height: 700px) { .pp-screen .milestones-head .doc-kicker { display: none; } .pp-screen .all-milestones { min-height: 1.75rem; margin: .2rem 0 0; padding: .15rem 1rem; } }
 
 .seal-modal.compact.ms-window { grid-template-rows: auto minmax(0, 1fr); width: min(26rem, 100%); height: min(40rem, calc(100dvh - 2rem)); }
 .seal-modal.compact.ms-window .seal-modal-body { padding: 0 .75rem .9rem; }
