@@ -2,6 +2,10 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Logos de Textiles y de los OG's (2027-01-02)
+
+- Los dos que faltaban. El de OG's es el de la generación «toño»: sale con ese nombre o si se renombra a «OG's». Con esto todas las generaciones tienen su logo completo. No necesita SQL.
+
 ## Logos de Funados, Fantasmitas, Champiñones y Peluches (2027-01-02)
 
 - Los cuatro logos que mandó el coordi reemplazan los sellos anteriores, completos y recortados a su forma (hexágono, estrella, triángulo y sello de Peluches). En la hoja de la generación y en el PDF van dentro de un círculo; la franja toma el color de cada logo. No necesita SQL.
