@@ -7,6 +7,8 @@ Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 - En el PDF el podio muestra todos los grupos empatados y los nombres largos de base o grupo se parten en vez de salirse.
 - En pantalla: la base con muchas rondas y empate cabe sin desplazarse (las rondas en una línea y «N grupos» que abre la lista), quien corrió sin grupo recibe el sello de la inducción en vez de una medalla con «?», y los nombres del podio ya no se cortan a mitad de palabra.
 - El PDF pesa cerca de 9 MB (unas 33 hojas). Sin migración.
+- El corredor ya no tiene recorrido ni lista de rivales, ni en pantalla ni en el PDF: esperando resultados ve la medalla con «?», el nombre de su grupo y la placa; con resultados, la medalla del puesto y dos contadores grandes de ganados y perdidos.
+- La hoja de cierre del PDF se arma por bloques entre el título y la firma: la medalla toma el espacio que dejan los demás, así que no quedan franjas vacías. La placa de espera es más grande.
 - Pendiente del informe de pruebas: los sellos de un ensayo terminado y deshabilitado quedan en el pasaporte (pide migración; «Reiniciar» no los deja).
 
 ## El cierre de la inducción: recorrido y sello (2027-01-02)
