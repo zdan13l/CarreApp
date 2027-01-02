@@ -2,6 +2,10 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El logo definitivo de las Barbies (2027-01-01)
+
+- El logo que mandó el coordi (la silueta de la cola de caballo, rosado) reemplaza el sello anterior de las Barbies, igual que el de los Minichips: completo, recortado a su forma, en la hoja de la generación (con el disco en forma de cápsula), al abrirlo, en el PDF y en el coordinador. No necesita SQL.
+
 ## El logo de los Minichips (2027-01-01)
 
 - Los Minichips ya tienen sello: el logo que mandó el coordi, completo (la galleta con corona, el nombre y el 2710), recortado a su óvalo y en sus colores. Se ve en la hoja de la generación (el disco es un óvalo para que salga grande), al abrirlo, en el PDF y en Generaciones y Sellos.
