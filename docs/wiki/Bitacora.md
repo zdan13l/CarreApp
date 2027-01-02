@@ -2,6 +2,12 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## La carta a tu yo del futuro va por correo aéreo (2027-01-02)
+
+- En «Próxima parada» la parte de arriba del pase queda igual y abajo hay un sobre de correo aéreo: abierto con la hoja en blanco cuando no se ha escrito, y cerrado con el lacre de la inicial y «No abrir hasta la …» cuando ya está sellada. El texto sin escribir va en dos líneas y el de la sellada ya solo dice cuándo se selló.
+- Escribir y leer la carta es sobre papel crema con borde de franjas, la fecha, la estampilla del escudo dorado, renglones y la firma; al abrirse lleva el lacre partido. Las cartas de los coordis y de los comités no cambian.
+- El PDF imprime lo mismo. No necesita SQL.
+
 ## El recorte de los Champiñones (2027-01-02)
 
 - El coordi mandó el sello ya recortado, con fondo transparente, y reemplaza al recorte hecho aquí. Solo cambia la imagen.
