@@ -93,7 +93,7 @@ Historial de **todos los scripts SQL aplicados** en el proyecto de Supabase. Cad
 | 0078 | [`0078_coordi_de_la_carrera.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0078_coordi_de_la_carrera.sql) | 2027-01-01 | Quién escribe y quién lee cada carta: «Carta de Sara», una de los neoinductores para cada persona del Chalecómite |
 | 0079 | [`0079_hitos_de_la_carrera.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0079_hitos_de_la_carrera.sql) | 2027-01-01 | Los hitos que salen de la Carrera: barras, preguntas, minijuegos, barrida, puntuales y juez impecable |
 | 0080 | [`0080_carta_a_los_coordis.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0080_carta_a_los_coordis.sql) | 2027-01-02 | La carta de los inductores a los coordis: una por inducción, la leen solo los coordis |
-| 0081 | [`0081_los_coordis_no_ven_su_carta.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0081_los_coordis_no_ven_su_carta.sql) | pendiente | Los coordis no leen la carta que ellos les escriben a los inductores |
+| 0081 | [`0081_los_coordis_no_ven_su_carta.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/migrations/0081_los_coordis_no_ven_su_carta.sql) | 2027-01-02 | Los coordis no leen la carta que ellos les escriben a los inductores |
 | — | [`push_setup.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/push_setup.sql) | _pendiente_ | Guarda la clave del envío y programa la revisión cada 10 s (se corre una vez, con tu clave) |
 | — | [`seed_admin.sql`](https://github.com/zdan13l/CarreApp/blob/main/supabase/seed_admin.sql) | 2026-11-15 | Crea el primer administrador y la Carrera inicial (no es una migración; se corre una vez) |
 
@@ -1182,6 +1182,6 @@ Quienes tienen que apurarse son los corredores; el coordinador y la base son qui
 
 **Verificación.** `tests/db/carta-a-los-coordis-0080.test.ts` y `tests/db/palabras-0064.test.ts`. A mano: `select prosrc like '%''coordis'' then not exists%' from pg_proc where proname = 'can_read_words';` debe dar `true`. Si no se aplica, la app ya se la oculta a los coordis; solo la base la sigue entregando.
 
-**Aplicada en producción:** pendiente.
+**Aplicada en producción:** sí, el 2027-01-02 (la aplicó el mantenedor a mano en el SQL Editor; no se comprobó desde fuera, porque sin sesión la función responde igual antes y después).
 
 **Cómo revertir.** Volver a ejecutar `can_read_words` de `0080_carta_a_los_coordis.sql`.
