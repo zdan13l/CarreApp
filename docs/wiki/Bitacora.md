@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El sello de la generación, en grande (2027-01-01)
+
+- En la hoja de tu generación el sello pasa de 88 a 120 px (104 cada uno si son dos), en pantalla y en el PDF. En un teléfono de 375×812 nueve personas siguen cabiendo sin desplazar.
+- Debajo de las fotos, entre dos líneas doradas, dice cuántas personas son («Somos 9 peluches»; con dos generaciones, «Somos 9»). Se eligió entre cuatro sitios.
+
 ## Las placas de las insignias, del mismo tamaño (2027-01-01)
 
 - Con doble carrera, las dos placas doradas miden lo mismo: la que tiene el nombre más largo manda. En pantalla y en el PDF.
