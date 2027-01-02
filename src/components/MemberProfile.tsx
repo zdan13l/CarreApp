@@ -1,4 +1,4 @@
-import { AtSign, Camera, Check, ChevronDown, Download, GraduationCap, KeyRound, Trash2, UserRound, X } from 'lucide-react'
+import { AtSign, Camera, Check, ChevronDown, Download, KeyRound, Trash2, UserRound, X } from 'lucide-react'
 import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { confirmDialog } from '../lib/dialog'
 import type { PassportPerson } from '../lib/passports'
@@ -139,9 +139,6 @@ export default function MemberProfile({ person, actions }: { person: PassportPer
         <div className="profile-who">
           <h2>{person.full_name}</h2>
           <p className="profile-handle">@{person.username}</p>
-          {person.career && (
-            <p className="profile-career"><GraduationCap size={15} aria-hidden="true" /> {person.career}</p>
-          )}
           {person.photo_path && (
             <button type="button" className="ghost profile-remove" onClick={() => void onRemovePhoto()} disabled={busy}>
               <Trash2 size={15} aria-hidden="true" /> Quitar foto
