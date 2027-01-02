@@ -2,6 +2,12 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Los sobres dicen de dónde vienen (2027-01-01)
+
+- Carta de un comité: cinta del color del comité y su logo en el lacre (dorado para quien lo coordina). Arriba, solo el nombre del comité.
+- Carta de la carrera: marco dorado y lacre del color del grupo con el símbolo de la subtemática de esa carrera en la inducción. Arriba, solo el nombre del grupo.
+- La carta de todos los coordis y las cartas a uno mismo no cambian. El sello del final de la carta abierta va igual que el del sobre.
+
 ## La carta de quien coordina tu carrera, con su nombre (2027-01-01)
 
 - A nadie le aparecía la carta de su carrera: no había ninguna escrita y, a diferencia de las demás, esa no tenía sobre en espera.
