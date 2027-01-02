@@ -24,14 +24,18 @@ describe('the generation catalog', () => {
     setGenerations([...original, base({ key: 'sinsello', name: 'Sin Sello' })], (p) => p)
     expect(sealedGenerationsOf('Sin Sello')).toEqual([])
     expect(seals('Sin Sello')).toBe('')
-    expect(seals('Peluches')).toContain('gen-peluches.png')
-    expect(seals('Peluches')).not.toContain('event-seal')
+    // one added in the table with a drawing and no logo of the app: the drawing goes inside its silhouette
+    setGenerations([...original, base({ key: 'mariposas', name: 'Mariposas', kind: 'arch', source_file: 'ink/gen-peluches.png' })], (p) => p)
+    expect(seals('Mariposas')).toContain('gen-peluches.png')
+    expect(seals('Mariposas')).not.toContain('event-seal')
   })
-  it.each(['Minichips', 'Barbies'])('%s brings its whole logo: drawn as it is, with no silhouette around it, also after reading the table', (name) => {
+  it.each(['Funados', 'Fantasmitas', 'Champiñones', 'Peluches', 'Barbies', 'Minichips'])('%s brings its whole logo: drawn as it is, with no silhouette around it, also after reading the table', (name) => {
     const key = generationKeyOf(name)
     // the table still says what the generation had before (Barbies: a ticket with a drawing): the logo replaces it
-    const table = original.map((r) => (r.key === 'barbies' ? { ...r, kind: 'ticket' as const, source_file: 'ink/gen-barbies.png' } : r))
-    for (const again of [false, true]) {
+    // (Funados and Fantasmitas only exist in the table)
+    const table = [...original, base({ key: 'funados', name: 'Funados' }), base({ key: 'fantasmitas', name: 'Fantasmitas' })].map((r) => (r.key === key ? { ...r, kind: 'ticket' as const, source_file: 'ink/gen-barbies.png' } : r))
+    const inTheApp = original.some((r) => r.key === key)
+    for (const again of inTheApp ? [false, true] : [true]) {
       if (again) setGenerations(table, (p) => p)
       const html = seals(name)
       expect(html).toContain(`generaciones/${key}.webp`)
@@ -50,8 +54,8 @@ describe('the generation catalog', () => {
     expect(html).not.toContain('generaciones/barbies.webp')
   })
   it('an edit with only shape and colour keeps the picture the app brings; a generation with no seal gets one once it is edited', () => {
-    setGenerations(original.map((r) => (r.key === 'peluches' ? { ...r, shape: 'shield', color: '#112233' } : r.key === 'minichips' ? { ...r, shape: 'circle', color: '#445566' } : r)), (p) => p)
-    expect(seals('Peluches')).toContain('gen-peluches.png')
+    setGenerations([...original.map((r) => (r.key === 'minichips' ? { ...r, shape: 'circle' as const, color: '#445566' } : r)), base({ key: 'mariposas', name: 'Mariposas', source_file: 'ink/gen-peluches.png', shape: 'shield', color: '#112233' })], (p) => p)
+    expect(seals('Mariposas')).toContain('gen-peluches.png')
     expect(sealedGenerationsOf('Minichips').length).toBe(1)
     expect(seals('Minichips')).toContain('event-seal')
     expect(seals('Minichips')).not.toContain('minichips.webp') // the edit wins; a colour logo never goes inside a silhouette as ink

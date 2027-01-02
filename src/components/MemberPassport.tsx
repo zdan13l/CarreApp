@@ -470,6 +470,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
     // the page of a yearbook, in the colour of the generation's seal: a band with its name, the seal riding on its edge and everybody's photo
     const first = sealed[0]
     const tint = first?.color ?? first?.logo?.tone ?? `var(--ink-${first?.ink ?? 1})`
+    const own = first && !first.shape ? first.logo : undefined // one generation with its own logo: the disc is made for it
     articleStyle = { '--gen': tint, '--culture-ink': tint } as CSSProperties
     articleClass = ' yearbook'
     const blank = (m: PassportPersonRow) => <CareerInitials name={m.full_name} career={m.career} fallback={tint} /> // who has no photo: their career colour
@@ -482,7 +483,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
             <h2 className="leaf-title">{generation || 'Por definir'}</h2>
           </div>
         </header>
-        <div className={`year-disc${sealed.length > 1 ? ' two' : first?.logo && !first.shape ? `${first.logo.pill ? ' pill' : ''} own` : ''}`}>
+        <div className={`year-disc${sealed.length > 1 ? ' two' : own ? (own.round ? ' round' : `${own.pill ? ' pill' : ''} own`) : ''}`} style={own?.round ? ({ '--fit': own.round.fit, '--lift': own.round.lift ?? 0 } as CSSProperties) : undefined}>
           {generation ? (
             <WhenPicturesReady urls={sealed.flatMap((g) => { const file = generationPicture(g); return file ? [assetUrl(file)] : [] })} height={size}>
               <button type="button" className="seal-btn" aria-haspopup="dialog" aria-label="Ver el sello de tu generación" onClick={() => setShown({ eyebrow: 'Sello de tu generación', title: generation, subtitle: 'Quienes entraron contigo a la inducción', kind: 'seal', piece: seal(sealed.length > 1 ? 132 : 250) })}>

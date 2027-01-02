@@ -237,13 +237,25 @@ export interface GenerationLogo {
   ratio: number // width / height
   tone: string // the colour the page of the generation takes from it
   pill?: boolean // its outline has straight sides: the disc that frames it has them too
+  round?: { fit: number; lift?: number } // its outline is a shape of its own: it goes inside a round disc, not on a wide one
+}
+
+// the whole logo the coordi sent for a generation, cut to its outline, by the key of the generation (the table does not know about them).
+// `round`: one with a shape of its own sits inside a round disc: `fit` is its width on it and `lift` how far up its middle goes, in discs
+const GENERATION_LOGOS: Record<string, GenerationLogo> = {
+  funados: { file: 'generaciones/funados.webp', ratio: 713 / 840, tone: 'var(--logo-funados)', round: { fit: 0.78 } }, // the hooded one, a hexagon
+  fantasmitas: { file: 'generaciones/fantasmitas.webp', ratio: 839 / 840, tone: 'var(--logo-fantasmitas)', round: { fit: 0.9 } }, // the shooting star
+  champinones: { file: 'generaciones/champinones.webp', ratio: 840 / 783, tone: 'var(--logo-champinones)', round: { fit: 0.8, lift: 0.09 } }, // the mushroom, a triangle
+  peluches: { file: 'generaciones/peluches.webp', ratio: 840 / 823, tone: 'var(--logo-peluches)', round: { fit: 0.77 } }, // the teddy bear
+  barbies: { file: 'generaciones/barbies.webp', ratio: 840 / 541, tone: 'var(--logo-barbies)', pill: true }, // the girl with the ponytail
+  minichips: { file: 'generaciones/minichips.webp', ratio: 840 / 661, tone: 'var(--logo-minichips)' }, // the crowned cookie
 }
 
 const BUILT_IN_GENERATIONS: GenerationSeal[] = [
-  { key: 'champinones', name: 'Champiñones', term: '2510', kind: 'block', ink: 2, source: { file: 'ink/gen-champinones.png' } },
-  { key: 'peluches', name: 'Peluches', term: '2610', kind: 'arch', ink: 5, source: { file: 'ink/gen-peluches.png' } },
-  { key: 'barbies', name: 'Barbies', term: '2630', kind: null, ink: 4, logo: { file: 'generaciones/barbies.webp', ratio: 840 / 541, tone: 'var(--logo-barbies)', pill: true } }, // the girl with the ponytail
-  { key: 'minichips', name: 'Minichips', term: '2710', kind: null, ink: 3, logo: { file: 'generaciones/minichips.webp', ratio: 840 / 661, tone: 'var(--logo-minichips)' } }, // the crowned cookie
+  { key: 'champinones', name: 'Champiñones', term: '2510', kind: null, ink: 2, logo: GENERATION_LOGOS.champinones },
+  { key: 'peluches', name: 'Peluches', term: '2610', kind: null, ink: 5, logo: GENERATION_LOGOS.peluches },
+  { key: 'barbies', name: 'Barbies', term: '2630', kind: null, ink: 4, logo: GENERATION_LOGOS.barbies },
+  { key: 'minichips', name: 'Minichips', term: '2710', kind: null, ink: 3, logo: GENERATION_LOGOS.minichips },
   { key: 'textiles', name: 'Textiles', term: null, kind: 'spool', ink: 1 },
 ]
 export const GENERATIONS: GenerationSeal[] = [...BUILT_IN_GENERATIONS]
@@ -280,7 +292,7 @@ export function setGenerations(rows: GenerationRow[], urlOf: (path: string) => s
 /** Does this generation have a seal to show (the app's own or the one the coordi edited)? */
 export const hasGenerationSeal = (g: GenerationSeal) => Boolean(g.kind || g.shape || g.logo)
 /** The logo the app brings for a generation (by its key). */
-export const logoOfGeneration = (key: string): GenerationLogo | undefined => BUILT_IN_GENERATIONS.find((b) => b.key === key)?.logo
+export const logoOfGeneration = (key: string): GenerationLogo | undefined => GENERATION_LOGOS[key]
 /** The colour of a logo as the accent of a card of the coordi: mixed with the letters so a dark one also reads in the dark theme. */
 export const logoAccent = (logo: GenerationLogo) => `color-mix(in srgb, ${logo.tone} 68%, var(--text))`
 /** The picture inside the edited seal: the one uploaded for it, else the one the app brings. */

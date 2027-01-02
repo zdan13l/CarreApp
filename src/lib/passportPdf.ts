@@ -547,7 +547,7 @@ function yearCard(ctx: PageContext, i: number, person: Sitter, x: number, y: num
 }
 
 /** The colour the page of a generation takes from its own logo (the PDF cannot read the CSS variable the app uses). */
-const LOGO_TONES: Record<string, string> = { minichips: '#5a2d14', barbies: '#d6377c' }
+const LOGO_TONES: Record<string, string> = { funados: '#4a1a55', fantasmitas: '#9a6a12', champinones: '#b22c3c', peluches: '#1f4b7c', minichips: '#5a2d14', barbies: '#d6377c' }
 
 /** The generation as the page of a yearbook, the same as on the screen: a band in the colour of its seal, the seal riding on its edge and
  * everybody's photo with their nickname. */
@@ -571,12 +571,16 @@ function generationPage(ctx: PageContext, no: number, total: number): string {
     })
     .join('')
   const title = (generation || 'Por definir').toUpperCase()
-  // a logo of its own is an oval: its disc is wider and it fills it
-  const oval = sealed.length === 1 && Boolean(sealed[0].logo) && !sealed[0].shape
+  // a logo of its own fills its disc: a wide one makes the disc wider, one with a shape of its own sits in a round one
+  const logo = sealed.length === 1 && !sealed[0].shape ? sealed[0].logo : undefined
+  const oval = Boolean(logo) && !logo?.round
+  const inRound = logo?.round ? { w: 176 * logo.round.fit, h: (176 * logo.round.fit) / logo.ratio, lift: 176 * (logo.round.lift ?? 0) } : null
   const disc = sealed.length > 1 ? `x="138" width="324"` : oval ? `x="188" width="224"` : `x="212" width="176"`
   const seals = sealed.length > 0
     ? oval
       ? pieces(ctx).piece(createElement(GenerationSeals, { generation: sealed[0].name, size: 200 }), 197, 132, 206, 162)
+      : inRound
+      ? pieces(ctx).piece(createElement(GenerationSeals, { generation: sealed[0].name, size: 200 }), 300 - inRound.w / 2, 213 - inRound.h / 2 - inRound.lift, inRound.w, inRound.h)
       : sealed.slice(0, 2).map((g, i) => pieces(ctx).piece(createElement(GenerationSeals, { generation: g.name, size: 100 }), sealed.length > 1 ? 162 + i * 142 : 223, sealed.length > 1 ? 145 : 136, sealed.length > 1 ? 134 : 154, sealed.length > 1 ? 134 : 154, 0, tint, PAPER)).join('')
     : generation
       ? pieces(ctx).piece(createElement(TextSeal, { center: generation, top: 'Generación', bottom: 'Inducción Javeriana', size: 154, tilt: 0 }), 223, 136, 154, 154, -3, tint, PAPER)

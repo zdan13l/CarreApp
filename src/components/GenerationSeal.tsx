@@ -12,7 +12,7 @@ const WIDE = 1.38
 export function LogoSeal({ logo, name, size, wide = false }: { logo: GenerationLogo; name: string; size: number; wide?: boolean }) {
   const w = Math.round(100 * logo.ratio)
   return (
-    <span className="logo-seal" style={{ width: wide ? Math.round(size * WIDE) : size, aspectRatio: String(logo.ratio) }} role="img" aria-label={`Sello de la generación ${name}`}>
+    <span className="logo-seal" style={{ width: Math.round(wide ? Math.min(size * WIDE, size * 1.1 * logo.ratio) : Math.min(size, size * logo.ratio)), aspectRatio: String(logo.ratio) }} role="img" aria-label={`Sello de la generación ${name}`}>
       <svg viewBox={`0 0 ${w} 100`} width="100%" height="100%" aria-hidden="true">
         <image href={assetUrl(logo.file)} width={w} height="100" preserveAspectRatio="xMidYMid meet" />
       </svg>
