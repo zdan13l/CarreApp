@@ -4,8 +4,9 @@ Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
 ## Negrilla, cursiva, subrayado y texto justificado en las cartas (2027-01-02)
 
-- Al escribir las palabras del paso «Pasaporte» y la carta a tu yo del futuro hay tres botones (negrilla, cursiva, subrayado; también Ctrl+B, I, U) y el formato se ve mientras se escribe. Pegar trae solo el texto.
+- Al escribir las palabras del paso «Pasaporte» y la carta a tu yo del futuro hay tres botones unidos en una sola cápsula (negrilla, cursiva, subrayado; también Ctrl+B, I, U) y el formato se ve mientras se escribe. Pegar trae solo el texto.
 - Las cartas se leen justificadas y sin partir palabras, en pantalla y en el PDF.
+- Arreglo: el botón activado antes de escribir se ve encendido también con el dedo o el ratón encima (en la carta del futuro se veía apagado) y no se pierde al tocar la hoja para empezar a escribir.
 - Se guarda como texto con marcas (`[b]`, `[i]`, `[u]`), así que lo ya escrito se ve igual. Las marcas cuentan dentro de los 3000 caracteres. No necesita SQL.
 
 ## La carta a tu yo del futuro va por correo aéreo (2027-01-02)
