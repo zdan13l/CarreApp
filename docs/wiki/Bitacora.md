@@ -2,6 +2,12 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## Las medallas llenan la hoja de las insignias (2027-01-01)
+
+- Quedaba un hueco entre las placas y la tarjeta de la Cruz. Ahora las medallas crecen con el alto libre de cada teléfono, hasta donde deja el ancho de su columna (antes tenían una altura fija). En un iPhone de 393 px el hueco se cierra y las medallas pasan de unos 180 a 250 px de alto.
+- En teléfonos muy altos y angostos, donde las medallas topan con el ancho, lo que sobra se reparte arriba y abajo.
+- Entre las placas y la Cruz asomada queda un respiro (unos 14 a 19 px), para que no se toquen.
+
 ## El sello de la generación, en grande (2027-01-01)
 
 - En la hoja de tu generación el sello pasa de 88 a 120 px (104 cada uno si son dos), en pantalla y en el PDF. En un teléfono de 375×812 nueve personas siguen cabiendo sin desplazar.
