@@ -40,6 +40,7 @@ import CultureEmblem, { CultureOrnament } from '../components/CultureEmblem'
 import {
   committeeMatesOf,
   contextOf,
+  generationCount,
   generationMatesOf,
   matesOf,
   medalSheetsOf,
@@ -556,33 +557,36 @@ function generationPage(ctx: PageContext, no: number, total: number): string {
   const folk: Sitter[] = [{ full_name: person.full_name, nickname: person.nickname ?? null, photo_path: person.photo_path, career: careerOfData(ctx.data), me: true }, ...generationMatesOf(ctx.data)]
   const shown = folk.slice(0, 20)
   // three to a row as on the phone; more people, smaller cards, so that all of them stay on the one page
-  const grid = shown.length <= 9 ? { perRow: 3, side: 108, gap: 26, name: 16 } : shown.length <= 12 ? { perRow: 4, side: 100, gap: 14, name: 14 } : { perRow: 5, side: 76, gap: 12, name: 12 }
+  const grid = shown.length <= 9 ? { perRow: 3, side: 90, gap: 34, name: 16 } : shown.length <= 12 ? { perRow: 4, side: 92, gap: 18, name: 14 } : { perRow: 5, side: 58, gap: 26, name: 12 }
   const card = { w: grid.side + 10, h: grid.side + grid.name + 22 }
   const cards = shown
     .map((m, i) => {
       const row = Math.floor(i / grid.perRow)
       const inRow = Math.min(grid.perRow, shown.length - row * grid.perRow)
       const x = 300 - (inRow * card.w + (inRow - 1) * grid.gap) / 2 + (i % grid.perRow) * (card.w + grid.gap)
-      return yearCard(ctx, i, m, x, 290 + row * (card.h + 8), grid.side, grid.name, tint)
+      return yearCard(ctx, i, m, x, 320 + row * (card.h + 8), grid.side, grid.name, tint)
     })
     .join('')
   const title = (generation || 'Por definir').toUpperCase()
-  const disc = sealed.length > 1 ? `x="168" width="264"` : `x="224" width="152"`
+  const disc = sealed.length > 1 ? `x="138" width="324"` : `x="212" width="176"`
   const seals = sealed.length > 0
-    ? sealed.slice(0, 2).map((g, i) => pieces(ctx).piece(createElement(GenerationSeals, { generation: g.name, size: 100 }), sealed.length > 1 ? 188 + i * 124 : 242, sealed.length > 1 ? 148 : 141, sealed.length > 1 ? 100 : 116, sealed.length > 1 ? 100 : 116, 0, tint, PAPER)).join('')
+    ? sealed.slice(0, 2).map((g, i) => pieces(ctx).piece(createElement(GenerationSeals, { generation: g.name, size: 100 }), sealed.length > 1 ? 162 + i * 142 : 223, sealed.length > 1 ? 145 : 136, sealed.length > 1 ? 134 : 154, sealed.length > 1 ? 134 : 154, 0, tint, PAPER)).join('')
     : generation
-      ? pieces(ctx).piece(createElement(TextSeal, { center: generation, top: 'Generación', bottom: 'Inducción Javeriana', size: 116, tilt: 0 }), 242, 141, 116, 116, -3, tint, PAPER)
-      : `<circle cx="300" cy="199" r="54" fill="none" stroke="${LINE}" stroke-width="2" stroke-dasharray="6 6"/>`
-  const alone = folk.length === 1 && generation ? text(300, 480, 'Eres la primera persona de tu generación en la app', { size: 14, fill: MUTED, anchor: 'middle' }) : ''
+      ? pieces(ctx).piece(createElement(TextSeal, { center: generation, top: 'Generación', bottom: 'Inducción Javeriana', size: 154, tilt: 0 }), 223, 136, 154, 154, -3, tint, PAPER)
+      : `<circle cx="300" cy="213" r="72" fill="none" stroke="${LINE}" stroke-width="2" stroke-dasharray="6 6"/>`
+  const alone = folk.length === 1 && generation ? text(300, 500, 'Eres la primera persona de tu generación en la app', { size: 14, fill: MUTED, anchor: 'middle' }) : ''
+  // how many they are, closing the photos; who does not fit on the one page is counted there too
+  const more = folk.length - shown.length
+  const count = generation && folk.length > 1 ? `${generationCount(generation, folk.length)}${more > 0 ? ` · aquí salen ${shown.length}` : ''}`.toUpperCase() : ''
   const body = `<defs>${foilDefs}<radialGradient id="band" cx=".5" cy="0" r="1"><stop offset="0" stop-color="${mixHex(tint, '#000000', 0.34)}"/><stop offset="1" stop-color="${mixHex(tint, '#000000', 0.6)}"/></radialGradient></defs>
     <path d="M21 199V27q0-6 6-6h546q6 0 6 6v172z" fill="url(#band)"/>
     <rect x="21" y="199" width="558" height="4" fill="url(#foil)"/>
     ${text(300, 64, 'TU GENERACIÓN', { size: 12, mono: true, spacing: 3, fill: '#ffffff', anchor: 'middle' })}
     ${text(300, 110, title, { size: Math.min(44, Math.round(820 / Math.max(title.length, 1))), weight: 800, fill: '#ffffff', anchor: 'middle', stretch: true })}
-    <rect ${disc} y="123" height="152" rx="76" fill="#ffffff" stroke="url(#foil)" stroke-width="4"/>
+    <rect ${disc} y="125" height="176" rx="88" fill="#ffffff" stroke="url(#foil)" stroke-width="4"/>
     ${seals}
     ${generation ? cards : ''}${alone}
-    ${folk.length > shown.length ? text(300, 756, `Y ${folk.length - shown.length} MÁS`, { size: 11, mono: true, spacing: 2, fill: FAINT, anchor: 'middle' }) : ''}`
+    ${count ? `<path d="M56 746H${Math.round(292 - count.length * 4.4)}M${Math.round(308 + count.length * 4.4)} 746H544" stroke="${FOIL[2]}" stroke-opacity=".7"/>${text(300, 750, count, { size: 11, mono: true, spacing: 2, fill: FAINT, anchor: 'middle' })}` : ''}`
   return page(ctx, { culture: 'general', bare: true, mrz: mrzOf(person.full_name, `PUJ<<GENERACION<<${mrzText(generation ?? '', 10)}`) }, body, no, total, tint)
 }
 

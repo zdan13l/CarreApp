@@ -185,6 +185,10 @@ export function matesOf(data: MemberPassportData, record: MemberRecord): Passpor
 export const committeeMatesOf = (data: MemberPassportData, record: MemberRecord, key: string | null) =>
   (data.people ?? []).filter((p) => p.kind === 'committee' && p.record_id === record.id && p.committee === key).sort((a, b) => Number(b.is_lead) - Number(a.is_lead) || callName(a).localeCompare(callName(b), 'es'))
 /** Who belongs to the same generation as this person. */
+/** «Somos 9 peluches»; with two generations their names do not fit in the sentence, so only the number. */
+export const generationCount = (generation: string | undefined, count: number) =>
+  `Somos ${count}${generation && !generation.includes('/') ? ` ${generation.toLocaleLowerCase('es')}` : ''}`
+
 export const generationMatesOf = (data: MemberPassportData) => (data.people ?? []).filter((p) => p.kind === 'generation').sort((a, b) => callName(a).localeCompare(callName(b), 'es'))
 
 /** What the reader of the letters is called and the group of their career in that induction. */
@@ -469,7 +473,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
     articleStyle = { '--gen': tint, '--culture-ink': tint } as CSSProperties
     articleClass = ' yearbook'
     const blank = (m: PassportPersonRow) => <CareerInitials name={m.full_name} career={m.career} fallback={tint} /> // who has no photo: their career colour
-    const size = sealed.length > 1 ? 74 : 88
+    const size = sealed.length > 1 ? 104 : 120 // the seal is what tells the generation: the page gives it room
     content = (
       <>
         <header className="leaf-head year-band">
@@ -493,7 +497,9 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
           {generation ? (
             <>
               <PeoplePortraits people={folk} size="s" blank={blank} onOpen={openPerson('Tu generación', blank)} />
-              {folk.length === 1 && <p className="muted team-note">Eres la primera persona de tu generación en la app.</p>}
+              {folk.length === 1
+                ? <p className="muted team-note">Eres la primera persona de tu generación en la app.</p>
+                : <p className="year-count">{generationCount(generation, folk.length)}</p>}
             </>
           ) : (
             <p className="muted team-note">Cuando el coordi te ponga en una generación, aquí estará su sello y quienes son de ella.</p>
