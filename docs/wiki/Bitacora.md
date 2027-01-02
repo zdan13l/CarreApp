@@ -2,6 +2,10 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El recorte de los Champiñones (2027-01-02)
+
+- El coordi mandó el sello ya recortado, con fondo transparente, y reemplaza al recorte hecho aquí. Solo cambia la imagen.
+
 ## Logos de Textiles y de los OG's (2027-01-02)
 
 - Los dos que faltaban. El de OG's es el de la generación «toño»: sale con ese nombre o si se renombra a «OG's». Con esto todas las generaciones tienen su logo completo. No necesita SQL.
