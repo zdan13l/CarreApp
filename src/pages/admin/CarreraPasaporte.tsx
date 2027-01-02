@@ -1,4 +1,4 @@
-import { ArrowRight, CircleCheck, Contact, Eye, Feather, GraduationCap, HeartHandshake, Megaphone, PenLine, Users } from 'lucide-react'
+import { ArrowRight, CircleCheck, Contact, Eye, Feather, GraduationCap, HeartHandshake, PenLine, Users } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import CommitteeLogo from '../../components/CommitteeLogo'
@@ -236,7 +236,6 @@ export function CarreraPasaporteView({ eventName, termId, termName, words, peopl
     return c ? committeeColour(c.key, c.ink, c.color) : 'var(--gold)'
   }
   const names = coordisOf(people).map(nickOf).join(' · ')
-  const neoName = committees.find((c) => c.key === NEO_COMMITTEE)?.name ?? 'Bienvenida'
   const card = (s: Slot, colour: string) => <LetterCard key={`${s.kind}-${s.committee}-${s.coordi}-${s.group}`} slot={s} word={of(s)} colour={colour} onOpen={() => setEditing({ slot: s, colour })} />
   const box = ({ committee: c, slots: list }: { committee: Committee; slots: Slot[] }) => (
     <div key={c.key} className="card letter-committee" style={{ ['--accent' as string]: colourOf(c.key) }}>
@@ -253,8 +252,8 @@ export function CarreraPasaporteView({ eventName, termId, termName, words, peopl
     <>
       <PageTitle step={8}>Pasaporte</PageTitle>
       <InfoBox icon={<Feather size={24} aria-hidden="true" />} title="¿Qué palabras lleva el pasaporte?">
-        <p>Las que se escriben las personas de esta inducción: los coordis a sus inductores, una persona en nombre de los inductores a los coordis, cada comité con sus coordis, cada grupo de carrera con su coordi y los neoinductores con cada persona de {neoName}.</p>
-        <p>Cada texto sale en el pasaporte firmado con el apodo de quien lo escribió, y solo lo ve a quien va dirigido.</p>
+        <p>Son pequeños mensajes para los coordis, los comités y las carreras: una manera de decirles «vimos todo lo que hiciste».</p>
+        <p>Pocas líneas que guardan lo mucho que se puso en esta inducción, para volver a leerlas cuando haga falta.</p>
       </InfoBox>
       {error && <p className="error" role="alert">{error}</p>}
       {missing ? (
@@ -290,7 +289,6 @@ export function CarreraPasaporteView({ eventName, termId, termName, words, peopl
           <Section id="pw-general" icon={<Users size={20} />} title="Coordis e inductores">
             <div className="card letter-committee" style={{ ['--accent' as string]: 'var(--gold)' }}>
               <header>
-                <span className="letter-committee-logo"><Megaphone size={24} aria-hidden="true" /></span>
                 <h3>Toda la inducción</h3>
                 <span className="letter-committee-count">{between.filter(of).length}/{between.length}</span>
               </header>
