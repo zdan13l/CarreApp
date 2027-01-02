@@ -4,6 +4,7 @@ Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
 ## Coordis e inductores, en una sola caja (2027-01-02)
 
+- La explicación del paso «Pasaporte» ya no dice quién le escribe a quién: cuenta que son pequeños mensajes que guardan lo mucho que se hizo en la inducción. La caja «Toda la inducción» va sin símbolo.
 - En el paso «Pasaporte», la carta de los coordis a sus inductores y la respuesta del inductor representante van juntas, en una caja partida en dos, como las de comités y grupos de carrera.
 - Los coordis ya no ven en su pasaporte la carta que ellos escriben: en su lugar les llega la de los inductores. **La migración 0081** hace que la base tampoco se la entregue.
 
