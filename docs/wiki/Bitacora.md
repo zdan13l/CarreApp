@@ -2,6 +2,10 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## La foto del grupo, sin franjas (2027-01-02)
+
+- En la hoja «Tu grupo» (o tu base) el marco ya no es siempre cuadrado: toma la forma de la foto, así que se ve completa y sin las franjas borrosas que aparecían a los lados o arriba y abajo. El PDF hace lo mismo.
+
 ## Al Chalecómite le firma toda la generación (2027-01-02)
 
 - Lo que los neoinductores le escriben a cada persona del Chalecómite ya no lo firma una persona: lo firma toda su generación (en 2710, Minichips), en cada inducción con la generación que entró en ese semestre. En el panel no se elige autor.
