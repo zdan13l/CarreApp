@@ -2,6 +2,13 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El PDF del pasaporte se ve como la app, y los fallos del cierre (2027-01-02)
+- Todas las hojas de papel llevan el grano, la banda dorada y la marca de agua de la pantalla. Se rehicieron la Cruz, «Quiénes son», las insignias, el pase dorado, las páginas de sellos, las cartas (sobre abierto al empezar; una sin escribir es un sobre cerrado de hoja completa) y la última hoja.
+- En el PDF el podio muestra todos los grupos empatados y los nombres largos de base o grupo se parten en vez de salirse.
+- En pantalla: la base con muchas rondas y empate cabe sin desplazarse (las rondas en una línea y «N grupos» que abre la lista), quien corrió sin grupo recibe el sello de la inducción en vez de una medalla con «?», y los nombres del podio ya no se cortan a mitad de palabra.
+- El PDF pesa cerca de 9 MB (unas 33 hojas). Sin migración.
+- Pendiente del informe de pruebas: los sellos de un ensayo terminado y deshabilitado quedan en el pasaporte (pide migración; «Reiniciar» no los deja).
+
 ## El cierre de la inducción: recorrido y sello (2027-01-02)
 - La hoja de cierre muestra la medalla del puesto y «Tu recorrido»: las bases en filas de cuatro, cada una marcada como ganada o perdida (hasta doce con su nombre). Con los resultados por anunciar sale el mismo recorrido, numerado y sin decir quién ganó, a partir de los sellos del corredor.
 - «Lo importante es servirle a los neos» pasó de un recuadro a un sello redondo junto a la firma. Se quitó la frase «Más que el puesto, queda cómo los recibiste».

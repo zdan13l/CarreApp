@@ -1,5 +1,26 @@
 # Informe de pruebas
 
+## Novena ejecución, 2027-01-02: el final del pasaporte
+
+Alcance: hoja «Cierre de la inducción», cartas al futuro, pase secreto y última hoja. Commits hasta `9662502`. Vista previa del navegador (marcos de 320x568 a 1280x800, con datos inventados para los casos límite), páginas del PDF dibujadas como imagen y sondas temporales con PGlite (borradas). 77 pruebas relacionadas pasan (`llegada`, `pdf`, `identity`, `0077`, `0079`). No se cambió código.
+
+### Lo que falló (comprobado)
+1. **PDF, empates en el podio:** se pierden nombres sin avisar. Escalón alto: 4 líneas (de 6 empatados salen 4); tira de la base: 3. Los nombres largos se cortan a 2 líneas de 18 letras («Los Extraordinarios», igual para dos grupos). `src/lib/passportPdf.ts:1042` y `:1048`.
+2. **Hoja de la base, hay que desplazarse:** con 11 rondas, base «Plazoleta de los Fundadores» y 3 empatados en el 3.º sobran 67 px a 360x640, 40 a 375x667 y 31 a 390x844. Sin empate, 18 px a 360x640. Con nombres largos se pierden sello y firma. `src/index.css:5207-5239`.
+3. **Ensayo con la Carrera real:** Terminar y Deshabilitar anuncia los resultados y deja sellos; al volver a iniciar, la base dice «RECIBISTE 4» y el recorrido muestra la base del ensayo sin haber jugado nada. Reiniciar no deja sellos. `0077:64-67`, `archive_event_stamps` (`0023`).
+4. **Inductor sin base y corredor sin grupo, sin anunciar:** medalla «PUESTO ? POR ANUNCIAR». `src/lib/arrival.ts:154`, `src/components/MemberPassport.tsx:795-799`.
+5. **PDF, nombre de base largo** (56 letras) se sale por los dos lados: `passportPdf.ts:1070`, sin ajuste de línea.
+6. **Nombres largos en la tira del podio** se parten a media palabra: `src/index.css:5222` (`overflow-wrap: anywhere`).
+7. **Medalla ilegible en su letra pequeña:** 60 px de alto a 360x640 con 11 bases, 80 px a 1280x800.
+
+### Recomendaciones
+- **P0:** no ensayar sobre la Carrera real con Deshabilitar (usar Reiniciar). Corregir 1 y 2.
+- **P1:** 4, 5, 6; texto «3.º de 12» fuera de la medalla; pista de que el recorrido se toca; lista de rivales antes de la medalla en la ventana.
+- **P2:** «Empatado» en un cruce de descanso anulado; un cruce sin terminar desaparece del recorrido; prueba de PDF con empates.
+
+### Sin verificar
+iPhone y Safari reales, movimiento reducido (solo se leyó el CSS) y el archivo PDF descargado en un teléfono.
+
 ## Octava ejecución, 2026-12-11: la carrera real (11 bases y 22 grupos)
 
 Escenario: una carrera con 11 bases, 22 grupos, 121 cruces en 11 rondas, contra las migraciones reales (`tests/db/carrera-22-grupos.test.ts`, 28 pruebas, y `tests/db/delays-paridad-22.test.ts`).
