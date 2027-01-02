@@ -347,6 +347,9 @@ describe('one passport for the whole life in the induction', () => {
     expect(css).toMatch(/\.pp-screen \.words-text[^{]*\{ text-align: justify;[^}]*hyphens: none/) // justified, but a word is never cut with a hyphen at the end of the line
     expect(css).toMatch(/\.pp-screen \.leaf-body \{ flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden;/) // the body scrolls, it never grows past the sheet
     expect(css).toMatch(/\.pp-index-body \{[^}]*overflow-x: hidden; overflow-y: auto;/) // the index is fixed: never sideways
+    // and no row is wider than the phone: a long title goes to a second line instead of pushing its number out
+    expect(css).toMatch(/\.pp-chapter ol \{[^}]*grid-template-columns: minmax\(0, 1fr\)/)
+    expect(css).not.toMatch(/\.pp-entry-label \{[^}]*nowrap/)
     expect(css).toMatch(/\.pp-index \{[^}]*touch-action: pan-y;/)
   })
 
