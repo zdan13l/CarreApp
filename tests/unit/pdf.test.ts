@@ -196,6 +196,19 @@ describe('the pages of the passport', () => {
     expect(pages(data('coordinator'))[15]).not.toContain('<image href="data:image/jpeg')
   })
 
+  it('give the coordi the captain’s pass in black and gold, with their own photo and nobody else', () => {
+    const pilot = pages(data('coordinator'), 'data:image/jpeg;base64,MINE')[15]
+    expect(pilot).toContain('COMANDANTE DE VUELO')
+    expect(pilot).toContain('COORDI DE LA CARRERA')
+    expect(pilot).toContain('>ANITA<')
+    expect(pilot).toContain('>JV 2710<')
+    expect(pilot).toContain('<image href="data:image/jpeg;base64,MINE"')
+    expect(pilot).not.toContain('PASAJEROS')
+    expect(pilot).not.toContain('>SOFÍA<')
+    // without a photo, their initials
+    expect(pages(data('coordinator'))[15]).toContain('>AM<')
+  })
+
   it('the sheet of the committee is all in its colour, and black and gold for who coordinated it', () => {
     const plain = pages(data())[13]
     const lead = pages(data('runner', {}, [], { committee_lead: true }))[14]

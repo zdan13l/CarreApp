@@ -58,6 +58,7 @@ import PersonCard from './PersonCard'
 import CareerInitials from './CareerInitials'
 import Signature from './Signature'
 import { CultureSeal, PhotoSeal, SubthemeSeal, TextSeal } from './Seals'
+import PilotPass from './PilotPass'
 import SongPill from './SongPill'
 import SongWindow from './SongWindow'
 import { playSong, stopSong } from '../lib/songPlayer'
@@ -645,7 +646,15 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
       const photo = photoSealOf(record, ctx)
       const photoSeal = (size: number) => photo && <PhotoSeal url={photoUrl(photo.path)} top={photo.top} bottom={photo.bottom} size={size} tilt={3} />
       const name = role === 'runner' ? ctx?.team_name : role === 'base' ? ctx?.base_name : ctx?.event_name
-      if (photo && name) {
+      if (role === 'coordinator') {
+        // the captain's pass: black and gold, their own photo, nobody else
+        const me: PassportPersonRow = { kind: 'partner', record_id: record.id, committee: null, person_id: person.id, full_name: person.full_name, nickname: person.nickname ?? null, photo_path: person.photo_path, is_lead: false, career, second_career: secondCareer }
+        content = (
+          <div className="leaf-body team-page">
+            <PilotPass term={record.term.name} person={person} photo={person.photo_path ? photoUrl(person.photo_path) : null} onOpen={() => openPerson('Coordi de la Carrera')(me)} />
+          </div>
+        )
+      } else if (photo && name) {
         // the golden boarding pass of the group (runner) or the base (inductor): its photo, whole, and who goes on board, the person first
         const url = photoUrl(photo.path)
         const me: PassportPersonRow & { me: boolean } = { kind: 'partner', record_id: record.id, committee: null, person_id: person.id, full_name: person.full_name, nickname: person.nickname ?? null, photo_path: person.photo_path, is_lead: false, career, second_career: secondCareer, me: true }
@@ -683,25 +692,18 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
           </div>
         )
       } else {
-        const coordinated = role === 'coordinator' && ctx?.event_name
         content = (
           <>
             <header className="leaf-head">
               <div className="grow">
-                <p className="doc-kicker">{role === 'runner' ? 'Tu grupo' : role === 'base' ? 'Tu base' : 'Tu Carrera'} · {record.term.name}</p>
-                <h2 className="leaf-title">{name ?? (role === 'runner' ? 'Sin grupo todavía' : role === 'base' ? 'Sin base todavía' : 'Sin Carrera todavía')}</h2>
+                <p className="doc-kicker">{role === 'runner' ? 'Tu grupo' : 'Tu base'} · {record.term.name}</p>
+                <h2 className="leaf-title">{name ?? (role === 'runner' ? 'Sin grupo todavía' : 'Sin base todavía')}</h2>
               </div>
             </header>
             <div className="leaf-body team-page">
-              {coordinated ? (
-                <span className="team-seal">
-                  <CultureSeal culture={culture.key} theme={record.term.theme} top="Carrera coordinada" bottom={coordinated} size={206} tilt={-3} />
-                </span>
-              ) : (
-                <span className="slot-ghost big" aria-hidden="true"><b>{role === 'base' ? 'BASE' : 'GRUPO'}</b></span>
-              )}
+              <span className="slot-ghost big" aria-hidden="true"><b>{role === 'base' ? 'BASE' : 'GRUPO'}</b></span>
               <p className="muted team-note">
-                {role === 'coordinator' ? 'Tú coordinas: esta Carrera queda en tu historia de la inducción.' : `Cuando el coordi te asigne ${role === 'base' ? 'una base' : 'un grupo'}, aquí estará tu pase dorado con tus compañeros.`}
+                Cuando el coordi te asigne {role === 'base' ? 'una base' : 'un grupo'}, aquí estará tu pase dorado con tus compañeros.
               </p>
             </div>
           </>

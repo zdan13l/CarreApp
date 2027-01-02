@@ -103,6 +103,8 @@ const FOIL = ['#a47c28', '#f7de8f', '#b98b30', '#f4d575']
 const SILVER = ['#7d8796', '#f6f8fc', '#97a2b3', '#cbd3de']
 const BRONZE = ['#96582a', '#f6cba3', '#b4713c', '#dc9d66']
 const PASS_GOLD = '#f2cf7a' // the fine line inside every sheet, as --pass-gold
+const PILOT_GOLD = '#f7de8f' // the captain's pass of the coordinator: gold on black
+const PILOT_SOFT = '#cda848'
 const PASS_INK = '#241800' // the letters of the golden pass, and the quieter ones on its cream cards
 const PASS_SOFT = '#5c4306'
 
@@ -864,20 +866,59 @@ function boardingPass(ctx: PageContext, record: MemberRecord, name: string, path
     ${barcode(`${record.id}${name}`, 78, 722, 444, 18, PASS_INK)}`
 }
 
-/** The group a runner runs with or the base an inductor staffs, as a golden boarding pass; a sheet of its own while there is none yet, or for who coordinates. */
+/** The pass of the coordinator of the Carrera, as on the screen: black and gold, their own photo cut on a slant, nobody else. */
+function pilotPass(ctx: PageContext, record: MemberRecord): string {
+  const { person } = ctx.data
+  const term = record.term.name
+  const nick = callName(person).toUpperCase()
+  const initials = (person.full_name.split(/\s+/).slice(0, 2).map((word) => word[0]).join('') || '?').toUpperCase()
+  const foil = (id: string, stops: string[]) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2=".7">${stops.map((c, i) => `<stop offset="${[0, 0.22, 0.4, 0.55, 0.74, 1][i]}" stop-color="${c}"/>`).join('')}</linearGradient>`
+  const rings = (cx: number, cy: number) => Array.from({ length: 34 }, (_, i) => `<circle cx="${cx}" cy="${cy}" r="${10 + i * 9}"/>`).join('')
+  const dashes = (x1: number, x2: number, y: number) => `<path d="M${x1} ${y}H${x2}" stroke="${PILOT_GOLD}" stroke-opacity=".45" stroke-width="2" stroke-dasharray="7 6"/>`
+  // the photo, cut on a slant with a gold edge under it: the left corner hangs lower than the right one
+  const [top, left, right] = [121, 492, 438]
+  const href = ctx.assets.photo
+  const picture = href
+    ? `<image href="${href}" x="62" y="${top}" width="476" height="${left - top}" preserveAspectRatio="xMidYMin slice" clip-path="url(#pilotCut)"/>`
+    : `<rect x="62" y="${top}" width="476" height="${left - top}" fill="#1e180c" clip-path="url(#pilotCut)"/>${text(300, 312, initials, { size: 110, weight: 800, fill: PILOT_GOLD, anchor: 'middle', stretch: true })}`
+  const field = (x: number, label: string, value: string) => `${text(x, 682, label, { size: 11, mono: true, spacing: 2, fill: PILOT_SOFT })}${text(x, 703, value, { size: 17, mono: true, weight: 800, fill: '#ffffff' })}`
+  return `${foil('pilotBlack', ['#0a0805', '#2b2312', '#100d08', '#342a11', '#0b0906', '#211b0d'])}${foil('pilotGold', ['#c59e3b', '#f9e39a', '#d6ac4c', '#fdf0bd', '#c9a040', '#f3d479'])}
+    <rect x="56" y="66" width="488" height="684" rx="22" fill="url(#pilotBlack)" stroke="#c9a13b" stroke-width="1.5"/>
+    <clipPath id="pilotShape"><rect x="56" y="66" width="488" height="684" rx="22"/></clipPath>
+    <g clip-path="url(#pilotShape)" fill="none" stroke="${PILOT_GOLD}" stroke-opacity=".09">${rings(544, 66)}${rings(56, 750)}</g>
+    <path d="M62 118V89Q62 72 79 72H521Q538 72 538 89V118Z" fill="url(#pilotGold)"/>
+    <path transform="translate(90 95)" d="M0 -8L2.4 -2.6L8 -2L3.8 1.8L5 7.4L0 4.4L-5 7.4L-3.8 1.8L-8 -2L-2.4 -2.6Z" fill="#1c1404"/>
+    ${text(106, 100, 'COMANDANTE DE VUELO', { size: 13, mono: true, weight: 800, spacing: 2, fill: '#1c1404' })}
+    ${text(518, 100, term, { size: 13, mono: true, weight: 800, spacing: 2, fill: '#1c1404', anchor: 'end' })}
+    <path d="M62 ${top}H538V${right + 5}L62 ${left + 5}Z" fill="url(#pilotGold)"/>
+    <clipPath id="pilotCut"><path d="M62 ${top}H538V${right}L62 ${left}Z"/></clipPath>
+    ${picture}
+    ${[0, 1, 2, 3].map((i) => `<rect x="476" y="${484 + i * 14}" width="46" height="8" rx="2" fill="url(#pilotGold)"/>`).join('')}
+    ${text(78, 522, 'COORDI DE LA CARRERA', { size: 12, mono: true, weight: 800, spacing: 2.6, fill: PILOT_SOFT })}
+    ${text(78, 568, nick, { size: Math.min(52, Math.floor(390 / (nick.length * 0.56))), weight: 800, fill: 'url(#pilotGold)', stretch: true })}
+    ${text(78, 592, person.full_name.slice(0, 44), { size: 15, weight: 600, fill: '#efe6cc' })}
+    ${text(78, 638, 'PUJ', { size: 44, weight: 800, fill: PILOT_GOLD, stretch: true })}
+    ${text(522, 638, term, { size: 44, weight: 800, fill: PILOT_GOLD, anchor: 'end', stretch: true })}
+    ${dashes(180, 270, 622)}${dashes(330, 420, 622)}
+    <path transform="translate(300 622) rotate(90) scale(1.35) translate(-12 -12)" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" fill="${PILOT_GOLD}"/>
+    ${dashes(56, 544, 658)}
+    <circle cx="56" cy="658" r="13" fill="${PAPER}"/><circle cx="544" cy="658" r="13" fill="${PAPER}"/>
+    ${field(78, 'VUELO', `JV ${term}`)}${field(260, 'PUESTO', 'CABINA')}${field(440, 'ASIENTO', '1A')}
+    ${barcode(`${record.id}${term}`, 78, 718, 444, 20, PILOT_GOLD)}`
+}
+
+/** The group a runner runs with or the base an inductor staffs, as a golden boarding pass (a sheet of its own while there is none yet); the captain's pass for who coordinates. */
 function teamPage(ctx: PageContext, record: MemberRecord, no: number, total: number): string {
   const l = look(ctx, record)
   const c = contextOf(ctx.data, record)
-  const { piece } = pieces(ctx)
   const role = record.role
+  if (role === 'coordinator') return page(ctx, l, pilotPass(ctx, record), no, total, l.ink)
   const photo = photoSealOf(record, c)
   if (photo) return page(ctx, l, boardingPass(ctx, record, photo.bottom, photo.path), no, total, l.ink)
-  const kicker = role === 'runner' ? 'TU GRUPO' : role === 'base' ? 'TU BASE' : 'TU CARRERA'
-  const name = (role === 'coordinator' ? c?.event_name : null) ?? (role === 'runner' ? 'Sin grupo todavía' : role === 'base' ? 'Sin base todavía' : 'Sin Carrera todavía')
-  const seal = role === 'coordinator' && c?.event_name
-    ? piece(createElement(CultureSeal, { culture: cultureOf(record.term.theme, record.culture).key, theme: record.term.theme, top: 'Carrera coordinada', bottom: c.event_name, size: 230, tilt: 0 }), 185, 176, 230, 230, -3, l.ink, PAPER)
-    : `<circle cx="300" cy="290" r="100" fill="none" stroke="${LINE}" stroke-width="2" stroke-dasharray="6 6"/>`
-  const note = role === 'coordinator' ? 'Tú coordinas: esta Carrera queda en tu historia de la inducción.' : `Cuando el coordi te asigne ${role === 'base' ? 'una base' : 'un grupo'}, aquí estará tu pase dorado con tus compañeros.`
+  const kicker = role === 'runner' ? 'TU GRUPO' : 'TU BASE'
+  const name = role === 'runner' ? 'Sin grupo todavía' : 'Sin base todavía'
+  const seal = `<circle cx="300" cy="290" r="100" fill="none" stroke="${LINE}" stroke-width="2" stroke-dasharray="6 6"/>`
+  const note = `Cuando el coordi te asigne ${role === 'base' ? 'una base' : 'un grupo'}, aquí estará tu pase dorado con tus compañeros.`
   const body = `
     ${text(56, 82, `${kicker} · ${record.term.name}`, { size: 12, mono: true, spacing: 3, fill: FAINT })}
     ${wrap(name, 22).slice(0, 2).map((row, i) => caps(56, 122 + i * 40, row, 38, l.ink)).join('')}

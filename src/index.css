@@ -4469,6 +4469,39 @@ button.pp-icon-btn.ghost:disabled { opacity: .35; }
   .pp-screen .leaf .pass-cards .portrait-photo { font-size: .95rem; }
 }
 
+/* el pase de piloto del coordi: el mismo pase en negro y oro, con su foto cortada en diagonal. Igual en cualquier tema */
+.gold-pass.pilot-pass { --pass-ink: rgb(247 222 143); --pass-soft: rgb(205 168 72); --pass-cream: rgb(12 10 7); --cut: 3.2rem; background: repeating-radial-gradient(circle at 100% 0%, transparent 0 7px, rgba(247, 222, 143, .09) 7px 7.8px), repeating-radial-gradient(circle at 0% 100%, transparent 0 7px, rgba(247, 222, 143, .08) 7px 7.8px), linear-gradient(112deg, rgb(10 8 5), rgb(43 35 18) 22%, rgb(16 13 8) 40%, rgb(52 42 17) 55%, rgb(11 9 6) 74%, rgb(33 27 13)); box-shadow: 0 18px 30px -16px rgba(0, 0, 0, .8), inset 0 0 0 1.5px rgb(201 161 59); }
+.pp-screen .leaf .team-page > .gold-pass.pilot-pass { flex: 1 1 0; } /* the photo takes all the height the rest leaves free */
+.pp-screen .leaf .pilot-pass > .pass-strip { color: rgb(28 20 4); background: linear-gradient(112deg, rgb(197 158 59), rgb(249 227 154) 22%, rgb(214 172 76) 40%, rgb(253 240 189) 55%, rgb(201 160 64) 74%, rgb(243 212 121)); }
+.pilot-hero { position: relative; flex: 1 1 0; min-height: 5rem; margin-top: 3px; background: var(--foil); clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), 0 100%); }
+.pp-screen .leaf button.pilot-photo { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; overflow: hidden; color: var(--pass-ink); background: rgb(30 24 12); border: 0; border-radius: 0; clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut) - 4px), 0 calc(100% - 4px)); font-size: 4rem; font-weight: 800; font-stretch: 76%; }
+.pp-screen .leaf button.pilot-photo:focus-visible { outline-offset: -5px; }
+.pilot-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; } /* a square photo loses shoulders, never the head */
+.pilot-who { display: flex; flex: none; justify-content: space-between; align-items: flex-start; gap: .6rem; padding: .3rem .85rem 0; text-align: left; }
+.pilot-who > div { min-width: 0; }
+.pp-screen .leaf .pilot-role { margin: 0; color: var(--pass-soft); font-size: .75rem; font-weight: 800; letter-spacing: .16em; text-align: left; text-transform: uppercase; }
+.pp-screen .leaf .pilot-nick { margin: 0; color: transparent; background: var(--foil); background-clip: text; -webkit-background-clip: text; font-size: 3rem; font-weight: 800; font-stretch: 76%; line-height: 1.02; text-align: left; text-transform: uppercase; overflow-wrap: anywhere; }
+.pp-screen .leaf .pilot-full { margin: 0; color: rgb(239 230 204); font-size: .875rem; font-weight: 600; line-height: 1.2; text-align: left; }
+.pilot-stripes { display: grid; flex: none; gap: 5px; width: 2.8rem; margin-top: -1.5rem; } /* the captain's four bars, in the corner the cut leaves */
+.pilot-stripes i { height: 7px; background: var(--foil); border-radius: 2px; }
+.pp-screen .leaf .pilot-pass .pass-route { padding-top: .6rem; }
+.pilot-pass .pass-route i, .pilot-pass .pass-cut { border-color: rgba(247, 222, 143, .45); }
+.pilot-pass .pass-cut { margin-top: .6rem; }
+.pilot-fields { display: flex; flex: none; gap: .4rem; margin: 0; padding: .5rem .85rem 0; }
+.pilot-fields > div { flex: 1; min-width: 0; }
+.pilot-fields dt { color: var(--pass-soft); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; }
+.pilot-fields dd { margin: 0; color: rgb(255 255 255); font-size: 1rem; font-weight: 800; text-transform: uppercase; white-space: nowrap; }
+@media (max-height: 760px) {
+  .gold-pass.pilot-pass { --cut: 2.2rem; }
+  .pp-screen .leaf .pilot-nick { font-size: 2.4rem; }
+  .pp-screen .leaf .pilot-pass .pass-route, .pilot-fields { padding-top: .35rem; }
+  .pilot-pass .pass-cut { margin-top: .35rem; }
+}
+@media (max-height: 600px) {
+  .gold-pass.pilot-pass { --cut: 1.4rem; }
+  .pp-screen .leaf .pilot-nick { font-size: 1.8rem; }
+}
+
 /* un mensaje pequeño y genérico bajo cada sello */
 .slot-note { max-width: 100%; color: var(--text-muted); font-size: .8125rem; font-weight: 600; line-height: 1.25; text-align: center; text-wrap: balance; }
 
