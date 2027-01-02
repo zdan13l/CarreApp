@@ -233,7 +233,9 @@ describe('the pages of the passport', () => {
     const closing = () => pages(d).find((s) => s.includes('CIERRE ·'))!
     expect(closing()).toContain('Llegada a destino')
     expect(closing()).toContain('>3.º<')
-    expect(closing()).toContain('1 ganado · 0 perdidos')
+    expect(closing()).toMatch(/>1<\/text><text[^>]*>GANADO</)
+    expect(closing()).toMatch(/>0<\/text><text[^>]*>PERDIDOS</)
+    expect(closing()).not.toContain('TU RECORRIDO') // the sheet no longer draws the route
     expect(closing()).toContain('aria-label="Lo importante es servirle a los neos"')
     expect(closing()).not.toContain('COMPAÑERO')
     d.results = [{ record_id: record.id, announced: true, place: null, matches: [], podium: [{ place: 1, team: 'Fénix' }] }]

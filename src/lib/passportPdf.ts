@@ -5,10 +5,10 @@
 // The pages are the ones of the booklet of the screen: the cover and the identity page are general (no theme, no committee, no role);
 // every induction has its own pages (the induction, the committee, the visas) in its own theme; blank pages wait at the end.
 import { Hourglass, Plane } from 'lucide-react'
-import { ArrivalMedal, ArrivalRoute, NeosSeal } from '../components/Arrival'
+import { ArrivalMedal, NeosSeal } from '../components/Arrival'
 import { spotOf, STAMP_OF_HEIGHT, STAMP_OF_WIDTH } from './visaSpots'
 import { stampLook } from './stamp'
-import { arrivalOf, podiumSteps, routeLayout, ROUTE_WIDTH, serviceOf, tallyText, WAITING_WHEN, walkedStops, hasMedal, type RouteStop } from './arrival'
+import { arrivalOf, podiumSteps, roundsText, serviceOf, tallyParts, WAITING_WHEN, hasMedal } from './arrival'
 import { nextInduction, writtenOn, type FutureLetter } from './futureLetters'
 import { emptyLetter, lettersOf, signatureOf, signedName, signOff, type Letter } from './passportWords'
 import { createElement, type ReactElement } from 'react'
@@ -1156,7 +1156,29 @@ export function fitNames(teams: string[], width: number, room: number): { rows: 
   return fit(wrap(teams.join(' · '), across(8)), 8)
 }
 
-/** The closing page: the arrival (the medal or the podium, and the route through the bases), the seal of the neos and the signature. */
+// The closing sheet is a stack of blocks between its head and its foot: the medal takes what the others leave, so no band stays empty.
+interface Block {
+  h: number
+  draw: (y: number) => string
+}
+const CLOSING_TOP = 158
+const CLOSING_BOTTOM = 614
+const stack = (blocks: Block[]): string => {
+  const room = CLOSING_BOTTOM - CLOSING_TOP
+  const tall = blocks.reduce((n, b) => n + b.h, 0)
+  const gap = Math.max(4, Math.min(30, (room - tall) / Math.max(blocks.length - 1, 1)))
+  let y = CLOSING_TOP + Math.max(0, (room - tall - gap * (blocks.length - 1)) / 2)
+  return blocks
+    .map((b) => {
+      const svg = b.draw(y)
+      y += b.h + gap
+      return svg
+    })
+    .join('')
+}
+const TALLY_INK = { won: INKS[3], lost: INKS[2], draw: FAINT }
+
+/** The closing page: the arrival (the medal or the podium, and the matches won and lost), the seal of the neos and the signature. */
 function closingPage(ctx: PageContext, record: MemberRecord, no: number, total: number): string {
   const l = look(ctx, record)
   const { piece } = pieces(ctx)
@@ -1165,83 +1187,140 @@ function closingPage(ctx: PageContext, record: MemberRecord, no: number, total: 
   const result = arrival.state === 'announced' ? arrival.result : null
   const matches = result?.matches ?? []
   const place = result?.place ?? null
-  const stops: RouteStop[] = matches.length ? matches : arrival.state === 'pending' ? walkedStops(ctx.data.stamps, record.id) : []
   const title = arrival.state === 'announced' ? 'Llegada a destino' : arrival.state === 'pending' ? 'Sigue la aventura' : 'Hasta la próxima'
-  const service = serviceOf(record.role, arrival, ctx.data.stamps, record.id, ctx.data.context?.find((c) => c.record_id === record.id)?.base_name, record.term.name)
+  const mine = ctx.data.context?.find((c) => c.record_id === record.id)
+  const service = serviceOf(record.role, arrival, ctx.data.stamps, record.id, mine?.base_name, record.term.name)
   const podium = result && !place ? podiumSteps(result.podium) : []
-  const strip = record.role === 'base' && !!service
-  const medal = (y: number, w: number) => piece(createElement(ArrivalMedal, { place, teams: result?.teams, size: w, face: service?.face }), 300 - w / 2, y, w, (w * 236) / 200)
   const METAL = { 1: FOIL, 2: SILVER, 3: BRONZE } as Record<number, string[]>
   const metalDefs = `<defs>${[1, 2, 3].map((n) => `<linearGradient id="step-${n}" x1="0" y1="0" x2="1" y2=".4">${[2, 1, 3, 1, 2].map((tone, i) => `<stop offset="${[0, 0.32, 0.56, 0.76, 1][i]}" stop-color="${METAL[n][tone]}"/>`).join('')}</linearGradient>`).join('')}</defs>`
-  // the steps of the podium: tall, first in the middle; or a strip, from first to third. A tie makes the names smaller, never shorter.
-  const step = (floor: number, heights: number[]) => (p: { place: number; teams: string[] }) => {
-    const x = p.place === 1 ? 220 : p.place === 2 ? 56 : 384
-    const base = heights[p.place - 1] ?? heights[2]
-    const names = fitNames(p.teams, 148, base - 66)
-    const h = Math.max(base, 66 + names.rows.length * names.step)
-    return `<rect x="${x}" y="${floor - h}" width="160" height="${h}" rx="10" fill="url(#step-${p.place})"/>${text(x + 80, floor - h + 42, `${p.place}.º`, { size: 34, weight: 800, fill: '#3a2a02', anchor: 'middle', stretch: true })}${lines(x + 80, floor - h + 66, names.rows, names.step, { size: names.size, weight: 800, anchor: 'middle', fill: '#3a2a02' })}`
-  }
-  const chip = (y: number) => (p: { place: number; teams: string[] }, i: number) => {
-    const w = (488 - (podium.length - 1) * 8) / podium.length
-    const x = 56 + i * (w + 8)
-    const names = fitNames(p.teams, w - 10, 62)
-    const h = Math.max(80, 40 + names.rows.length * names.step)
-    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="url(#step-${p.place})"/>${text(x + w / 2, y + 25, `${p.place}.º`, { size: 21, weight: 800, fill: '#3a2a02', anchor: 'middle', stretch: true })}${lines(x + w / 2, y + 44, names.rows, names.step, { size: names.size, weight: 800, anchor: 'middle', fill: '#3a2a02' })}`
-  }
-  // with a long route the medal is smaller, so the three rows of bases keep their size
-  const medalWidth = stops.length > 8 ? 136 : stops.length || service ? 166 : 250
-  const medalTop = stops.length || service ? 162 : 190
-  const under = medalTop + (medalWidth * 236) / 200
-  const medalled = hasMedal(record.role, arrival, place, service, ctx.data.context?.find((c) => c.record_id === record.id)?.team_name)
-  const top = !service && podium.length
-    ? podium.map(step(470, [230, 180, 140])).join('')
-    : !medalled
-      ? piece(createElement(TextSeal, { center: record.term.name, top: arrival.state === 'pending' ? 'Inducción en curso' : 'Inducción completada', bottom: 'Pontificia Universidad Javeriana', size: 220, tilt: 0 }), 190, 200, 220, 220, -4, l.ink, PAPER)
-      : medal(medalTop, medalWidth)
+  const gilt = { anchor: 'middle' as const, weight: 800, fill: '#3a2a02' }
+
+  const label = (words: string): Block => ({ h: 14, draw: (y) => text(300, y + 11, words, { size: 12, mono: true, spacing: 2.6, fill: FAINT, anchor: 'middle' }) })
   // a long name (a base may have sixty letters) goes on two smaller lines, never off the page
-  const named = (words: string) => {
-    const short = words.length <= 30
-    const rows = short ? [words] : wrap(words, 40).slice(0, 2)
-    const size = short ? 22 : 17
-    return { svg: rows.map((row, n) => caps(300, under + 30 + n * (size + 3), row, size, l.ink, 'middle')).join(''), extra: (rows.length - 1) * (size + 3) }
+  const named = (words: string): Block => {
+    const short = words.length <= 28
+    const rows = short ? [words] : wrap(words, 38).slice(0, 2)
+    const size = short ? 28 : 20
+    return { h: rows.length * (size + 4), draw: (y) => rows.map((row, n) => caps(300, y + size * 0.88 + n * (size + 4), row, size, l.ink, 'middle')).join('') }
   }
-  // what a base or the coordi did: their title, the rounds of the base and the podium once it is announced
-  const served = () => {
-    if (!service) return ''
-    const { svg, extra } = named(service.title)
-    const rounds = service.rounds
-    const gap = Math.min(44, 488 / Math.max(rounds.length, 1))
-    const dots = rounds.map((round, i) => {
-      const x = 300 + (i - (rounds.length - 1) / 2) * gap
-      return `<circle cx="${x}" cy="${under + extra + 84}" r="${Math.min(16, gap / 2 - 3)}" fill="#fdf6df" stroke="${FOIL[2]}" stroke-width="2"/>${text(x, under + extra + 89, String(round), { size: 14, weight: 800, anchor: 'middle' })}`
+  // the steps of the podium: tall, first in the middle. A tie makes the names smaller, never shorter.
+  const steps = (heights: number[]): Block => {
+    const all = podium.map((p) => {
+      const base = heights[p.place - 1] ?? heights[2]
+      const names = fitNames(p.teams, 148, base - 70)
+      return { ...p, names, h: Math.max(base, 70 + names.rows.length * names.step) }
     })
-    const label = (y: number, words: string) => text(300, y, words, { size: 11, mono: true, spacing: 2.4, fill: FAINT, anchor: 'middle' })
-    return `${svg}${rounds.length ? `${label(under + extra + 56, rounds.length === 1 ? 'TU RONDA' : `TUS ${rounds.length} RONDAS`)}${dots.join('')}` : ''}${!podium.length ? '' : strip ? `${label(494, 'PODIO DE LA CARRERA')}${podium.map(chip(506)).join('')}` : podium.map(step(596, [180, 144, 116])).join('')}`
+    const h = Math.max(...all.map((p) => p.h))
+    return {
+      h,
+      draw: (y) =>
+        all
+          .map((p) => {
+            const x = p.place === 1 ? 220 : p.place === 2 ? 56 : 384
+            const top = y + h - p.h
+            return `<rect x="${x}" y="${top}" width="160" height="${p.h}" rx="10" fill="url(#step-${p.place})"/>${text(x + 80, top + 44, `${p.place}.º`, { ...gilt, size: 36, stretch: true })}${lines(x + 80, top + 70, p.names.rows, p.names.step, { ...gilt, size: p.names.size })}`
+          })
+          .join(''),
+    }
   }
-  const pending = arrival.state === 'pending'
-  const routeTop = under + (place ? 66 : 34)
-  const route = () => {
-    const natural = (420 * routeLayout(stops.length).height) / ROUTE_WIDTH
-    return `${text(300, routeTop - 10, 'TU RECORRIDO', { size: 11, mono: true, spacing: 2.4, fill: FAINT, anchor: 'middle' })}${piece(createElement(ArrivalRoute, { stops, width: 420 }), 90, routeTop, 420, Math.min(natural, (pending ? 564 : 590) - routeTop))}`
+  // the podium of a base, a strip from first to third under its rounds
+  const strip = (): Block => {
+    const w = (488 - (podium.length - 1) * 8) / podium.length
+    const all = podium.map((p) => ({ ...p, names: fitNames(p.teams, w - 10, 62) }))
+    const h = Math.max(94, ...all.map((p) => 52 + p.names.rows.length * p.names.step))
+    return {
+      h,
+      draw: (y) =>
+        all
+          .map((p, i) => {
+            const x = 56 + i * (w + 8)
+            return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="url(#step-${p.place})"/>${text(x + w / 2, y + 34, `${p.place}.º`, { ...gilt, size: 28, stretch: true })}${lines(x + w / 2, y + 58, p.names.rows, p.names.step, { ...gilt, size: p.names.size })}`
+          })
+          .join(''),
+    }
   }
-  const tally = matches.length ? tallyText(matches) : ''
+  const dots = (rounds: number[]): Block => {
+    const gap = Math.min(56, 488 / rounds.length)
+    const r = Math.min(20, gap / 2 - 3)
+    return {
+      h: r * 2,
+      draw: (y) =>
+        rounds
+          .map((round, i) => {
+            const x = 300 + (i - (rounds.length - 1) / 2) * gap
+            return `<circle cx="${x}" cy="${y + r}" r="${r}" fill="#fdf6df" stroke="${FOIL[2]}" stroke-width="2.4"/>${text(x, y + r + r * 0.34, String(round), { size: Math.round(r * 0.95), weight: 800, anchor: 'middle' })}`
+          })
+          .join(''),
+    }
+  }
+  // the matches won and lost, big and in their own colours, as on the screen
+  const score = (): Block => {
+    const parts = tallyParts(matches)
+    const left = 300 - (parts.length * 164 + (parts.length - 1) * 18) / 2
+    return {
+      h: 112,
+      draw: (y) =>
+        parts
+          .map((p, i) => {
+            const x = left + i * 182
+            const ink = TALLY_INK[p.outcome]
+            return `<rect x="${x}" y="${y}" width="164" height="112" rx="20" fill="${ink}" fill-opacity=".09" stroke="${ink}" stroke-width="2.4"/>${text(x + 82, y + 68, String(p.count), { size: 62, weight: 800, fill: ink, anchor: 'middle', stretch: true })}${text(x + 82, y + 94, p.word.toUpperCase(), { size: 14, weight: 800, spacing: 3, fill: ink, anchor: 'middle' })}`
+          })
+          .join(''),
+    }
+  }
   // the same gold plate as on the screen, while the results are a secret
-  const waiting = () =>
-    `<rect x="124" y="570" width="352" height="46" rx="11" fill="#031538" stroke="${FOIL[2]}" stroke-width="2"/><circle cx="152" cy="593" r="16" fill="${FOIL[1]}"/>${piece(createElement(Hourglass, { size: 18 }), 143, 584, 18, 18, 0, '#3a2a02')}${text(320, 591, 'RESULTADOS POR ANUNCIAR', { size: 14, weight: 800, fill: FOIL[1], anchor: 'middle', spacing: 0.6 })}${text(320, 607, WAITING_WHEN, { size: 10.5, fill: '#c7cbdd', anchor: 'middle' })}`
+  const waiting: Block = {
+    h: 68,
+    draw: (y) =>
+      `<rect x="80" y="${y}" width="440" height="68" rx="14" fill="#031538" stroke="${FOIL[2]}" stroke-width="2.4"/><rect x="86" y="${y + 6}" width="428" height="56" rx="9" fill="none" stroke="${FOIL[2]}" stroke-opacity=".45"/><circle cx="120" cy="${y + 34}" r="21" fill="${FOIL[1]}"/>${piece(createElement(Hourglass, { size: 24 }), 108, y + 22, 24, 24, 0, '#3a2a02')}${text(320, y + 31, 'RESULTADOS POR ANUNCIAR', { size: 18, weight: 800, fill: FOIL[1], anchor: 'middle', spacing: 0.6 })}${text(320, y + 51, WAITING_WHEN, { size: 13, fill: '#c7cbdd', anchor: 'middle' })}`,
+  }
+
+  // what comes under the medal, in the order of the screen
+  const medalled = hasMedal(record.role, arrival, place, service, mine?.team_name)
+  const group = service ? null : (result?.team ?? (arrival.state === 'pending' && medalled ? mine?.team_name : null))
+  const rest: Block[] = []
+  if (service) {
+    rest.push(named(service.title))
+    const rounds = service.rounds
+    if (rounds.length > 8) rest.push(label(roundsText(rounds).toUpperCase()))
+    else if (rounds.length) rest.push(label(rounds.length === 1 ? 'TU RONDA' : `TUS ${rounds.length} RONDAS`), dots(rounds))
+    if (podium.length) {
+      if (record.role === 'base') rest.push(label('PODIO DE LA CARRERA'), strip())
+      else rest.push(steps([206, 170, 142]))
+    }
+  } else if (group) rest.push(named(group))
+  if (matches.length) rest.push(score())
+  if (arrival.state === 'pending') rest.push(waiting)
+
+  const winners = !service && podium.length > 0
+  // the room left for the medal (or the seal), once everything else has its height
+  const forMedal = CLOSING_BOTTOM - CLOSING_TOP - rest.reduce((n, b) => n + b.h, 0) - rest.length * 8
+  const most = record.role === 'coordinator' ? 270 : 230
+
+  let first: Block
+  if (winners) first = steps([250, 200, 164])
+  else if (!medalled) {
+    const size = Math.max(180, Math.min(280, forMedal))
+    first = {
+      h: size,
+      draw: (y) => piece(createElement(TextSeal, { center: record.term.name, top: arrival.state === 'pending' ? 'Inducción en curso' : 'Inducción completada', bottom: 'Pontificia Universidad Javeriana', size, tilt: 0 }), 300 - size / 2, y, size, size, -4, l.ink, PAPER),
+    }
+  } else {
+    const w = Math.max(112, Math.min(most, (forMedal * 200) / 236))
+    const h = (w * 236) / 200
+    first = { h, draw: (y) => piece(createElement(ArrivalMedal, { place, teams: result?.teams, size: w, face: service?.face }), 300 - w / 2, y, w, h) }
+  }
+
   const name = callName(person)
   const body = `
     ${head(`Cierre · ${record.term.name}`, title, l.ink, l)}
     ${metalDefs}
-    ${top}
-    ${served()}
-    ${place ? named(result?.team ?? '').svg : ''}
-    ${stops.length ? route() : ''}
-    ${tally ? text(300, stops.length || service ? 612 : 540, tally, { size: 15, weight: 800, anchor: 'middle' }) : ''}
-    ${pending ? waiting() : ''}
-    ${piece(createElement(NeosSeal, { size: 130 }), 100, 624, 130)}
-    ${text(390, 700, name, { size: Math.min(36, Math.round(340 / Math.max(name.length, 1))), weight: 400, anchor: 'middle', script: true })}
-    <path d="M290 712H490" stroke="${LINE}"/>
-    ${text(390, 728, `TU FIRMA · ${record.term.name}`, { size: 9, mono: true, spacing: 2, fill: FAINT, anchor: 'middle' })}`
+    ${stack([first, ...rest])}
+    ${piece(createElement(NeosSeal, { size: 118 }), 98, 626, 118)}
+    ${text(388, 694, name, { size: Math.min(44, Math.round(400 / Math.max(name.length, 1))), weight: 400, anchor: 'middle', script: true })}
+    <path d="M272 708H504" stroke="${LINE}"/>
+    ${text(388, 727, `TU FIRMA · ${record.term.name}`, { size: 11, mono: true, spacing: 2.4, fill: FAINT, anchor: 'middle' })}`
   return page(ctx, l, body, no, total, l.ink)
 }
 

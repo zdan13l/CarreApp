@@ -1,16 +1,12 @@
-import { arcLetters, baseLines, NEOS_TITLE, podiumMetal, ROUTE_WIDTH, routeLayout, type MedalFace, type Metal, type RouteStop } from '../lib/arrival'
+import { arcLetters, NEOS_TITLE, podiumMetal, type MedalFace, type Metal } from '../lib/arrival'
 
-// The medal of arrival, the route through the bases and the seal of what matters most. Plain SVG, so the screen and the PDF draw the same pieces.
-const OUTCOME_COLOUR = { won: 'var(--ok)', lost: 'var(--danger)', draw: 'var(--text-faint)' } as const
-const OUTCOME_MARK = { won: '✓', lost: '×', draw: '=' } as const
+// The medal of arrival and the seal of what matters most. Plain SVG, so the screen and the PDF draw the same pieces.
 // from the shine to the shade of each metal
 const METALS: Record<Metal, { a: string; b: string; c: string; d: string }> = {
   gold: { a: 'var(--foil-a)', b: 'var(--foil-b)', c: 'var(--foil-c)', d: 'var(--foil-d)' },
   silver: { a: 'var(--silver-a)', b: 'var(--silver-b)', c: 'var(--silver-c)', d: 'var(--silver-d)' },
   bronze: { a: 'var(--bronze-a)', b: 'var(--bronze-b)', c: 'var(--bronze-c)', d: 'var(--bronze-d)' },
 }
-const PLANE = 'M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z'
-
 /** The medal of the arrival: the place of the group in its metal, or what a base or the coordi did, in gold. */
 export function ArrivalMedal({ place, teams, size, face }: { place: number | null; teams?: number; size?: number; face?: MedalFace }) {
   const metal = face ? 'gold' : podiumMetal(place)
@@ -45,39 +41,6 @@ export function ArrivalMedal({ place, teams, size, face }: { place: number | nul
         {/* the medal can be small on a phone: what it says under the number is short and big */}
         <text x="100" y="188" fontSize={bottom.length > 7 ? 13 : 18} letterSpacing="1">{bottom}</text>
       </g>
-    </svg>
-  )
-}
-
-export function ArrivalRoute({ stops, width }: { stops: RouteStop[]; width?: number }) {
-  const { points, path, named, height } = routeLayout(stops.length)
-  const [first, second] = points
-  const radius = named ? 19 : 15
-  return (
-    <svg viewBox={`0 0 ${ROUTE_WIDTH} ${height}`} width={width} height={width ? (width * height) / ROUTE_WIDTH : undefined} aria-hidden="true">
-      <path d={path} fill="none" strokeWidth="2.5" strokeDasharray="7 6" strokeLinecap="round" style={{ stroke: 'var(--foil-c)' }} />
-      {named && second && second.y === first.y && (
-        <path d={PLANE} transform={`translate(${(first.x + second.x) / 2} ${first.y}) scale(.8) rotate(90) translate(-12 -12)`} style={{ fill: 'var(--foil-c)' }} />
-      )}
-      {stops.map((stop, i) => {
-        const { x, y } = points[i]
-        const colour = stop.outcome ? OUTCOME_COLOUR[stop.outcome] : 'var(--foil-c)'
-        return (
-          <g key={stop.round}>
-            <circle cx={x} cy={y} r={radius} strokeWidth="3" style={{ fill: 'var(--surface)', stroke: colour }} />
-            <circle cx={x} cy={y} r={radius - 5.5} style={{ fill: stop.outcome ? colour : 'color-mix(in srgb, var(--foil-b) 25%, var(--surface))' }} />
-            <text x={x} y={y + 5.5} textAnchor="middle" fontSize={named ? 16 : 13} fontWeight="900" style={{ fill: stop.outcome ? 'var(--surface)' : 'var(--text)' }}>
-              {stop.outcome ? OUTCOME_MARK[stop.outcome] : stop.round}
-            </text>
-            {named &&
-              baseLines(stop.base).map((line, n) => (
-                <text key={n} x={x} y={y + 34 + n * 13} textAnchor="middle" fontSize="12" fontWeight="800" style={{ fill: 'var(--text)' }}>
-                  {line}
-                </text>
-              ))}
-          </g>
-        )
-      })}
     </svg>
   )
 }

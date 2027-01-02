@@ -39,9 +39,9 @@ import LetterEnvelope, { type LetterDress } from './LetterEnvelope'
 import LetterReader from './LetterReader'
 import NextStop from './NextStop'
 import { spotOf, STAMPS_PER_PAGE } from '../lib/visaSpots'
-import { ArrivalMedal, ArrivalRoute, NeosSeal } from './Arrival'
+import { ArrivalMedal, NeosSeal } from './Arrival'
 import EntryMedal from './EntryMedal'
-import { arrivalOf, OUTCOME_WORD, podiumSteps, serviceOf, tallyParts, tallyText, WAITING_WHEN, walkedStops, hasMedal, roundsText, type PassportResult, type RouteStop } from '../lib/arrival'
+import { arrivalOf, podiumSteps, serviceOf, tallyParts, tallyText, WAITING_WHEN, hasMedal, roundsText, type PassportResult } from '../lib/arrival'
 import FutureLetterEditor from './FutureLetterEditor'
 import { nextInduction, writtenOn, type FutureLetter, type FutureLetters } from '../lib/futureLetters'
 import PassportWindow, { type PassportShow } from './PassportWindow'
@@ -729,24 +729,19 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
         )
       }
     } else if (spec.kind === 'closing') {
-      // the arrival: where their group finished and the route through the bases, won or lost once the Carrera is finished, and what matters more
+      // the arrival: where their group finished and how many matches it won and lost, once the Carrera is finished, and what matters more
       const arrival = arrivalOf(data.results, record.id, record.term.is_current)
       const name = callName(person)
       const result = arrival.state === 'announced' ? arrival.result : null
       const matches = result?.matches ?? []
       const place = result?.place ?? null
-      // until the results are announced the route says only where the group has been, from the stamps it already has
-      const stops: RouteStop[] = matches.length ? matches : arrival.state === 'pending' ? walkedStops(data.stamps, record.id) : []
-      const route = stops.length > 0 && (
-        <>
-          <p className="arrival-label">{matches.length > 0 ? 'Tu recorrido · ver rivales' : 'Tu recorrido'}</p>
-          <ArrivalRoute stops={stops} />
-        </>
-      )
       // a base and the coordi did not compete: their page counts the groups instead of naming a place
       const service = serviceOf(record.role, arrival, data.stamps, record.id, data.context?.find((c) => c.record_id === record.id)?.base_name, record.term.name)
       const steps = result && !place ? podiumSteps(result.podium) : []
-      const medalled = hasMedal(record.role, arrival, place, service, data.context?.find((c) => c.record_id === record.id)?.team_name)
+      const teamName = data.context?.find((c) => c.record_id === record.id)?.team_name
+      const medalled = hasMedal(record.role, arrival, place, service, teamName)
+      // the group of a runner, named under the medal also while the place is a secret
+      const group = service ? null : (result?.team ?? (arrival.state === 'pending' && medalled ? teamName : null))
       // a tie of three or more does not fit on a step: it says how many, and the names open in the window
       const openStep = (step: { place: number; teams: string[] }) =>
         setShown({
@@ -781,27 +776,6 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
           ))}
         </ol>
       )
-      const openMatches = () =>
-        setShown({
-          eyebrow: 'Tu llegada',
-          title: result?.team ?? '',
-          subtitle: `Inducción ${record.term.name}`,
-          kind: 'seal',
-          piece: <ArrivalMedal place={place} teams={result?.teams} size={190} />,
-          note: (
-            <ol className="arrival-list">
-              {matches.map((m) => (
-                <li key={m.round}>
-                  <span className="mono">{m.round}</span>
-                  <span>
-                    <b>{m.rival}</b> · {m.base}
-                  </span>
-                  <em className={m.outcome}>{OUTCOME_WORD[m.outcome]}</em>
-                </li>
-              ))}
-            </ol>
-          ),
-        })
       content = (
         <>
           <header className="leaf-head">
@@ -846,22 +820,15 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
                 {podium(record.role === 'base')}
               </div>
             )}
-            {place !== null && <p className="arrival-team">{result?.team}</p>}
-            {matches.length > 0 ? (
-              <button type="button" className="arrival-route gilded" aria-haspopup="dialog" aria-label={`Ver tus encuentros: ${tallyText(matches)}`} onClick={openMatches}>
-                {route}
-                <span className="arrival-tally">
-                  {tallyParts(matches).map((p) => (
-                    <em key={p.outcome} className={p.outcome}>{p.text}</em>
-                  ))}
-                </span>
-              </button>
-            ) : (
-              route && (
-                <div className="arrival-route" role="img" aria-label={`Tu recorrido: ${stops.map((s) => s.base).join(', ')}`}>
-                  {route}
-                </div>
-              )
+            {group && <p className="arrival-team">{group}</p>}
+            {matches.length > 0 && (
+              <ul className="arrival-score" aria-label={`Tus encuentros: ${tallyText(matches)}`}>
+                {tallyParts(matches).map((p) => (
+                  <li key={p.outcome} className={p.outcome}>
+                    <b>{p.count}</b> <span>{p.word}</span>
+                  </li>
+                ))}
+              </ul>
             )}
             {arrival.state === 'pending' && (
               <p className="arrival-waiting">

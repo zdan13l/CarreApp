@@ -5177,24 +5177,21 @@ button.envelope:active:not(.opening) > .env-seal { transform: scale(.95); }
 .editor-confirm p { margin: 0; color: var(--on-hero-gold); font-weight: 700; text-wrap: balance; }
 .editor-error { margin: 0; padding: .5rem .7rem; color: var(--surface); background: var(--danger); border-radius: 10px; }
 
-/* la llegada: la medalla con el puesto, el recorrido por las bases y, al pie, el sello de los neos junto a la firma */
+/* la llegada: la medalla con el puesto, los ganados y perdidos y, al pie, el sello de los neos junto a la firma */
 .pp-screen .leaf .leaf-body.arrival { display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: .35rem; }
-.pp-screen .leaf-body.arrival > .arrival-medal { flex-shrink: 2; } /* on a short phone the medal gives way first, and then the route */
-.pp-screen .leaf-body.arrival > .arrival-route { flex-shrink: 1; min-height: 0; }
+.pp-screen .leaf-body.arrival > .arrival-medal { flex-shrink: 2; } /* on a short phone the medal gives way */
 .arrival-medal { display: flex; flex: 0 1 10rem; justify-content: center; width: 100%; min-height: 5rem; }
 .arrival-medal > svg { width: auto; height: 100%; max-width: 100%; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .25)); }
 .arrival-team { flex: none; margin: 0; color: var(--culture-ink); font-stretch: 76%; font-size: 1.3rem; font-weight: 800; line-height: 1.15; text-align: center; text-transform: uppercase; }
-.arrival-route { display: flex; flex: 0 1 auto; flex-direction: column; align-items: center; gap: .25rem; width: 100%; }
-.arrival-route > :not(svg) { flex: none; }
-.pp-screen .leaf button.arrival-route, .pp-screen .leaf button.arrival-route:hover:not(:disabled) { min-height: 0; padding: .1rem 0; color: var(--text); background: transparent; border: 0; }
-.arrival-route svg { display: block; flex: 0 1 auto; width: 100%; height: auto; min-height: 0; max-height: 13rem; overflow: visible; }
 .arrival-label { display: flex; align-items: center; gap: .5rem; width: 100%; margin: 0; color: var(--text-muted); font-size: .75rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 .arrival-label::before, .arrival-label::after { content: ''; flex: 1; border-top: 1px solid var(--border-strong); }
-.arrival-tally { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
-.arrival-tally em { padding: .1rem .65rem; border: 1.5px solid currentColor; border-radius: 99px; font-size: .8125rem; font-style: normal; font-weight: 800; }
-.arrival-tally em.won { color: var(--ok); }
-.arrival-tally em.lost { color: var(--danger); }
-.arrival-tally em.draw { color: var(--text-faint); }
+.arrival-score { display: flex; flex: none; justify-content: center; gap: .6rem; width: 100%; margin: 0; padding: 0; list-style: none; }
+.arrival-score li { display: grid; flex: 0 1 7.5rem; justify-items: center; gap: .15rem; padding: .6rem .3rem .5rem; border: 2px solid currentColor; border-radius: 14px; line-height: 1; }
+.arrival-score li.won { color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, transparent); }
+.arrival-score li.lost { color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, transparent); }
+.arrival-score li.draw { color: var(--text-faint); background: color-mix(in srgb, var(--text-faint) 10%, transparent); }
+.arrival-score b { font-stretch: 76%; font-size: 2.6rem; }
+.arrival-score span { font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 /* the wait is a gold plate of the departure board, not one more button */
 .arrival-waiting { display: flex; flex: none; align-items: center; gap: .7rem; margin: 0; padding: .55rem 1.1rem .55rem .7rem; border: 1.5px solid var(--foil-c); border-radius: 12px; color: var(--foil-b); background: var(--plate-b); box-shadow: inset 0 0 0 3px var(--plate-b), inset 0 0 0 4px color-mix(in srgb, var(--foil-b) 32%, transparent), 0 8px 14px -10px var(--plate-b); }
 .arrival-waiting i { display: grid; flex: none; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; color: var(--medal-ink); background: linear-gradient(135deg, var(--foil-d), var(--foil-b) 45%, var(--foil-c)); }
@@ -5231,18 +5228,12 @@ button.envelope:active:not(.opening) > .env-seal { transform: scale(.95); }
 .arrival-rounds { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem; margin: 0; padding: 0; list-style: none; }
 .arrival-rounds li { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border: 2px solid var(--foil-c); border-radius: 50%; color: var(--stamp-gold); background: color-mix(in srgb, var(--foil-b) 14%, var(--surface)); font-size: .8125rem; font-weight: 900; }
 
-.arrival-list { display: grid; gap: .3rem; margin: 0; padding: 0; text-align: left; list-style: none; }
-.arrival-list li { display: grid; grid-template-columns: 1.4rem 1fr auto; align-items: center; gap: .5rem; padding: .35rem 0; border-bottom: 1px solid var(--border-strong); line-height: 1.25; }
-.arrival-list em { font-size: .8125rem; font-style: normal; font-weight: 800; text-transform: uppercase; }
-.arrival-list em.won { color: var(--ok); }
-.arrival-list em.lost { color: var(--danger); }
-.arrival-list em.draw { color: var(--text-faint); }
 @media (max-height: 760px) {
   .pp-screen .leaf:has(> .closing-page) > .mrz { display: none; } /* like the cover, a short phone drops the machine-readable lines */
   .arrival-medal { flex-basis: 7rem; min-height: 3.75rem; }
   .pp-screen .leaf .leaf-body.arrival { gap: .2rem; padding-block: .25rem; }
-  .arrival-route { gap: .2rem; }
-  .arrival-route .arrival-label { display: none; } /* the route speaks for itself, and gets the room */
+  .arrival-score li { padding-block: .35rem .3rem; }
+  .arrival-score b { font-size: 2rem; }
   .arrival-service { gap: .25rem; }
   .arrival-podium li { min-height: 4rem; padding-block: .3rem; }
   .arrival-podium .step-1 { min-height: 5.75rem; }

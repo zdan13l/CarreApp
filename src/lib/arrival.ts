@@ -1,5 +1,5 @@
-// The closing page of an induction: where the person's group arrived and how its matches went (migration 0077). The database only announces it
-// once the Carrera is finished; these are the shapes, the words and the layout of the route, shared by the screen and the PDF.
+// The closing page of an induction: where the person's group arrived and how many matches it won and lost (migration 0077). The database only
+// announces it once the Carrera is finished; these are its shapes and words, shared by the screen and the PDF.
 import { airportCode } from './flight'
 
 export type Outcome = 'won' | 'lost' | 'draw'
@@ -34,77 +34,19 @@ export function arrivalOf(results: PassportResult[] | null | undefined, recordId
 export const NEOS_TITLE = 'Lo importante es servirle a los neos'
 /** When the results are told: finishing is not enough to say «closing», which a coordi can do without announcing. */
 export const WAITING_WHEN = 'Cuando la coordinación finalice la Carrera'
-export const OUTCOME_WORD: Record<Outcome, string> = { won: 'Ganado', lost: 'Perdido', draw: 'Empatado' }
-
 const countOf = (matches: ArrivalMatch[], outcome: Outcome) => matches.filter((m) => m.outcome === outcome).length
-const wonText = (n: number) => `${n} ${n === 1 ? 'ganado' : 'ganados'}`
-const lostText = (n: number) => `${n} ${n === 1 ? 'perdido' : 'perdidos'}`
-const drawText = (n: number) => `${n} ${n === 1 ? 'empate' : 'empates'}`
 
 /** The score of the Carrera in pieces: won, lost and, only if there were any, tied. */
-export function tallyParts(matches: ArrivalMatch[]): { outcome: Outcome; text: string }[] {
-  const draws = countOf(matches, 'draw')
-  return [
-    { outcome: 'won', text: wonText(countOf(matches, 'won')) },
-    { outcome: 'lost', text: lostText(countOf(matches, 'lost')) },
-    ...(draws ? [{ outcome: 'draw' as const, text: drawText(draws) }] : []),
-  ]
-}
-
-export const tallyText = (matches: ArrivalMatch[]): string => tallyParts(matches).map((p) => p.text).join(' · ')
-
-/** One base of the route. Without an outcome it only says that the group went through it: who won is still a secret. */
-export interface RouteStop {
-  round: number
-  base: string
-  outcome?: Outcome
-}
-
-/** The bases a runner's group has already gone through, from the stamps of that induction, while the results are not announced. */
-export function walkedStops(stamps: { record_id: string; kind: string; base_name: string | null; round_number: number }[], recordId: string): RouteStop[] {
-  return stamps
-    .filter((s) => s.record_id === recordId && s.kind === 'visited')
-    .sort((a, b) => a.round_number - b.round_number)
-    .map((s) => ({ round: s.round_number, base: s.base_name ?? 'Base' }))
-}
-
-export const ROUTE_WIDTH = 300
-
-/** The route: the bases in rows that snake, joined by a dashed line. Up to twelve stops say the name of their base; more only their mark. */
-export function routeLayout(count: number) {
-  const named = count <= 12
-  const perRow = named ? 4 : 6
-  const columns = Math.max(1, Math.min(perRow, count))
-  const pitch = named ? 70 : 50
-  const rows = Math.max(1, Math.ceil(count / perRow))
-  const points = Array.from({ length: count }, (_, i) => {
-    const row = Math.floor(i / perRow)
-    const col = row % 2 ? columns - 1 - (i % perRow) : i % perRow
-    return { x: columns === 1 ? ROUTE_WIDTH / 2 : Math.round(34 + (col * (ROUTE_WIDTH - 68)) / (columns - 1)), y: 21 + row * pitch }
-  })
-  const path = points
-    .map((p, i) => {
-      const prev = points[i - 1]
-      if (!prev) return `M${p.x} ${p.y}`
-      if (prev.y === p.y) return `L${p.x} ${p.y}`
-      const bend = p.x > ROUTE_WIDTH / 2 ? p.x + 46 : p.x - 46 // the turn at the end of a row
-      return `C${bend} ${prev.y} ${bend} ${p.y} ${p.x} ${p.y}`
-    })
-    .join('')
-  return { points, path, named, height: 21 + (rows - 1) * pitch + (named ? 53 : 21) }
-}
-
-/** A base name in at most two short lines, to be read under its stop. */
-export function baseLines(name: string, max = 11): string[] {
-  const clip = (text: string) => (text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text)
-  const lines: string[] = []
-  for (const word of name.trim().split(/\s+/)) {
-    const last = lines.length - 1
-    if (last >= 0 && `${lines[last]} ${word}`.length <= max) lines[last] += ` ${word}`
-    else lines.push(word)
+export function tallyParts(matches: ArrivalMatch[]): { outcome: Outcome; count: number; word: string }[] {
+  const part = (outcome: Outcome, one: string, many: string) => {
+    const count = countOf(matches, outcome)
+    return { outcome, count, word: count === 1 ? one : many }
   }
-  return lines.length > 2 ? [clip(lines[0]), clip(`${lines[1]}…`.length > max ? `${lines[1].slice(0, max - 1)}…` : `${lines[1]}…`)] : lines.map(clip)
+  const draws = part('draw', 'empate', 'empates')
+  return [part('won', 'ganado', 'ganados'), part('lost', 'perdido', 'perdidos'), ...(draws.count ? [draws] : [])]
 }
+
+export const tallyText = (matches: ArrivalMatch[]): string => tallyParts(matches).map((p) => `${p.count} ${p.word}`).join(' · ')
 
 export type Metal = 'gold' | 'silver' | 'bronze'
 
