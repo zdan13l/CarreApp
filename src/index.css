@@ -5080,6 +5080,13 @@ button.envelope:active:not(.opening) > .env-seal { transform: scale(.95); }
 .dress-career .env-seal .emblem { --emblem-paper: var(--dress); }
 .env-seal .committee-logo, .env-seal .committee-logo svg { width: 100%; height: 100%; }
 .envelope.waiting .env-seal .committee-logo { opacity: .55; }
+/* la carta de todos (coordis e inductores) se sella con el logo de la temática: la medalla entera hace de lacre */
+.env-seal > span:has(> .mark-theme) { width: 100%; height: 100%; box-shadow: none; }
+.env-seal .mark-theme, .env-seal .mark-theme svg { display: block; width: 100%; height: 100%; }
+.envelope > .env-seal:has(.mark-theme) { width: 8rem; height: 8rem; border-radius: 50%; }
+.envelope.waiting .env-seal .mark-theme { opacity: .55; }
+@container (max-height: 460px) { .envelope > .env-seal:has(.mark-theme) { width: 7rem; height: 7rem; } }
+.reader-sheet .env-seal.small:has(.mark-theme) { width: 4.5rem; height: 4.5rem; border-radius: 50%; }
 .dress-career .env-names { bottom: 3.7rem; }
 .dress-career .env-hint { bottom: 1.65rem; }
 .dress-career .envelope.waiting .env-names { bottom: 4.7rem; }

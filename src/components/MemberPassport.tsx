@@ -725,8 +725,12 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
       const dress: LetterDress | undefined = host
         ? { kind: 'committee', name: host.name, colour: committeeColour(host.key, host.ink, host.color) }
         : group ? { kind: 'career', name: group, colour: groupLogoOf(record.career, CAREERS).colour } : undefined
+      // the letter of everybody (the coordis to the inductors, and an inductor to the coordis) is sealed with the logo of the theme, as its cover
+      const ofAll = kind === 'coordis' || kind === 'from_inductors'
       const mark = host ? (
         <CommitteeLogo committee={host.key} gold={committeesOfRecord(record).some((m) => m.key === host.key && m.lead)} tone="blanco" nameless size={90} />
+      ) : ofAll ? (
+        isMythology(theme) ? <span className="mark-theme"><MythologySeal size={128} /></span> : <CultureEmblem culture="general" size={64} />
       ) : symbol ? <span className="mark-symbol" style={{ '--symbol': `url(${assetUrl(symbol)})` } as CSSProperties} /> : <CultureEmblem culture={ornament} size={64} />
       articleClass += ' envelope-leaf'
       content = <LetterEnvelope term={record.term.name} title={title} from={from} to={to} waiting={written ? null : emptyLetter(kind, spec.letter.author)} mark={mark} dress={dress} onOpen={() => setReading(true)} />

@@ -1081,11 +1081,20 @@ function letterSeal(ctx: PageContext, record: MemberRecord, letter: Letter, cx: 
     const logo = !gold && bare ? `<image href="${bare}" x="${cx - size / 2}" y="${cy - size / 2}" width="${size}" height="${size}"/>` : logoImage(ctx, host.key, gold, cx - size / 2, cy - size / 2, size)
     return { mark: `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${gold ? '#0b0a07' : '#ffffff'}"/>${logo}<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${FOIL[3]}" stroke-width="3"/>`, name: host.name, ribbon: committeeInk(host.key, host.ink, host.color), framed: false }
   }
+  // the letter of everybody (the coordis and the inductors) is sealed with the logo of the theme: the medal of Mitologías is the whole seal
+  const ofAll = letter.kind === 'coordis' || letter.kind === 'from_inductors'
+  if (ofAll && isMythology(themeOf(record.term.theme))) {
+    const side = r * 2 // the footprint of the wax
+    const medal = pieces(ctx).piece(createElement(MythologySeal, { size: side }), cx - side / 2, cy - side / 2, side, side, 0)
+    return { mark: `<circle cx="${cx}" cy="${cy + 4}" r="${side / 2}" fill="#000000" opacity=".28"/>${medal}`, name: null, ribbon: null, framed: false }
+  }
   const wax = letter.group ? groupInk(record.career) : FOIL[2]
   const id = `wax${++pieceNo}`
   const press = letter.group ? '#ffffff' : '#4a3400'
   const side = r * 1.25
-  const symbol = l.symbol
+  const symbol = ofAll
+    ? `<g opacity=".9">${pieces(ctx).piece(createElement(CultureEmblem, { culture: 'general', size: side }), cx - side / 2, cy - side / 2, side, side, 0, press, wax)}</g>`
+    : l.symbol
     ? `<mask id="${id}mark" maskUnits="userSpaceOnUse" x="${cx - side / 2}" y="${cy - side / 2}" width="${side}" height="${side}"><image href="${assetUrl(l.symbol)}" x="${cx - side / 2}" y="${cy - side / 2}" width="${side}" height="${side}"/></mask><rect x="${cx - side / 2}" y="${cy - side / 2}" width="${side}" height="${side}" fill="${press}" opacity=".88" mask="url(#${id}mark)"/>`
     : `<g opacity=".9">${pieces(ctx).piece(createElement(CultureEmblem, { culture: l.culture as never, size: side }), cx - side / 2, cy - side / 2, side, side, 0, press, wax)}</g>`
   const mark = `<radialGradient id="${id}" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="${mixHex(wax, '#ffffff', 0.55)}"/><stop offset=".55" stop-color="${wax}"/><stop offset="1" stop-color="${mixHex(wax, '#000000', 0.32)}"/></radialGradient>

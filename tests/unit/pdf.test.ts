@@ -245,6 +245,14 @@ describe('the pages of the passport', () => {
     expect(pass.match(/id="year\dtile"/g)).toHaveLength(2) // neither of the two has a photo: the colour of their career
   })
 
+  it('seals the letter of all the coordis with the medal of the theme, and only that one', () => {
+    const svgs = pages(data())
+    const ofAll = svgs.find((s) => s.includes('DE LOS COORDIS'))!
+    expect(ofAll).toContain('mitologias-oro.webp')
+    const committee = svgs.find((s) => s.includes('>CAOS · 2710<'))!
+    expect(committee).not.toContain('mitologias-oro.webp')
+  })
+
   it('a coordinator of a committee gets the golden committee stamp and the letter of their group of careers', () => {
     const lead = pages(data('runner', {}, [], { committee_lead: true }))
     expect(lead[11]).toContain('Tus inductores te dejarán') // where the inductors get the letter of the coordis, a coordi gets the one written to them
