@@ -100,12 +100,12 @@ function CoordiMedal({ face, size }: { face: MedalFace; size?: number }) {
         return <circle key={i} cx={x} cy={y} r="3.4" style={{ fill: 'var(--puj-white)', stroke: GOLD.a }} />
       })}
       <g textAnchor="middle" fontWeight="900" style={{ fill: 'var(--plate-b)' }}>
-        {arcLetters(face.top, { center: 100, radius: 40.5, spread: 150 }).map((l, i) => (
-          <text key={i} fontSize="10.5" transform={`translate(${l.x} ${l.y + CY - 100}) rotate(${l.turn})`}>
+        {arcLetters(face.top, { center: 100, radius: 40, spread: 166 }).map((l, i) => (
+          <text key={i} fontSize="12" transform={`translate(${l.x} ${l.y + CY - 100}) rotate(${l.turn})`}>
             {l.char}
           </text>
         ))}
-        {face.term ? <text x="100" y={CY + 47} fontSize="9.5" letterSpacing=".6">{face.term}</text> : null}
+        {face.term ? <text x="100" y={CY + 48} fontSize="11.5" letterSpacing=".4">{face.term}</text> : null}
       </g>
       {face.term ? (
         <>
