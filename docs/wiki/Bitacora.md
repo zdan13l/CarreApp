@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El logo de los Minichips (2027-01-01)
+
+- Los Minichips ya tienen sello: el logo que mandó el coordi, completo (la galleta con corona, el nombre y el 2710), recortado a su óvalo y en sus colores. Se ve en la hoja de la generación (el disco es un óvalo para que salga grande), al abrirlo, en el PDF y en Generaciones y Sellos.
+- No necesita SQL. Si en el taller se guarda otro sello para esa generación, ese manda; «Volver al de siempre» trae de nuevo el logo.
+
 ## Las medallas llenan la hoja de las insignias (2027-01-01)
 
 - Quedaba un hueco entre las placas y la tarjeta de la Cruz. Ahora las medallas crecen con el alto libre de cada teléfono, hasta donde deja el ancho de su columna (antes tenían una altura fija). En un iPhone de 393 px el hueco se cierra y las medallas pasan de unos 180 a 250 px de alto.
