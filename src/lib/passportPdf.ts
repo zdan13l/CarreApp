@@ -10,7 +10,7 @@ import { spotOf, STAMP_OF_HEIGHT, STAMP_OF_WIDTH } from './visaSpots'
 import { stampLook } from './stamp'
 import { arrivalOf, mapLayout, MAP_WIDTH, NEOS_LINE, NEOS_TITLE, tallyText } from './arrival'
 import { nextInduction, writtenOn, type FutureLetter } from './futureLetters'
-import { emptyLetter, lettersOf, signatureOf, signOff, type Letter } from './passportWords'
+import { emptyLetter, lettersOf, signatureOf, signedName, signOff, type Letter } from './passportWords'
 import { createElement, type ReactElement } from 'react'
 import { airportCode } from './flight'
 import { careerPlate, shortCareer, GROUP_MEDAL_CAREER } from './careers'
@@ -953,7 +953,8 @@ function letterPages(ctx: PageContext, record: MemberRecord, letter: Letter, no:
   const l = look(ctx, record)
   const { kind, committee, title, group, word } = letter
   const signature = word ? signatureOf(word) : null
-  const names = word?.author_name ? wrap(word.author_name, kind === 'coordis' ? 40 : 34).slice(0, 3) : [] // all the coordis sign with several lines
+  const signer = word ? signedName(word) : null
+  const names = signer ? wrap(signer, kind === 'coordis' ? 40 : 34).slice(0, 3) : [] // all the coordis sign with several lines
   const signed = word
     ? `${signature ? text(420, 640, signature, { size: Math.min(44, Math.round(520 / Math.max(signature.length, 1))), weight: 400, anchor: 'middle', script: true }) : ''}
     <path d="M300 660H540" stroke="${LINE}"/>

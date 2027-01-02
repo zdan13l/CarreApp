@@ -262,6 +262,7 @@ function memberData(role: PassportRole, culture: string, career: string, query: 
       { term_id: 'tm2', kind: 'committee', committee: role === 'coordinator' ? 'caos' : 'clausura', message: 'Gracias por quedarse hasta el último abrazo: sin ustedes la inducción no tendría final.', author_name: 'Lau' },
       { term_id: 'tm2', kind: 'to_group', committee: null, coordi_id: 'otro', message: 'Los de Sistemas: aquí me tienen para lo que necesiten.', author_name: 'Lau' },
       { term_id: 'tm2', kind: 'from_inductors', committee: null, message: 'Gracias por confiar en nosotros y por cada trasnochada: [b]la inducción fue posible por ustedes[/b].', author_name: 'Sofi' },
+      { term_id: 'tm2', kind: 'from_neos', committee: 'bienvenida', coordi_id: 'p1', message: 'Gracias por recibirnos como si nos conocieran de siempre.', author_name: null },
       { term_id: 'tm2', kind: 'to_lead', committee: 'caos', message: 'Gracias por enseñarnos que el desorden también se prepara con cariño.', author_name: 'Cami' },
     ],
   }

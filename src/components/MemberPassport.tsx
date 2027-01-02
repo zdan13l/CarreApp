@@ -20,7 +20,7 @@ import {
   type TermRow,
 } from '../lib/passports'
 import { useCatalogVersion } from '../lib/catalogStore'
-import { CAREERS, careerGroupName, emptyLetter, lettersOf, signatureOf, signOff, type Careers, type Letter, type PassportWord } from '../lib/passportWords'
+import { CAREERS, careerGroupName, emptyLetter, lettersOf, signatureOf, signedName, signOff, type Careers, type Letter, type PassportWord } from '../lib/passportWords'
 import { useScrollLock } from '../lib/scrollLock'
 import { indexOf, pageLabel, chapterOf } from '../lib/passportIndex'
 import { mrzText, stampTime } from '../lib/stamp'
@@ -736,7 +736,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
       content = <LetterEnvelope term={record.term.name} title={title} from={from} to={to} waiting={written ? null : emptyLetter(kind, spec.letter.author)} mark={mark} dress={dress} onOpen={() => setReading(true)} />
       if (reading && written) {
         letter = (
-          <LetterReader term={record.term.name} title={title} from={from} to={to} message={written.message} signature={signatureOf(written)} signOff={signOff(kind, of, group)} author={written.author_name ?? null} mark={mark} dress={dress} style={articleStyle} onClose={() => setReading(false)} />
+          <LetterReader term={record.term.name} title={title} from={from} to={to} message={written.message} signature={signatureOf(written)} signOff={signOff(kind, of, group)} author={signedName(written)} mark={mark} dress={dress} style={articleStyle} onClose={() => setReading(false)} />
         )
       }
     } else if (spec.kind === 'closing') {

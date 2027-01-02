@@ -1,6 +1,7 @@
 // The words printed in the passports of one induction (migrations 0064 to 0066), each signed in cursive with the nickname of whoever wrote it. Pure
 // functions: who writes each text, who reads it, how it is called and how it ends, the same for the screen of the coordinator, the passport and its PDF.
 import { committeeOf, committeesOfRecord } from './committees'
+import { GENERATIONS } from './seals'
 
 export type WordKind = 'coordis' | 'from_inductors' | 'committee' | 'to_lead' | 'from_neos' | 'to_group' | 'from_group'
 
@@ -29,8 +30,12 @@ export const wordOf = (words: PassportWord[], termId: string, kind: WordKind, co
  */
 export const isCareerCoordi = (record: Parameters<typeof committeesOfRecord>[0]) => committeesOfRecord(record).some((c) => c.lead && c.key !== NEO_COMMITTEE)
 
-/** A new inductor of an induction: they entered the induction in its same semester. */
-export const isNeo = (joinedTerm: string | null | undefined, termName: string) => Boolean(joinedTerm?.trim()) && joinedTerm!.trim() === termName.trim()
+/**
+ * The generation of the new inductors of an induction (the one that entered in its semester). What they write to each member of the Chalecómite is
+ * always signed by all of it, never by one of them (0082).
+ */
+export const neoGeneration = (termName: string | null | undefined): string | null =>
+  GENERATIONS.filter((g) => g.term && g.term === termName?.trim()).map((g) => g.name).join(' · ') || null
 
 /** Who the names of a letter are: the coordi whose letter it is, whoever signs it and the group of careers (by what each one is called). */
 export interface LetterNames { coordi?: string | null; author?: string | null; group?: string | null }
@@ -64,7 +69,7 @@ export function signOff(kind: WordKind, committee: string | null, group?: string
   if (kind === 'from_inductors') return 'En representación de los inductores'
   if (kind === 'to_lead') return `En representación del comité ${committeeName(committee ?? '')}`
   if (kind === 'from_group') return `En representación de la carrera ${group || ''}`.trim()
-  if (kind === 'from_neos') return 'En representación de los neoinductores'
+  if (kind === 'from_neos') return 'De toda la generación'
   if (kind === 'to_group') return group ? `Coordi de ${group}` : 'Coordi'
   return `Coordi de ${committeeName(committee ?? '')}`
 }
@@ -93,10 +98,14 @@ export function lettersOf(record: Holder, words: PassportWord[], me: { name?: st
     .filter((w) => w.term_id === record.term_id && w.kind === kind && (w.committee ?? null) === committee)
     .sort((a, b) => (a.author_name ?? '').localeCompare(b.author_name ?? '', 'es'))
   // the letters written TO a coordi carry the name of the reader; the ones a coordi writes are signed by them (`writer`: before they do)
-  const one = (kind: WordKind, committee: string | null, word: PassportWord | null, writer: string | null = null): Letter => {
+  const generation = neoGeneration(record.term.name)
+  const one = (kind: WordKind, committee: string | null, written: PassportWord | null, writer: string | null = null): Letter => {
+    // the new inductors sign as their generation, before they write and whatever name was saved with the letter
+    const signer = kind === 'from_neos' ? generation : null
+    const word = written && signer ? { ...written, author_name: signer } : written
     const toMe = kind === 'to_lead' || kind === 'from_group' || kind === 'from_neos'
     const group = kind === 'to_group' || kind === 'from_group' ? (me.group ?? null) : null
-    const author = kind === 'coordis' ? null : (word?.author_name ?? writer)
+    const author = kind === 'coordis' ? null : (word?.author_name ?? signer ?? writer)
     const who = { coordi: toMe ? me.name : null, author, group }
     const addressee = kind === 'committee' ? committeeName(committee ?? '') : kind === 'to_group' ? group : kind === 'from_inductors' ? 'Coordis' : null
     return { kind, committee, group, author, addressee, word, title: letterTitle(kind, committee, who), from: wordsFrom(letterEnds(kind, committee, who)[0]) }
@@ -183,13 +192,12 @@ export function coordisOf(people: Candidate[]): Candidate[] {
 }
 
 /** Who can be the author of a text, among the inductors of the induction. `coordi` is whose letter it is. */
-export function authorsFor(kind: WordKind, committee: string | null, coordi: string | null, people: Candidate[], termName: string, careers: CareerLike[]): Candidate[] {
+export function authorsFor(kind: WordKind, committee: string | null, coordi: string | null, people: Candidate[], careers: CareerLike[]): Candidate[] {
   const sorted = byName(people)
   const of = (p: Candidate) => committeesOfRecord(p).find((c) => c.key === committee)
-  if (kind === 'coordis') return [] // all of them: nobody is chosen
+  if (kind === 'coordis' || kind === 'from_neos') return [] // all of them: nobody is chosen
   if (kind === 'from_inductors') return sorted.filter((p) => !leads(p)) // one of those who are not coordis
   if (kind === 'committee' || kind === 'to_group') return sorted.filter((p) => p.passport_id === coordi)
-  if (kind === 'from_neos') return coordi ? sorted.filter((p) => p.passport_id !== coordi && isNeo(p.passports?.joined_term, termName)) : []
   if (kind === 'to_lead') {
     const members = sorted.filter((p) => of(p) && !of(p)!.lead)
     return members.length ? members : sorted.filter((p) => of(p) && p.passport_id !== coordi)
@@ -207,11 +215,15 @@ export function emptyLetter(kind: WordKind, author: string | null = null): strin
   if (kind === 'to_lead') return 'Tu comité te dejará aquí unas palabras.'
   if (kind === 'to_group') return `${author ?? 'Tu coordi'} te dejará aquí unas palabras.`
   if (kind === 'from_group') return 'Tu grupo de carrera te dejará aquí unas palabras.'
-  return 'Los neoinductores dejarán aquí sus palabras.'
+  return author ? `La generación ${author} dejará aquí sus palabras.` : 'Los neoinductores dejarán aquí sus palabras.'
 }
 
 // ---------- the signature ----------
 
 /** What is written in cursive over the name: the nickname of whoever wrote it; the general letter, all the coordis together. */
 export const COORDIS_SIGNATURE = 'Los coordis'
-export const signatureOf = (word: PassportWord): string | null => (word.kind === 'coordis' ? COORDIS_SIGNATURE : (word.author_name?.trim() || null))
+export const NEOS_SIGNATURE = 'Los neoinductores' // when no generation entered in that semester
+export const signatureOf = (word: PassportWord): string | null =>
+  word.kind === 'coordis' ? COORDIS_SIGNATURE : word.author_name?.trim() || (word.kind === 'from_neos' ? NEOS_SIGNATURE : null)
+/** The name under the line: the generation is already the signature, so it is not said twice. */
+export const signedName = (word: PassportWord): string | null => (word.kind === 'from_neos' ? null : (word.author_name ?? null))

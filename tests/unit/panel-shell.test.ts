@@ -22,7 +22,7 @@ import { UsuariosView, userIssues, type UserBase, type UserTeam } from '../../sr
 import { placeUsername, suggestUsers } from '../../src/lib/userSuggestions'
 import { CarreraInductoresView, inductorIssues } from '../../src/pages/admin/CarreraInductoresView'
 import { CarreraPasaporteView, slotsOf } from '../../src/pages/admin/CarreraPasaporte'
-import { authorsFor, careerGroupOf, emptyLetter, lettersOf, signOff, type Candidate, type PassportWord } from '../../src/lib/passportWords'
+import { authorsFor, careerGroupOf, emptyLetter, lettersOf, signatureOf, signedName, signOff, type Candidate, type PassportWord } from '../../src/lib/passportWords'
 import { committeePatch, toggledCommittee, toggledLead } from '../../src/lib/inductors'
 import { PlaceOptions, withWho } from '../../src/components/PlacePicker'
 import type { PersonRow } from '../../src/pages/admin/Inductores'
@@ -601,7 +601,7 @@ describe('Pasaporte (step 8): the words of the passports, each signed by its aut
   it('ends a letter saying in whose name it is written', () => {
     expect(signOff('to_lead', 'caos')).toBe('En representación del comité Caos')
     expect(signOff('from_group', null, 'Biomec')).toBe('En representación de la carrera Biomec')
-    expect(signOff('from_neos', 'bienvenida')).toBe('En representación de los neoinductores')
+    expect(signOff('from_neos', 'bienvenida')).toBe('De toda la generación')
     expect(signOff('committee', 'caos')).toBe('Coordi de Caos')
     expect(signOff('to_group', null, 'Biomec')).toBe('Coordi de Biomec')
   })
@@ -618,7 +618,7 @@ describe('Pasaporte (step 8): the words of the passports, each signed by its aut
     expect(html).toContain('aria-label="Firma de Los coordis"')
     expect(html).toContain('aria-label="Firma de Mayo"')
     expect(html).toContain('Coordi de Caos')
-    expect(html).toContain('Palabras de los neoinductores para Laura') // one card for each member of the committee of the new inductors
+    expect(html).toContain('Palabras de Minichips para Laura') // one card for each member of the committee of the new inductors
     expect(html).not.toContain('Solo los neoinductores')
     expect(html).toContain('Los inductores de Industrial') // its box is there although nobody coordinates for it yet
     expect(html).toContain('aria-label="Logo de Industrial"') // each box wears the seal of its group
@@ -628,12 +628,11 @@ describe('Pasaporte (step 8): the words of the passports, each signed by its aut
     expect(stepOfIssue('Faltan las palabras de los coordis para los pasaportes de esta inducción.')).toBe('pasaporte')
   })
   it('lets only the right people be the author of each text', () => {
-    const names = (kind: Parameters<typeof authorsFor>[0], committee: string | null, coordi: string | null) => authorsFor(kind, committee, coordi, people, '2710', careers.list).map((p) => p.passports!.full_name)
+    const names = (kind: Parameters<typeof authorsFor>[0], committee: string | null, coordi: string | null) => authorsFor(kind, committee, coordi, people, careers.list).map((p) => p.passports!.full_name)
     expect(names('coordis', null, null)).toEqual([]) // all of them together
     expect(names('committee', 'caos', 'm')).toEqual(['Mario'])
     expect(names('to_lead', 'caos', 'm')).toEqual(['Nora'])
-    expect(names('from_neos', 'bienvenida', 'l')).toEqual(['Camila']) // entered the induction in this semester
-    expect(names('from_neos', 'bienvenida', 'c')).toEqual([]) // nobody writes to themselves
+    expect(names('from_neos', 'bienvenida', 'l')).toEqual([]) // the whole generation signs: nobody is chosen
     expect(names('to_group', null, 'l')).toEqual(['Laura'])
     expect(names('from_group', null, 'l')).toEqual(['Camila']) // of Laura's group of careers
   })
@@ -653,7 +652,7 @@ describe('Pasaporte (step 8): the words of the passports, each signed by its aut
     expect(caos.map((l) => l.word?.message)).toEqual(['2', 'para a'])
     // what the new inductors write goes to each member, and only that member gets it
     const neos: PassportWord[] = [{ term_id: 't1', kind: 'from_neos', committee: 'bienvenida', coordi_id: 'yo', message: 'para mí' }, { term_id: 't1', kind: 'from_neos', committee: 'bienvenida', coordi_id: 'otro', message: 'para otro' }]
-    expect(lettersOf({ ...record, committee: 'bienvenida' }, neos, { name: 'Tomi' }).byCommittee.bienvenida.filter((l) => l.kind === 'from_neos').map((l) => [l.title, l.word?.message])).toEqual([['Palabras de los neoinductores para Tomi', 'para mí']])
+    expect(lettersOf({ ...record, committee: 'bienvenida' }, neos, { name: 'Tomi' }).byCommittee.bienvenida.filter((l) => l.kind === 'from_neos').map((l) => [l.title, l.word?.message])).toEqual([['Palabras de Minichips para Tomi', 'para mí']])
     const mine = lettersOf({ ...record, committee_lead: true }, [{ term_id: 't1', kind: 'from_group', committee: null, coordi_id: 'yo', message: 'Gracias', author_name: 'Sofi' }], { name: 'Tomi', group: 'Biomec' })
     expect(mine.general.map((x) => x.title)).toEqual(['Palabras de los inductores para los coordis', 'Palabras de Sofi para Tomi']) // not the one the coordis wrote: it is theirs
     expect(mine.byCommittee.caos.map((x) => x.title)).toEqual(['Palabras del comité Caos para Tomi'])
@@ -676,7 +675,17 @@ describe('Pasaporte (step 8): the words of the passports, each signed by its aut
     expect(got({ ...record, term: { name: '2700', is_current: false } })).toEqual([])
     expect(signOff('from_inductors', null)).toBe('En representación de los inductores')
     const person = (passport_id: string, committee_lead: boolean): Candidate => ({ passport_id, committee: 'caos', committee_lead, extra_committees: [], extra_leads: [], passports: { full_name: passport_id, username: passport_id } })
-    expect(authorsFor('from_inductors', null, null, [person('coordi', true), person('inductor', false)], '2710', []).map((p) => p.passport_id)).toEqual(['inductor'])
+    expect(authorsFor('from_inductors', null, null, [person('coordi', true), person('inductor', false)], []).map((p) => p.passport_id)).toEqual(['inductor'])
+  })
+  it('signs what the new inductors write with their whole generation, whatever name was saved', () => {
+    const record = { term_id: 't1', passport_id: 'yo', committee: 'bienvenida', committee_lead: false, term: { name: '2710', is_current: true } }
+    const neos = (r: typeof record, words: PassportWord[] = []) => lettersOf(r, words).byCommittee.bienvenida.filter((l) => l.kind === 'from_neos')
+    const [waiting] = neos(record)
+    expect([waiting.from, emptyLetter(waiting.kind, waiting.author)]).toEqual(['de Minichips', 'La generación Minichips dejará aquí sus palabras.'])
+    const [written] = neos(record, [{ term_id: 't1', kind: 'from_neos', committee: 'bienvenida', coordi_id: 'yo', message: 'Gracias', author_name: 'Un neo' }])
+    expect([written.title, signatureOf(written.word!), signedName(written.word!)]).toEqual(['Palabras de Minichips para Bienvenida', 'Minichips', null])
+    const [later] = neos({ ...record, term: { name: '2999', is_current: true } }, []) // nobody entered in that semester
+    expect([later.from, signatureOf({ term_id: 't1', kind: 'from_neos', committee: 'bienvenida', message: 'x' })]).toEqual(['de los neoinductores', 'Los neoinductores'])
   })
   it('announces the letter of the coordi of the career by their name, before and after it is written', () => {
     const record = { term_id: 't1', passport_id: 'yo', committee: 'caos', committee_lead: false, term: { name: '2710', is_current: true } }

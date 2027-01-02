@@ -14,7 +14,7 @@ import { allCommittees, committeeColour, committeeOf, committeesOfRecord, type C
 import { confirmDialog } from '../../lib/dialog'
 import { toneColourOf } from '../../lib/groupTone'
 import {
-  authorsFor, careerGroupOf, careerGroupName, COORDIS_SIGNATURE, coordisOf, isCareerCoordi, letterTitle, NEO_COMMITTEE, nickOf, signatureOf, signOff, wordOf, WORDS_MAX,
+  authorsFor, careerGroupOf, careerGroupName, COORDIS_SIGNATURE, coordisOf, isCareerCoordi, letterTitle, NEO_COMMITTEE, neoGeneration, NEOS_SIGNATURE, nickOf, signatureOf, signedName, signOff, wordOf, WORDS_MAX,
   type Candidate, type CareerGroup, type Careers, type PassportWord, type WordKind,
 } from '../../lib/passportWords'
 import { plainText } from '../../lib/richText'
@@ -154,7 +154,7 @@ export function slotsOf(committees: Committee[], people: Candidate[], careers: C
   // who signs a written letter; while it is empty, who the title expects
   const authorOf = (kind: WordKind, committee: string | null, coordi: string | null) => wordOf(words, termId, kind, committee, coordi)?.author_name ?? null
   const slot = (kind: WordKind, committee: string | null, coordi: string | null, group: string | null, seen: string, empty: string): Slot =>
-    ({ kind, committee, coordi, group, seen, empty, title: letterTitle(kind, committee, { coordi: coordi ? nameOf(coordi) : null, author: kind === 'coordis' ? null : authorOf(kind, committee, coordi), group }) })
+    ({ kind, committee, coordi, group, seen, empty, title: letterTitle(kind, committee, { coordi: coordi ? nameOf(coordi) : null, author: kind === 'coordis' ? null : kind === 'from_neos' ? neoGeneration(termName) : authorOf(kind, committee, coordi), group }) })
 
   const of = (c: Committee): Slot[] => {
     const kinds: WordKind[] = ['committee', 'to_lead']
@@ -171,8 +171,7 @@ export function slotsOf(committees: Committee[], people: Candidate[], careers: C
     const members = [...people].filter((p) => p.passports && committeesOfRecord(p).some((m) => m.key === c.key)).sort((x, y) => nickOf(x).localeCompare(nickOf(y), 'es'))
     const left = written(['from_neos'], c.key).map((w) => w.coordi_id ?? '').filter((id) => id && !members.some((p) => p.passport_id === id))
     const receivers: (string | null)[] = members.length || left.length ? [...members.map((p) => p.passport_id), ...new Set(left)] : [null]
-    const nobody = `Nadie más entró a inducción en ${termName || 'este semestre'}.`
-    return [...slots, ...receivers.map((id) => slot('from_neos', c.key, id, null, id ? `Solo ${nameOf(id)}` : 'Solo cada persona del comité', id ? nobody : `Nadie está en ${c.name} todavía.`))]
+    return [...slots, ...receivers.map((id) => slot('from_neos', c.key, id, null, id ? `Solo ${nameOf(id)}` : 'Solo cada persona del comité', `Nadie está en ${c.name} todavía.`))]
   }
 
   const groupOf = (p: Candidate) => careerGroupOf(p.career, careers.list)
@@ -224,7 +223,12 @@ export function CarreraPasaporteView({ eventName, termId, termName, words, peopl
   const [editing, setEditing] = useState<{ slot: Slot; colour: string } | null>(null)
   const slots = slotsOf(committees, people, careers, words ?? [], termId, termName)
   const all = [...slots.general, ...slots.toCoordis, ...slots.committees.flatMap((g) => g.slots), ...slots.careers.flatMap((g) => g.slots), ...slots.stray]
-  const of = (s: Slot) => wordOf(words ?? [], termId, s.kind, s.committee, s.coordi)
+  const generation = neoGeneration(termName)
+  // what the new inductors write is signed by their generation, whatever name was saved with it
+  const of = (s: Slot) => {
+    const word = wordOf(words ?? [], termId, s.kind, s.committee, s.coordi)
+    return word && s.kind === 'from_neos' && generation ? { ...word, author_name: generation } : word
+  }
   const texts = all.filter((s) => of(s)).length
   const signed = all.filter((s) => { const w = of(s); return w && signatureOf(w) }).length
   const unsigned = texts - signed
@@ -341,8 +345,10 @@ export function CarreraPasaporteView({ eventName, termId, termName, words, peopl
           <LetterForm
             slot={editing.slot}
             word={of(editing.slot)}
-            authors={authorsFor(editing.slot.kind, editing.slot.committee, editing.slot.coordi, people, termName, careers.list)}
+            authors={authorsFor(editing.slot.kind, editing.slot.committee, editing.slot.coordi, people, careers.list)}
             names={names}
+            generation={generation}
+            termName={termName}
             group={editing.slot.group ?? careerGroupName(people.find((p) => p.passport_id === editing.slot.coordi)?.career, careers)}
             busy={busy}
             onSave={async (d) => { if (await onSave(d)) setEditing(null) }}
@@ -393,7 +399,7 @@ function LetterCard({ slot, word, colour, onOpen }: { slot: Slot; word: Passport
         </header>
         <p className={`letter-text${word ? '' : ' empty'}`}>{word ? <RichWords text={word.message} /> : 'Todavía nadie ha escrito esta carta.'}</p>
         <div className="letter-signed">
-          {word && <SignedBy kind={slot.kind} committee={slot.committee} group={slot.group} signature={signature} name={word.author_name ?? (word.kind === 'coordis' ? '' : 'Sin autor')} />}
+          {word && <SignedBy kind={slot.kind} committee={slot.committee} group={slot.group} signature={signature} name={word.kind === 'from_neos' ? '' : (signedName(word) ?? (word.kind === 'coordis' ? '' : 'Sin autor'))} />}
         </div>
         <footer>
           <span className="letter-seen"><Eye size={14} aria-hidden="true" /> {slot.seen}</span>
@@ -404,33 +410,39 @@ function LetterCard({ slot, word, colour, onOpen }: { slot: Slot; word: Passport
   )
 }
 
-function LetterForm({ slot, word, authors, names, group, busy, onSave, onRemove }: {
+function LetterForm({ slot, word, authors, names, generation, termName, group, busy, onSave, onRemove }: {
   slot: Slot
   word: PassportWord | null
   authors: Candidate[]
   names: string // of all the coordis: they sign the general letter together
+  generation: string | null // of the new inductors: it signs what they write to the Chalecómite
+  termName: string
   group: string | null // the group of careers of the coordi
   busy: boolean
   onSave: (draft: Draft) => void
   onRemove: () => void
 }) {
-  const together = slot.kind === 'coordis'
+  const fromNeos = slot.kind === 'from_neos'
+  const together = slot.kind === 'coordis' || fromNeos // signed by all of them: nobody is chosen
+  const nobody = fromNeos && !slot.coordi // there is nobody in the committee to receive it
   const fixed = slot.kind === 'committee' || slot.kind === 'to_group' // the coordi whose letter it is
   const [author, setAuthor] = useState(fixed ? (authors[0]?.passport_id ?? '') : (word?.author_id ?? (authors.length === 1 ? authors[0].passport_id : '')))
   const [message, setMessage] = useState(word?.message ?? '')
   const chosen = authors.find((a) => a.passport_id === author)
-  const signature = together ? COORDIS_SIGNATURE : chosen ? nickOf(chosen) : null
+  const signature = fromNeos ? (generation ?? NEOS_SIGNATURE) : together ? COORDIS_SIGNATURE : chosen ? nickOf(chosen) : null
   const over = message.trim().length > WORDS_MAX // the marks of the format count too
-  const ready = Boolean(together || chosen) && plainText(message).trim().length > 0 && !over
+  const ready = !nobody && Boolean(together || chosen) && plainText(message).trim().length > 0 && !over
   function submit(e: FormEvent) {
     e.preventDefault()
     if (!ready) return
     const base = { kind: slot.kind, committee: slot.committee, coordi_id: slot.coordi, message: message.trim(), signature: null }
-    onSave(together ? { ...base, author_id: null, author_name: null } : { ...base, author_id: chosen!.passport_id, author_name: nickOf(chosen!) })
+    onSave(together ? { ...base, author_id: null, author_name: fromNeos ? generation : null } : { ...base, author_id: chosen!.passport_id, author_name: nickOf(chosen!) })
   }
   return (
     <form className="letter-form" onSubmit={submit}>
-      {together ? (
+      {fromNeos ? (
+        <p className="letter-from"><span>La firma toda la generación</span><strong>{generation ?? NEOS_SIGNATURE}</strong></p>
+      ) : together ? (
         <p className="letter-from"><span>La firman todos los coordis</span><strong>{names || 'Todavía no hay coordis'}</strong></p>
       ) : fixed ? (
         chosen && <p className="letter-from"><span>Lo escribe y lo firma</span><strong>{nickOf(chosen)}</strong></p>
@@ -443,7 +455,8 @@ function LetterForm({ slot, word, authors, names, group, busy, onSave, onRemove 
           </select>
         </label>
       )}
-      {!together && authors.length === 0 && <p className="warn">{slot.empty} Se arregla en Inductores.</p>}
+      {(nobody || (!together && authors.length === 0)) && <p className="warn">{slot.empty} Se arregla en Inductores.</p>}
+      {fromNeos && !generation && <p className="warn">Ninguna generación tiene el semestre {termName}: ponlo en Generaciones y la firma sale con su nombre.</p>}
       <div className="letter-words">
         <span aria-hidden="true">Las palabras</span>
         <RichEditor label="Las palabras" value={message} onChange={setMessage} />
@@ -453,7 +466,7 @@ function LetterForm({ slot, word, authors, names, group, busy, onSave, onRemove 
         <span>Así termina en el pasaporte</span>
         <div className="signature-sheet">
           {signature ? (
-            <SignedBy kind={slot.kind} committee={slot.committee} group={group} signature={signature} name={together ? names : signature} />
+            <SignedBy kind={slot.kind} committee={slot.committee} group={group} signature={signature} name={fromNeos ? '' : together ? names : signature} />
           ) : (
             <p className="muted">Elige primero quién lo escribió.</p>
           )}
