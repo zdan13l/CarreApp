@@ -572,10 +572,21 @@ function careerTile(ctx: PageContext, i: number, career: string | null | undefin
     ${[0.075, 0.05, 0.025].map((d) => letters(size * d, deep)).join('')}${letters(0, '#ffffff')}`
 }
 
+/** A nickname on a card: two rows when it is long and has two words or more. It is never cut: the letters shrink to fit. */
+function cardRows(name: string): string[] {
+  const words = name.split(/\s+/).filter(Boolean)
+  if (words.length < 2 || name.length <= 9) return [name]
+  const splits = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')])
+  return splits.reduce((best, rows) => (Math.max(rows[0].length, rows[1].length) < Math.max(best[0].length, best[1].length) ? rows : best))
+}
+const cardName = (person: Sitter) => (person.me ? 'Tú' : callName(person))
+/** The size the letters take so that the longest row fits in `room`. */
+const fittedSize = (rows: string[], room: number, size: number) => Math.min(size, Math.floor((room / (Math.max(...rows.map((row) => row.length)) * 0.56)) * 10) / 10)
+
 /** One photo of the yearbook: a card, a little crooked, with the photo, a golden dash and the nickname; the reader's is gold. */
-function yearCard(ctx: PageContext, i: number, person: Sitter, x: number, y: number, side: number, nameSize: number, tint: string): string {
+function yearCard(ctx: PageContext, i: number, person: Sitter, x: number, y: number, side: number, nameSize: number, tint: string, rows: number): string {
   const w = side + 10
-  const h = side + nameSize + 22
+  const h = side + nameSize * rows + 22
   const n = i + 1
   const tilt = n % 3 === 0 ? -0.8 : n % 2 === 0 ? 1.6 : -1.8
   const cx = x + w / 2
@@ -586,13 +597,17 @@ function yearCard(ctx: PageContext, i: number, person: Sitter, x: number, y: num
   const picture = href
     ? `<clipPath id="year${i}"><rect ${box}/></clipPath><image href="${href}" x="${inner.x}" y="${inner.y}" width="${inner.w}" height="${inner.h}" preserveAspectRatio="xMidYMid slice" clip-path="url(#year${i})"/>`
     : careerTile(ctx, i, person.career, initials, inner, tint)
-  const name = person.me ? 'Tú' : callName(person)
+  const name = cardRows(cardName(person))
+  const size = fittedSize(name, w - 4, nameSize)
+  const foot = y + h - 7 - (rows - name.length) * nameSize * 0.5
+  const fill = person.me ? '#1a1200' : mixHex(tint, INK, 0.4)
+  const written = name.map((row, k) => text(cx, foot - (name.length - 1 - k) * nameSize, row, { size, weight: 800, fill, anchor: 'middle', stretch: true })).join('')
   return `<g transform="rotate(${tilt} ${cx} ${y + h / 2})">
     <rect x="${x + 1}" y="${y + 5}" width="${w}" height="${h}" rx="5" fill="${INK}" opacity=".13"/>
     <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${person.me ? 'url(#foil)' : '#ffffff'}" stroke="${person.me ? FOIL[0] : LINE}" stroke-opacity=".6"/>
     ${picture}
     <rect x="${cx - 10}" y="${inner.y + inner.h + 5}" width="20" height="2.4" rx="1.2" fill="${person.me ? '#1a1200' : FOIL[2]}"/>
-    ${text(cx, y + h - 7, name.slice(0, Math.floor(w / (nameSize * 0.52))), { size: nameSize, weight: 800, fill: person.me ? '#1a1200' : mixHex(tint, INK, 0.4), anchor: 'middle', stretch: true })}
+    ${written}
   </g>`
 }
 
@@ -610,14 +625,17 @@ function generationPage(ctx: PageContext, no: number, total: number): string {
   const folk: Sitter[] = [{ full_name: person.full_name, nickname: person.nickname ?? null, photo_path: person.photo_path, career: careerOfData(ctx.data), me: true }, ...generationMatesOf(ctx.data)]
   const shown = folk.slice(0, 20)
   // three to a row as on the phone; more people, smaller cards, so that all of them stay on the one page
-  const grid = shown.length <= 9 ? { perRow: 3, side: 90, gap: 34, name: 16 } : shown.length <= 12 ? { perRow: 4, side: 92, gap: 18, name: 14 } : { perRow: 5, side: 58, gap: 26, name: 12 }
-  const card = { w: grid.side + 10, h: grid.side + grid.name + 22 }
+  // a nickname in two rows takes its place from the photos, so that the line that counts them stays under the cards
+  const lines = shown.some((m) => cardRows(cardName(m)).length > 1) ? 2 : 1
+  const two = lines > 1
+  const grid = shown.length <= 9 ? { perRow: 3, side: two ? 78 : 90, gap: 34, name: 16 } : shown.length <= 12 ? { perRow: 4, side: two ? 80 : 92, gap: 18, name: 14 } : { perRow: 5, side: two ? 50 : 58, gap: 26, name: 12 }
+  const card = { w: grid.side + 10, h: grid.side + grid.name * lines + 22 }
   const cards = shown
     .map((m, i) => {
       const row = Math.floor(i / grid.perRow)
       const inRow = Math.min(grid.perRow, shown.length - row * grid.perRow)
       const x = 300 - (inRow * card.w + (inRow - 1) * grid.gap) / 2 + (i % grid.perRow) * (card.w + grid.gap)
-      return yearCard(ctx, i, m, x, 320 + row * (card.h + 8), grid.side, grid.name, tint)
+      return yearCard(ctx, i, m, x, 320 + row * (card.h + 8), grid.side, grid.name, tint, lines)
     })
     .join('')
   const title = (generation || 'Por definir').toUpperCase()
@@ -798,11 +816,12 @@ function passengerCard(ctx: PageContext, i: number, person: Sitter & { career?: 
     ? `<clipPath id="seat${i}"><rect ${box}/></clipPath><image href="${href}" x="${px}" y="${py}" width="${side}" height="${side}" preserveAspectRatio="xMidYMid slice" clip-path="url(#seat${i})"/>`
     : `<rect ${box} fill="#f1e2b0"/>${text(cx, py + side / 2 + side * 0.13, initials, { size: side * 0.36, weight: 800, fill: PASS_SOFT, anchor: 'middle', stretch: true })}`
   const nameSize = small ? 13 : 17
-  const name = (person.me ? 'Tú' : callName(person)).toUpperCase().slice(0, Math.floor(w / (nameSize * 0.56)))
+  const name = cardName(person).toUpperCase()
+  const size = fittedSize([name], w - 8, nameSize)
   const career = person.career ? shortCareer(person.career) : ''
   const under = small
-    ? text(cx, py + side + 17, name, { size: nameSize, weight: 800, fill: PASS_INK, anchor: 'middle', stretch: true })
-    : `${text(cx, py + side + 22, name, { size: nameSize, weight: 800, fill: PASS_INK, anchor: 'middle', stretch: true })}${career ? text(cx, py + side + 40, career.slice(0, 20), { size: 11.5, fill: PASS_SOFT, anchor: 'middle' }) : ''}`
+    ? text(cx, py + side + 17, name, { size, weight: 800, fill: PASS_INK, anchor: 'middle', stretch: true })
+    : `${text(cx, py + side + 22, name, { size, weight: 800, fill: PASS_INK, anchor: 'middle', stretch: true })}${career ? text(cx, py + side + 40, career.slice(0, 20), { size: 11.5, fill: PASS_SOFT, anchor: 'middle' }) : ''}`
   return `<rect x="${x}" y="${y}" width="${w}" height="${small ? 96 : side + 54}" rx="12" fill="#fffaea"${person.me ? ` stroke="${PASS_INK}" stroke-width="3"` : ''}/>${picture}${under}`
 }
 
@@ -936,15 +955,6 @@ function deepOf(hex: string): string {
   return out
 }
 
-/** A nickname on a card: two rows when it is long and has two words or more. It is never cut: the letters shrink to fit. */
-function cardRows(name: string): string[] {
-  const words = name.split(/\s+/).filter(Boolean)
-  if (words.length < 2 || name.length <= 9) return [name]
-  const splits = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')])
-  return splits.reduce((best, rows) => (Math.max(rows[0].length, rows[1].length) < Math.max(best[0].length, best[1].length) ? rows : best))
-}
-const cardName = (person: Sitter) => (person.me ? 'Tú' : callName(person))
-
 /** One instant photo of a committee: the reader's and the others on cream, whoever coordinates in black and gold; no photo, the tile of their career. */
 function teamCard(ctx: PageContext, i: number, person: Sitter, x: number, y: number, side: number, lead: boolean, tint: string, rows: number): string {
   const pad = Math.max(3, Math.round(side * 0.08))
@@ -962,7 +972,7 @@ function teamCard(ctx: PageContext, i: number, person: Sitter, x: number, y: num
     ? `<clipPath id="team${i}"><rect ${box}/></clipPath><image href="${href}" x="${inner.x}" y="${inner.y}" width="${side}" height="${side}" preserveAspectRatio="xMidYMid slice" clip-path="url(#team${i})"/>`
     : careerTile(ctx, i, person.career, initials, inner, tint)
   const name = cardRows(cardName(person))
-  const size = Math.min(nameSize, Math.floor(((w - 4) / (Math.max(...name.map((row) => row.length)) * 0.56)) * 10) / 10)
+  const size = fittedSize(name, w - 4, nameSize)
   const fill = gold ? PILOT_GOLD : person.me ? tint : INK
   const foot = y + h - pad - 1 - (rows - name.length) * nameSize * 0.5
   const written = name.map((row, k) => text(cx, foot - (name.length - 1 - k) * nameSize, row, { size, weight: 800, fill, anchor: 'middle', stretch: true })).join('')

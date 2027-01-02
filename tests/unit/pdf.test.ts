@@ -230,6 +230,19 @@ describe('the pages of the passport', () => {
     expect(sheet.match(/fill="url\(#black\d\)"/g)).toHaveLength(1) // only the coordi
   })
 
+  it('the yearbook and the golden pass never cut a name either', () => {
+    const d = data()
+    const person = (id: string, nickname: string) => ({ record_id: null, committee: null, person_id: id, full_name: `${nickname} Rey`, nickname, photo_path: null, is_lead: false, career: 'Ingeniería Industrial' })
+    d.people = [
+      ...['Juan Sebastián', 'Maximiliano', 'Sebastianchito'].map((nick, i) => ({ ...person(`g${i}`, nick), kind: 'generation' as const })),
+      { ...person('p', 'Maximiliano Andrés'), kind: 'partner' as const, record_id: 'r2710' },
+    ]
+    const svgs = pages(d)
+    const year = svgs.find((s) => s.includes('TU GENERACIÓN'))!
+    for (const word of ['Juan', 'Sebastián', 'Maximiliano', 'Sebastianchito']) expect(year).toContain(`>${word}</text>`)
+    expect(svgs.find((s) => s.includes('PASE DORADO'))!).toContain('>MAXIMILIANO ANDRÉS</text>')
+  })
+
   it('a coordinator of a committee gets the golden committee stamp and the letter of their group of careers', () => {
     const lead = pages(data('runner', {}, [], { committee_lead: true }))
     expect(lead[11]).toContain('Tus inductores te dejarán') // where the inductors get the letter of the coordis, a coordi gets the one written to them
