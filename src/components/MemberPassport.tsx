@@ -41,7 +41,7 @@ import NextStop from './NextStop'
 import { spotOf, STAMPS_PER_PAGE } from '../lib/visaSpots'
 import { ArrivalMedal, ArrivalRoute, NeosSeal } from './Arrival'
 import EntryMedal from './EntryMedal'
-import { arrivalOf, OUTCOME_WORD, podiumSteps, serviceOf, tallyParts, tallyText, walkedStops, type PassportResult, type RouteStop } from '../lib/arrival'
+import { arrivalOf, OUTCOME_WORD, podiumSteps, serviceOf, tallyParts, tallyText, WAITING_WHEN, walkedStops, hasMedal, roundsText, type PassportResult, type RouteStop } from '../lib/arrival'
 import FutureLetterEditor from './FutureLetterEditor'
 import { nextInduction, writtenOn, type FutureLetter, type FutureLetters } from '../lib/futureLetters'
 import PassportWindow, { type PassportShow } from './PassportWindow'
@@ -739,21 +739,44 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
       const stops: RouteStop[] = matches.length ? matches : arrival.state === 'pending' ? walkedStops(data.stamps, record.id) : []
       const route = stops.length > 0 && (
         <>
-          <p className="arrival-label">Tu recorrido</p>
+          <p className="arrival-label">{matches.length > 0 ? 'Tu recorrido · ver rivales' : 'Tu recorrido'}</p>
           <ArrivalRoute stops={stops} />
         </>
       )
       // a base and the coordi did not compete: their page counts the groups instead of naming a place
       const service = serviceOf(record.role, arrival, data.stamps, record.id, data.context?.find((c) => c.record_id === record.id)?.base_name, record.term.name)
       const steps = result && !place ? podiumSteps(result.podium) : []
+      const medalled = hasMedal(record.role, arrival, place, service, data.context?.find((c) => c.record_id === record.id)?.team_name)
+      // a tie of three or more does not fit on a step: it says how many, and the names open in the window
+      const openStep = (step: { place: number; teams: string[] }) =>
+        setShown({
+          eyebrow: 'Podio de la Carrera',
+          title: `${step.place}.º puesto`,
+          subtitle: `Inducción ${record.term.name} · empate de ${step.teams.length}`,
+          kind: 'seal',
+          piece: <ArrivalMedal place={step.place} size={170} />,
+          note: (
+            <ul className="arrival-tied">
+              {step.teams.map((team) => (
+                <li key={team}>{team}</li>
+              ))}
+            </ul>
+          ),
+        })
       const podium = (strip: boolean) => (
         <ol className={`arrival-podium${strip ? ' strip' : ''}`} aria-label="Podio de la Carrera">
           {steps.map((p) => (
             <li key={p.place} className={`step-${p.place}`}>
               <b>{p.place}.º</b>
-              {p.teams.map((team) => (
-                <span key={team}>{team}</span>
-              ))}
+              {p.teams.length > 2 ? (
+                <button type="button" className="step-tied" aria-haspopup="dialog" onClick={() => openStep(p)}>
+                  {p.teams.length} grupos
+                </button>
+              ) : (
+                p.teams.map((team) => (
+                  <span key={team}>{team}</span>
+                ))
+              )}
             </li>
           ))}
         </ol>
@@ -788,12 +811,12 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
             </div>
           </header>
           <div className="leaf-body closing-page arrival">
-            {arrival.state === 'none' ? (
-              <div className="closing-seal">
-                <TextSeal center={record.term.name} top="Inducción completada" bottom="Pontificia Universidad Javeriana" size={132} tilt={-4} />
-              </div>
-            ) : !service && steps.length > 0 ? (
+            {!service && steps.length > 0 ? (
               podium(false)
+            ) : !medalled ? (
+              <div className="closing-seal">
+                <TextSeal center={record.term.name} top={arrival.state === 'pending' ? 'Inducción en curso' : 'Inducción completada'} bottom="Pontificia Universidad Javeriana" size={132} tilt={-4} />
+              </div>
             ) : (
               <div className="closing-seal arrival-medal">
                 <ArrivalMedal place={place} teams={result?.teams} face={service?.face} />
@@ -802,12 +825,19 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
             {service && <p className="arrival-team">{service.title}</p>}
             {service && service.rounds.length > 0 && (
               <div className="arrival-service">
-                <p className="arrival-label">{service.rounds.length === 1 ? 'Tu ronda' : `Tus ${service.rounds.length} rondas`}</p>
-                <ol className="arrival-rounds">
-                  {service.rounds.map((round) => (
-                    <li key={round}>{round}</li>
-                  ))}
-                </ol>
+                {/* many rounds would take two rows of circles: they are told in one line */}
+                {service.rounds.length > 8 ? (
+                  <p className="arrival-label">{roundsText(service.rounds)}</p>
+                ) : (
+                  <>
+                    <p className="arrival-label">{service.rounds.length === 1 ? 'Tu ronda' : `Tus ${service.rounds.length} rondas`}</p>
+                    <ol className="arrival-rounds">
+                      {service.rounds.map((round) => (
+                        <li key={round}>{round}</li>
+                      ))}
+                    </ol>
+                  </>
+                )}
               </div>
             )}
             {service && steps.length > 0 && (
@@ -827,7 +857,11 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
                 </span>
               </button>
             ) : (
-              route && <div className="arrival-route">{route}</div>
+              route && (
+                <div className="arrival-route" role="img" aria-label={`Tu recorrido: ${stops.map((s) => s.base).join(', ')}`}>
+                  {route}
+                </div>
+              )
             )}
             {arrival.state === 'pending' && (
               <p className="arrival-waiting">
@@ -836,7 +870,7 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
                 </i>
                 <span>
                   <b>Resultados por anunciar</b>
-                  <small>Se revelan al cerrar la Carrera</small>
+                  <small>{WAITING_WHEN}</small>
                 </span>
               </p>
             )}

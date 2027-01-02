@@ -226,7 +226,7 @@ function memberData(role: PassportRole, culture: string, career: string, query: 
     role === 'runner'
       ? [mStamp('rec2', 'visited', 'Atrio', 1), mStamp('rec2', 'visited', 'Biblioteca', 2), mStamp('rec2', 'visited', 'Cafetería', 3), mStamp('rec2', 'visited', 'Capilla', 4)]
       : role === 'base'
-        ? [1, 2, 3, 4, 5, 6, 7, 8].map((round) => mStamp('rec2', 'hosted', 'Atrio', round))
+        ? Array.from({ length: query.get('llegada') === 'empate' ? 11 : 8 }, (_, i) => mStamp('rec2', 'hosted', 'Atrio', i + 1))
         : []
   // while the results are a secret the closing page draws the route from these stamps: all eight bases here
   if (role === 'runner' && query.get('llegada') === 'pendiente') stamps.push(...SAMPLE_GAMES.slice(stamps.length).map(([base], i) => mStamp('rec2', 'visited', base, stamps.length + i + 1)))
@@ -236,8 +236,8 @@ function memberData(role: PassportRole, culture: string, career: string, query: 
     person: { id: 'p1', username: 'daniel.rodriguez', full_name: query.get('nombre') ?? 'Daniel Arturo Rodríguez Peña', photo_path: query.get('foto'), nickname: 'Dani', song: SAMPLE_SONG, generation: query.has('sin') ? null : query.get('gen') ?? 'Peluches', joined_term: query.has('sin') ? null : '2024-2', career: query.get('carrera') ?? career, second_career: query.get('otra'), birth_date: query.has('sin') ? null : '2005-03-15', inductions: query.has('sin') ? 0 : Number(query.get('ind') ?? 2) },
     records: [rec, old],
     careers: { groups: [{ id: 'g2', name: 'Sistemas' }], list: [{ name: career, group_id: 'g2' }] },
-    // ?llegada=pendiente · base · larga draw the closing page in its other states; ?puesto=1 · 2 · 7 change the place and the metal
-    results: query.get('llegada') === 'pendiente' ? [{ record_id: 'rec2', announced: false }] : [
+    // ?llegada=pendiente · base · larga · empate · sin-grupo draw the closing page in its other states; ?puesto=1 · 2 · 7 change the place and the metal
+    results: query.get('llegada') === 'pendiente' || query.get('llegada') === 'sin-grupo' ? [{ record_id: 'rec2', announced: false }] : query.get('llegada') === 'empate' ? [{ record_id: 'rec2', announced: true, place: null, teams: 12, matches: [], podium: [{ place: 1, team: 'Fénix' }, { place: 2, team: 'Extraordinarios Guerreros del Valhalla' }, { place: 3, team: 'Titanes' }, { place: 3, team: 'Quetzalcóatl' }, { place: 3, team: 'Guardianes del Olimpo' }] }] : [
       query.get('llegada') === 'base' || role !== 'runner'
         ? { record_id: 'rec2', announced: true, place: null, teams: 12, matches: [], awards: role === 'base' ? ['judge'] : [], podium: [{ place: 1, team: 'Fénix' }, { place: 2, team: 'Dioses Nórdicos' }, { place: 3, team: 'Titanes' }] }
         : { record_id: 'rec2', announced: true, team: 'Dioses Nórdicos', place: Number(query.get('puesto') ?? 3), teams: 12, matches: (query.get('llegada') === 'larga' ? [...SAMPLE_GAMES, ...SAMPLE_GAMES.slice(0, 3)] : SAMPLE_GAMES).map(([base, rival, outcome], i) => ({ round: i + 1, base, rival, outcome })), podium: [], awards: ['barra', 'sweep', 'punctual'] },
@@ -245,7 +245,7 @@ function memberData(role: PassportRole, culture: string, career: string, query: 
     // ?carta=sellada · ?carta=abierta draw the letter to the future self in its other states
     future: { next: '2730', letters: query.get('carta') === 'sellada' ? [{ opens_in: '2730', written_at: '2026-11-20T12:00:00', opened: false, message: null }] : query.get('carta') === 'abierta' ? [{ opens_in: '2710', written_at: '2026-05-08T12:00:00', opened: true, message: 'Hola, yo del futuro:\n\nHoy fue mi primer día de comité y todavía me tiemblan las manos. [b]No olvides a la gente que te recibió.[/b]\n\nOjalá en la próxima inducción seas [i]tú[/i] quien reciba así a [u]alguien[/u].' }] : [] },
     stamps,
-    context: [{ record_id: 'rec2', team_id: 'tm', team_name: 'Dioses Nórdicos', team_photo_path: '/campus-800.jpg', partners: ['Sara Lucía Montes'], base_id: 'bs', base_name: 'Atrio', base_photo_path: '/campus-800.jpg', event_id: 'ev', event_name: 'Carrera 2710', event_active: true }],
+    context: [{ record_id: 'rec2', team_id: 'tm', team_name: query.get('llegada') === 'sin-grupo' ? null : 'Dioses Nórdicos', team_photo_path: '/campus-800.jpg', partners: ['Sara Lucía Montes'], base_id: 'bs', base_name: query.get('llegada') === 'empate' ? 'Plazoleta de los Fundadores' : 'Atrio', base_photo_path: '/campus-800.jpg', event_id: 'ev', event_name: 'Carrera 2710', event_active: true }],
     people: [
       { kind: 'partner', record_id: 'rec2', committee: null, person_id: 'x1', full_name: 'Sara Lucía Montes', nickname: 'Sarita', photo_path: '/campus-800.jpg', is_lead: false, career: 'Ingeniería Industrial' },
       ...(role === 'coordinator' ? [] : [{ kind: 'partner' as const, record_id: 'rec2', committee: null, person_id: 'x2', full_name: 'Mateo Andrés Cuervo', nickname: 'Mateo', photo_path: null, is_lead: false, career: 'Ingeniería Civil' }]),

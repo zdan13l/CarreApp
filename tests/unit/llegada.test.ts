@@ -61,7 +61,7 @@ describe('the arrival of an induction', () => {
 
   it('draws the place on the medal, or a question mark while it is a secret, and marks each base won or lost', () => {
     expect(renderToStaticMarkup(createElement(ArrivalMedal, { place: 3, teams: 12 }))).toContain('>3.º<')
-    expect(renderToStaticMarkup(createElement(ArrivalMedal, { place: null }))).toContain('POR ANUNCIAR')
+    expect(renderToStaticMarkup(createElement(ArrivalMedal, { place: null }))).toContain('Puesto por anunciar')
     const route = renderToStaticMarkup(createElement(ArrivalRoute, { stops: [match(1, 'won'), match(2, 'lost')] }))
     expect(route).toContain('✓')
     expect(route).toContain('×')

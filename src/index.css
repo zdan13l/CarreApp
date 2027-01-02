@@ -1267,7 +1267,7 @@ button:not(.ghost):not(.tab):not(.bn-tab):not(.account-btn):not(.account-item):n
 }
 button.btn-danger { background-image: none; }
 /* los que no pintan fondo (un título que despliega, una fila, un sello) no llevan el brillo: en oscuro se veía como una franja gris sobre las letras */
-button.profile-toggle, button.team-row, button.radar-row-main, button.seal-btn, button.seal-add, button.filter-clear, button.reader-size, button.ring-round.out { background-image: none !important; }
+button.profile-toggle, button.team-row, button.radar-row-main, button.seal-btn, button.seal-add, button.filter-clear, button.reader-size, button.step-tied, button.ring-round.out { background-image: none !important; }
 
 /* ---------- Escudo, portada del documento (marcador del corredor) ---------- */
 .status-bar { position: sticky; overflow: hidden; isolation: isolate; border-radius: var(--radius); }
@@ -5219,7 +5219,10 @@ button.envelope:active:not(.opening) > .env-seal { transform: scale(.95); }
 .arrival-podium .step-2 { order: 1; min-height: 6.5rem; background: linear-gradient(112deg, var(--silver-c), var(--silver-b) 32%, var(--silver-d) 56%, var(--silver-b) 76%, var(--silver-c)); }
 .arrival-podium .step-3 { order: 3; background: linear-gradient(112deg, var(--bronze-c), var(--bronze-b) 32%, var(--bronze-d) 56%, var(--bronze-b) 76%, var(--bronze-c)); }
 .arrival-podium b { font-stretch: 76%; font-size: 1.6rem; line-height: 1; }
-.arrival-podium span { font-size: .8125rem; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+.arrival-podium span { max-width: 100%; font-stretch: 76%; font-size: .8125rem; font-weight: 800; line-height: 1.2; hyphens: none; overflow-wrap: break-word; } /* narrow letters: a long name is not cut in the middle of a word */
+.pp-screen .leaf .arrival-podium button.step-tied, .pp-screen .leaf .arrival-podium button.step-tied:hover:not(:disabled) { min-height: 0; padding: .15rem .45rem; color: inherit; background: transparent; border: 1.5px solid currentColor; border-radius: 99px; font-size: .75rem; font-weight: 800; line-height: 1.3; }
+.arrival-tied { display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; font-weight: 800; text-align: center; }
+.arrival-tied li { padding-bottom: .35rem; border-bottom: 1px solid var(--border-strong); }
 /* for a base the podium is a strip under its rounds, first to third from left to right */
 .arrival-podium.strip { align-items: stretch; }
 .arrival-podium.strip li { order: 0; align-content: center; min-height: 3.4rem; padding: .3rem .2rem; gap: .05rem; border-radius: 9px; }

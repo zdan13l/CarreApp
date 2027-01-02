@@ -32,6 +32,8 @@ export function arrivalOf(results: PassportResult[] | null | undefined, recordId
 }
 
 export const NEOS_TITLE = 'Lo importante es servirle a los neos'
+/** When the results are told: finishing is not enough to say «closing», which a coordi can do without announcing. */
+export const WAITING_WHEN = 'Cuando la coordinación finalice la Carrera'
 export const OUTCOME_WORD: Record<Outcome, string> = { won: 'Ganado', lost: 'Perdido', draw: 'Empatado' }
 
 const countOf = (matches: ArrivalMatch[], outcome: Outcome) => matches.filter((m) => m.outcome === outcome).length
@@ -154,6 +156,17 @@ export function serviceOf(
   if (!name) return null
   const face = rounds.length ? { top: 'RECIBISTE', big: String(rounds.length * 2), bottom: 'GRUPOS' } : { top: 'TU BASE', big: airportCode(name), bottom: term }
   return { face, title: /^base\b/i.test(name) ? name : `Base ${name}`, rounds }
+}
+
+/** Whether the closing page has a medal to show: a place, what a base or the coordi did or, while the results are a secret, the one a runner
+ * with a group is waiting for. Whoever has no group nor base gets the seal of the induction, not a medal with a question mark. */
+export const hasMedal = (role: string, arrival: Arrival, place: number | null, service: ArrivalService | null, teamName: string | null | undefined): boolean =>
+  Boolean(place || service || (arrival.state === 'pending' && role === 'runner' && teamName))
+
+/** The rounds of a base in one line, for when there are too many to draw one by one. */
+export function roundsText(rounds: number[]): string {
+  const straight = rounds.every((round, i) => i === 0 || round === rounds[i - 1] + 1)
+  return straight ? `${rounds.length} rondas · de la ${rounds[0]} a la ${rounds[rounds.length - 1]}` : `${rounds.length} rondas`
 }
 
 // how wide each capital of the app's letter is, in ems (the ones missing take the width of an A)

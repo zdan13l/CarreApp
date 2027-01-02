@@ -17,7 +17,7 @@ export function ArrivalMedal({ place, teams, size, face }: { place: number | nul
   const tone = METALS[metal]
   const top = face?.top ?? 'PUESTO'
   const big = face?.big ?? (place ? `${place}.º` : '?')
-  const bottom = face?.bottom ?? (place && teams ? `DE ${teams} GRUPOS` : 'POR ANUNCIAR')
+  const bottom = face?.bottom ?? (place && teams ? `DE ${teams}` : '')
   const long = top.length > 8 // a long word would not fit with the wide letters
   const said = face ? `${top} ${big} ${bottom}` : place ? `Puesto ${place}${teams ? ` de ${teams} grupos` : ''}` : 'Puesto por anunciar'
   return (
@@ -40,9 +40,10 @@ export function ArrivalMedal({ place, teams, size, face }: { place: number | nul
       <circle cx="100" cy="140" r="67" fill="none" strokeWidth="2" style={{ stroke: tone.a }} />
       <circle cx="100" cy="140" r="61" fill="none" strokeWidth="1" strokeDasharray="2 4" style={{ stroke: tone.a }} />
       <g textAnchor="middle" fontWeight="800" style={{ fill: 'var(--medal-ink)' }}>
-        <text x="100" y="108" fontSize={long ? 12 : 13} letterSpacing={long ? 0.5 : 4}>{top}</text>
+        <text x="100" y="108" fontSize={long ? 13 : 16} letterSpacing={long ? 0.3 : 3}>{top}</text>
         <text x={!face && place ? 103 : 100} y="166" fontSize={big.length > 3 && !(place && !face) ? 44 : place && place > 9 && !face ? 56 : 66} fontWeight="900">{big}</text>
-        <text x="100" y="186" fontSize="11" letterSpacing="1">{bottom}</text>
+        {/* the medal can be small on a phone: what it says under the number is short and big */}
+        <text x="100" y="188" fontSize={bottom.length > 7 ? 13 : 18} letterSpacing="1">{bottom}</text>
       </g>
     </svg>
   )
