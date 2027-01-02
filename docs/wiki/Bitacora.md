@@ -2,6 +2,11 @@
 
 Registro cronológico de lo que se hizo, por bloque. Los más recientes arriba.
 
+## El cuadro de la Cruz, con la Cruz asomada (2027-01-01)
+
+- En la hoja de las insignias, la tarjeta de «Cruz San Pedro Claver» pasa a ser azul sólida, con la Cruz grande asomada por encima, la cinta amarilla, blanca y celeste en el borde de abajo y el botón «Conocer su historia». Se eligió entre cuatro propuestas. El PDF la dibuja igual.
+- La tarjeta se sale del brillo que llevan los botones (`:not(.cruz-card)`): lo tapaba y el azul se veía apagado. En teléfonos bajos las medallas se achican un poco para que todo quepa sin desplazar.
+
 ## La maleta con sellos de tinta y los 38 hitos (2027-01-01)
 
 - La maleta es de cuero claro con un sello de tinta por cada hito ganado (la propuesta C), con un dibujo propio para cada uno; los de coordi son medallas doradas con el logo de su comité. Ya no hay etiqueta con «el próximo».
