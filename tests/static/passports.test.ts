@@ -235,7 +235,7 @@ describe('one passport for the whole life in the induction', () => {
     expect(cover).toMatch(/articleStyle = WHOLE_THEME\s*articleClass = ' theme-page'\s*ornament = 'general'/)
     expect(css).toMatch(/\.pp-screen \.leaf\.theme-page, :root:not\(\[data-theme='light'\]\) \.pp-screen \.leaf\.theme-page \{/)
     expect(css).toMatch(/\.pp-screen \.leaf\.theme-page > \.leaf-mark \{ display: none; \}/)
-    expect(read('src/lib/passportPdf.ts')).toMatch(/const l = \{ \.\.\.look\(ctx, record\), culture: 'general', enamel: NAVY, symbol: null \}/)
+    expect(read('src/lib/passportPdf.ts')).toMatch(/const l = \{ \.\.\.look\(ctx, record\), culture: 'general', enamel: NAVY, symbol: null, framed: true \}/)
   })
 
   it('draws the logo of the group of careers: in gold on the cover and on the sheet of a medal, in its colour otherwise, and loads it with the catalog', () => {

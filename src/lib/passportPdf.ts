@@ -8,7 +8,7 @@ import { Hourglass, Plane } from 'lucide-react'
 import { ArrivalMedal, ArrivalRoute, NeosSeal } from '../components/Arrival'
 import { spotOf, STAMP_OF_HEIGHT, STAMP_OF_WIDTH } from './visaSpots'
 import { stampLook } from './stamp'
-import { arrivalOf, podiumSteps, routeLayout, ROUTE_WIDTH, serviceOf, tallyText, walkedStops, type RouteStop } from './arrival'
+import { arrivalOf, podiumSteps, routeLayout, ROUTE_WIDTH, serviceOf, tallyText, WAITING_WHEN, walkedStops, hasMedal, type RouteStop } from './arrival'
 import { nextInduction, writtenOn, type FutureLetter } from './futureLetters'
 import { emptyLetter, lettersOf, signatureOf, signedName, signOff, type Letter } from './passportWords'
 import { createElement, type ReactElement } from 'react'
@@ -102,6 +102,7 @@ const ON_NIGHT = '#c9d6ff' // the quiet letters on the navy
 const FOIL = ['#a47c28', '#f7de8f', '#b98b30', '#f4d575']
 const SILVER = ['#7d8796', '#f6f8fc', '#97a2b3', '#cbd3de']
 const BRONZE = ['#96582a', '#f6cba3', '#b4713c', '#dc9d66']
+const PASS_GOLD = '#f2cf7a' // the fine line inside every sheet, as --pass-gold
 const PASS_INK = '#241800' // the letters of the golden pass, and the quieter ones on its cream cards
 const PASS_SOFT = '#5c4306'
 
@@ -145,6 +146,7 @@ export interface PdfAssets {
   ratios?: Record<string, number> // and the shape of the ones of groups and bases (width over height), so their frame is theirs
   logos?: Record<string, string> // the logos of the committees as data URLs: `meraki` (the coloured one) and `meraki-gold` (the golden one, for who coordinates)
   stampArt?: Record<string, string> // the drawing of each committee inside its stamp, by key
+  paper?: string // the grain of the paper, a picture the sheets repeat
   font: string // the data URL of the font
   script?: string // and of the cursive one of the signatures
 }
@@ -289,6 +291,7 @@ interface PageLook {
   bare?: boolean // without the strips of the culture at the top and the bottom
   plain?: boolean // no strips nor border, and the footer stays where it is: the sheet draws its own (the insignias, the photo of the identity page)
   symbol?: string | null // the sheets of a subtheme with a medal of its own: its symbol as watermark, a double gold frame and a dotted rule
+  framed?: boolean // a second gold line inside: the cover of an induction
 }
 
 /** The top of the identity page of who has no photo: the campus printed in the colour of the group and the initials in relief inside two rings. */
@@ -323,29 +326,61 @@ function footer(look: PageLook, no: number, total: number): string {
   return `${ocrLine(first, look.mrz[0], fill)}${ocrLine(second, look.mrz[1], fill)}${text(300, number, `${no} / ${total}`, { size: 10, mono: true, spacing: 3, fill, anchor: 'middle' })}`
 }
 
+/** The paper of the booklet of the screen: its grain, a warm tint falling from the top and the shade of the binding. */
+function paperLayer(ctx: PageContext): string {
+  const grain = ctx.assets.paper
+    ? `<pattern id="grain" patternUnits="userSpaceOnUse" width="430" height="430"><image href="${ctx.assets.paper}" width="430" height="430"/></pattern><rect width="${PAGE_W}" height="${PAGE_H}" fill="url(#grain)"/>`
+    : ''
+  return `${grain}<linearGradient id="tint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${PASS_GOLD}" stop-opacity=".17"/><stop offset=".38" stop-color="${PASS_GOLD}" stop-opacity="0"/></linearGradient><rect width="${PAGE_W}" height="${PAGE_H}" fill="url(#tint)"/>
+  <linearGradient id="binding" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#050a28" stop-opacity=".17"/><stop offset="1" stop-color="#050a28" stop-opacity="0"/></linearGradient><rect width="30" height="${PAGE_H}" fill="url(#binding)"/>`
+}
+
+/** What frames every sheet of the booklet: the foil band on top and, on paper, the fine golden line inside, rounder on the side that opens. */
+function trim(paper: boolean): string {
+  const line = paper ? `<path d="M19 13H561Q587 13 587 39V801Q587 827 561 827H19Q13 827 13 821V19Q13 13 19 13Z" fill="none" stroke="#c9a24a" stroke-opacity=".7" stroke-width="1.5"/>` : ''
+  return `${line}<linearGradient id="trim" x1="0" y1="0" x2="1" y2="0">${FOIL.map((c, i) => `<stop offset="${[0, 0.36, 0.58, 1][i]}" stop-color="${c}"/>`).join('')}</linearGradient><rect width="${PAGE_W}" height="10" fill="url(#trim)"/>`
+}
+
+/** The drawing of the place, huge and faint behind a sheet of paper, as on the screen. */
+function watermarkOf(ctx: PageContext, look: PageLook, ink: string): string {
+  if (look.symbol) {
+    return `<mask id="symbol" maskUnits="userSpaceOnUse" x="0" y="0" width="${PAGE_W}" height="${PAGE_H}"><image href="${assetUrl(look.symbol)}" x="48" y="230" width="504" height="470"/></mask><rect width="${PAGE_W}" height="${PAGE_H}" fill="${ink}" opacity=".1" mask="url(#symbol)"/>`
+  }
+  return `<g opacity=".055">${pieces(ctx).piece(createElement(CultureEmblem, { culture: look.culture as never, size: 460 }), 70, 210, 460, 460, 0, ink)}</g>`
+}
+
 function page(ctx: PageContext, look: PageLook, body: string, no: number, total: number, ink: string): string {
   const { piece } = pieces(ctx)
   const strip = (y: number) => piece(createElement(CultureOrnament, { culture: look.culture as never, height: 14 }), 36, y, 528, 14, 0, ink)
-  const border = look.enamel ? GOLD : look.symbol ? FOIL[2] : LINE
-  const double = look.symbol ? `<rect x="25" y="25" width="550" height="790" fill="none" stroke="${border}" stroke-opacity=".45" rx="4"/>` : ''
-  const watermark = look.symbol && !look.enamel
-    ? `<mask id="symbol" maskUnits="userSpaceOnUse" x="0" y="0" width="${PAGE_W}" height="${PAGE_H}"><image href="${assetUrl(look.symbol)}" x="48" y="230" width="504" height="470"/></mask><rect width="${PAGE_W}" height="${PAGE_H}" fill="${ink}" opacity=".11" mask="url(#symbol)"/>`
-    : ''
   const strips = look.bare || look.plain ? '' : `${strip(34)}${strip(802)}`
-  const edge = look.plain ? '' : `<rect x="20" y="20" width="560" height="800" fill="none" stroke="${border}" stroke-width="1.6" rx="6"/>`
-  const inner = `${watermark}${edge}${double}${strips}${body}${footer(look, no, total)}`
-  if (!look.enamel) return frame(inner)
+  if (!look.enamel) {
+    const watermark = look.symbol || !(look.bare || look.plain) ? watermarkOf(ctx, look, ink) : ''
+    const double = look.symbol ? `<rect x="21" y="21" width="558" height="798" fill="none" stroke="${FOIL[2]}" stroke-opacity=".4" rx="5"/>` : ''
+    return frame(`${paperLayer(ctx)}${watermark}${double}${strips}${body}${footer(look, no, total)}${trim(true)}`)
+  }
   const [light, deep] = look.enamel
   const enamel = `<radialGradient id="enamel" cx=".5" cy=".46" r=".75"><stop offset="0" stop-color="${light}"/><stop offset="1" stop-color="${deep}"/></radialGradient>${foilDefs}`
   const rings = Array.from({ length: 62 }, (_, i) => `<circle cx="300" cy="436" r="${8 + i * 9}"/>`).join('')
-  return frame(`<rect width="${PAGE_W}" height="${PAGE_H}" fill="url(#enamel)"/><g fill="none" stroke="${GOLD}" stroke-width=".8" opacity=".12">${rings}</g>${inner}`, enamel, deep)
+  const edge = look.plain ? '' : `<rect x="20" y="20" width="560" height="800" fill="none" stroke="${GOLD}" stroke-width="1.6" rx="6"/>`
+  const double = look.framed ? `<rect x="27" y="27" width="546" height="786" fill="none" stroke="${GOLD}" stroke-opacity=".45" rx="3"/>` : ''
+  return frame(`<rect width="${PAGE_W}" height="${PAGE_H}" fill="url(#enamel)"/><g fill="none" stroke="${GOLD}" stroke-width=".8" opacity=".12">${rings}</g>${edge}${double}${strips}${body}${footer(look, no, total)}${trim(false)}`, enamel, deep)
 }
 
-/** The line under the header of a sheet: dashed, or the dotted ring of the medal on the sheets of a subtheme that has one. */
-function rule(look: PageLook, y: number): string {
-  return look.symbol
-    ? `<path d="M58 ${y}H542" stroke="${FOIL[2]}" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="0 9"/>`
-    : `<path d="M56 ${y}H544" stroke="${LINE}" stroke-dasharray="3 4"/>`
+/** The line under the header of a sheet: gold that fades at both ends, or the dotted ring of the medal on the sheets of a subtheme that has one. */
+function rule(look: { symbol?: string | null }, y: number): string {
+  if (look.symbol) return `<path d="M58 ${y}H542" stroke="${FOIL[2]}" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="0 9"/>`
+  const id = `rule${++pieceNo}`
+  return `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${FOIL[2]}" stop-opacity="0"/><stop offset=".5" stop-color="${FOIL[2]}"/><stop offset="1" stop-color="${FOIL[2]}" stop-opacity="0"/></linearGradient><rect x="56" y="${y}" width="488" height="1.8" fill="url(#${id})"/>`
+}
+
+/** Words in capitals (the text stays as written; the drawing shouts it), as the titles of the screen. */
+const caps = (x: number, y: number, value: string, size: number, fill: string, anchor: 'start' | 'middle' | 'end' = 'start') =>
+  `<text x="${x}" y="${y}" class="sans" font-size="${size}" font-weight="800" fill="${fill}" text-anchor="${anchor}" style="text-transform:uppercase">${esc(value)}</text>`
+
+/** The head of a sheet, as on the screen: the small line, the title in capitals in the ink of the page and the golden rule. */
+function head(kicker: string, title: string, ink: string, look: { symbol?: string | null } = {}, room = 488): string {
+  const size = Math.min(40, Math.floor(room / Math.max(title.length * 0.54, 1)))
+  return `${text(56, 78, kicker.toUpperCase(), { size: 12, mono: true, spacing: 3, fill: FAINT })}${caps(56, 122, title, size, ink)}${rule(look, 144)}`
 }
 
 const mrzOf = (name: string, second: string): [string, string] => [`P<PUJ<<${mrzText(name, 23)}`, second.padEnd(30, '<').slice(0, 30)]
@@ -386,7 +421,6 @@ function identity(ctx: PageContext, no: number, total: number): string {
   const age = ageOf(person.birth_date)
   const code = personNumber(person.id, person.birth_date)
   const nickname = person.nickname?.trim() ?? ''
-  const shout = (x: number, y: number, value: string, size: number, fill: string) => `<text x="${x}" y="${y}" class="sans" font-size="${size}" font-weight="800" fill="${fill}" text-anchor="middle" style="text-transform:uppercase">${esc(value)}</text>`
   // the photo is the protagonist: full width, what does not fit trimmed mostly from the shoulders, as on a short phone
   const HERO = 470
   const names = wrap(person.full_name, 40).slice(0, 2)
@@ -400,7 +434,7 @@ function identity(ctx: PageContext, no: number, total: number): string {
     <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03163c" stop-opacity=".68"/><stop offset=".22" stop-color="#03163c" stop-opacity="0"/><stop offset=".52" stop-color="#03163c" stop-opacity="0"/><stop offset="1" stop-color="#03163c" stop-opacity=".92"/></linearGradient>
     <rect width="${PAGE_W}" height="${HERO}" fill="url(#shade)"/>
     ${text(300, 38, 'PONTIFICIA UNIVERSIDAD JAVERIANA', { size: 11, mono: true, spacing: 2.4, fill: '#ffffff', anchor: 'middle' })}
-    ${nickname ? shout(300, nickY, nickname, 78, '#ffffff') : text(300, nickY, 'Sin apodo', { size: 26, fill: '#dfe5f1', anchor: 'middle' })}
+    ${nickname ? caps(300, nickY, nickname, 78, '#ffffff', 'middle') : text(300, nickY, 'Sin apodo', { size: 26, fill: '#dfe5f1', anchor: 'middle' })}
     ${lines(300, nickY + 34, names, 22, { size: 18, weight: 800, fill: '#ffffff', anchor: 'middle' })}
     <defs>${foilDefs}</defs><rect x="0" y="${HERO}" width="${PAGE_W}" height="8" fill="url(#foil)"/>`
   // the group they belong to, riding the edge of the photo; the careers are told by the insignias
@@ -420,7 +454,7 @@ function identity(ctx: PageContext, no: number, total: number): string {
       const alone = i === stats.length - 1 && i % 2 === 0
       const x = alone ? 300 : i % 2 ? 422 : 178
       const y = 540 + Math.floor(i / 2) * 56
-      return `${shout(x, y, v, v.length > 16 ? 18 : 27, ink)}${text(x, y + 18, k, { size: 9.5, mono: true, spacing: 2, fill: MUTED, anchor: 'middle' })}`
+      return `${caps(x, y, v, v.length > 16 ? 18 : 27, ink, 'middle')}${text(x, y + 18, k, { size: 9.5, mono: true, spacing: 2, fill: MUTED, anchor: 'middle' })}`
     })
     .join('')
   const body = `
@@ -449,10 +483,8 @@ function suitcasePage(ctx: PageContext, index: number, count: number, no: number
   const milestones = milestonesOf(ctx.data)
   const { piece } = pieces(ctx)
   const body = `
-    ${text(56, 82, `TU EQUIPAJE${count > 1 ? ` · ${index + 1} DE ${count}` : ''}`, { size: 12, mono: true, spacing: 3, fill: FAINT })}
-    ${lines(56, 124, ['TUS HITOS'], 38, { size: 34, weight: 800, fill: ink, stretch: true })}
-    ${text(544, 124, `${earnedCount(milestones)} de ${MILESTONE_COUNT}`, { size: 22, weight: 800, fill: ink, anchor: 'end', stretch: true })}
-    <path d="M56 148H544" stroke="${LINE}" stroke-dasharray="3 4"/>
+    ${head(`Tu equipaje${count > 1 ? ` · ${index + 1} de ${count}` : ''}`, 'Tus hitos', ink)}
+    ${text(544, 122, `${earnedCount(milestones)} de ${MILESTONE_COUNT}`, { size: 22, weight: 800, fill: ink, anchor: 'end', stretch: true })}
     ${piece(createElement(MilestoneSuitcase, { stickers: suitcasesOf(milestones)[index], initials: initialsOf(diplomaName(ctx.data.person.full_name)), art: stampArtIn(ctx) }), 105, 164, 390, 560, 0)}`
   return page(ctx, { culture: 'general', mrz: mrzOf(ctx.data.person.full_name, 'PUJ<<EQUIPAJE') }, body, no, total, ink)
 }
@@ -461,7 +493,7 @@ function suitcasePage(ctx: PageContext, index: number, count: number, no: number
 function insigniasPage(ctx: PageContext, medals: { career: string; other: boolean }[], no: number, total: number): string {
   const several = medals.length > 1
   const centres = several ? [165, 435] : [300]
-  const width = several ? 140 : 148
+  const width = several ? 152 : 172
   const plates = medals.map((medal) => {
     const plate = careerPlate(medal.career || 'Ingeniería')
     return { kind: plate.kind, name: wrap(plate.name.toUpperCase(), several ? 18 : 26).slice(0, 4) } // a very long name takes a taller plate, it is not cut
@@ -472,9 +504,9 @@ function insigniasPage(ctx: PageContext, medals: { career: string; other: boolea
     const size = name.length > 2 ? 15 : name.length > 1 ? 18 : 23
     const drop = Math.round((height - (name.length > 2 ? 46 + name.length * 17 : 74)) / 2) // what is written stays in the middle of its plate
     return `${pieces(ctx).piece(createElement(Insignia, { career: medal.career, size: MEDAL_SIZE.pdf }), centres[i] - width / 2, 176, width, Math.round(width * 1.87), 0)}
-    <rect x="${centres[i] - 108}" y="462" width="216" height="${height}" rx="8" fill="${FOIL[1]}" stroke="${FOIL[2]}" stroke-width="1.5"/>
-    ${text(centres[i], 482 + drop, kind.toUpperCase(), { size: 10, mono: true, spacing: 2.5, fill: '#5a3d0a', anchor: 'middle' })}
-    ${lines(centres[i], (name.length > 2 ? 503 : name.length > 1 ? 504 : 516) + drop, name, name.length > 2 ? 17 : 20, { size, weight: 800, fill: '#241800', anchor: 'middle', stretch: true })}`
+    <rect x="${centres[i] - 108}" y="504" width="216" height="${height}" rx="8" fill="${FOIL[1]}" stroke="${FOIL[2]}" stroke-width="1.5"/>
+    ${text(centres[i], 524 + drop, kind.toUpperCase(), { size: 10, mono: true, spacing: 2.5, fill: '#5a3d0a', anchor: 'middle' })}
+    ${lines(centres[i], (name.length > 2 ? 545 : name.length > 1 ? 546 : 558) + drop, name, name.length > 2 ? 17 : 20, { size, weight: 800, fill: '#241800', anchor: 'middle', stretch: true })}`
   }).join('')
   const body = `
     <rect x="22" y="22" width="556" height="796" rx="7" fill="none" stroke="${FOIL[2]}" stroke-width="2.6"/>
@@ -495,17 +527,22 @@ function insigniasPage(ctx: PageContext, medals: { career: string; other: boolea
   return page(ctx, { culture: 'general', plain: true, mrz: mrzOf(ctx.data.person.full_name, several ? 'PUJ<<INSIGNIAS' : `PUJ<<${careerKey(medals[0].career).toUpperCase()}<<INSIGNIA`) }, body, no, total, INKS[1])
 }
 
-/** The Cruz San Pedro Claver the insignias come from, explained once: the medal and what it means in the Javeriana community. */
+/** The Cruz San Pedro Claver the insignias come from, explained once: the medal on its navy panel and what it means in the community. */
 function cruzPage(ctx: PageContext, no: number, total: number): string {
-  const ink = INKS[1]
-  const { rows, size, step } = paragraphRows(CRUZ_TEXT, 262)
-  const body = `
-    ${text(56, 82, 'DE DÓNDE VIENE TU INSIGNIA', { size: 12, mono: true, spacing: 3, fill: FAINT })}
-    ${lines(56, 124, ['CRUZ SAN PEDRO CLAVER'], 38, { size: 30, weight: 800, fill: ink, stretch: true })}
-    <path d="M56 148H544" stroke="${LINE}" stroke-dasharray="3 4"/>
-    ${pieces(ctx).piece(createElement(CruzClaver, { size: MEDAL_SIZE.pdf }), (PAGE_W - MEDAL_SIZE.pdf) / 2, 164, MEDAL_SIZE.pdf, 292, 0)}
-    ${lines(56, 484, rows, step, { size, fill: INK })}`
-  return page(ctx, { culture: 'general', mrz: mrzOf(ctx.data.person.full_name, 'PUJ<<CRUZ<<SAN<<PEDRO<<CLAVER') }, body, no, total, ink)
+  const { rows, size, step } = paragraphRows(CRUZ_TEXT, 230)
+  const rings = Array.from({ length: 30 }, (_, i) => `<circle cx="300" cy="250" r="${34 + i * 12}"/>`).join('')
+  const body = `<defs>${foilDefs}<radialGradient id="night" cx=".5" cy=".45" r=".72"><stop offset="0" stop-color="${NAVY[0]}"/><stop offset="1" stop-color="${NAVY[1]}"/></radialGradient></defs>
+    <clipPath id="cruzPanel"><rect x="40" y="38" width="520" height="456" rx="22"/></clipPath>
+    <rect x="42" y="45" width="520" height="456" rx="22" fill="${INK}" opacity=".12"/>
+    <rect x="40" y="38" width="520" height="456" rx="22" fill="url(#night)"/>
+    <g clip-path="url(#cruzPanel)"><g fill="none" stroke="${GOLD}" stroke-width=".8" opacity=".15">${rings}</g>
+    <rect x="40" y="485" width="174" height="9" fill="#f6cd00"/><rect x="214" y="485" width="173" height="9" fill="#ffffff"/><rect x="387" y="485" width="173" height="9" fill="#72c3de"/></g>
+    <rect x="49" y="47" width="502" height="430" rx="15" fill="none" stroke="url(#foil)" stroke-width="1.6"/>
+    ${text(300, 84, 'DE DÓNDE VIENE TU INSIGNIA', { size: 12, mono: true, spacing: 3, fill: ON_NIGHT, anchor: 'middle' })}
+    ${pieces(ctx).piece(createElement(CruzClaver, { size: MEDAL_SIZE.pdf }), (PAGE_W - MEDAL_SIZE.pdf) / 2, 110, MEDAL_SIZE.pdf, 292, 0)}
+    ${text(300, 450, 'CRUZ SAN PEDRO CLAVER', { size: 36, weight: 800, fill: 'url(#foil)', anchor: 'middle', stretch: true })}
+    ${lines(56, 534, rows, step, { size, fill: INK })}`
+  return page(ctx, { culture: 'general', bare: true, mrz: mrzOf(ctx.data.person.full_name, 'PUJ<<CRUZ<<SAN<<PEDRO<<CLAVER') }, body, no, total, INKS[1])
 }
 
 /** Who has no photo in the yearbook: a square in the colour of their group of careers (or of the generation), its drawing faint and the initials in relief. */
@@ -638,32 +675,37 @@ function stampsPage(ctx: PageContext, sheet: StampSheet, index: number, count: n
   const { piece } = pieces(ctx)
   const art = stampArtIn(ctx)
   const body = `
-    ${text(300, 82, `TU COLECCIÓN${count > 1 ? ` · ${index + 1} DE ${count}` : ''}`, { size: 12, mono: true, spacing: 3, fill: FAINT, anchor: 'middle' })}
-    ${text(300, 124, 'Tus comités', { size: 40, weight: 800, fill: INKS[1], anchor: 'middle', stretch: true })}
-    <path d="M56 148H544" stroke="${LINE}" stroke-dasharray="3 4"/>
+    ${head(`Tu colección${count > 1 ? ` · ${index + 1} de ${count}` : ''}`, 'Tus comités', INKS[1])}
     ${piece(createElement(CommitteeStamps, { sheet, palette: STAMP_PDF, art }), 82, 158, 436, 594)}`
   return page(ctx, { culture: 'general', mrz: mrzOf(person.full_name, `PUJ<<${careerKey(career).toUpperCase()}<<${personNumber(person.id, person.birth_date).slice(4)}`) }, body, no, total, INKS[1])
 }
 
-/** A general page of the committees: the symbol, the name, the general phrase and what the committee is, two to a page. */
+/** A general page of the committees, two to a page: each one a card with a band of its colour (its logo, name and phrase) and what it is. */
 function committeesIntro(ctx: PageContext, items: Committee[], index: number, count: number, no: number, total: number): string {
   const { person } = ctx.data
   const career = person.career?.trim() || ctx.data.records[0]?.career || ''
-  const ink = INKS[1]
   const block = (c: Committee, i: number) => {
-    const y = 176 + i * 300
-    const color = committeeInk(c.key, c.ink, c.color)
-    return `${logoImage(ctx, c.key, false, 56, y, 130)}
-    ${text(214, y + 52, c.name, { size: 36, weight: 800, fill: color, stretch: true })}
-    ${c.phrase ? lines(214, y + 86, wrap(c.phrase, 30), 22, { size: 16, italic: true, fill: MUTED }) : ''}
-    ${lines(56, y + 168, wrap(c.description, 62).slice(0, 7), 20, { size: 14 })}`
+    const y = 164 + i * 298
+    const deep = deepOf(committeeInk(c.key, c.ink, c.color))
+    const phrase = c.phrase ? wrap(c.phrase, 36).slice(0, 2) : []
+    const story = paragraphRows([c.description], 133)
+    const card = `x="56" y="${y}" width="488" height="286" rx="18"`
+    return `<clipPath id="who${i}"><rect ${card}/></clipPath>
+    <linearGradient id="who${i}band" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${deep}"/><stop offset="1" stop-color="${mixHex(deep, '#000000', 0.42)}"/></linearGradient>
+    <rect x="58" y="${y + 6}" width="488" height="286" rx="18" fill="${INK}" opacity=".11"/>
+    <g clip-path="url(#who${i})"><rect ${card} fill="#fffdf7"/><rect x="56" y="${y}" width="488" height="126" fill="url(#who${i}band)"/>
+    ${[46, 58, 70, 82, 94].map((r) => `<circle cx="530" cy="${y + 10}" r="${r}" fill="none" stroke="#ffffff" stroke-opacity=".13"/>`).join('')}
+    <rect x="56" y="${y + 126}" width="488" height="4" fill="${FOIL[3]}"/></g>
+    <rect ${card} fill="none" stroke="${deep}" stroke-opacity=".3"/>
+    <circle cx="126" cy="${y + 63}" r="49" fill="#ffffff"/>${logoImage(ctx, c.key, false, 80, y + 17, 92)}<circle cx="126" cy="${y + 63}" r="49" fill="none" stroke="${FOIL[3]}" stroke-width="2.6"/>
+    ${caps(196, y + (phrase.length ? 62 : 78), c.name, Math.min(42, Math.floor(320 / Math.max(c.name.length * 0.54, 1))), '#ffffff')}
+    ${lines(196, y + 88, phrase, 19, { size: 14, italic: true, fill: '#ffe9c2' })}
+    ${lines(80, y + 162, story.rows, story.step, { size: story.size })}`
   }
   const body = `
-    ${text(56, 82, `LOS COMITÉS · ${index + 1} DE ${count}`, { size: 12, mono: true, spacing: 3, fill: FAINT })}
-    ${text(56, 124, 'Quiénes son', { size: 40, weight: 800, fill: ink, stretch: true })}
-    <path d="M56 148H544" stroke="${LINE}" stroke-dasharray="3 4"/>
+    ${head(`Los comités · ${index + 1} de ${count}`, 'Quiénes son', INKS[1])}
     ${items.map(block).join('')}`
-  return page(ctx, { culture: 'general', mrz: mrzOf(person.full_name, `PUJ<<${careerKey(career).toUpperCase()}<<${personNumber(person.id, person.birth_date).slice(4)}`) }, body, no, total, ink)
+  return page(ctx, { culture: 'general', bare: true, mrz: mrzOf(person.full_name, `PUJ<<${careerKey(career).toUpperCase()}<<${personNumber(person.id, person.birth_date).slice(4)}`) }, body, no, total, INKS[1])
 }
 
 function look(ctx: PageContext, record: MemberRecord): PageLook & { ink: string } {
@@ -679,7 +721,7 @@ function look(ctx: PageContext, record: MemberRecord): PageLook & { ink: string 
 /** The cover of an induction: its number and its theme (the same for everybody who took part). */
 function induction(ctx: PageContext, record: MemberRecord, no: number, total: number): string {
   const theme = themeOf(record.term.theme)
-  const l = { ...look(ctx, record), culture: 'general', enamel: NAVY, symbol: null } // the theme as a whole: navy and gold, none of the person's subtheme
+  const l = { ...look(ctx, record), culture: 'general', enamel: NAVY, symbol: null, framed: true } // the theme as a whole: navy and gold, none of the person's subtheme
   const { piece } = pieces(ctx)
   const medallion = isMythology(theme) ? createElement(MythologySeal, { size: 250 }) : createElement(CultureEmblem, { culture: 'general', size: 200 })
   const body = `
@@ -709,8 +751,8 @@ function subthemePage(ctx: PageContext, record: MemberRecord, no: number, total:
     const body = `
     ${piece(createElement(CultureEmblem, { culture: culture.key, size: 64 }), 52, 62, 70, 70, 0, l.ink)}
     ${text(136, 82, kicker, { size: 12, mono: true, spacing: 3, fill: FAINT })}
-    ${lines(136, 120, wrap(culture.name, 20).slice(0, 2), 38, { size: 38, weight: 800, fill: l.ink, stretch: true })}
-    ${rule(l, 148)}
+    ${wrap(culture.name, 20).slice(0, 2).map((row, i) => caps(136, 120 + i * 38, row, 36, l.ink)).join('')}
+    ${rule(l, wrap(culture.name, 20).length > 1 ? 184 : 144)}
     ${seal(150, 208, 300, -3)}
     ${groupLogoPiece(ctx, record.career, 228, 550, 144)}
     ${lines(300, 728, wrap(group, 24).slice(0, 1), 32, { size: 30, weight: 800, fill: l.ink, anchor: 'middle', stretch: true })}`
@@ -785,8 +827,8 @@ function boardingPass(ctx: PageContext, record: MemberRecord, name: string, path
   const href = path ? ctx.assets.photos?.[path] : null
   // the frame takes the shape of the picture, inside the square: the whole photo, with no band around it
   const ratio = (href && path && ctx.assets.ratios?.[path]) || 1
-  const wide = Math.round(side * Math.min(1, ratio))
-  const tall = Math.round(side / Math.max(1, ratio))
+  const wide = Math.round(Math.min(444, side * ratio))
+  const tall = Math.round(wide / ratio)
   const [x, y] = [300 - wide / 2, top + (side - tall) / 2]
   const window = `x="${x}" y="${y}" width="${wide}" height="${tall}"`
   const photo = href
@@ -834,8 +876,8 @@ function teamPage(ctx: PageContext, record: MemberRecord, no: number, total: num
   const note = role === 'coordinator' ? 'Tú coordinas: esta Carrera queda en tu historia de la inducción.' : `Cuando el coordi te asigne ${role === 'base' ? 'una base' : 'un grupo'}, aquí estará tu pase dorado con tus compañeros.`
   const body = `
     ${text(56, 82, `${kicker} · ${record.term.name}`, { size: 12, mono: true, spacing: 3, fill: FAINT })}
-    ${lines(56, 124, wrap(name, 22).slice(0, 2), 40, { size: 40, weight: 800, fill: l.ink, stretch: true })}
-    ${rule(l, 148)}
+    ${wrap(name, 22).slice(0, 2).map((row, i) => caps(56, 122 + i * 40, row, 38, l.ink)).join('')}
+    ${rule(l, wrap(name, 22).length > 1 ? 184 : 144)}
     ${seal}
     ${lines(300, 480, wrap(note, 46), 20, { size: 14, fill: MUTED, anchor: 'middle' })}`
   return page(ctx, l, body, no, total, l.ink)
@@ -932,7 +974,7 @@ function committeePage(ctx: PageContext, record: MemberRecord, which: { key: str
 }
 
 // how many rows fit on a sheet of a letter: the first one carries the title, and the last one the signature
-const LETTER_ROWS = { first: { plain: 25, signed: 17 }, next: { plain: 28, signed: 20 } }
+const LETTER_ROWS = { first: { plain: 20, signed: 13 }, next: { plain: 30, signed: 24 } }
 
 /** The rows of a letter shared out in the sheets it needs: nothing is cut, and the signature never goes alone. */
 export function letterSheets<T>(rows: T[], blank: (row: T) => boolean = (row) => !row): T[][] {
@@ -952,40 +994,115 @@ const LETTER_WIDTH = 488 // from margin to margin of the sheet of a letter
 const measureOf = (ctx: PageContext) => ctx.assets.measure ?? roughMeasure
 const sheetsOf = (ctx: PageContext, message: string) => letterSheets(richRows(message.trim(), LETTER_WIDTH, measureOf(ctx)), (row) => !row.words.length)
 const letterSheetsOf = (ctx: PageContext, { kind, author, word }: Letter) => sheetsOf(ctx, word ? word.message : emptyLetter(kind, author))
-const letterText = (ctx: PageContext, rows: Row[], y: number, fill: string, italic = false) =>
-  rows.map((row, i) => richRowSvg(row, 56, y + i * 21, LETTER_WIDTH, measureOf(ctx), fill, italic)).join('')
+const letterText = (ctx: PageContext, rows: Row[], y: number, fill: string) =>
+  rows.map((row, i) => richRowSvg(row, 56, y + i * 21, LETTER_WIDTH, measureOf(ctx), fill, false)).join('')
 
-/** One letter of the induction: what was written to this person, signed by its author, on as many sheets as it takes. */
+/** Where a letter comes from, as its envelope shows it on the screen: a committee (ribbon and logo), a group of careers (gold frame and wax
+ * in its colour, with the symbol of the subtheme) or neither (gold wax). */
+function letterSeal(ctx: PageContext, record: MemberRecord, letter: Letter, cx: number, cy: number, r: number): { mark: string; name: string | null; ribbon: string | null; framed: boolean } {
+  const l = look(ctx, record)
+  const host = letter.committee ? committeeOf(letter.committee) : null
+  if (host) {
+    const gold = committeesOfRecord(record).some((m) => m.key === host.key && m.lead)
+    const bare = ctx.assets.logos?.[`${host.key}-bare`]
+    const size = r * 1.72
+    const logo = !gold && bare ? `<image href="${bare}" x="${cx - size / 2}" y="${cy - size / 2}" width="${size}" height="${size}"/>` : logoImage(ctx, host.key, gold, cx - size / 2, cy - size / 2, size)
+    return { mark: `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${gold ? '#0b0a07' : '#ffffff'}"/>${logo}<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${FOIL[3]}" stroke-width="3"/>`, name: host.name, ribbon: committeeInk(host.key, host.ink, host.color), framed: false }
+  }
+  const wax = letter.group ? groupInk(record.career) : FOIL[2]
+  const id = `wax${++pieceNo}`
+  const press = letter.group ? '#ffffff' : '#4a3400'
+  const side = r * 1.25
+  const symbol = l.symbol
+    ? `<mask id="${id}mark" maskUnits="userSpaceOnUse" x="${cx - side / 2}" y="${cy - side / 2}" width="${side}" height="${side}"><image href="${assetUrl(l.symbol)}" x="${cx - side / 2}" y="${cy - side / 2}" width="${side}" height="${side}"/></mask><rect x="${cx - side / 2}" y="${cy - side / 2}" width="${side}" height="${side}" fill="${press}" opacity=".88" mask="url(#${id}mark)"/>`
+    : `<g opacity=".9">${pieces(ctx).piece(createElement(CultureEmblem, { culture: l.culture as never, size: side }), cx - side / 2, cy - side / 2, side, side, 0, press, wax)}</g>`
+  const mark = `<radialGradient id="${id}" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="${mixHex(wax, '#ffffff', 0.55)}"/><stop offset=".55" stop-color="${wax}"/><stop offset="1" stop-color="${mixHex(wax, '#000000', 0.32)}"/></radialGradient>
+    <circle cx="${cx}" cy="${cy + 4}" r="${r}" fill="#000000" opacity=".28"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${id})"/><circle cx="${cx}" cy="${cy}" r="${r * 0.76}" fill="none" stroke="#000000" stroke-opacity=".22" stroke-width="3"/>${symbol}`
+  return { mark, name: letter.group, ribbon: null, framed: Boolean(letter.group) }
+}
+
+/** The colour of the envelopes of an induction: the ink of its subtheme, deep. */
+const envelopeInk = (ink: string) => mixHex(ink, '#000000', 0.42)
+
+/** A letter nobody has written yet: the whole sheet is its closed envelope, as on the screen, and it says what is waiting. */
+function waitingLetter(ctx: PageContext, record: MemberRecord, letter: Letter, to: string, no: number, total: number): string {
+  const l = look(ctx, record)
+  const env = envelopeInk(l.ink)
+  const light = mixHex(env, '#ffffff', 0.15)
+  const seal = letterSeal(ctx, record, letter, 300, 452, 58)
+  const edge = `stroke="${GOLD}" stroke-opacity=".45"`
+  const body = `
+    <rect x="20" y="20" width="560" height="800" rx="12" fill="${env}"/>
+    <path d="M20 20L312 420L20 820Z" fill="${env}" ${edge}/><path d="M580 20L288 420L580 820Z" fill="${mixHex(env, '#000000', 0.1)}" ${edge}/>
+    <path d="M20 820L300 400L580 820Z" fill="${mixHex(env, '#ffffff', 0.07)}" ${edge}/>
+    <path d="M20 26L300 458L580 26Z" fill="#000000" opacity=".22"/><path d="M20 20L300 452L580 20Z" fill="${light}" ${edge}/>
+    ${seal.ribbon ? `<rect x="20" y="430" width="560" height="44" fill="${seal.ribbon}"/><path d="M20 435H580M20 469H580" stroke="#ffffff" stroke-opacity=".35"/>` : ''}
+    ${seal.framed ? `<rect x="36" y="36" width="528" height="768" rx="6" fill="none" stroke="url(#envfoil)" stroke-width="3"/><rect x="45" y="45" width="510" height="750" rx="3" fill="none" stroke="url(#envfoil)"/>` : ''}
+    ${text(300, 84, (seal.name ?? `Carta por llegar · ${record.term.name}`).toUpperCase(), { size: 13, mono: true, spacing: 3.4, fill: GOLD, anchor: 'middle' })}
+    <g opacity=".62">${seal.mark}</g><circle cx="300" cy="452" r="68" fill="none" stroke="${GOLD}" stroke-width="1.6" stroke-dasharray="5 7" opacity=".7"/>
+    ${text(300, 636, `Para ${to}`, { size: Math.min(54, Math.round(760 / Math.max(to.length + 5, 1))), weight: 400, fill: GOLD, anchor: 'middle', script: true })}
+    ${text(300, 670, letter.from.toUpperCase(), { size: 12, mono: true, spacing: 3, fill: '#ffffff', anchor: 'middle' })}
+    ${text(300, 716, letter.title, { size: 12, weight: 600, fill: ON_NIGHT, anchor: 'middle' })}
+    ${lines(300, 746, wrap(emptyLetter(letter.kind, letter.author), 52), 19, { size: 14, italic: true, fill: '#ffffff', anchor: 'middle' })}
+    ${text(300, seal.framed ? 784 : 806, `${no} / ${total}`, { size: 10, mono: true, spacing: 3, fill: ON_NIGHT, anchor: 'middle' })}`
+  return frame(`${body}${trim(false)}`, `<linearGradient id="envfoil" x1="0" y1="0" x2="1" y2="1">${FOIL.map((c, i) => `<stop offset="${[0, 0.36, 0.58, 1][i]}" stop-color="${c}"/>`).join('')}</linearGradient>`, env)
+}
+
+/** One letter of the induction: what was written to this person, opened out of its envelope and signed by its author, on as many sheets as it takes. */
 function letterPages(ctx: PageContext, record: MemberRecord, letter: Letter, no: number, total: number): string[] {
   const l = look(ctx, record)
   const { kind, committee, title, group, word } = letter
-  const signature = word ? signatureOf(word) : null
-  const signer = word ? signedName(word) : null
+  const to = letter.addressee ?? readerOf(ctx.data, record).name
+  if (!word) return [waitingLetter(ctx, record, letter, to, no, total)]
+  const signature = signatureOf(word)
+  const signer = signedName(word)
   const names = signer ? wrap(signer, kind === 'coordis' ? 40 : 34).slice(0, 3) : [] // all the coordis sign with several lines
-  const signed = word
-    ? `${signature ? text(420, 640, signature, { size: Math.min(44, Math.round(520 / Math.max(signature.length, 1))), weight: 400, anchor: 'middle', script: true }) : ''}
-    <path d="M300 660H540" stroke="${LINE}"/>
-    ${text(420, 680, signOff(kind, committee, group), { size: 11, fill: MUTED, anchor: 'middle' })}
-    ${lines(420, 700, names, 17, { size: names.length > 1 ? 13 : 15, weight: 800, anchor: 'middle' })}`
-    : ''
+  const env = envelopeInk(l.ink)
+  const edge = `stroke="${GOLD}" stroke-opacity=".45"`
   const sheets = letterSheetsOf(ctx, letter)
   return sheets.map((rows, i) => {
     const count = sheets.length > 1 ? ` · HOJA ${i + 1} DE ${sheets.length}` : ''
-    const head = i === 0
-      ? `${lines(56, 124, wrap(title, 24).slice(0, 2), 34, { size: 32, weight: 800, fill: l.ink, stretch: true })}
-    ${rule(l, 176)}`
-      : rule(l, 108)
-    const body = `
-    ${text(56, 82, `CARTA · ${record.term.name}${count}`.toUpperCase(), { size: 12, mono: true, spacing: 3, fill: FAINT })}
-    ${head}
-    ${letterText(ctx, rows, i === 0 ? 214 : 146, word ? INK : FAINT, !word)}
-    ${i === sheets.length - 1 ? signed : ''}`
-    return page(ctx, l, body, no + i, total, l.ink)
+    const first = i === 0
+    const last = i === sheets.length - 1
+    const top = first ? 338 : 122
+    const bottom = last ? 592 : 736
+    const ruled = Array.from({ length: Math.floor((bottom - top) / 21) + 1 }, (_, n) => `<path d="M56 ${top + 6 + n * 21}H544" stroke="${l.ink}" stroke-opacity=".13"/>`).join('')
+    const seal = letterSeal(ctx, record, letter, first ? 300 : 530, first ? 148 : 74, first ? 40 : 24)
+    const heading = wrap(title, 44).slice(0, 2)
+    const opening = first
+      ? `<clipPath id="envtop"><path d="M13 25Q13 13 25 13H575Q587 13 587 25V248H13Z"/></clipPath>
+    <rect x="13" y="248" width="574" height="7" fill="#000000" opacity=".14"/>
+    <g clip-path="url(#envtop)"><rect x="13" y="0" width="574" height="248" fill="${env}"/>
+    <path d="M13 13L300 150L13 248Z" fill="${env}" ${edge}/><path d="M587 13L300 150L587 248Z" fill="${mixHex(env, '#000000', 0.1)}" ${edge}/><path d="M13 248L300 124L587 248Z" fill="${mixHex(env, '#ffffff', 0.07)}" ${edge}/>
+    <path d="M13 18L300 154L587 18Z" fill="#000000" opacity=".2"/><path d="M13 12L300 148L587 12Z" fill="${mixHex(env, '#ffffff', 0.15)}" ${edge}/>
+    ${seal.ribbon ? `<rect x="13" y="132" width="574" height="32" fill="${seal.ribbon}"/>` : ''}
+    ${seal.framed ? `<rect x="26" y="26" width="548" height="210" rx="5" fill="none" stroke="${FOIL[3]}" stroke-width="2.4"/><rect x="33" y="33" width="534" height="196" rx="3" fill="none" stroke="${FOIL[3]}" stroke-opacity=".6"/>` : ''}
+    </g>
+    ${text(300, 56, `${seal.name ?? 'Carta'} · ${record.term.name}${count}`.toUpperCase(), { size: 12, mono: true, spacing: 3, fill: GOLD, anchor: 'middle' })}
+    ${seal.mark}
+    ${text(300, 212, `Para ${to}`, { size: Math.min(40, Math.round(600 / Math.max(to.length + 5, 1))), weight: 400, fill: GOLD, anchor: 'middle', script: true })}
+    ${text(300, 242, letter.from.toUpperCase(), { size: 11, mono: true, spacing: 2.6, fill: '#ffffff', anchor: 'middle' })}
+    ${heading.map((row, n) => caps(300, 284 + n * 22 + (heading.length > 1 ? -6 : 4), row, 19, l.ink, 'middle')).join('')}
+    ${rule(l, 312)}`
+      : `<path d="M13 25Q13 13 25 13H575Q587 13 587 25V74H13Z" fill="${env}"/>
+    ${text(56, 50, `Carta · ${record.term.name}${count}`.toUpperCase(), { size: 12, mono: true, spacing: 3, fill: GOLD })}
+    ${seal.mark}`
+    const signed = last
+      ? `${letterSeal(ctx, record, letter, 130, 668, 34).mark}
+    ${signature ? text(420, 640, signature, { size: Math.min(44, Math.round(520 / Math.max(signature.length, 1))), weight: 400, anchor: 'middle', script: true }) : ''}
+    <path d="M300 660H540" stroke="${LINE}"/>
+    ${text(420, 680, signOff(kind, committee, group), { size: 11, fill: MUTED, anchor: 'middle' })}
+    ${lines(420, 700, names, 17, { size: names.length > 1 ? 13 : 15, weight: 800, anchor: 'middle' })}`
+      : ''
+    const body = `${ruled}${opening}
+    ${letterText(ctx, rows, top, INK)}
+    ${signed}`
+    return page(ctx, { ...l, symbol: null, bare: !first || l.bare, plain: true }, body, no + i, total, l.ink)
   })
 }
 
 // the part of the page where the stamps fall
-const VISA_AREA = { x: 56, y: 112, w: 488, h: 620 }
+const VISA_AREA = { x: 56, y: 158, w: 488, h: 590 }
 
 function visaPageSvg(ctx: PageContext, record: MemberRecord, index: number, slots: VisaSlot[], no: number, total: number): string {
   const l = look(ctx, record)
@@ -1002,7 +1119,10 @@ function visaPageSvg(ctx: PageContext, record: MemberRecord, index: number, slot
       const s = slot.stamp
       const seed = s.base_key ?? s.base_name ?? ''
       const stamp = piece(createElement(Stamp, { seed, name: s.base_name ?? '', round: s.round_number, time: stampTime(s.stamped_at), state: 'done', size: side, straight: true }), x, y, side, side, stampLook(seed).tilt, sealInkVar(seed))
-      return `<g style="--stamp-ink:${sealInkVar(seed)}">${stamp}</g>`
+      // the golden check of a stamp that was earned, on its corner
+      const [bx, by, br] = [x + side * 0.855, y + side * 0.835, side * 0.12]
+      const check = `<circle cx="${bx}" cy="${by}" r="${br + 2.5}" fill="${PAPER}"/><circle cx="${bx}" cy="${by}" r="${br}" fill="${FOIL[1]}" stroke="${FOIL[0]}" stroke-width="1.6"/><path d="M${bx - br * 0.48} ${by + br * 0.02}l${br * 0.32} ${br * 0.32}l${br * 0.66} ${-br * 0.68}" fill="none" stroke="#3a2a02" stroke-width="${br * 0.24}" stroke-linecap="round" stroke-linejoin="round"/>`
+      return `<g style="--stamp-ink:${sealInkVar(seed)}">${stamp}</g>${check}`
     }
     const seal = slot.kind === 'entry'
       ? createElement(EntryMedal, { culture: slot.culture, theme: slot.theme, term: slot.term, size: side, tilt: 0 })
@@ -1015,7 +1135,25 @@ function visaPageSvg(ctx: PageContext, record: MemberRecord, index: number, slot
   }
   const earned = visaSlotsOf(record, ctx.data.stamps, ctx.data.records).filter((s) => s.kind !== 'entry').length
   const word = STAMP_WORD[record.role]
-  return page(ctx, l, `${text(56, 96, `VISADOS · ${record.term.name} · PÁGINA ${index + 1}`, { size: 11, mono: true, spacing: 2.4, fill: FAINT })}${text(544, 96, `${earned} ${earned === 1 ? word.one : word.many}`.toUpperCase(), { size: 10, mono: true, spacing: 1.6, fill: l.ink, anchor: 'end' })}<g style="color:${l.ink}">${stamps.join('')}</g>${index === 0 && earned === 0 ? text(300, 744, 'Las páginas en blanco se llenan con el tiempo.', { size: 12, italic: true, fill: MUTED, anchor: 'middle' }) : ''}`, no, total, l.ink)
+  // the head of the screen: the page and, in a box, how many stamps there are
+  const said = wrap(earned === 1 ? word.one : word.many, 10)
+  const count = `<rect x="396" y="62" width="148" height="64" rx="11" fill="${l.ink}" fill-opacity=".09" stroke="${l.ink}" stroke-opacity=".35"/>${text(426, 106, String(earned), { size: 36, weight: 800, fill: l.ink, anchor: 'middle', stretch: true })}${said.map((s, n) => text(452, 99 - (said.length - 1) * 7 + n * 14, s.toUpperCase(), { size: 10, mono: true, spacing: 1, fill: INK })).join('')}`
+  return page(ctx, l, `${head(`Sellos · ${record.term.name}`, `Página ${index + 1}`, l.ink, l, 320)}${count}<g style="color:${l.ink}">${stamps.join('')}</g>${index === 0 && earned === 0 ? text(300, 744, 'Las páginas en blanco se llenan con el tiempo.', { size: 12, italic: true, fill: MUTED, anchor: 'middle' }) : ''}`, no, total, l.ink)
+}
+
+/** The names of the groups of a step of the podium, ALL of them: one to a line, then run together, the letters smaller until they fit. */
+export function fitNames(teams: string[], width: number, room: number): { rows: string[]; size: number; step: number } {
+  const fit = (rows: string[], size: number) => ({ rows, size, step: size + 3 })
+  const across = (size: number) => Math.max(6, Math.floor(width / (size * 0.56)))
+  for (let size = 14; size >= 11; size--) {
+    const rows = teams.flatMap((team) => wrap(team, across(size)))
+    if (rows.length * (size + 3) <= room) return fit(rows, size)
+  }
+  for (let size = 12; size > 8; size--) {
+    const rows = wrap(teams.join(' · '), across(size))
+    if (rows.length * (size + 3) <= room) return fit(rows, size)
+  }
+  return fit(wrap(teams.join(' · '), across(8)), 8)
 }
 
 /** The closing page: the arrival (the medal or the podium, and the route through the bases), the seal of the neos and the signature. */
@@ -1035,39 +1173,50 @@ function closingPage(ctx: PageContext, record: MemberRecord, no: number, total: 
   const medal = (y: number, w: number) => piece(createElement(ArrivalMedal, { place, teams: result?.teams, size: w, face: service?.face }), 300 - w / 2, y, w, (w * 236) / 200)
   const METAL = { 1: FOIL, 2: SILVER, 3: BRONZE } as Record<number, string[]>
   const metalDefs = `<defs>${[1, 2, 3].map((n) => `<linearGradient id="step-${n}" x1="0" y1="0" x2="1" y2=".4">${[2, 1, 3, 1, 2].map((tone, i) => `<stop offset="${[0, 0.32, 0.56, 0.76, 1][i]}" stop-color="${METAL[n][tone]}"/>`).join('')}</linearGradient>`).join('')}</defs>`
-  // the steps of the podium: tall, first in the middle; or a strip, from first to third
+  // the steps of the podium: tall, first in the middle; or a strip, from first to third. A tie makes the names smaller, never shorter.
   const step = (floor: number, heights: number[]) => (p: { place: number; teams: string[] }) => {
     const x = p.place === 1 ? 220 : p.place === 2 ? 56 : 384
-    const h = heights[p.place - 1] ?? heights[2]
-    const names = p.teams.flatMap((team) => wrap(team, 18).slice(0, 2))
-    return `<rect x="${x}" y="${floor - h}" width="160" height="${h}" rx="10" fill="url(#step-${p.place})"/>${text(x + 80, floor - h + 42, `${p.place}.º`, { size: 34, weight: 800, fill: '#3a2a02', anchor: 'middle', stretch: true })}${lines(x + 80, floor - h + 70, names.slice(0, 4), 18, { size: 14, weight: 800, anchor: 'middle', fill: '#3a2a02' })}`
+    const base = heights[p.place - 1] ?? heights[2]
+    const names = fitNames(p.teams, 148, base - 66)
+    const h = Math.max(base, 66 + names.rows.length * names.step)
+    return `<rect x="${x}" y="${floor - h}" width="160" height="${h}" rx="10" fill="url(#step-${p.place})"/>${text(x + 80, floor - h + 42, `${p.place}.º`, { size: 34, weight: 800, fill: '#3a2a02', anchor: 'middle', stretch: true })}${lines(x + 80, floor - h + 66, names.rows, names.step, { size: names.size, weight: 800, anchor: 'middle', fill: '#3a2a02' })}`
   }
   const chip = (y: number) => (p: { place: number; teams: string[] }, i: number) => {
     const w = (488 - (podium.length - 1) * 8) / podium.length
     const x = 56 + i * (w + 8)
-    const names = p.teams.flatMap((team) => wrap(team, 18).slice(0, 2)).slice(0, 3)
-    return `<rect x="${x}" y="${y}" width="${w}" height="80" rx="10" fill="url(#step-${p.place})"/>${text(x + w / 2, y + 25, `${p.place}.º`, { size: 21, weight: 800, fill: '#3a2a02', anchor: 'middle', stretch: true })}${lines(x + w / 2, y + 44, names, 15, { size: 13, weight: 800, anchor: 'middle', fill: '#3a2a02' })}`
+    const names = fitNames(p.teams, w - 10, 62)
+    const h = Math.max(80, 40 + names.rows.length * names.step)
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="url(#step-${p.place})"/>${text(x + w / 2, y + 25, `${p.place}.º`, { size: 21, weight: 800, fill: '#3a2a02', anchor: 'middle', stretch: true })}${lines(x + w / 2, y + 44, names.rows, names.step, { size: names.size, weight: 800, anchor: 'middle', fill: '#3a2a02' })}`
   }
   // with a long route the medal is smaller, so the three rows of bases keep their size
   const medalWidth = stops.length > 8 ? 136 : stops.length || service ? 166 : 250
   const medalTop = stops.length || service ? 162 : 190
   const under = medalTop + (medalWidth * 236) / 200
-  const top = arrival.state === 'none'
-    ? piece(createElement(TextSeal, { center: record.term.name, top: 'Inducción completada', bottom: 'Pontificia Universidad Javeriana', size: 220, tilt: 0 }), 190, 200, 220, 220, -4, l.ink, PAPER)
-    : !service && podium.length
-      ? podium.map(step(470, [230, 180, 140])).join('')
+  const medalled = hasMedal(record.role, arrival, place, service, ctx.data.context?.find((c) => c.record_id === record.id)?.team_name)
+  const top = !service && podium.length
+    ? podium.map(step(470, [230, 180, 140])).join('')
+    : !medalled
+      ? piece(createElement(TextSeal, { center: record.term.name, top: arrival.state === 'pending' ? 'Inducción en curso' : 'Inducción completada', bottom: 'Pontificia Universidad Javeriana', size: 220, tilt: 0 }), 190, 200, 220, 220, -4, l.ink, PAPER)
       : medal(medalTop, medalWidth)
+  // a long name (a base may have sixty letters) goes on two smaller lines, never off the page
+  const named = (words: string) => {
+    const short = words.length <= 30
+    const rows = short ? [words] : wrap(words, 40).slice(0, 2)
+    const size = short ? 22 : 17
+    return { svg: rows.map((row, n) => caps(300, under + 30 + n * (size + 3), row, size, l.ink, 'middle')).join(''), extra: (rows.length - 1) * (size + 3) }
+  }
   // what a base or the coordi did: their title, the rounds of the base and the podium once it is announced
   const served = () => {
     if (!service) return ''
+    const { svg, extra } = named(service.title)
     const rounds = service.rounds
     const gap = Math.min(44, 488 / Math.max(rounds.length, 1))
     const dots = rounds.map((round, i) => {
       const x = 300 + (i - (rounds.length - 1) / 2) * gap
-      return `<circle cx="${x}" cy="${under + 84}" r="${Math.min(16, gap / 2 - 3)}" fill="#fdf6df" stroke="${FOIL[2]}" stroke-width="2"/>${text(x, under + 89, String(round), { size: 14, weight: 800, anchor: 'middle' })}`
+      return `<circle cx="${x}" cy="${under + extra + 84}" r="${Math.min(16, gap / 2 - 3)}" fill="#fdf6df" stroke="${FOIL[2]}" stroke-width="2"/>${text(x, under + extra + 89, String(round), { size: 14, weight: 800, anchor: 'middle' })}`
     })
     const label = (y: number, words: string) => text(300, y, words, { size: 11, mono: true, spacing: 2.4, fill: FAINT, anchor: 'middle' })
-    return `${text(300, under + 30, service.title.toUpperCase(), { size: 22, weight: 800, fill: l.ink, anchor: 'middle', stretch: true })}${rounds.length ? `${label(under + 56, rounds.length === 1 ? 'TU RONDA' : `TUS ${rounds.length} RONDAS`)}${dots.join('')}` : ''}${!podium.length ? '' : strip ? `${label(494, 'PODIO DE LA CARRERA')}${podium.map(chip(506)).join('')}` : podium.map(step(596, [180, 144, 116])).join('')}`
+    return `${svg}${rounds.length ? `${label(under + extra + 56, rounds.length === 1 ? 'TU RONDA' : `TUS ${rounds.length} RONDAS`)}${dots.join('')}` : ''}${!podium.length ? '' : strip ? `${label(494, 'PODIO DE LA CARRERA')}${podium.map(chip(506)).join('')}` : podium.map(step(596, [180, 144, 116])).join('')}`
   }
   const pending = arrival.state === 'pending'
   const routeTop = under + (place ? 66 : 34)
@@ -1078,16 +1227,14 @@ function closingPage(ctx: PageContext, record: MemberRecord, no: number, total: 
   const tally = matches.length ? tallyText(matches) : ''
   // the same gold plate as on the screen, while the results are a secret
   const waiting = () =>
-    `<rect x="150" y="570" width="300" height="46" rx="11" fill="#031538" stroke="${FOIL[2]}" stroke-width="2"/><circle cx="178" cy="593" r="16" fill="${FOIL[1]}"/>${piece(createElement(Hourglass, { size: 18 }), 169, 584, 18, 18, 0, '#3a2a02')}${text(320, 591, 'RESULTADOS POR ANUNCIAR', { size: 14, weight: 800, fill: FOIL[1], anchor: 'middle', spacing: 0.6 })}${text(320, 607, 'Se revelan al cerrar la Carrera', { size: 10.5, fill: '#c7cbdd', anchor: 'middle' })}`
+    `<rect x="124" y="570" width="352" height="46" rx="11" fill="#031538" stroke="${FOIL[2]}" stroke-width="2"/><circle cx="152" cy="593" r="16" fill="${FOIL[1]}"/>${piece(createElement(Hourglass, { size: 18 }), 143, 584, 18, 18, 0, '#3a2a02')}${text(320, 591, 'RESULTADOS POR ANUNCIAR', { size: 14, weight: 800, fill: FOIL[1], anchor: 'middle', spacing: 0.6 })}${text(320, 607, WAITING_WHEN, { size: 10.5, fill: '#c7cbdd', anchor: 'middle' })}`
   const name = callName(person)
   const body = `
-    ${text(56, 82, `CIERRE · ${record.term.name}`, { size: 12, mono: true, spacing: 3, fill: FAINT })}
-    ${text(56, 124, title, { size: 40, weight: 800, fill: l.ink, stretch: true })}
-    ${rule(l, 148)}
+    ${head(`Cierre · ${record.term.name}`, title, l.ink, l)}
     ${metalDefs}
     ${top}
     ${served()}
-    ${place ? text(300, under + 30, (result?.team ?? '').toUpperCase(), { size: 22, weight: 800, fill: l.ink, anchor: 'middle', stretch: true }) : ''}
+    ${place ? named(result?.team ?? '').svg : ''}
     ${stops.length ? route() : ''}
     ${tally ? text(300, stops.length || service ? 612 : 540, tally, { size: 15, weight: 800, anchor: 'middle' }) : ''}
     ${pending ? waiting() : ''}
@@ -1168,8 +1315,7 @@ function ticketPage(ctx: PageContext, no: number, total: number): string {
   const field = (x: number, y: number, label: string, value?: string, width = 130) =>
     `${text(x, y, label, { size: 11, weight: 800, fill: gold, spacing: 2 })}${value ? text(x, y + 24, value, { size: 17, weight: 800, fill: light }) : `<rect x="${x}" y="${y + 11}" width="${width}" height="15" rx="2" fill="${light}" opacity=".28"/>`}`
   const body = `
-    ${text(56, 82, 'PRÓXIMA PARADA', { size: 12, mono: true, spacing: 3, fill: FAINT })}
-    ${text(56, 124, `INDUCCIÓN ${code}`, { size: 34, weight: 800, fill: INKS[1], stretch: true })}
+    ${head('Próxima parada', `INDUCCIÓN ${code}`, INKS[1])}
     <rect x="56" y="152" width="488" height="640" rx="20" fill="#031d44"/>
     <rect x="56" y="152" width="488" height="46" rx="20" fill="url(#foil)"/><rect x="56" y="178" width="488" height="20" fill="url(#foil)"/>
     ${text(80, 181, 'PASE SECRETO', { size: 13, weight: 800, fill: PASS_INK, spacing: 3 })}${text(520, 181, `JV ${code}`, { size: 13, weight: 800, fill: PASS_INK, spacing: 3, anchor: 'end' })}
@@ -1184,13 +1330,18 @@ function ticketPage(ctx: PageContext, no: number, total: number): string {
     ${text(300, 736, sealed ? 'Tu carta va a bordo' : 'Embarque por abrir', { size: 38, weight: 400, fill: GOLD, anchor: 'middle', script: true })}
     ${lines(300, 762, sealed ? [`Sellada el ${writtenOn(sealed.written_at)}.`] : [`Tu pase se activa cuando empiece`, `la inducción ${code}.`], 19, { size: 14, fill: light, anchor: 'middle' })}
     ${text(300, 812, `${no} / ${total}`, { size: 10, mono: true, spacing: 3, fill: FAINT, anchor: 'middle' })}`
-  return frame(`<rect x="20" y="20" width="560" height="800" fill="none" stroke="${LINE}" stroke-width="1.6" rx="6"/>${body}`, foilDefs + airDefs)
+  return frame(`${paperLayer(ctx)}${body}${trim(true)}`, foilDefs + airDefs)
 }
 
+/** The last sheet, waiting for the inductions to come: the crest very faint and the places of the stamps to be. */
 function blankPage(ctx: PageContext, n: number, no: number, total: number): string {
   const { person } = ctx.data
-  const body = n === 1 ? text(300, 420, 'PÁGINAS PARA TUS PRÓXIMAS INDUCCIONES', { size: 12, mono: true, spacing: 3, fill: FAINT, anchor: 'middle' }) : ''
-  return frame(`<rect x="20" y="20" width="560" height="800" fill="none" stroke="${LINE}" stroke-width="1.6" rx="6" opacity=".7"/>${body}${text(300, 812, `${no} / ${total}`, { size: 10, mono: true, spacing: 3, fill: FAINT, anchor: 'middle' })}<title>${esc(person.full_name)}</title>`)
+  const crest = ctx.assets.crest ? `<image href="${ctx.assets.crest}" x="130" y="220" width="340" height="340" opacity=".06"/>` : ''
+  const rings = [[170, 200, 62], [420, 252, 62], [196, 590, 62], [418, 642, 62]]
+    .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${LINE}" stroke-width="1.6" stroke-dasharray="5 7" opacity=".55"/>`)
+    .join('')
+  const title = n === 1 ? `${text(300, 412, 'PÁGINAS PARA TUS PRÓXIMAS INDUCCIONES', { size: 12, mono: true, spacing: 3, fill: INKS[1], anchor: 'middle' })}${rule({}, 430)}` : ''
+  return frame(`${paperLayer(ctx)}${crest}${rings}${title}${text(300, 800, `${no} / ${total}`, { size: 10, mono: true, spacing: 3, fill: FAINT, anchor: 'middle' })}<title>${esc(person.full_name)}</title>${trim(true)}`)
 }
 
 /** Every page of the passport as an SVG document (before it becomes a picture). */
@@ -1266,7 +1417,7 @@ async function svgToJpeg(svg: string, scale: number): Promise<Uint8Array> {
     g.fillStyle = PAPER
     g.fillRect(0, 0, canvas.width, canvas.height)
     g.drawImage(img, 0, 0, canvas.width, canvas.height)
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92))
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.86))
     if (!blob) throw new Error('No se pudo armar el PDF.')
     return new Uint8Array(await blob.arrayBuffer())
   } finally {
@@ -1347,6 +1498,11 @@ export async function loadLogos(data: MemberPassportData): Promise<Record<string
   for (const c of COMMITTEES) if (hasLogo(c.key)) wanted.set(c.key, { key: c.key, gold: false })
   for (const r of data.records) for (const { key, lead } of committeesOfRecord(r)) if (hasLogo(key)) wanted.set(`${key}${lead ? '-gold' : ''}`, { key, gold: lead })
   const logos: Record<string, string> = {}
+  // and the one without the name of the committees lived, which is what the seal of an envelope carries
+  await Promise.all(data.records.flatMap((r) => committeesOfRecord(r)).filter((m) => hasFileLogo(m.key) && !committeeOf(m.key)?.logoPath).map(async ({ key }) => {
+    const d = await dataUrl(bakedLogoUrl(key, false, 'blanco'))
+    if (d) logos[`${key}-bare`] = d
+  }))
   await Promise.all([...wanted].map(async ([id, w]) => {
     const c = committeeOf(w.key)
     if (c?.logoPath) {
@@ -1400,9 +1556,31 @@ function sealFilesOf(data: MemberPassportData): string[] {
   return files
 }
 
+/** The grain of the paper of the booklet (public/papel.svg) over the colour of the sheet, drawn once into a picture the pages repeat. */
+async function paperTile(): Promise<string | undefined> {
+  const grain = await dataUrl('/papel.svg')
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 520
+  const g = canvas.getContext('2d')
+  if (!grain || !g) return undefined
+  const img = new Image()
+  const drawn = await new Promise<boolean>((resolve) => {
+    img.onload = () => resolve(true)
+    img.onerror = () => resolve(false)
+    img.src = grain
+  })
+  if (!drawn) return undefined
+  g.fillStyle = PAPER
+  g.fillRect(0, 0, canvas.width, canvas.height)
+  g.globalCompositeOperation = 'multiply'
+  g.globalAlpha = 0.7 // a soft grain: a sharp one makes the file much heavier
+  g.drawImage(img, 0, 0, canvas.width, canvas.height)
+  return canvas.toDataURL('image/jpeg', 0.9)
+}
+
 /** The passport as a PDF (A5, one page per page of the booklet). */
-export async function buildPassportPdf(data: MemberPassportData, scale = 2.2): Promise<Blob> {
-  const [{ renderToStaticMarkup }, fontModule, scriptModule, photos, logos, stampArt, crest, measure] = await Promise.all([
+export async function buildPassportPdf(data: MemberPassportData, scale = 1.8): Promise<Blob> {
+  const [{ renderToStaticMarkup }, fontModule, scriptModule, photos, logos, stampArt, crest, measure, paper] = await Promise.all([
     import('react-dom/server'),
     import('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?inline'),
     import('@fontsource/great-vibes/files/great-vibes-latin-400-normal.woff2?inline'),
@@ -1411,10 +1589,11 @@ export async function buildPassportPdf(data: MemberPassportData, scale = 2.2): P
     loadStampArt(data),
     dataUrl('/crest-simple.svg'),
     letterMeasure(),
+    paperTile(),
     embedBadgePictures(), // the pictures inside the medals of the insignias, for the same reason
     embedSealAssets(sealFilesOf(data)), // the seals are pictures turned into ink: an SVG drawn as a picture cannot fetch them itself
   ])
-  const svgs = passportPageSvgs({ data, assets: { ...photos, logos, stampArt, crest: crest ?? undefined, measure, font: fontModule.default, script: scriptModule.default }, render: (el) => renderToStaticMarkup(el) })
+  const svgs = passportPageSvgs({ data, assets: { ...photos, logos, stampArt, paper, crest: crest ?? undefined, measure, font: fontModule.default, script: scriptModule.default }, render: (el) => renderToStaticMarkup(el) })
   const pages = []
   for (const svg of svgs) pages.push({ jpeg: await svgToJpeg(svg, scale), width: Math.round(PAGE_W * scale), height: Math.round(PAGE_H * scale) })
   const bytes = jpegPdf(pages, { width: 420, height: 588, title: `Pasaporte de ${data.person.full_name}` })

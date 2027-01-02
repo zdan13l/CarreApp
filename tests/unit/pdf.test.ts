@@ -242,6 +242,28 @@ describe('the pages of the passport', () => {
     expect(closing()).toContain('RESULTADOS POR ANUNCIAR')
   })
 
+  it('name every group of a tie on the podium, and break the long name of a base instead of running off the page', () => {
+    const d = data('base')
+    const tied = ['Titanes', 'Atlantes', 'Faraones', 'Dragones', 'Aztecas', 'Olimpicos', 'Valkirias', 'Centauros']
+    const long = 'Plazoleta de los Fundadores y Bienhechores de la Universidad'
+    d.context = [{ ...d.context![0], base_name: long }]
+    d.results = [{ record_id: 'r2710', announced: true, place: null, teams: 12, matches: [], podium: [{ place: 1, team: 'Fénix' }, ...tied.map((team) => ({ place: 3, team }))] }]
+    const closing = pages(d).find((s) => s.includes('CIERRE ·'))!
+    for (const team of tied) expect(closing, team).toContain(team)
+    expect(closing).not.toContain(`Base ${long}<`) // it does not go on a single line
+    expect(closing).toContain('Universidad')
+  })
+
+  it('give whoever walks with no group the seal of the induction, not a medal with a question mark', () => {
+    const d = data('runner')
+    d.context = [{ ...d.context![0], team_name: null }]
+    d.results = [{ record_id: 'r2710', announced: false }]
+    const closing = pages(d).find((s) => s.includes('CIERRE ·'))!
+    expect(closing).toContain('INDUCCIÓN EN CURSO')
+    expect(closing).not.toContain('Puesto por anunciar')
+    expect(closing).toContain('Cuando la coordinación finalice la Carrera')
+  })
+
   it('print the ticket of the next induction with the sealed letter on board, and an opened letter whole before it', () => {
     const before = pages(data()).length
     const d = data()
@@ -271,7 +293,7 @@ describe('the pages of the passport', () => {
   it('stand on the visa page with no card nor caption, each one with its own tilt', () => {
     const stamp = (n: number) => ({ record_id: 'r2710', event_id: 'e', event_name: 'Carrera', kind: 'visited' as const, base_name: `Base ${n}`, base_key: `b${n}`, round_number: n, stamped_at: '2026-11-10T10:00:00Z' })
     const visa = pages(data('runner', {}, [stamp(1), stamp(2)]))[16]
-    expect(visa).toContain('VISADOS ·')
+    expect(visa).toContain('SELLOS ·')
     expect(visa).toContain('BASE 2')
     expect(visa).not.toContain('ya rompiste el hielo') // what a stamp means is said on the screen, when it is tapped
     const turns = [...visa.matchAll(/rotate\((-?\d+)/g)].map((m) => Number(m[1]))
