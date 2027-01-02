@@ -39,9 +39,9 @@ import LetterEnvelope, { type LetterDress } from './LetterEnvelope'
 import LetterReader from './LetterReader'
 import NextStop from './NextStop'
 import { spotOf, STAMPS_PER_PAGE } from '../lib/visaSpots'
-import { ArrivalMap, ArrivalMedal } from './Arrival'
+import { ArrivalMedal, ArrivalRoute, NeosSeal } from './Arrival'
 import EntryMedal from './EntryMedal'
-import { arrivalOf, NEOS_LINE, NEOS_TITLE, OUTCOME_WORD, tallyText, type PassportResult } from '../lib/arrival'
+import { arrivalOf, OUTCOME_WORD, tallyParts, tallyText, walkedStops, type PassportResult, type RouteStop } from '../lib/arrival'
 import FutureLetterEditor from './FutureLetterEditor'
 import { nextInduction, writtenOn, type FutureLetter, type FutureLetters } from '../lib/futureLetters'
 import PassportWindow, { type PassportShow } from './PassportWindow'
@@ -729,12 +729,20 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
         )
       }
     } else if (spec.kind === 'closing') {
-      // the arrival: where their group finished and how its matches went (announced once the Carrera is finished), and what matters more
+      // the arrival: where their group finished and the route through the bases, won or lost once the Carrera is finished, and what matters more
       const arrival = arrivalOf(data.results, record.id, record.term.is_current)
       const name = callName(person)
       const result = arrival.state === 'announced' ? arrival.result : null
       const matches = result?.matches ?? []
       const place = result?.place ?? null
+      // until the results are announced the route says only where the group has been, from the stamps it already has
+      const stops: RouteStop[] = matches.length ? matches : arrival.state === 'pending' ? walkedStops(data.stamps, record.id) : []
+      const route = stops.length > 0 && (
+        <>
+          <p className="arrival-label">Tu recorrido</p>
+          <ArrivalRoute stops={stops} />
+        </>
+      )
       const openMatches = () =>
         setShown({
           eyebrow: 'Tu llegada',
@@ -783,21 +791,28 @@ export default function MemberPassport({ data, startOpen = false, startPage = 0,
                 <ArrivalMedal place={place} teams={result?.teams} />
               </div>
             )}
-            {arrival.state === 'pending' && <p className="arrival-team">Resultados por anunciar</p>}
             {place !== null && <p className="arrival-team">{result?.team}</p>}
-            {matches.length > 0 && (
+            {matches.length > 0 ? (
               <button type="button" className="arrival-route gilded" aria-haspopup="dialog" aria-label={`Ver tus encuentros: ${tallyText(matches)}`} onClick={openMatches}>
-                <ArrivalMap matches={matches} ink="var(--culture-ink)" />
-                <span>{tallyText(matches)}</span>
+                {route}
+                <span className="arrival-tally">
+                  {tallyParts(matches).map((p) => (
+                    <em key={p.outcome} className={p.outcome}>{p.text}</em>
+                  ))}
+                </span>
               </button>
+            ) : (
+              route && <div className="arrival-route">{route}</div>
             )}
-            <div className="arrival-neos">
-              <b>{NEOS_TITLE}</b>
-              <span>{NEOS_LINE}</span>
-            </div>
-            <div className="closing-sign">
-              <Signature name={name} />
-              <small>Tu firma · {record.term.name}</small>
+            {arrival.state === 'pending' && <p className="arrival-waiting">Resultados por anunciar</p>}
+            <div className="arrival-foot">
+              <div className="arrival-neos">
+                <NeosSeal />
+              </div>
+              <div className="closing-sign">
+                <Signature name={name} />
+                <small>Tu firma · {record.term.name}</small>
+              </div>
             </div>
           </div>
         </>

@@ -218,7 +218,7 @@ const mOld = { id: 'tm1', name: '2700', theme: 'casas-de-harry-potter', is_curre
 const mStamp = (record: string, kind: PassportStampRow['kind'], base: string, round: number, event = 'Carrera 2026-2'): PassportStampRow => ({
   record_id: record, event_id: `ev-${event}`, event_name: event, kind, base_name: kind === 'coordinated' ? null : base, base_key: kind === 'coordinated' ? null : `b-${base}`, round_number: round, stamped_at: `2026-11-1${round}T1${round}:20:00Z`,
 })
-const SAMPLE_GAMES: [string, string, 'won' | 'lost'][] = [['Atrio', 'Titanes', 'won'], ['Biblioteca', 'Fénix', 'won'], ['Cafetería', 'Olímpicos', 'lost'], ['Capilla', 'Aztecas', 'won'], ['Mirador', 'Dragones', 'lost'], ['Ágora', 'Faraones', 'won']]
+const SAMPLE_GAMES: [string, string, 'won' | 'lost'][] = [['Atrio', 'Titanes', 'won'], ['Biblioteca', 'Fénix', 'won'], ['Cafetería', 'Olímpicos', 'lost'], ['Capilla', 'Aztecas', 'won'], ['Mirador', 'Dragones', 'lost'], ['Ágora', 'Faraones', 'won'], ['Parque Central', 'Atlantes', 'won'], ['Coliseo', 'Titanes', 'won']]
 function memberData(role: PassportRole, culture: string, career: string, query: URLSearchParams): MemberPassportData {
   const rec = { id: 'rec2', passport_id: 'p1', term_id: mTerm.id, role, career, culture, team_id: role === 'runner' ? 'tm' : null, base_id: role === 'base' ? 'bs' : null, committee: role === 'coordinator' ? 'caos' : ['clausura', 'meraki', 'conzumo', 'carrera', 'caos'][career.length % 5], committee_lead: role === 'coordinator', extra_committees: role === 'coordinator' || query.has('comites') ? ['meraki', 'bienvenida'] : [], extra_leads: role === 'coordinator' ? ['meraki'] : [], term: mTerm }
   const old = { ...rec, id: 'rec1', term_id: mOld.id, role: (role === 'coordinator' ? 'coordinator' : 'base') as PassportRole, base_id: null, team_id: null, term: mOld }
@@ -228,6 +228,8 @@ function memberData(role: PassportRole, culture: string, career: string, query: 
       : role === 'base'
         ? [mStamp('rec2', 'hosted', 'Atrio', 1), mStamp('rec2', 'hosted', 'Atrio', 2), mStamp('rec2', 'hosted', 'Atrio', 3)]
         : []
+  // while the results are a secret the closing page draws the route from these stamps: all eight bases here
+  if (role === 'runner' && query.get('llegada') === 'pendiente') stamps.push(...SAMPLE_GAMES.slice(stamps.length).map(([base], i) => mStamp('rec2', 'visited', base, stamps.length + i + 1)))
   if (role === 'coordinator') stamps.push(mStamp('rec1', 'coordinated', '', 0, 'Carrera 2026-1'))
   else stamps.push(mStamp('rec1', 'hosted', 'Mirador', 1, 'Carrera 2026-1'), mStamp('rec1', 'hosted', 'Mirador', 2, 'Carrera 2026-1'))
   return {
@@ -238,7 +240,7 @@ function memberData(role: PassportRole, culture: string, career: string, query: 
     results: query.get('llegada') === 'pendiente' ? [{ record_id: 'rec2', announced: false }] : [
       query.get('llegada') === 'base' || role !== 'runner'
         ? { record_id: 'rec2', announced: true, place: null, teams: 12, matches: [], awards: role === 'base' ? ['judge'] : [], podium: [{ place: 1, team: 'Fénix' }, { place: 2, team: 'Dioses Nórdicos' }, { place: 3, team: 'Titanes' }] }
-        : { record_id: 'rec2', announced: true, team: 'Dioses Nórdicos', place: 3, teams: 12, matches: (query.get('llegada') === 'larga' ? [...SAMPLE_GAMES, ...SAMPLE_GAMES] : SAMPLE_GAMES).map(([base, rival, outcome], i) => ({ round: i + 1, base, rival, outcome })), podium: [], awards: ['barra', 'sweep', 'punctual'] },
+        : { record_id: 'rec2', announced: true, team: 'Dioses Nórdicos', place: 3, teams: 12, matches: (query.get('llegada') === 'larga' ? [...SAMPLE_GAMES, ...SAMPLE_GAMES.slice(0, 3)] : SAMPLE_GAMES).map(([base, rival, outcome], i) => ({ round: i + 1, base, rival, outcome })), podium: [], awards: ['barra', 'sweep', 'punctual'] },
     ],
     // ?carta=sellada · ?carta=abierta draw the letter to the future self in its other states
     future: { next: '2730', letters: query.get('carta') === 'sellada' ? [{ opens_in: '2730', written_at: '2026-11-20T12:00:00', opened: false, message: null }] : query.get('carta') === 'abierta' ? [{ opens_in: '2710', written_at: '2026-05-08T12:00:00', opened: true, message: 'Hola, yo del futuro:\n\nHoy fue mi primer día de comité y todavía me tiemblan las manos. [b]No olvides a la gente que te recibió.[/b]\n\nOjalá en la próxima inducción seas [i]tú[/i] quien reciba así a [u]alguien[/u].' }] : [] },

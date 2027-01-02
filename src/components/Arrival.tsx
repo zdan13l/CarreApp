@@ -1,7 +1,10 @@
-import { mapLayout, MAP_WIDTH, shortBase, type ArrivalMatch } from '../lib/arrival'
+import { useId } from 'react'
+import { baseLines, NEOS_TITLE, ROUTE_WIDTH, routeLayout, type RouteStop } from '../lib/arrival'
 
-// The medal of arrival and the map of the way. Plain SVG, so the screen and the PDF draw the same piece.
+// The medal of arrival, the route through the bases and the seal of what matters most. Plain SVG, so the screen and the PDF draw the same pieces.
 const OUTCOME_COLOUR = { won: 'var(--ok)', lost: 'var(--danger)', draw: 'var(--text-faint)' } as const
+const OUTCOME_MARK = { won: '✓', lost: '×', draw: '=' } as const
+const PLANE = 'M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z'
 
 export function ArrivalMedal({ place, teams, size }: { place: number | null; teams?: number; size?: number }) {
   return (
@@ -32,28 +35,60 @@ export function ArrivalMedal({ place, teams, size }: { place: number | null; tea
   )
 }
 
-export function ArrivalMap({ matches, ink, width }: { matches: ArrivalMatch[]; ink: string; width?: number }) {
-  const { points, named, height } = mapLayout(matches.length)
-  const path = points.map((p, i) => `${i ? 'L' : 'M'}${p.x} ${p.y}`).join('')
-  const finish = points[points.length - 1]
+export function ArrivalRoute({ stops, width }: { stops: RouteStop[]; width?: number }) {
+  const { points, path, named, height } = routeLayout(stops.length)
+  const [first, second] = points
+  const radius = named ? 19 : 15
   return (
-    <svg viewBox={`0 0 ${MAP_WIDTH} ${height}`} width={width} height={width ? (width * height) / MAP_WIDTH : undefined} aria-hidden="true">
-      <path d={path} fill="none" strokeWidth="3" strokeDasharray="1 7" strokeLinecap="round" strokeLinejoin="round" style={{ stroke: ink }} />
-      {matches.map((m, i) => (
-        <g key={m.round}>
-          <circle cx={points[i].x} cy={points[i].y} r="12" style={{ fill: OUTCOME_COLOUR[m.outcome] }} />
-          <text x={points[i].x} y={points[i].y + 4} textAnchor="middle" fontSize="11" fontWeight="900" style={{ fill: 'var(--surface)' }}>
-            {m.outcome === 'won' ? '✓' : m.outcome === 'lost' ? '×' : '='}
-          </text>
-          {named && (
-            <text x={points[i].x} y={points[i].y + 24} textAnchor="middle" fontSize="10.5" fontWeight="700" style={{ fill: 'var(--text-muted)' }}>
-              {shortBase(m.base)}
+    <svg viewBox={`0 0 ${ROUTE_WIDTH} ${height}`} width={width} height={width ? (width * height) / ROUTE_WIDTH : undefined} aria-hidden="true">
+      <path d={path} fill="none" strokeWidth="2.5" strokeDasharray="7 6" strokeLinecap="round" style={{ stroke: 'var(--foil-c)' }} />
+      {named && second && second.y === first.y && (
+        <path d={PLANE} transform={`translate(${(first.x + second.x) / 2} ${first.y}) scale(.8) rotate(90) translate(-12 -12)`} style={{ fill: 'var(--foil-c)' }} />
+      )}
+      {stops.map((stop, i) => {
+        const { x, y } = points[i]
+        const colour = stop.outcome ? OUTCOME_COLOUR[stop.outcome] : 'var(--foil-c)'
+        return (
+          <g key={stop.round}>
+            <circle cx={x} cy={y} r={radius} strokeWidth="3" style={{ fill: 'var(--surface)', stroke: colour }} />
+            <circle cx={x} cy={y} r={radius - 5.5} style={{ fill: stop.outcome ? colour : 'color-mix(in srgb, var(--foil-b) 25%, var(--surface))' }} />
+            <text x={x} y={y + 5.5} textAnchor="middle" fontSize={named ? 16 : 13} fontWeight="900" style={{ fill: stop.outcome ? 'var(--surface)' : 'var(--text)' }}>
+              {stop.outcome ? OUTCOME_MARK[stop.outcome] : stop.round}
             </text>
-          )}
+            {named &&
+              baseLines(stop.base).map((line, n) => (
+                <text key={n} x={x} y={y + 34 + n * 13} textAnchor="middle" fontSize="12" fontWeight="800" style={{ fill: 'var(--text)' }}>
+                  {line}
+                </text>
+              ))}
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
+
+/** The round seal with what matters most. It brings its own navy enamel, so its gold letters read on a dark page and on paper. */
+export function NeosSeal({ size }: { size?: number }) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
+  return (
+    <svg viewBox="0 0 150 150" width={size} height={size} role="img" aria-label={NEOS_TITLE}>
+      <g transform="rotate(-9 75 75)" style={{ stroke: 'var(--foil-b)' }}>
+        <circle cx="75" cy="75" r="72" strokeWidth="3" style={{ fill: 'var(--plate-b)' }} />
+        <circle cx="75" cy="75" r="67" fill="none" strokeWidth="1" />
+        <circle cx="75" cy="75" r="40" fill="none" strokeWidth="1.5" strokeDasharray="2 3" />
+        <path id={`${uid}t`} d="M23 75A52 52 0 0 1 127 75" fill="none" stroke="none" />
+        <path id={`${uid}b`} d="M13 75A62 62 0 0 0 137 75" fill="none" stroke="none" />
+        <g textAnchor="middle" fontWeight="800" stroke="none" style={{ fill: 'var(--foil-b)' }}>
+          <text fontSize="13.5">
+            <textPath href={`#${uid}t`} startOffset="50%" textLength="156" lengthAdjust="spacingAndGlyphs">LO IMPORTANTE ES SERVIRLE</textPath>
+          </text>
+          <text fontSize="14.5" letterSpacing="2">
+            <textPath href={`#${uid}b`} startOffset="50%">A LOS NEOS</textPath>
+          </text>
         </g>
-      ))}
-      <circle cx={finish.x} cy={finish.y} r="13" strokeWidth="2" style={{ fill: 'var(--foil-d)', stroke: 'var(--foil-a)' }} />
-      <text x={finish.x} y={finish.y + 3.5} textAnchor="middle" fontSize="8" fontWeight="900" style={{ fill: 'var(--medal-ink)' }}>META</text>
+        <path d="M75 96C40 73 55 49 75 64C95 49 110 73 75 96Z" stroke="none" style={{ fill: 'var(--foil-b)' }} />
+      </g>
     </svg>
   )
 }

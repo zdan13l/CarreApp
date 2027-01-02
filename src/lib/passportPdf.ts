@@ -5,10 +5,10 @@
 // The pages are the ones of the booklet of the screen: the cover and the identity page are general (no theme, no committee, no role);
 // every induction has its own pages (the induction, the committee, the visas) in its own theme; blank pages wait at the end.
 import { Plane } from 'lucide-react'
-import { ArrivalMap, ArrivalMedal } from '../components/Arrival'
+import { ArrivalMedal, ArrivalRoute, NeosSeal } from '../components/Arrival'
 import { spotOf, STAMP_OF_HEIGHT, STAMP_OF_WIDTH } from './visaSpots'
 import { stampLook } from './stamp'
-import { arrivalOf, mapLayout, MAP_WIDTH, NEOS_LINE, NEOS_TITLE, tallyText } from './arrival'
+import { arrivalOf, routeLayout, ROUTE_WIDTH, tallyText, walkedStops, type RouteStop } from './arrival'
 import { nextInduction, writtenOn, type FutureLetter } from './futureLetters'
 import { emptyLetter, lettersOf, signatureOf, signedName, signOff, type Letter } from './passportWords'
 import { createElement, type ReactElement } from 'react'
@@ -1016,8 +1016,7 @@ function visaPageSvg(ctx: PageContext, record: MemberRecord, index: number, slot
   return page(ctx, l, `${text(56, 96, `VISADOS · ${record.term.name} · PÁGINA ${index + 1}`, { size: 11, mono: true, spacing: 2.4, fill: FAINT })}${text(544, 96, `${earned} ${earned === 1 ? word.one : word.many}`.toUpperCase(), { size: 10, mono: true, spacing: 1.6, fill: l.ink, anchor: 'end' })}<g style="color:${l.ink}">${stamps.join('')}</g>${index === 0 && earned === 0 ? text(300, 744, 'Las páginas en blanco se llenan con el tiempo.', { size: 12, italic: true, fill: MUTED, anchor: 'middle' }) : ''}`, no, total, l.ink)
 }
 
-/** The closing page of an induction: its seal, what the person did in it, a farewell and their own signature. */
-/** The closing page: the arrival (the medal, the map of the matches or the podium), what matters most and the signature. */
+/** The closing page: the arrival (the medal or the podium, and the route through the bases), the seal of the neos and the signature. */
 function closingPage(ctx: PageContext, record: MemberRecord, no: number, total: number): string {
   const l = look(ctx, record)
   const { piece } = pieces(ctx)
@@ -1026,6 +1025,7 @@ function closingPage(ctx: PageContext, record: MemberRecord, no: number, total: 
   const result = arrival.state === 'announced' ? arrival.result : null
   const matches = result?.matches ?? []
   const place = result?.place ?? null
+  const stops: RouteStop[] = matches.length ? matches : arrival.state === 'pending' ? walkedStops(ctx.data.stamps, record.id) : []
   const title = arrival.state === 'announced' ? 'Llegada a destino' : arrival.state === 'pending' ? 'Sigue la aventura' : 'Hasta la próxima'
   const podium = result && !place ? (result.podium ?? []) : []
   const medal = (y: number, w: number) => piece(createElement(ArrivalMedal, { place, teams: result?.teams, size: w }), 300 - w / 2, y, w, (w * 236) / 200)
@@ -1034,32 +1034,34 @@ function closingPage(ctx: PageContext, record: MemberRecord, no: number, total: 
     const h = p.place === 1 ? 230 : p.place === 2 ? 180 : 140
     return `<rect x="${x}" y="${470 - h}" width="160" height="${h}" rx="10" fill="${p.place === 1 ? '#fbf0c9' : '#eef1fb'}"/><rect x="${x}" y="466" width="160" height="6" fill="${FOIL[2]}"/>${text(x + 80, 470 - h + 48, `${p.place}.º`, { size: 38, weight: 800, fill: l.ink, anchor: 'middle', stretch: true })}${lines(x + 80, 470 - h + 78, wrap(p.team, 18).slice(0, 2), 18, { size: 14, weight: 800, anchor: 'middle' })}`
   }
-  const map = () => {
-    const height = (440 * mapLayout(matches.length).height) / MAP_WIDTH
-    return piece(createElement(ArrivalMap, { matches, ink: l.ink, width: 440 }), 80, 448, 440, Math.min(height, 140))
-  }
+  // with a long route the medal is smaller, so the three rows of bases keep their size
+  const medalWidth = stops.length > 8 ? 136 : stops.length ? 166 : 250
+  const medalTop = stops.length ? 162 : 190
+  const under = medalTop + (medalWidth * 236) / 200
   const top = arrival.state === 'none'
     ? piece(createElement(TextSeal, { center: record.term.name, top: 'Inducción completada', bottom: 'Pontificia Universidad Javeriana', size: 220, tilt: 0 }), 190, 200, 220, 220, -4, l.ink, PAPER)
     : podium.length
       ? podium.map(step).join('')
-      : matches.length
-        ? medal(164, 210)
-        : medal(190, 260)
-  const under = arrival.state === 'pending' ? 'Resultados por anunciar' : place ? (result?.team ?? '') : ''
+      : medal(medalTop, medalWidth)
+  const routeTop = under + (place ? 66 : 34)
+  const route = () => {
+    const natural = (420 * routeLayout(stops.length).height) / ROUTE_WIDTH
+    return `${text(300, routeTop - 10, 'TU RECORRIDO', { size: 11, mono: true, spacing: 2.4, fill: FAINT, anchor: 'middle' })}${piece(createElement(ArrivalRoute, { stops, width: 420 }), 90, routeTop, 420, Math.min(natural, 590 - routeTop))}`
+  }
+  const tally = arrival.state === 'pending' ? 'Resultados por anunciar' : matches.length ? tallyText(matches) : ''
   const name = callName(person)
   const body = `
     ${text(56, 82, `CIERRE · ${record.term.name}`, { size: 12, mono: true, spacing: 3, fill: FAINT })}
     ${text(56, 124, title, { size: 40, weight: 800, fill: l.ink, stretch: true })}
     ${rule(l, 148)}
     ${top}
-    ${under ? text(300, matches.length ? 432 : 540, under.toUpperCase(), { size: 22, weight: 800, fill: l.ink, anchor: 'middle', stretch: true }) : ''}
-    ${matches.length ? `${map()}${text(300, 606, tallyText(matches), { size: 14, weight: 800, anchor: 'middle' })}` : ''}
-    <rect x="56" y="622" width="488" height="58" rx="12" fill="#fdf6df" stroke="${FOIL[2]}" stroke-width="2"/>
-    ${text(300, 647, NEOS_TITLE.toUpperCase(), { size: 18, weight: 800, fill: l.ink, anchor: 'middle', stretch: true })}
-    ${text(300, 668, NEOS_LINE, { size: 13, fill: MUTED, anchor: 'middle' })}
-    ${text(300, 712, name, { size: Math.min(36, Math.round(340 / Math.max(name.length, 1))), weight: 400, anchor: 'middle', script: true })}
-    <path d="M190 722H410" stroke="${LINE}"/>
-    ${text(300, 737, `TU FIRMA · ${record.term.name}`, { size: 9, mono: true, spacing: 2, fill: FAINT, anchor: 'middle' })}`
+    ${place ? text(300, under + 30, (result?.team ?? '').toUpperCase(), { size: 22, weight: 800, fill: l.ink, anchor: 'middle', stretch: true }) : ''}
+    ${stops.length ? route() : ''}
+    ${tally ? text(300, stops.length ? 612 : 540, tally, { size: 15, weight: 800, anchor: 'middle' }) : ''}
+    ${piece(createElement(NeosSeal, { size: 130 }), 100, 624, 130)}
+    ${text(390, 700, name, { size: Math.min(36, Math.round(340 / Math.max(name.length, 1))), weight: 400, anchor: 'middle', script: true })}
+    <path d="M290 712H490" stroke="${LINE}"/>
+    ${text(390, 728, `TU FIRMA · ${record.term.name}`, { size: 9, mono: true, spacing: 2, fill: FAINT, anchor: 'middle' })}`
   return page(ctx, l, body, no, total, l.ink)
 }
 
