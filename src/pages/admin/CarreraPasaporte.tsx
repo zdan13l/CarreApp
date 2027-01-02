@@ -4,6 +4,8 @@ import { Link } from 'react-router-dom'
 import CommitteeLogo from '../../components/CommitteeLogo'
 import GroupSeal from '../../components/GroupSeal'
 import InfoBox from '../../components/InfoBox'
+import RichEditor from '../../components/RichEditor'
+import RichWords from '../../components/RichWords'
 import SealModal from '../../components/SealModal'
 import Signature from '../../components/Signature'
 import { loadCatalog } from '../../lib/catalog'
@@ -15,6 +17,7 @@ import {
   authorsFor, careerGroupOf, careerGroupName, COORDIS_SIGNATURE, coordisOf, isCareerCoordi, letterTitle, NEO_COMMITTEE, nickOf, signatureOf, signOff, wordOf, WORDS_MAX,
   type Candidate, type CareerGroup, type Careers, type PassportWord, type WordKind,
 } from '../../lib/passportWords'
+import { plainText } from '../../lib/richText'
 import { photoUrl } from '../../lib/storage'
 import { supabase } from '../../lib/supabase'
 import { useAdmin } from './AdminContext'
@@ -377,7 +380,7 @@ function LetterCard({ slot, word, colour, onOpen }: { slot: Slot; word: Passport
           <span className="letter-route">{slot.title}</span>
           <span className={`letter-state ${state}`}>{state === 'done' ? 'Firmado' : state === 'unsigned' ? 'Sin firma' : 'Sin escribir'}</span>
         </header>
-        <p className={`letter-text${word ? '' : ' empty'}`}>{word ? word.message : 'Todavía nadie ha escrito esta carta.'}</p>
+        <p className={`letter-text${word ? '' : ' empty'}`}>{word ? <RichWords text={word.message} /> : 'Todavía nadie ha escrito esta carta.'}</p>
         <div className="letter-signed">
           {word && <SignedBy kind={slot.kind} committee={slot.committee} group={slot.group} signature={signature} name={word.author_name ?? (word.kind === 'coordis' ? '' : 'Sin autor')} />}
         </div>
@@ -406,7 +409,8 @@ function LetterForm({ slot, word, authors, names, group, busy, onSave, onRemove 
   const [message, setMessage] = useState(word?.message ?? '')
   const chosen = authors.find((a) => a.passport_id === author)
   const signature = together ? COORDIS_SIGNATURE : chosen ? nickOf(chosen) : null
-  const ready = Boolean(together || chosen) && message.trim().length > 0
+  const over = message.trim().length > WORDS_MAX // the marks of the format count too
+  const ready = Boolean(together || chosen) && plainText(message).trim().length > 0 && !over
   function submit(e: FormEvent) {
     e.preventDefault()
     if (!ready) return
@@ -429,11 +433,11 @@ function LetterForm({ slot, word, authors, names, group, busy, onSave, onRemove 
         </label>
       )}
       {!together && authors.length === 0 && <p className="warn">{slot.empty} Se arregla en Inductores.</p>}
-      <label>
-        Las palabras
-        <textarea rows={12} maxLength={WORDS_MAX} value={message} onChange={(e) => setMessage(e.target.value)} />
-        <small className="muted letter-count">{message.length}/{WORDS_MAX}</small>
-      </label>
+      <div className="letter-words">
+        <span aria-hidden="true">Las palabras</span>
+        <RichEditor label="Las palabras" value={message} onChange={setMessage} />
+        <small className={`muted letter-count${over ? ' over' : ''}`}>{message.length}/{WORDS_MAX}</small>
+      </div>
       <div className="letter-sign">
         <span>Así termina en el pasaporte</span>
         <div className="signature-sheet">

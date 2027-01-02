@@ -1,8 +1,10 @@
 import { X } from 'lucide-react'
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { writtenOn } from '../lib/futureLetters'
 import { WORDS_MAX } from '../lib/passportWords'
+import { plainText } from '../lib/richText'
 import { AirHead } from './Airmail'
+import RichEditor from './RichEditor'
 import Signature from './Signature'
 
 // Writing to your future self: the whole screen is the airmail paper. Closing it keeps the draft on this phone; sealing it asks first (inside this same
@@ -20,13 +22,10 @@ export default function FutureLetterEditor({ code, to, draftKey, replaces, style
   const [step, setStep] = useState<'write' | 'confirm' | 'sealing'>('write')
   const [error, setError] = useState<string | null>(null)
   const [today] = useState(() => writtenOn(new Date().toISOString()))
-  const field = useRef<HTMLTextAreaElement>(null)
+  const [before] = useState(() => document.activeElement as HTMLElement | null) // read before the editor takes the focus
+  const over = message.trim().length > WORDS_MAX // the marks of the format count too
 
-  useEffect(() => {
-    const before = document.activeElement as HTMLElement | null
-    field.current?.focus()
-    return () => before?.focus?.()
-  }, [])
+  useEffect(() => () => before?.focus?.(), [before])
 
   const type = (text: string) => {
     setMessage(text)
@@ -62,17 +61,16 @@ export default function FutureLetterEditor({ code, to, draftKey, replaces, style
         <div className="reader-sheet">
           <AirHead date={today} code={code} />
           <p className="reader-to">{to} del futuro,</p>
-          <textarea
-            ref={field}
+          <RichEditor
             value={message}
-            maxLength={WORDS_MAX}
-            onChange={(e) => type(e.target.value)}
+            onChange={type}
             readOnly={step !== 'write'}
-            aria-label="Tu carta"
+            autoFocus
+            label="Tu carta"
             placeholder="¿Cómo te sientes hoy? ¿Qué no quieres olvidar? ¿Qué esperas para la próxima inducción?"
           />
           <div className="air-sign">
-            <small className="mono editor-count">{message.length}/{WORDS_MAX}</small>
+            <small className={`mono editor-count${over ? ' over' : ''}`}>{message.length}/{WORDS_MAX}</small>
             <Signature name={to} />
           </div>
         </div>
@@ -80,7 +78,7 @@ export default function FutureLetterEditor({ code, to, draftKey, replaces, style
       <footer>
         {error && <p className="editor-error" role="alert">{error}</p>}
         {step === 'write' ? (
-          <button type="button" className="editor-seal gilded" disabled={!message.trim()} onClick={() => setStep('confirm')}>
+          <button type="button" className="editor-seal gilded" disabled={over || !plainText(message).trim()} onClick={() => setStep('confirm')}>
             Sellar la carta
           </button>
         ) : (

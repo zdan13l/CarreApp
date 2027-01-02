@@ -60,6 +60,7 @@ import MilestoneSuitcase from '../components/MilestoneSuitcase'
 import { earnedCount, MILESTONE_COUNT, milestonesOf, suitcasesOf } from './milestones'
 import Stamp from '../components/Stamp'
 import { BrokenWax, PostageStamp } from '../components/Airmail'
+import { richRows, richRowSvg, roughMeasure, type Measure, type Row } from './richPdf'
 
 export const PAGE_W = 600
 export const PAGE_H = 840
@@ -137,6 +138,7 @@ export interface PdfAssets {
   photo: string | null // the picture of the person as a data URL
   campus?: string | null // the picture of the campus, for the identity page of who has no photo
   crest?: string // the crest of the postage stamp of the letters to oneself
+  measure?: Measure // the real widths of the words of the letters, to wrap and justify them
   photos?: Record<string, string> // the photos of groups and bases (by storage path) as data URLs
   logos?: Record<string, string> // the logos of the committees as data URLs: `meraki` (the coloured one) and `meraki-gold` (the golden one, for who coordinates)
   stampArt?: Record<string, string> // the drawing of each committee inside its stamp, by key
@@ -926,8 +928,8 @@ function committeePage(ctx: PageContext, record: MemberRecord, which: { key: str
 const LETTER_ROWS = { first: { plain: 25, signed: 17 }, next: { plain: 28, signed: 20 } }
 
 /** The rows of a letter shared out in the sheets it needs: nothing is cut, and the signature never goes alone. */
-export function letterSheets(rows: string[]): string[][] {
-  const sheets: string[][] = []
+export function letterSheets<T>(rows: T[], blank: (row: T) => boolean = (row) => !row): T[][] {
+  const sheets: T[][] = []
   let rest = rows
   for (;;) {
     const room = sheets.length ? LETTER_ROWS.next : LETTER_ROWS.first
@@ -935,12 +937,16 @@ export function letterSheets(rows: string[]): string[][] {
     const take = Math.min(room.plain, Math.max(rest.length - 3, 1))
     sheets.push(rest.slice(0, take))
     rest = rest.slice(take)
-    while (rest.length > 1 && !rest[0]) rest = rest.slice(1) // a new sheet does not start with an empty line
+    while (rest.length > 1 && blank(rest[0])) rest = rest.slice(1) // a new sheet does not start with an empty line
   }
 }
 
-const paragraphs = (message: string) => message.split('\n').flatMap((part) => (part.trim() ? wrap(part, 56) : ['']))
-const letterRows = ({ kind, author, word }: Letter) => paragraphs(word ? word.message.trim() : emptyLetter(kind, author))
+const LETTER_WIDTH = 488 // from margin to margin of the sheet of a letter
+const measureOf = (ctx: PageContext) => ctx.assets.measure ?? roughMeasure
+const sheetsOf = (ctx: PageContext, message: string) => letterSheets(richRows(message.trim(), LETTER_WIDTH, measureOf(ctx)), (row) => !row.words.length)
+const letterSheetsOf = (ctx: PageContext, { kind, author, word }: Letter) => sheetsOf(ctx, word ? word.message : emptyLetter(kind, author))
+const letterText = (ctx: PageContext, rows: Row[], y: number, fill: string, italic = false) =>
+  rows.map((row, i) => richRowSvg(row, 56, y + i * 21, LETTER_WIDTH, measureOf(ctx), fill, italic)).join('')
 
 /** One letter of the induction: what was written to this person, signed by its author, on as many sheets as it takes. */
 function letterPages(ctx: PageContext, record: MemberRecord, letter: Letter, no: number, total: number): string[] {
@@ -954,7 +960,7 @@ function letterPages(ctx: PageContext, record: MemberRecord, letter: Letter, no:
     ${text(420, 680, signOff(kind, committee, group), { size: 11, fill: MUTED, anchor: 'middle' })}
     ${lines(420, 700, names, 17, { size: names.length > 1 ? 13 : 15, weight: 800, anchor: 'middle' })}`
     : ''
-  const sheets = letterSheets(letterRows(letter))
+  const sheets = letterSheetsOf(ctx, letter)
   return sheets.map((rows, i) => {
     const count = sheets.length > 1 ? ` · HOJA ${i + 1} DE ${sheets.length}` : ''
     const head = i === 0
@@ -964,7 +970,7 @@ function letterPages(ctx: PageContext, record: MemberRecord, letter: Letter, no:
     const body = `
     ${text(56, 82, `CARTA · ${record.term.name}${count}`.toUpperCase(), { size: 12, mono: true, spacing: 3, fill: FAINT })}
     ${head}
-    ${lines(56, i === 0 ? 214 : 146, rows, 21, word ? { size: 15 } : { size: 15, italic: true, fill: FAINT })}
+    ${letterText(ctx, rows, i === 0 ? 214 : 146, word ? INK : FAINT, !word)}
     ${i === sheets.length - 1 ? signed : ''}`
     return page(ctx, l, body, no + i, total, l.ink)
   })
@@ -1085,7 +1091,7 @@ function envelope(x: number, y: number, w: number, h: number, initial: string | 
 function pastLetterPages(ctx: PageContext, letter: FutureLetter, no: number, total: number): string[] {
   const { piece } = pieces(ctx)
   const to = callName(ctx.data.person)
-  const sheets = letterSheets(paragraphs((letter.message ?? '').trim()))
+  const sheets = sheetsOf(ctx, letter.message ?? '')
   const small = { size: 11, mono: true, spacing: 2, fill: AIR.faint }
   return sheets.map((rows, i) => {
     const count = sheets.length > 1 ? ` · HOJA ${i + 1} DE ${sheets.length}` : ''
@@ -1104,7 +1110,7 @@ function pastLetterPages(ctx: PageContext, letter: FutureLetter, no: number, tot
       : ''
     return frame(
       `<rect x="20" y="20" width="560" height="800" rx="8" fill="url(#air)"/><rect x="34" y="34" width="532" height="772" rx="3" fill="${AIR.paper}"/>
-    ${head}${ruled}${lines(56, top, rows, 21, { size: 15, weight: 500, fill: AIR.ink })}${signed}
+    ${head}${ruled}${letterText(ctx, rows, top, AIR.ink)}${signed}
     ${text(300, 794, `${no + i} / ${total}`, { size: 10, mono: true, spacing: 3, fill: AIR.faint, anchor: 'middle' })}`,
       airDefs,
     )
@@ -1154,11 +1160,11 @@ export function passportPageSvgs(ctx: PageContext): string[] {
   const intro = committeeIntroPages()
   const sheets = stampSheetsOf(records)
   const lettersFor = (r: MemberRecord) => lettersOf(r, ctx.data.words ?? [], readerOf(ctx.data, r))
-  const letterCount = (r: MemberRecord) => [...lettersFor(r).general, ...Object.values(lettersFor(r).byCommittee).flat()].reduce((n, letter) => n + letterSheets(letterRows(letter)).length, 0)
+  const letterCount = (r: MemberRecord) => [...lettersFor(r).general, ...Object.values(lettersFor(r).byCommittee).flat()].reduce((n, letter) => n + letterSheetsOf(ctx, letter).length, 0)
   // the cover, the identity page, the sheet of the insignias, the one of the Cruz and the generation; then per induction: the cover, the subtheme, the team page and the closing page, plus the letters, the committee pages and the visas
   const medals = medalSheetsOf(ctx.data)
   const past = (ctx.data.future?.letters ?? []).filter((l) => l.opened && l.message)
-  const pastSheets = past.reduce((n, l) => n + letterSheets(paragraphs((l.message ?? '').trim())).length, 0)
+  const pastSheets = past.reduce((n, l) => n + sheetsOf(ctx, l.message ?? '').length, 0)
   const cases = suitcasesOf(milestonesOf(ctx.data)).length
   const total = 3 + cases + (medals.length ? 2 : 0) + sheets.length + intro.length + records.reduce((n, r) => n + 4 + letterCount(r) + committeesOfRecord(r).length + visaCount(r), 0) + pastSheets + BLANK_PAGES_PDF
   const svgs = [cover(ctx), identity(ctx, 2, total)]
@@ -1240,6 +1246,18 @@ async function dataUrl(url: string): Promise<string | null> {
     })
   } catch {
     return null // no picture (or no network): the page shows the initials
+  }
+}
+
+/** The widths of the words with the font of the app, which is the one the pages embed. */
+async function letterMeasure(): Promise<Measure | undefined> {
+  const font = (bold: boolean, italic: boolean) => `${italic ? 'italic ' : ''}${bold ? 800 : 500} 15px 'Archivo Variable'`
+  await Promise.all([document.fonts?.load(font(false, false)), document.fonts?.load(font(true, false))]).catch(() => undefined)
+  const g = document.createElement('canvas').getContext('2d')
+  if (!g) return undefined
+  return (words, bold, italic) => {
+    g.font = font(bold, italic)
+    return g.measureText(words).width
   }
 }
 
@@ -1331,7 +1349,7 @@ function sealFilesOf(data: MemberPassportData): string[] {
 
 /** The passport as a PDF (A5, one page per page of the booklet). */
 export async function buildPassportPdf(data: MemberPassportData, scale = 2.2): Promise<Blob> {
-  const [{ renderToStaticMarkup }, fontModule, scriptModule, photos, logos, stampArt, crest] = await Promise.all([
+  const [{ renderToStaticMarkup }, fontModule, scriptModule, photos, logos, stampArt, crest, measure] = await Promise.all([
     import('react-dom/server'),
     import('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?inline'),
     import('@fontsource/great-vibes/files/great-vibes-latin-400-normal.woff2?inline'),
@@ -1339,10 +1357,11 @@ export async function buildPassportPdf(data: MemberPassportData, scale = 2.2): P
     loadLogos(data),
     loadStampArt(data),
     dataUrl('/crest-simple.svg'),
+    letterMeasure(),
     embedBadgePictures(), // the pictures inside the medals of the insignias, for the same reason
     embedSealAssets(sealFilesOf(data)), // the seals are pictures turned into ink: an SVG drawn as a picture cannot fetch them itself
   ])
-  const svgs = passportPageSvgs({ data, assets: { ...photos, logos, stampArt, crest: crest ?? undefined, font: fontModule.default, script: scriptModule.default }, render: (el) => renderToStaticMarkup(el) })
+  const svgs = passportPageSvgs({ data, assets: { ...photos, logos, stampArt, crest: crest ?? undefined, measure, font: fontModule.default, script: scriptModule.default }, render: (el) => renderToStaticMarkup(el) })
   const pages = []
   for (const svg of svgs) pages.push({ jpeg: await svgToJpeg(svg, scale), width: Math.round(PAGE_W * scale), height: Math.round(PAGE_H * scale) })
   const bytes = jpegPdf(pages, { width: 420, height: 588, title: `Pasaporte de ${data.person.full_name}` })

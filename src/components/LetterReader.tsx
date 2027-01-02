@@ -2,6 +2,7 @@ import { X } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { AirHead, BrokenWax } from './Airmail'
 import type { LetterDress } from './LetterEnvelope'
+import RichWords from './RichWords'
 import Signature from './Signature'
 
 // A letter taken out of its envelope: the whole screen is the paper, long letters scroll, the size of the words can be chosen (and this phone
@@ -72,7 +73,9 @@ export default function LetterReader({ term, title, from, to, message, signature
         <div className="reader-sheet" style={{ fontSize: `${SIZES[size]}rem` }}>
           {air && <AirHead date={air.date} code={air.code} />}
           <p className="reader-to">{to},</p>
-          <p className="reader-words">{message}</p>
+          <p className="reader-words">
+            <RichWords text={message} />
+          </p>
           {air ? (
             <div className="air-end">
               <BrokenWax code={air.code} initial={signature?.charAt(0) ?? ''} />

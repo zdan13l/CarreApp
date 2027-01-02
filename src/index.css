@@ -2325,7 +2325,7 @@ button.profile-remove.ghost:hover:not(:disabled) { color: var(--on-hero); backgr
 .letter-state.done { color: var(--ok); }
 .letter-state.unsigned { color: var(--warn); }
 .letter-state.empty { color: var(--text-muted); border-style: dashed; }
-.letter-text { display: -webkit-box; flex: 1; margin: 0; padding: .8rem .9rem 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
+.letter-text { display: -webkit-box; flex: 1; margin: 0; padding: .8rem .9rem 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; text-align: justify; }
 .letter-text.empty { color: var(--text-muted); font-style: italic; }
 .letter-signed { display: grid; justify-items: end; align-content: end; min-height: 4.2rem; padding: .4rem .9rem; text-align: right; }
 .letter-signed .signature, .signature-sheet .signature { min-width: 9rem; border-bottom: 1px solid var(--border-strong); }
@@ -2350,6 +2350,17 @@ button.profile-remove.ghost:hover:not(:disabled) { color: var(--on-hero); backgr
 .letter-from span { font-size: .8125rem; font-weight: 700; color: var(--text-muted); }
 .letter-form textarea, .letter-form select { width: 100%; }
 .letter-count { justify-self: end; font-weight: 400; }
+.letter-count.over { color: var(--danger); font-weight: 800; }
+.letter-words { display: grid; gap: .4rem; color: var(--text-muted); font-size: .875rem; font-weight: 600; }
+.letter-words .rich-box { min-height: 15rem; max-height: 45vh; padding: .7rem .9rem; color: var(--text); font-size: 1rem; font-weight: 400; line-height: 1.5; background: var(--inset); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); }
+.letter-words .rich-box:focus { outline: none; border-color: var(--sky); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sky) 25%, transparent); }
+/* escribir con negrilla, cursiva y subrayado */
+.rich { display: flex; flex-direction: column; min-height: 0; gap: .35rem; }
+.rich-tools { display: flex; flex: none; gap: .35rem; }
+.rich button.rich-tool, .rich button.rich-tool:hover:not(:disabled) { width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; color: var(--text); background: var(--inset); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); }
+.rich button.rich-tool[aria-pressed='true'], .rich button.rich-tool[aria-pressed='true']:hover:not(:disabled) { color: var(--on-gold); background: var(--gold); border-color: var(--gold); }
+.rich-box { position: relative; min-height: 0; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; text-align: justify; hyphens: none; }
+.rich-box[data-empty]::before { content: attr(data-placeholder); position: absolute; left: 0; right: 0; color: var(--text-faint); text-align: left; pointer-events: none; }
 .letter-sign { display: grid; gap: .4rem; font-weight: 700; }
 .letter-sign small, .letter-sign p { margin: 0; font-weight: 400; }
 .signature-sheet { display: grid; justify-items: center; align-content: center; min-height: 7rem; padding: .6rem; background: var(--surface) url('/papel.svg'); border: 2px dashed var(--border-strong); border-radius: 12px; overflow: hidden; text-align: center; } /* the paper of the passport */
@@ -5023,7 +5034,8 @@ button.envelope:active:not(.opening) > .env-seal { transform: scale(.95); }
 .reader-paper::-webkit-scrollbar { display: none; }
 .reader-sheet { min-height: calc(100% - 1rem); display: flex; flex-direction: column; margin: .5rem; padding: 1.1rem 1rem 1.6rem; line-height: 1.7; border: 1.5px solid color-mix(in srgb, var(--pass-gold) 75%, transparent); border-radius: 6px; }
 .reader-to { margin: 0 0 .6rem; color: var(--culture-ink); font-family: 'Great Vibes', cursive; font-size: 2.3rem; line-height: 1.3; }
-.reader-words { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.reader-words { margin: 0; white-space: pre-line; overflow-wrap: anywhere; text-align: justify; text-wrap: pretty; hyphens: none; }
+.reader-words strong, .letter-text strong, .rich-box b, .rich-box strong { font-weight: 800; }
 .reader-sheet .letter-signature { margin-top: auto; padding-top: 1.8rem; width: min(16rem, 100%); font-size: 1rem; }
 .reader-sheet .env-seal.small { align-self: center; flex: none; width: 4rem; height: 4rem; margin-top: 1.4rem; }
 .reader-progress { flex: none; width: min(100%, 37rem); height: 5px; margin: .7rem auto 0; overflow: hidden; border-radius: 5px; background: rgba(255, 255, 255, .2); }
@@ -5133,16 +5145,17 @@ button.envelope:active:not(.opening) > .env-seal { transform: scale(.95); }
 .letter-reader.letter-editor { --env: var(--pass-navy-2); }
 .letter-editor .reader-paper { overflow: hidden; }
 .letter-editor .reader-sheet { height: calc(100% - 1rem); min-height: 0; padding-bottom: .7rem; }
-.letter-editor textarea {
-  flex: 1; width: 100%; min-height: 0; padding: 0; resize: none; color: var(--text); font: inherit; font-size: 1.05rem; line-height: 28px; border: 0; border-radius: 0;
-  background: repeating-linear-gradient(180deg, transparent 0 27px, color-mix(in srgb, var(--culture-ink) 22%, transparent) 27px 28px); background-attachment: local;
-}
+.letter-editor .rich { flex: 1; }
+.letter-editor .rich-box { flex: 1; font-size: 1.05rem; line-height: 28px; outline: none; background: repeating-linear-gradient(180deg, transparent 0 27px, color-mix(in srgb, var(--culture-ink) 22%, transparent) 27px 28px); background-attachment: local; }
 .editor-count { color: var(--text-faint); font-size: .75rem; }
 .air-sign { display: flex; flex: none; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-top: .4rem; }
 .letter-editor.air .reader-sheet { height: 100%; }
-.letter-editor.air textarea { color: var(--air-ink); background-image: repeating-linear-gradient(180deg, transparent 0 27px, color-mix(in srgb, var(--air-blue) 20%, transparent) 27px 28px); }
-.letter-editor.air textarea::placeholder { color: rgb(92 96 122); }
+.letter-editor.air .rich-box { color: var(--air-ink); background-image: repeating-linear-gradient(180deg, transparent 0 27px, color-mix(in srgb, var(--air-blue) 20%, transparent) 27px 28px); }
+.letter-editor.air .rich-box[data-empty]::before { color: rgb(92 96 122); }
+.letter-editor.air .rich button.rich-tool, .letter-editor.air .rich button.rich-tool:hover:not(:disabled) { color: var(--air-blue); background: transparent; border-color: color-mix(in srgb, var(--air-blue) 40%, transparent); }
+.letter-editor.air .rich button.rich-tool[aria-pressed='true'] { color: var(--air-paper); background: var(--air-blue); border-color: var(--air-blue); }
 .letter-editor.air .editor-count { color: rgb(100 82 34); }
+.letter-editor.air .editor-count.over { color: var(--air-red); font-weight: 800; }
 @media (max-height: 560px) { .letter-editor.air .air-head, .letter-editor.air .air-sign .signature { display: none; } } /* with the keyboard up, the words come first */
 .letter-editor footer { flex: none; display: grid; gap: .5rem; width: min(100%, 38rem); margin: .7rem auto 0; text-align: center; }
 .letter-editor button.editor-seal, .letter-editor button.editor-seal:hover:not(:disabled) { color: rgb(36 24 0); background: var(--foil); border: 0; border-radius: 99px; font-weight: 800; }
